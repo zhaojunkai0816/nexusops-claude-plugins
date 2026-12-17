@@ -13,9 +13,9 @@
 ## schema 与版本
 
 - 顶层字段：`schemaVersion` / `feature` / `stories`（可选）/ `source` / `screens`。
-- `schemaVersion` 当前为 `1`。
+- `schemaVersion` 当前为 `1`（状态字段为 `type`）。
 - 字段、枚举、必填项以 schema 为唯一来源。
-- 破坏性变更（删字段、改枚举、增加必填 coverage 项）必须升 `schemaVersion` 并保留旧 schema。
+- 当前尚未发布，破坏性变更直接改当前版本，不升版本、不留旧 schema；发布后的破坏性变更（删字段、改枚举、增加必填 coverage 项）必须升 `schemaVersion` 并保留旧 schema。
 - 可选字段新增不升版本。
 - `state` / `transition` 可选 `ac`：AC 编号数组（`<story>-ac<n>`，大小写不限），承载验收标准溯源；格式与归属校验见「跨字段校验」。
 - `$schema` 可选，填写 `urn:nexusops:ui-states:v1` 供编辑器识别。
@@ -25,7 +25,7 @@
 
 每个 screen 必须写满 13 项。覆盖写 `covered` + 指向的状态 ID，不适用写 `n-a` + 理由，缺项即校验失败。
 
-| 项                    | 覆盖什么                    | covered 状态的 kind |
+| 项                    | 覆盖什么                    | covered 状态的 type |
 | --------------------- | --------------------------- | ------------------- |
 | `loading`             | 数据请求中                  | `loading`           |
 | `empty`               | 数据为空                    | `empty`             |
@@ -43,13 +43,13 @@
 
 - `n-a` 理由要写具体原因，不写「不涉及」三个字。
 - 校验只保证非空，评审会看质量。
-- `responsive-overflow` 不限定 kind，但要求状态里写清断点与降级方式。
+- `responsive-overflow` 不限定 type，但要求状态里写清断点与降级方式。
 - 单次会话的临时交互不直接写成通用状态，按 feature 确认后写入。
 
 ## 跨字段校验
 
 - 每个 screen 有且仅有一个 `entry: true`。
-- 入口状态的 kind 只能是 `default` / `success` / `open`。
+- 入口状态的 type 只能是 `default` / `success` / `open`。
 - `empty` / `loading` / `error` / `permission` / `extreme` / `no-match` 状态可由数据条件直接进入，作为可达性检查的额外起点。
 - 其余状态必须从入口或这些状态经流转到达。
 - `to` 与 `toScreen` 二选一。
@@ -68,11 +68,11 @@
 脚本随 ui 插件分发，不需要拷进项目：
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/skills/ui-states/scripts/ui-states.mjs" validate --states docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json
-node "${CLAUDE_PLUGIN_ROOT}/skills/ui-states/scripts/ui-states.mjs" report   --states docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json
+node "${CLAUDE_PLUGIN_ROOT}/skills/ui-states/scripts/ui-states.mjs" validate --states features/<epic>/<feature>/ui-states.json
+node "${CLAUDE_PLUGIN_ROOT}/skills/ui-states/scripts/ui-states.mjs" report   --states features/<epic>/<feature>/ui-states.json
 ```
 
-- `validate`：结构 / schemaVersion / source / 引用 / AC 编号与归属 / 可达性 / coverage 完整性 / coverage-kind 一致性。
+- `validate`：结构 / schemaVersion / source / 引用 / AC 编号与归属 / 可达性 / coverage 完整性 / coverage-type 一致性。
 - `report`：feature、screen、状态、流转、story 数、AC 引用数、coverage 数量与状态类型分布。
 - `--json`：机器可读输出。
 - 退出码：0 通过、1 校验失败、2 用法错误、3 读取 / 解析失败。

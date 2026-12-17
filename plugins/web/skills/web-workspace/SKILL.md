@@ -40,7 +40,7 @@ user-invocable: false
 
 | 级 | 判据 | 落点 |
 | --- | --- | --- |
-| 域内 | 只被本业务域用 | 应用 `pages/<域>/` 内（组织细则回单包方法论） |
+| 域内 | 只被本业务域用 | 应用内页面域目录（React `pages/<域>/` / Vue `views/<域>/`，含页面私有 api / types / schema / model / query-keys / components / dialogs / hooks 或 composables；跨域共享请求提 `api/<域>.ts`、共享 hook（React）/ composable（Vue）提顶层 `hooks/` / `composables/`、共享 key 工厂提 `api/query-keys.ts`；组织细则回单包方法论） |
 | 应用共享 | ≥2 业务域共用、仍单应用 | 应用顶层共享层 |
 | 包 | ≥2 应用真实共用 | `packages/*` 已有包或新建包 |
 

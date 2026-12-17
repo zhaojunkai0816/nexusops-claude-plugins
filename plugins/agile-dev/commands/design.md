@@ -25,7 +25,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 | 派 PM | 1 到 2 份需求方案 | 每份有主方案、备选、归属、待确认 |
 | PO 汇总定稿 | epic、feature、story 三层 | 多方案已择优合并；业务取舍与归属已拍板 |
 | 评审门 | verdict | PASS 或 CONDITIONAL_PASS；FAIL 最多 2 轮 |
-| 收口 | 三层文档与 `status.yaml` | 链接可用；台账覆盖全部 story；docs check 0 ERROR |
+| 收口 | 三层契约与关联索引 | 链接可用；story md 与 `contract.json` 对齐；features 校验 0 ERROR |
 | 学习沉淀与输出 | 报告、下一步命令 | 沉淀项写清或记「无」；下一步命令能粘贴 |
 
 ## 输入
@@ -49,10 +49,10 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 
 - 默认派 1 到 2 个，按复杂度定。要多方案先问用户。
 - 建骨架前先定方案数：
-  - 单方案（只派 1 个 PM）：主会话跑 `nexusops-knowledge docs new epic|story ...`，骨架落 `docs/requirements/`。
-  - 多方案（派 2 个或用户要比较）：每个方案跑 `nexusops-knowledge docs new ... --docs-root .claude/delivery/<id>/proposals/<pm>/docs`，骨架落各自 proposal 目录，互不覆盖。
-- 派工 prompt 按交付流「派工契约」给全；派发前跑 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/delivery_dispatch.py" --check` 校验。传需求议题、骨架路径、三层产出要求。PM 用 Write/Edit 在给定路径填正文，不新建骨架、不跨方案写。
-- 三层产出是：epic `_index`、feature 划分、各 story。模板 `product-design:pm-prd` 和 `pm-story-split` 由 PM 自己加载。
+  - 单方案（只派 1 个 PM）：主会话在 `features/` 建/补 `features.json` 的 epic 条目与 feature 目录，PM 写 `features/features.json` 与 `features/<epic>/<feature>/contract.json`。
+  - 多方案（派 2 个或用户要比较）：每个方案落 `.claude/delivery/<id>/proposals/<pm>/features/`，互不覆盖。
+- 派工 prompt 按交付流「派工契约」给全；派发前跑 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/delivery_dispatch.py" --check` 校验。传需求议题、契约路径、三层产出要求。PM 用 Write/Edit 在给定路径填正文，不新建骨架、不跨方案写。
+- 三层产出是：epic 与 feature 划分（`features.json`）、各 story（`contract.json`）。模板 `product-design:pm-prd` 和 `pm-story-split` 由 PM 自己加载。
 - 既有 feature 做增量时，先让 PM 读兄弟 story 和拆分轴。
 - PM 各跑各的上下文，互不共享。每份方案都要有主方案、备选思路、建议归属、待确认点。
 - todolist 可以分组，每组派一个 PM 并行。PM 脑暴可以同批并行；汇总、定稿、收口串行。
@@ -82,22 +82,22 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 
 ## 收口
 
-PM 直接写主会话指定的需求路径；主会话只做收口：`docs check`、`status.yaml` 登记、`INTENT.md` refs 和相对链接核对。
+PM 直接写主会话指定的契约路径；主会话只做收口：features 契约校验、`story-*.md` 与 `contract.json` 对齐核对、`INTENT.md` refs 和相对链接核对。
 
-- 单方案：PM 已写进 `docs/requirements/`，主会话直接核验。
-- 多方案：主会话把选中方案的 `.claude/delivery/<id>/proposals/<pm>/docs/requirements/epic-<name>/` 子树 `mv` 到 `docs/requirements/`，其余留在交付工作区或删除；既有 epic 只 promote 新增 feature / story 文件，目标已存在就停下问用户。
-- epic 层：主会话建骨架，PM 写 `docs/requirements/epic-<english-kebab>/_index.md`。新建写全稿，既有写增量段。
-- feature 层：主会话建 `feature-<english-kebab>/` 子目录，同批建 `status.yaml`，登记本 feature 全部 story 为 `planned`（story ID 为 key；状态规则见 `product-design:requirements-design` 的 `requirements-lifecycle`「生命周期与状态台账」节）。
-- story 层：主会话建骨架，PM 写 `docs/requirements/epic-<name>/feature-<name>/story-<语义标识>.md`；文头不写 `status`。
+- 单方案：PM 已写进 `features/`，主会话直接核验。
+- 多方案：主会话把选中方案的 `.claude/delivery/<id>/proposals/<pm>/features/` 子树 `mv` 到 `features/`，其余留在交付工作区或删除；既有 epic 只 promote 新增 feature / story，目标已存在就停下问用户。
+- epic 层：PM 写 `features/features.json` 的 `epics[]`（feature 挂在 epic 下）。
+- feature 层：主会话建 `feature-<english-kebab>/` 目录；PM 写 `contract.json` 的 `stories[]`，新建 story 的 `status` 写 `planned`（状态规则见 `product-design:requirements-design` 的 `requirements-lifecycle`「contract.json」节）。
+- story 层：`story-*.md` 写需求内容；`contract.json` 只放状态与 `test` / `impl` 关联，不写 scenario。
 - 没有文档库时，建轻量交付卡。需求稿由 PM 落 `.claude/delivery/<id>/PRODUCT.md`，技术设计落 `DESIGN.md`，并在报告里说明。
 - 站内文件用 markdown 相对链接，禁绝对路径。
 - 可读性：单块不超过 500 字、列举用列表、标题不跳级。
-- 收口后跑 `nexusops-knowledge docs check`，ERROR 必须为零。
+- 收口后跑 feature 契约校验（`features check`），ERROR 必须为零。
 - 回写 `INTENT.md` 的 `refs.story` 和 `refs.spec`。交付目录只引用，不复制正文。
 - verdict 回主会话。进入交付时，verdict 落 `SUMMARY.md`，整改项落 `DECISIONS.md`。
 - 呈现详设不在本命令产。交互和视觉设计走 `/agile-dev:ui`。
 
-完成标准：相对链接可用；可读性过；feature `status.yaml` 覆盖全部 story；docs check 0 ERROR。
+完成标准：相对链接可用；可读性过；story md 与 `contract.json` 对齐；features 校验 0 ERROR。
 
 ## 学习沉淀与输出
 

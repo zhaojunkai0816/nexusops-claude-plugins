@@ -77,7 +77,7 @@ nexusops-autotest-loop-cli round unit      # 或 round auto；一次 auto 可同
 
 覆盖率只回答「哪行没被跑到」，不回答「哪些承诺没人验」。三路都要：
 
-1. AC 分层与视觉 AC：跑 `nexusops-autotest ac`（CLI 可用时）拿机器清单，逐条 AC 确认对应层用例（API / UI / E2E / UNIT），UI/E2E 型 AC 不得只被 API 用例覆盖。
+1. AC 分层与视觉 AC：跑项目契约工具的 trace（如 `scripts/features.py trace`）拿机器清单，逐条 AC 确认对应层用例（API / UI / E2E / UNIT），UI/E2E 型 AC 不得只被 API 用例覆盖。
    视觉/交互 AC 按 `autotest:pytest-autotest` 的 `references/case-design/ui.md`「AC 分层与视觉层 AC 一一映射」映射到具体断言，无法自动化的显式标 manual。
 2. 字段契约三方一致性：按 `autotest:pytest-autotest` 的 `references/case-design/field-contract.md` 逐字段对账前端规则 × 后端注解 × DB 约束；判定前端严 / 后端严 / DB 严 / 缺失。UI 负向只在「前端可绕过、后端必须拒绝」的安全边界与 API 直调负向成对；普通字段提示三层各测职责，不重复同一断言。
 3. 交互面与场景矩阵：按 `case-design/ui.md`「交互面清单」~「场景矩阵」扫页面态/角色/数据态/浮层/状态流转/空加载错误/并发，标 covered / gap / manual / n-a。
@@ -103,7 +103,7 @@ nexusops-autotest-loop-cli round unit      # 或 round auto；一次 auto 可同
 落码纪律：
 
 - 先设计后落码：每条缺口先给场景（AC ID / 约束 / 交互面来源 + 断言意图），再写实现；一条用例一个断言主题。
-- 用例标题写全 AC ID（`<story-id>-ac<n>`）；字段用例对照三方矩阵；视觉 AC 对照映射表。
+- 用例用标注引用 AC ID（`<story-id>-ac<n>`），只标本用例直接证明的 AC，标题与注释不写 AC ID；字段用例对照三方矩阵；视觉 AC 对照映射表。
 - 复用项目既有 AO / Factory / Page Object / fixture，缺基建按对应 skill 模板补，不另起一套。
 - 落码自验：Python `py_compile` + `pytest --collect-only`；前端 `vitest run <新落码用例文件>` / `playwright test --list`；需真栈的如实标依赖，不造假绿。自验只跑新落码/受影响用例，不全量跑。
 
@@ -157,7 +157,7 @@ nexusops-autotest-loop-cli round unit      # 或 round auto；一次 auto 可同
 - [ ] 能采的覆盖率已采集；采不到的写明原因，未伪造；`status` 的 `stale` 已核。
 - [ ] 三路缺口盘点完成：AC 分层 + 视觉 AC 映射、字段三方对账、交互面清单。
 - [ ] 每个缺口已判层并进 ROI 队列；超出本轮范围已记残余。
-- [ ] 按层加载了对应 skill，先设计后落码，用例写全 AC ID。
+- [ ] 按层加载了对应 skill，先设计后落码，用例以标注引用 AC ID 且只标本用例直接证明的 AC。
 - [ ] 单测门与接口门实跑、失败已分类、防退化门已过。
 - [ ] 覆盖率 DELTA 已验证；summary 的 `current` / `next` 已更新。
 - [ ] 残余缺口与 manual 项显式列出；未默认提交。

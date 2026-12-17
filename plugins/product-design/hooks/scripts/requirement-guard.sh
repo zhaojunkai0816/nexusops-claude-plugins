@@ -11,8 +11,8 @@ set -uo pipefail
 dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd)" || exit 0
 payload="$(cat)"
 
-# 廉价预检：只处理 docs/requirements 与 docs/spec 下的写入。
-printf '%s' "$payload" | grep -Eq '[/\\]docs[/\\]+(requirements|spec)[/\\]+' || exit 0
+# 廉价预检：只处理 docs/requirements、docs/spec 与 features 新契约路径下的写入。
+printf '%s' "$payload" | grep -Eq '[/\\](docs[/\\]+(requirements|spec)|features)[/\\]' || exit 0
 
 node_bin=""
 for cand in node node.exe; do

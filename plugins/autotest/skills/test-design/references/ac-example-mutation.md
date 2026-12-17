@@ -1,10 +1,10 @@
 # AC 样例变异门（条件门）
 
-> 命中才读：story/交付单元有业务规则表（`R<n>`）、字段约束表、状态机，涉及金额/计费/权限/审批流转，或 story 契约有结果锚点（architect 在交付设计里声明的核心链路产物消费点）时，测试设计阶段产出结构化样例，验收阶段跑 `nexusops-autotest ac-mutation`。纯 UI 布局/视觉走查、纯文档/配置/基建、无业务规则的 CRUD 透传不触发。完整触发判据以 SKILL.md「AC 样例变异门」节为准。
+> 命中才读：story/交付单元有精确取值约束（长度、格式、阈值、默认值等）、状态机，涉及金额/计费/权限/审批流转，或 story 契约有结果锚点（architect 在交付设计里声明的核心链路产物消费点）时，测试设计阶段产出结构化样例，验收阶段跑 `nexusops-autotest ac-mutation`。纯 UI 布局/视觉走查、纯文档/配置/基建、无业务规则的 CRUD 透传不触发。完整触发判据以 SKILL.md「AC 样例变异门」节为准。
 
 ## 它回答什么
 
-现有 `nexusops-autotest ac` 做的是引用级静态追溯：这条 AC 有没有被某个测试引用。这道门做的是行为级验证：把关键值或结果产物改掉，测试会不会红。
+现有项目 `features trace` 做的是引用级静态追溯：这条 AC 有没有被某个测试或实现文件引用。这道门做的是行为级验证：把关键值或结果产物改掉，测试会不会红。
 
 两类变异：
 
@@ -156,7 +156,7 @@ nexusops-autotest ac-mutation \
 ## 7. 边界
 
 - 不引入 Gherkin/IR 依赖，样例就是结构化 JSON，测试侧自行参数化。
-- 不替代静态 AC 机检（`nexusops-autotest ac` / `nexusops-autotest scenario`），两者同时保留。
+- 不替代静态 AC 机检（项目 `features trace` / `nexusops-autotest scenario`），两者同时保留。
 - 不改源码质量度量链路（`code-quality:quality-metrics` 的 CRAP/变异/DRY 硬门照旧）。
 - 不把 `survived` 直接当缺陷：先定性是断言弱、测试没消费样例、没读原产物，还是等价变异。前者返工，后者留证据豁免。
 - 结果变异不是源码变异：它只破坏测试可观察的产物/消费边界，不修改生产代码。源码逻辑覆盖仍归 mutator。

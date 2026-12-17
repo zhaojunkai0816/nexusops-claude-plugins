@@ -21,7 +21,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, To
 - 门控把关（两道人工门，AskUserQuestion 分批问、单次 ≤4 题）：
   - 门①现状确认：P0 卡逐条裁决（确认/修正/否决）+ 复核分歧裁决 + 疑似缺陷处置（保留为现状 / 修成 delta story / 不做）
   - 门②债与优化处置：每条候选三选一（本期修 → delta story / 进 backlog / 不做并记理由），让「没改」成为一个决定，不是遗漏
-- 忠实性三查（翻译后主会话自查，判据见方法论 specs-translation）：臆造查（AC/R 指不回卡片）/ 遗漏查（覆盖对账：已确认卡全有落点）/ 合法化查（疑似缺陷没被写成正常 AC），任一不过退回翻译返工
+- 忠实性三查（翻译后主会话自查，判据见方法论 specs-translation）：臆造查（AC 指不回卡片）/ 遗漏查（覆盖对账：已确认卡全有落点）/ 合法化查（疑似缺陷没被写成正常 AC），任一不过退回翻译返工
 - 产品质量维：装了 agile-dev（能派 `agile-dev:product-reviewer`）→ 独立会话评审产品质量（只投定稿全文，对抗确认偏差）；未装/派发失败 → 主会话按 `product-design:requirements-design` 自查产品视角红线
 - 落盘统一在主会话：agent 只返回内容你落盘；落点按项目 AGENTS.md「文档落点」约定推断（无约定 AskUserQuestion 提案确认，不臆造）
 - 台账维护：决策与风险记 `DECISIONS.md`（一条一行）

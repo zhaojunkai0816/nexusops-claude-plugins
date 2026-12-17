@@ -83,7 +83,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 
 - 令牌：放项目根 `design-tokens.json`。`DESIGN.md` 不复制值。
 - 版式骨架：决策与理由写 `DESIGN.md` 的「版式骨架」节；数值落 `design-tokens.json` 的 `layout` / `density` 组。
-- 状态契约：放 `docs/spec/epic-<kebab>/feature-<kebab>/ui-states.json`。草稿放 `.claude/delivery/<id>/design/ui-states.json`。
+- 状态契约：放 `features/<epic>/<feature>/ui-states.json`。草稿放 `.claude/delivery/<id>/design/ui-states.json`。
 - 可执行约束：每条硬约束标成 `lintable`、`testable` 或 `review-only`。
 
 ## 派 designer

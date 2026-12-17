@@ -13,7 +13,7 @@
       "states": [
         {
           "id": "default",
-          "anchor": "CheckoutPage > CouponCard",
+          "anchor": "Checkout > CouponCard",
           "condition": "商品未设置优惠",
           "expected": "展示单行优惠入口，点击打开二次确认",
           "ac": ["order-003-ac1"],
@@ -21,38 +21,38 @@
         },
         {
           "id": "loading",
-          "anchor": "CheckoutPage > 结算主体",
+          "anchor": "Checkout > 结算主体",
           "condition": "结算数据请求中",
           "expected": "展示骨架屏，不闪空态",
-          "kind": "loading"
+          "type": "loading"
         },
         {
           "id": "empty",
-          "anchor": "CheckoutPage > 商品列表",
+          "anchor": "Checkout > 商品列表",
           "condition": "购物车为空",
           "expected": "展示空态与返回商品页入口",
-          "kind": "empty"
+          "type": "empty"
         },
         {
           "id": "error",
-          "anchor": "CheckoutPage > 结算主体",
+          "anchor": "Checkout > 结算主体",
           "condition": "结算接口失败",
           "expected": "展示错误说明与重试按钮",
-          "kind": "error"
+          "type": "error"
         },
         {
           "id": "confirm",
           "anchor": "CouponConfirmDialog",
           "condition": "点击优惠入口",
           "expected": "打开二次确认弹窗，确认后提交，取消关闭",
-          "kind": "open"
+          "type": "open"
         },
         {
           "id": "submitting",
           "anchor": "CouponConfirmDialog > 确认按钮",
           "condition": "弹窗内点击确认",
           "expected": "确认按钮 loading 且禁用，防重复提交",
-          "kind": "submitting"
+          "type": "submitting"
         }
       ],
       "transitions": [
@@ -86,7 +86,7 @@
           "reason": "结算页为单列布局，390px 下自然折行"
         }
       ],
-      "annotations": [{ "anchor": "CheckoutPage > CouponCard", "text": "优惠入口仅在活动期间出现" }]
+      "annotations": [{ "anchor": "Checkout > CouponCard", "text": "优惠入口仅在活动期间出现" }]
     }
   ]
 }

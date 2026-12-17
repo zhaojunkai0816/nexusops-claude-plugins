@@ -39,7 +39,7 @@ paths:
 ## 写法约定
 
 - 类命名 `XxxServiceImplTest`（镜像被测类），放 `src/test/java/<同包>/`；方法命名 `method_whenCondition_result`，中文 `@DisplayName` 描述语义，如 `save_whenNameExists_throwsBizException`。
-- 用例带需求 ID：非显然用例在 `@DisplayName` 末尾或方法 Javadoc 写完整需求 ID（如 `@DisplayName("未读不可删（ORDER-003-AC5）")`），禁裸 `AC5` / `§4.1` / 过程语言。
+- 用例关联 AC：用项目约定的标注（如 `@Ac("ORDER-003-AC5")`），只标本用例直接证明的 AC；`@DisplayName` 与方法 Javadoc 只写场景描述，不写 AC ID，禁裸 `AC5` / `§4.1` / 过程语言。
 - `@Nested` 按方法分组：一个被测方法一个内部类，类名用方法名（`class Save`）。
 - `@BeforeEach` 用 Entity 的 builder 造真实值对象，禁 mock 值对象。
 - 断言用 AssertJ：`assertThat(result).isNotNull()`；异常 `assertThatThrownBy(...).isInstanceOf(项目业务异常.class).hasMessageContaining("...")`。
@@ -114,7 +114,7 @@ mvn -q -Dtest=<TestClass> test
 ## 验证清单
 
 - [ ] 服务测试无 `@SpringBootTest`，只用 `@ExtendWith(MockitoExtension.class)`。
-- [ ] 非显然用例带完整需求 ID（`@DisplayName` 尾注或 Javadoc），无裸 `AC5` / 过程语言。
+- [ ] 用例以标注关联 AC 且只标本用例直接证明的 AC，标题与注释不写 AC ID，无裸 `AC5` / 过程语言。
 - [ ] 异常路径 `verify(repo, never())` 验证不落库；其余断言以产出侧为主。
 - [ ] 无枚举 / 纯 getter / DTO / 框架语义测试；同一期望未在其他层重复。
 - [ ] 只 stub 当前用例用到的（严格模式）。

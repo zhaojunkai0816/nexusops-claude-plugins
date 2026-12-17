@@ -19,6 +19,7 @@ paths:
 - 项目已用 gin/echo 就跟随，不在同一服务混两套路由。
 - handler 只做传输层：解析校验请求，调 service，写响应；不直接碰 SQL、不写业务分支。
 - 路由表集中在 `router.go`，handler 挂在构造函数注入的依赖对象上。
+- HTTP 方法只用 GET 与 POST：查询用 GET（无副作用、可缓存），创建 / 更新 / 删除 / 状态迁移 / 批量等一切写操作用 POST；禁 PUT / PATCH / DELETE，动作走子资源（`POST /orders/{id}/cancellation`、`POST /orders/{id}/deletion`）。
 
 设计新接口或评审契约前，逐项过 [http-contract.md](references/http-contract.md) 的检查表；只改单个 handler 时按正文，不预载。
 

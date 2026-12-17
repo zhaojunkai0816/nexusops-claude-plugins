@@ -4,7 +4,10 @@
 
 ## 端点
 
-- [ ] 资源名用复数名词（`/issues`、`/workspaces`），动作交给 HTTP 方法。
+- [ ] HTTP 方法只用 GET 与 POST：读 GET、写 POST；禁 PUT / PATCH / DELETE。
+- [ ] 资源名用复数名词（`/issues`、`/workspaces`），权限分组走鉴权规则不写进路径段（`/users`、`/admins`）；全局前缀 `/api` 在路由组统一加一次，不为每条路由重复写。
+- [ ] 每个接口显式声明唯一 `operationId`（`<资源><动作>`，如 `usersList`、`adminsList`），不依赖框架按方法名自动生成（重名会变 `list_1`）。
+- [ ] 动作一律 `POST .../{id}/{action}` 或 `POST .../{id}/deletion` 子资源，路径不写动词。
 - [ ] 路径参数只放资源标识，过滤/排序/分页走 query。
 - [ ] 全局路由与工作区路由边界明确（`/api/v1/...` vs `/api/v1/workspaces/{ws}/...`）。
 - [ ] 不新增带连字符的根路径。

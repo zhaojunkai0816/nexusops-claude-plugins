@@ -42,7 +42,7 @@ paths:
 
 后端导出 `openapi.json` 快照入库，前端类型与 autotest 端点 / 模型都从同一份快照生成，不手写镜像：
 
-- 生成物落 `generated/endpoints.py`（`METHOD + path` 机械命名，路径含前缀）与 `generated/schema.py`（pydantic v2）；生成器 `scripts/gen_from_openapi.py` 带 `--check` 门禁，生成物与快照同一提交，勿手改。
+- 生成物落 `generated/endpoints.py`（按后端显式唯一 `operationId` 转大写下划线命名，路径含前缀；只允许 GET / POST）与 `generated/schema.py`（pydantic v2）；生成器 `scripts/gen_from_openapi.py` 带 `--check` 门禁，生成物与快照同一提交，勿手改。
 - schema 名以 `Request` 结尾的生成模型继承 `StrictApiModel`（`extra=forbid`），响应模型继承 `ApiModel`（`extra=ignore`）；基类、统一信封与序列化助手留 `models/common.py`。
 - 生成模型带服务端约束：正向直接用；负向探针显式绕过本地校验（`model_construct`），交服务端裁决。
 - spec 未暴露的接口（`@Hidden` 等）进手写补充常量并注明原因；端点与模型不再进配置载体。
@@ -86,7 +86,7 @@ paths:
 
 - 按业务场景（非接口动作）组织，正向 / 负向 / 批量 / 边界 四类。
 - 需求侧（正向交付）：story AC 逐条映射正向用例，AC 覆盖不到的实现细节再走八步推导法补。
-- 用例名 / Allure 标题写全 AC ID（`<story-id>-ac<n>`），供 `nexusops-autotest ac` 核对层级覆盖。
+- 用例用 `@pytest.mark.ac(...)` 标注 AC ID（`<story-id>-ac<n>`），供项目契约工具的 trace 核对层级覆盖；只标本用例直接证明的 AC（通常 1 条，最多 2–3 条）。用例名、Allure 标题与 docstring 只写场景描述与失败锚点，不写 AC ID；不关联 AC 的用例用原生用例、不挂标注。
 - 实现侧（存量补测）：从后端校验链路（校验注解 + 业务异常 + 错误码）反推用例集。
 - 字段校验对账（硬性，两入口共同底线）：带 jakarta 校验注解的接口必产「注解 → 用例」对账矩阵（covered / n-a / skip 三态）。
 - 矩阵模板见 [case-design/api.md](references/case-design/api.md) 的字段校验节。

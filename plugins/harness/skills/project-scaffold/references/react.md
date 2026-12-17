@@ -83,19 +83,22 @@ Lint 基线（flat config，照抄即用）：
 
 初始化必须落出页面目录 + 顶层共享层（细节与命名查 `react:react-coding-style`「目录组织」节）：
 
-- 页面 → `src/pages/<domain>/<Page>.tsx`；域内专属的组件/API/类型/hook 就近放 `src/pages/<domain>/`。
-- 跨域共享 → 顶层 `src/components/`、`src/api/`、`src/hooks/`、`src/stores/`、`src/utils/`、`src/types/`。
+- 页面 → `src/pages/<domain>/<Name>.tsx`（文件名与导出组件名不加 `Page` 后缀），同目录 `index.ts` 只 re-export 页面入口；页面私有 UI 组件进 `components/`、弹窗进 `dialogs/`、hooks 进 `hooks/use-*.ts`、请求/类型/校验/模型/key 放页面根（`api.ts` / `types.ts` / `schema.ts` / `model.ts` / `query-keys.ts`）。
+- 跨域共享 → 顶层 `src/components/`（共享 UI）、`src/api/`（纯请求平铺 `<domain>.ts` + `query-keys.ts`）、`src/hooks/`（共享 hook `use-*.ts`，只放 hook）、`src/lib/`（非 React 基础设施）；`api/` 不依赖 React / React Query。
+- 页面内部互引用相对路径，禁引用自身 `index.ts`；`router` 只从 `pages/<domain>/index.ts` 导入页面入口。
 - shadcn/ui 组件落 `src/components/ui/`（CLI add 生成，不手写基础控件），业务组合组件放 `src/components/business/`。
+- 每个页面根只放入口、`index.ts` 与非 UI 契约文件；共享层禁引用 `pages/`，页面域之间禁止互引。
 - 禁建 `src/features/`（不是本项目标准）；文件路由框架（Umi `src/pages/`、Next `app/`）沿用其路由目录，不另建并行体系。
 - 初始化边界：只落应用壳/欢迎页与空页面目录，不建业务页面/业务组件/业务接口，业务页面由需求开发按上述落位规则新增。
 
 ## 测试基建
 
-- vitest + jsdom 环境 + `@testing-library/jest-dom`（setup 文件引入）；测试目录起步 `tests/`。
+- vitest + jsdom 环境 + `@testing-library/jest-dom`（setup 文件引入）；跨页集成/路由/API 测试放 `tests/`，页面私有单测与源码同目录 `<Name>.test.tsx` / `use-<name>.test.ts`。
+- 共享 MSW handlers / fixtures 统一 `tests/mocks/`，页面级测试 import 复用或 `server.use()` 覆盖单点，不在页面测试复制全局 mock；页面文案集中 `messages.ts` 导出 Key-Value 对象。
 
 ## 分层边界基线（eslint-plugin-boundaries）
 
-`react:react-coding-style` 目录组织的机器投影：分层方向、参数上限（>4 收拢参数对象）、循环依赖三件机械强制。`eslint-plugin-boundaries` 需显式安装（`pnpm add -D eslint-plugin-boundaries`），`import/no-cycle` 来自 `eslint-plugin-import`。
+`react:react-coding-style` 目录组织的机器投影：分层方向、页面入口边界、参数上限（>4 收拢参数对象）、循环依赖四件机械强制。`eslint-plugin-boundaries` 需显式安装（`pnpm add -D eslint-plugin-boundaries`），`import/no-cycle` 来自 `eslint-plugin-import`。
 
 ```js
 // eslint.config.mjs 追加（flat config；目录与页面框架按项目实际改，方向语义不变）
@@ -107,9 +110,10 @@ import boundaries from 'eslint-plugin-boundaries'
   settings: {
     'boundaries/include': ['src/**/*.{ts,tsx}'],
     'boundaries/elements': [
-      { type: 'shared', pattern: ['src/{api,components,hooks,layouts,stores,styles,types,utils}/**'], mode: 'full' },
+      { type: 'shared', pattern: ['src/{api,components,hooks,lib,layouts,stores,styles,types,utils}/**'], mode: 'full' },
       { type: 'router', pattern: ['src/router/**'], mode: 'full' },
-      { type: 'domain', pattern: ['src/pages/(*):domain/**'], mode: 'full' },
+      { type: 'page-entry', pattern: ['src/pages/*/index.ts'], mode: 'full' },
+      { type: 'page', pattern: ['src/pages/(*):domain/**'], mode: 'full' },
     ],
   },
   rules: {
@@ -117,11 +121,12 @@ import boundaries from 'eslint-plugin-boundaries'
       'error',
       {
         default: 'disallow',
-        message: '${file.type}(${file.domain}) 禁止依赖 ${dependency.type}(${dependency.domain})——跨域共享先提顶层',
+        message: '${file.type}(${file.domain}) 禁止依赖 ${dependency.type}(${dependency.domain})——跨域共享先提顶层，页面内部走相对路径',
         rules: [
-          { from: 'domain', allow: ['shared', 'same'] },
+          { from: 'page', allow: ['shared', 'same'] },
+          { from: 'page-entry', allow: ['same'] },
           { from: 'shared', allow: ['shared'] },
-          { from: 'router', allow: ['shared', 'domain'] },
+          { from: 'router', allow: ['shared', 'page-entry'] },
         ],
       },
     ],
@@ -129,10 +134,20 @@ import boundaries from 'eslint-plugin-boundaries'
     'import/no-cycle': ['error', { maxDepth: 1 }],
   },
 }
+
+{
+  files: ['src/pages/**/*.{ts,tsx}'],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      { patterns: [{ group: ['@/pages/*'], message: '页面内部文件用相对路径引用本页，禁止引用 @/pages/*（含自身 index.ts，防循环依赖）' }] },
+    ],
+  },
+}
 ```
 
 - `allow: ['same']` 指捕获域相同的实例；文件路由框架（Next `app/` 等）把 `domain` pattern 对齐路由目录，`router` 对应路由清单文件。
-- 违规修复：跨域互引 → 提顶层共享；共享层引页面 → 被引部分下沉共享层；参数 >4 → 收拢参数对象；环 → 拆下沉公共依赖。
+- 违规修复：跨域互引 / 共享层引页面 → 提顶层共享或按消费者拆分；页面引用 `@/pages/*` → 改相对路径（仅 router 与外部测试走 `index.ts`）；参数 >4 → 收拢参数对象；环 → 拆下沉公共依赖。
 - 配置落好后无新增命令，Gate2 `pnpm lint` 一并跑、零错才算过；项目已有配置以项目为准。
 
 ## 变异测试（按需）
@@ -181,7 +196,7 @@ import boundaries from 'eslint-plugin-boundaries'
 - [ ] 设计红线：`eslint.design-rules.mjs` 已落并接入 `eslint.config.js`；禁非选定组件库 / 令牌外色值 / 原生弹窗 / 整页跳转 / 直引图标库零命中。
 - [ ] `project.yaml` 已配 `nexusops.rules.css_prefix`（随项目提交）。
 - [ ] vitest + testing-library + jsdom 配好，`pnpm test` 空跑绿。
-- [ ] 契约生成接线（全栈项目）：`openapi:gen` 出 `src/api/schema.gen.ts` 且契约过期门绿。
+- [ ] 契约生成接线（全栈项目）：`scripts/gen-api-endpoints.mjs` 已从 `assets/frontend/` 复制，`openapi:gen` 出 `src/api/schema.gen.ts` 与 `src/api/endpoints.gen.ts` 且契约过期门绿。
 - [ ] `pnpm dev` 起得来、代理到后端 health 可通。
 
 ## 陷阱清单

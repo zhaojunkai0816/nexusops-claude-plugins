@@ -48,8 +48,8 @@ paths:
 
 没有可访问的文档站点，就不挂任何链接：`externalDocs` 指过去是死链，`x-requirement-id` 没有消费方也不用加。
 
-- Java 注释（Javadoc、行内）一行即可，写「内容加完整需求 ID」。ID 写全（`ORDER-003-AC5`）不写裸 `AC5`，不写 URL，比如 `// 已引用项只能停用：删除会让历史引用悬空（ORDER-003-AC5）。`
-- OpenAPI 注解（`@Operation`、`@Schema`、`@Parameter`）的 description 只写调用方需要的业务语义：字段是什么、null 含义、取值边界，不写需求 ID、不写链接。调用方解析不了，文档重组后还会变成死引用；需求锚点留在同一方法的 Javadoc 上。
+- Java 注释（Javadoc、行内）一行即可，写「内容」，不写 AC ID（AC 关联用项目约定的标注，如 `@Ac("ORDER-003-AC5")`）；其他需求标识写全，不写裸短号与 URL。比如 `// 已引用项只能停用：删除会让历史引用悬空。`
+- OpenAPI 注解（`@Operation`、`@Schema`、`@Parameter`）的 description 只写调用方需要的业务语义：字段是什么、null 含义、取值边界，不写需求 ID、不写链接。调用方解析不了，文档重组后还会变成死引用；AC 关联用方法上的项目标注（如 `@Ac`）。
 - 例外，可选：团队希望在 Swagger 里能搜到需求号时，只在 `@Operation.description` 末尾加纯文本 `（需求 ORDER-003-AC5）`。不做链接、不加扩展，默认不加。
 
 ## 验证清单

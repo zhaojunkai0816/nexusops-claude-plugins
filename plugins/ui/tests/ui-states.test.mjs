@@ -7,9 +7,9 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import {
   COVERAGE_ITEMS,
-  DATA_STATE_KINDS,
+  DATA_STATE_TYPES,
   SCHEMA_VERSION,
-  STATE_KINDS,
+  STATE_TYPES,
   main,
   summarizeStates,
   validateStates,
@@ -48,21 +48,21 @@ function baseDoc(source = 'docs/story.md') {
             anchor: 'ConfirmDialog',
             condition: '点击入口',
             expected: '打开二次确认弹窗',
-            kind: 'open',
+            type: 'open',
           },
           {
             id: 'loading',
             anchor: '页面主体',
             condition: '接口请求中',
             expected: '展示加载态',
-            kind: 'loading',
+            type: 'loading',
           },
           {
             id: 'empty',
             anchor: '页面主体',
             condition: '列表为空',
             expected: '展示空态',
-            kind: 'empty',
+            type: 'empty',
           },
         ],
         transitions: [{ from: 'default', on: 'click', to: 'confirm', effect: '打开确认弹窗' }],
@@ -101,12 +101,12 @@ test('shipped example passes validation', () => {
   assert.deepEqual(validateStates(doc, { baseDir: dirname(example) }), [])
 })
 
-test('schema is the source of coverage item and state kind lists', () => {
+test('schema is the source of coverage item and state type lists', () => {
   assert.equal(SCHEMA_VERSION, 1)
   assert.equal(COVERAGE_ITEMS.length, 13)
   assert.ok(COVERAGE_ITEMS.includes('responsive-overflow'))
-  for (const kind of DATA_STATE_KINDS) {
-    assert.ok(STATE_KINDS.has(kind), `data state kind ${kind} must exist in schema`)
+  for (const type of DATA_STATE_TYPES) {
+    assert.ok(STATE_TYPES.has(type), `data state type ${type} must exist in schema`)
   }
 })
 
@@ -138,7 +138,7 @@ test('duplicate locked anchor is rejected', () => {
   assert.ok(errorsOf(doc, dir).some((error) => error.includes('重复锚点 #a')))
 })
 
-test('entry state cannot be a data state kind', () => {
+test('entry state cannot be a data state type', () => {
   const dir = makeWorkspace()
   const doc = baseDoc()
   doc.screens[0].states[0].entry = false
@@ -146,14 +146,14 @@ test('entry state cannot be a data state kind', () => {
   assert.ok(errorsOf(doc, dir).some((error) => error.includes('入口状态不能是 loading')))
 })
 
-test('coverage covered state kind must match the item', () => {
+test('coverage covered state type must match the item', () => {
   const dir = makeWorkspace()
   const doc = baseDoc()
   doc.screens[0].coverage.find((row) => row.item === 'loading').state = 'confirm'
-  assert.ok(errorsOf(doc, dir).some((error) => error.includes('loading 应指向 kind loading')))
+  assert.ok(errorsOf(doc, dir).some((error) => error.includes('loading 应指向 type loading')))
 })
 
-test('responsive-overflow accepts any state kind', () => {
+test('responsive-overflow accepts any state type', () => {
   const dir = makeWorkspace()
   const doc = baseDoc()
   doc.screens[0].coverage.find((row) => row.item === 'responsive-overflow').status = 'covered'
@@ -174,6 +174,13 @@ test('schemaVersion must be 1', () => {
   const doc = baseDoc()
   doc.schemaVersion = 2
   assert.ok(errorsOf(doc, dir).some((error) => error.includes('schemaVersion 必须是 1')))
+})
+
+test('legacy kind field is rejected', () => {
+  const dir = makeWorkspace()
+  const doc = baseDoc()
+  doc.screens[0].states[1].kind = 'open'
+  assert.ok(errorsOf(doc, dir).some((error) => error.includes('.kind: 未知字段')))
 })
 
 test('feature is required and kebab-case', () => {
@@ -231,7 +238,7 @@ test('data-driven states are reachable without incoming transitions', () => {
     anchor: '#list',
     condition: '接口失败',
     expected: '展示错误态',
-    kind: 'error',
+    type: 'error',
   })
   assert.deepEqual(errorsOf(doc, dir), [])
 })
@@ -310,7 +317,7 @@ test('cross-screen transition validates target screen and state', () => {
         anchor: 'main',
         condition: '提交成功',
         expected: '展示成功态',
-        kind: 'success',
+        type: 'success',
         entry: true,
       },
     ],
@@ -339,10 +346,10 @@ test('absolute source path is rejected', () => {
   assert.ok(errorsOf(doc, dir).some((error) => error.includes('禁止绝对路径')))
 })
 
-test('invalid state kind is rejected', () => {
+test('invalid state type is rejected', () => {
   const dir = makeWorkspace()
   const doc = baseDoc()
-  doc.screens[0].states[1].kind = 'weird'
+  doc.screens[0].states[1].type = 'weird'
   assert.ok(errorsOf(doc, dir).some((error) => error.includes('只支持')))
 })
 
@@ -374,7 +381,7 @@ test('n-a item must give a reason', () => {
   assert.ok(errorsOf(doc, dir).some((error) => error.includes('n-a 必须给不适用理由')))
 })
 
-test('summary counts screens, states, transitions, coverage and kinds', () => {
+test('summary counts screens, states, transitions, coverage and types', () => {
   const summary = summarizeStates(baseDoc())
   assert.equal(summary.feature, 'dispatch-ui')
   assert.equal(summary.stories, 1)
@@ -384,8 +391,8 @@ test('summary counts screens, states, transitions, coverage and kinds', () => {
   assert.equal(summary.annotations, 1)
   assert.equal(summary.coverage.covered, 2)
   assert.equal(summary.coverage['n-a'], 11)
-  assert.equal(summary.kinds.open, 1)
-  assert.equal(summary.kinds.loading, 1)
+  assert.equal(summary.types.open, 1)
+  assert.equal(summary.types.loading, 1)
 })
 
 test('CLI validate returns 0 for a valid contract', () => {

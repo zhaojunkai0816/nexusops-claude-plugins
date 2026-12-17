@@ -15,25 +15,47 @@ paths:
 
 ## 目录组织
 
-页面统一放在 `pages/`，跨页面共享的代码放顶层基础设施目录；一个业务域对应一个页面目录，域内专属的组件、API、类型和 hook 就近放。
+`src/` 顶层只放技术分层与共享基建，不出现业务域目录；页面私有的代码收 `pages/<domain>/`，跨页共享的按形态分到 `api/`、`hooks/`、`components/`、`lib/`。
 
 ```text
 src/
-├── api/ · components/ · hooks/ · layouts/ · router/ · stores/ · styles/ · types/ · utils/   # 顶层共享层
-└── pages/
-    └── order/
-        ├── OrderList.tsx
-        ├── components/       # 仅本域页面使用的组件
-        ├── api.ts            # 仅本域使用的请求
-        ├── hooks.ts          # 仅本域使用的逻辑
-        └── types.ts          # 仅本域使用的类型
+├── api/                     # 纯请求、生成契约与共享 query key；不依赖 React
+│   ├── client.ts · download.ts · notify.ts · query-client.ts
+│   ├── schema.gen.ts · endpoints.gen.ts
+│   ├── query-keys.ts        # 共享域 base key + key 工厂
+│   └── <domain>.ts          # 跨页共享请求模块
+├── components/              # 跨页共享 UI：brand/ · layout/ · list/ · states/ …
+├── hooks/                   # 跨页共享 hook：use-<hook-name>.ts，只导出 useXxx
+├── layouts/ · stores/ · types/ · utils/   # 布局 · 全局状态 · 共享类型 · 工具
+├── lib/                     # 跨页非 React 基础设施：auth/ · 默认值 · 纯函数
+├── pages/                   # 页面：按页面域平铺，不按路由前缀嵌套
+│   └── order/
+│       ├── index.ts         # 唯一出口：只 re-export 页面入口组件（禁 index.tsx）
+│       ├── OrderList.tsx    # 页面入口，文件名/组件名不加 Page 后缀
+│       ├── api.ts           # 仅本页使用的请求（没有则省略）
+│       ├── types.ts         # 纯类型声明
+│       ├── schema.ts        # Zod 运行时校验（多表单拆 <form>-schema.ts）
+│       ├── model.ts         # 纯函数：文案映射 / 格式化 / 参数构造
+│       ├── query-keys.ts    # 仅本页域 key（共享域 base key 从 api/query-keys.ts 扩展）
+│       ├── components/      # 页面私有 UI 组件一律放这里（含 JSX 的列定义放 columns.tsx）
+│       ├── dialogs/         # 弹窗
+│       └── hooks/           # 页面私有 hook：use-*.ts，只导出 useXxx
+├── router/ · styles/ · theme/
 ```
 
-- 只有本业务域用到的代码留在 `pages/<domain>/` 内；两个以上业务域共用才提到顶层共享目录。
-- 复用在事后确认，不因为「以后可能复用」就提前放进公共层。
-- 依赖方向单向：页面域只能引用本域和顶层共享。顶层共享禁引用 `pages/`，页面域之间也不互相 import，需要共享就提升到顶层。
-- 分层方向（页面域到顶层共享）和参数上限（参数超过 4 个收拢成参数对象）由 `eslint-plugin-boundaries` 和 `import/no-cycle` 在类型检查加 lint 阶段强制；lint 配置按项目现状落地，本 skill 只写判据，不复制配置。
-- 目录结构和命名跟随项目既有模式，用 Grep 读 `src/` 现状决定。
+- 提升判定树：请求/hook/key 被 ≥2 个页面域或非页面共享层（`components/`、`hooks/`、`lib/`、`router/`）使用 → 顶层 `api/<domain>.ts` 或 `hooks/use-<hook-name>.ts`；只被单页使用 → `pages/<domain>/`。模块内共享与页面私有混杂时按消费者拆分，不整文件提升。
+- `api/`：共享请求模块平铺为 `api/<domain>.ts`（该域请求需拆多文件时才建目录），只放请求、生成物与纯常量，不依赖 React / React Query；`api/client.ts`、`api/download.ts`、`api/notify.ts`、`api/query-client.ts`、`api/schema.gen.ts`、`api/endpoints.gen.ts` 这类基础基建留 `api/` 根。
+- `api/query-keys.ts`：该域存在跨页共享查询时，base key 常量与 key 工厂只在此声明（`export const usersBaseKey = ['users'] as const`）；页面私有 key 用 `[...usersBaseKey, ...]` 扩展，禁硬编码前缀字符串；纯页面域（auth / admins / login-logs）的 base 与工厂放该页 `query-keys.ts`；不 re-export 工厂对象、不建汇总桶。
+- `hooks/`：跨页复用的 hook 文件按主 hook 命名 `use-<hook-kebab>.ts`（如 `use-user-list-query.ts`），只导出 `useXxx`；禁止与页面内 hook 文件同名。
+- `pages/` 按页面域平铺（`pages/order/`、`pages/users/`），不按路由前缀再嵌一层；页面入口文件名与导出组件名去 `Page` 后缀（`UserManagement.tsx` 导出 `UserManagement`；路由 `errorElement` 兜底用 `ErrorFallback.tsx` 并在文件头注明，其余错误页同样去后缀）。
+- 页面根只放页面入口、`index.ts` 与非 UI 契约文件（`api.ts` / `types.ts` / `schema.ts` / `model.ts` / `query-keys.ts`）；页面私有 UI 组件一律 `components/`、弹窗一律 `dialogs/`、页面私有 hooks 一律 `hooks/use-*.ts`，出现该类文件即建对应子目录，不设数量阈值。`components/` 默认平铺，组件超过约 10 个或出现明显子域时再按功能建二级目录。
+- `index.ts` 铁律：纯 re-export，只导出页面入口组件与页面级类型，禁导出 api / hooks / model / query-keys / components，禁 `index.tsx`；只供 `router` 与外部测试消费（`import { UserManagement } from '@/pages/users'`）。页面内部文件互引一律相对路径（`./components/X`、`../types`），禁写 `@/pages/<自身>`，防 `components → index → 页面入口 → components` 循环。
+- `types.ts` 只放纯类型声明；`schema.ts` 放运行时校验（Zod / Yup）与由 schema 推断的表单值类型，单页多表单用 `<form>-schema.ts`；`model.ts` 只放纯函数（数据转换、枚举/文案映射、URL/查询参数序列化），禁 JSX、hooks、浏览器 API；含 JSX 的表格列定义放 `columns.tsx`。
+- 页面文案集中 `messages.ts` 导出 Key-Value 对象（`export const messages = { saveSuccess: '保存成功' } as const`），不导出裸字符串常量，便于将来切换 i18n 实现。
+- 跨页非 React 基础设施（token 存取、会话过期、权限判断、品牌默认值等）放 `lib/`，按域建子目录（`lib/auth/`）；跨页共享组件按域归 `components/<域>/`（如 `brand/`、`layout/`、`list/`、`states/`）。
+- 依赖方向单向：`api/`、`components/`、`hooks/`、`lib/` 禁引用 `pages/`；页面域只能引用本页与顶层共享，页面域之间禁止互引；跨目录一律 `@/` 别名，同目录/子目录才相对路径。边界由 `eslint-plugin-boundaries`（elements 含 `page-entry` / `page` / 共享层，禁止共享层→page、page→其他 page 与页面内部引 `@/pages/*`）与 `import/no-cycle` 在 lint 阶段强制；lint 配置按项目现状落地，本 skill 只写判据。
+- 页面私有单测与源码同目录：`<Name>.test.tsx`、`use-<name>.test.ts`；跨页集成、路由、API client 测试放 `tests/`；共享 MSW handlers / fixtures 统一 `tests/mocks/`，页面级测试只 import 复用或 `server.use()` 覆盖单点，禁止复制一套全局 mock。
+- 样式走 Tailwind + 设计 token，全局样式只进 `styles/`；项目用 CSS Modules 时模块与组件同目录 colocate，仅本页使用。
 - 项目用文件路由（Umi `src/pages/`、Next `app/`、Nuxt `pages/`）时，页面放进框架的路由目录，域名目录就地组织，不另建一套并行的 `pages/`。
 - 项目是 pnpm workspace（根有 `pnpm-workspace.yaml`）时，先加载 `web:web-workspace` 按其裁定处理安装、依赖方向和 Gate 圈范围，包内部目录仍按本节。
 
@@ -55,9 +77,15 @@ src/
 
 ## 就近 API
 
-页面或组件专属的 API 和它的唯一消费者放在一起。只有一个消费者时放对应目录，两个以上复用再提到公共 `services/`。具体的目录与文件划分（`api.ts` 加 `types.ts` 还是单文件）按项目既有约定。
+归属按「目录组织」的提升判定树：单页消费的请求、类型 alias、hooks、key 留 `pages/<domain>/`（没有私有请求就不建 `api.ts`）；≥2 页面域或非页面共享层消费才提升到 `api/<domain>.ts`、`hooks/use-<hook-name>.ts`、`api/query-keys.ts`，提取时把消费者改过来，原页面目录不留副本。单文件还是拆分跟随项目既有约定。
 
-项目接入 OpenAPI 契约生成（仓库根 `openapi.json` 快照生成 `src/api/schema.gen.ts`）时，接口类型 alias 从生成物起友好名，禁手写接口镜像，禁逐字段 mapper：字段结构一致就直接用生成物类型，只有真实形状分叉（单位换算、枚举转文案、分页结构、null 三态）才在域内转换。没有生成接线的项目不适用这条。
+项目接入 OpenAPI 契约生成（仓库根 `openapi.json` 快照生成 `src/api/schema.gen.ts` 与 `src/api/endpoints.gen.ts`，由 `openapi:gen` 产出、`openapi:check` 校验）时：
+
+- 请求路径与方法引生成端点常量（`ENDPOINTS.<OPERATION_ID>.path` / `.method`，键 = 后端显式唯一 `operationId` 大写下划线，如 `AUTH_LOGIN`、`USERS_LIST`），不在请求函数手写 `/api/...` 字面量；`.gen.ts` 落 `api/` 层，禁手改。
+- 手写 API 函数的入参、出参类型必须直接取自 `components['schemas']` 或 `operations`，禁止重复定义镜像后端的 interface；浏览器特有输入（如 `File` 头像包装、UI 筛选草稿模型）可从生成类型 `Omit` / `Pick` 派生或单独定义，不做逐字段 mapper。
+- 字段结构一致就直接用生成物类型，只有真实形状分叉（单位换算、枚举转文案、分页结构、null 三态）与前端 UI 模型才在域内定义。
+
+没有生成接线的项目不适用这条。
 
 ## 分批编码与 Gate
 

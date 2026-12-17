@@ -29,7 +29,7 @@ user-invocable: false
 
 ## 加载
 
-- 路由懒加载页面级必做：`component: () => import('@/views/order/OrderList.vue')`。禁静态 import 进路由表，否则全部页面打进首屏 bundle。
+- 路由懒加载页面级必做：`component: () => import('@/views/order')`（经页面域 `index.ts` 入口）。禁静态 import 进路由表，否则全部页面打进首屏 bundle。
 - 重型组件（图表、富文本、大表格）用 `defineAsyncComponent`，配 `loadingComponent`、`errorComponent`、`delay: 200`，避免加载期白块。
 - 组件库按需引入：`unplugin-vue-components` 加对应 resolver。全量样式与全量注册是包体与首屏双杀。
 - 包体分析：`vite build` 后用 `rollup-plugin-visualizer` 看 chunk 划分。
