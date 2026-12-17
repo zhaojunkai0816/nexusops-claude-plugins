@@ -54,7 +54,7 @@ Claude 组件与载体规范插件。管 skill、command、agent md、hook、rul
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" <SKILL.md、command.md、agent.md 或目录>
 ```
 
-按路径判类型，调用五个脚本，只统计目标范围内的命中。加 `--json` 输出结构化结果。各脚本的 ERROR 与 WARN 判据见脚本头部 docstring。
+按路径判类型，调用各机检模块，只统计目标范围内的命中。只判结构事实（字段存在性与合法性、description 硬限、跨插件引用可解析、reference 孤儿与回指），不判语感、措辞与排版。加 `--json` 输出结构化结果。各脚本的 ERROR 与 WARN 判据见脚本头部 docstring。
 
 ## 结构
 
@@ -68,7 +68,7 @@ plugins/component-authoring/
 │   ├── design.md
 │   ├── optimize.md
 │   └── rewrite.md
-├── scripts/                  # check.py 总入口 + 五个机检 + 回归测试
+├── scripts/                  # check.py 总入口 + 机检模块 + 回归测试
 └── skills/
     ├── carrier-placement/
     ├── rules-design/

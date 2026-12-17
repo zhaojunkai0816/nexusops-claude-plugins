@@ -103,7 +103,7 @@ description: 先读 diff，再按清单逐项检查，末尾输出报告。不�
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check.py" <agent.md 或目录>
 ```
 
-变量不可用时用 Glob 定位 `**/component-authoring/scripts/check.py`。退出码 0 表示无 ERROR，1 表示有 ERROR，WARN 只报不计败。机检覆盖 frontmatter 必填与命名、description 否定边界与流程总结、正文结构关键词、质量标准节、脚本路径、工具重叠、只读声明与工具面、只读未禁 Agent、插件忽略字段、未知字段、正文长度、跨插件引用可解析。
+变量不可用时用 Glob 定位 `**/component-authoring/scripts/check.py`。退出码 0 表示无 ERROR，1 表示有 ERROR，WARN 只报不计败。机检覆盖 frontmatter 必填与命名、字段面与取值、工具面、硬编码绝对路径、跨插件引用可解析。
 
 试派四步：
 

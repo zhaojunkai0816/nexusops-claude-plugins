@@ -6,12 +6,12 @@ designer、reviewer 与两个入口命令都只记这一条命令，不在正文
 类型判定（按路径）：
   - 文件名是 SKILL.md，或目录直含 SKILL.md → skill
   - 位于 commands/ 目录下 → command；位于 agents/ 目录下 → agent
-  - 其余 .md 文件 → 只查排版（reference 等补充文档）
+  - 其余 .md 文件 → 跳过（只做结构事实检查，不做排版/语感机检）
   - 其余目录 → 递归找出上述三类文件逐个查（跳过 node_modules、.git 与收录插件）
 
 统计口径：
-  - skill：SKILL.md 排版，加同目录 references/ 顶层 md 的排版、reference 回指检查与讨论语汇，加跨文件重复
-  - command：command-check；agent：agent-check；其余 md：排版
+  - skill：description 硬限与跨 skill 引用，references 的回指与引用经济性，跨文件重复
+  - command：command-check；agent：agent-check；其余 md：不检
   - 只统计落在目标目录下的命中，同仓其他组件的问题不带入
   - 不做本仓全量扫描；要全量扫描直接跑各脚本（不传参数）
 
@@ -33,7 +33,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SKIP_DIRS = {"node_modules", ".git", "__pycache__"}
 # 结果里的标签 → 模块文件名（文件名带连字符，不能直接 import）
 MODULE_FILES = {
-    "prose-style": "prose-style-check",
     "vocab": "skill-vocab-check",
     "dup": "skill-dup-check",
     "command": "command-check",
@@ -116,7 +115,7 @@ def collect(arg: str) -> List[Tuple[str, str]]:
 
 
 def check_skill(skill_md: str, mods: Dict[str, Any]) -> Tuple[List[str], List[str]]:
-    """检查一个 skill：排版（含 references）、description 硬门与讨论语汇、跨文件重复。"""
+    """检查一个 skill：description 硬限、references 回指与引用经济性、跨文件重复。"""
     skill_dir = os.path.dirname(skill_md)
     name = os.path.basename(skill_dir)
     errors: List[str] = []
@@ -125,9 +124,6 @@ def check_skill(skill_md: str, mods: Dict[str, Any]) -> Tuple[List[str], List[st
     for path in files:
         # reference 的命中带上文件名，否则看不出命中落在 SKILL.md 还是哪份 reference。
         label = "" if path == skill_md else f"{os.path.relpath(path, skill_dir)}："
-        errs, warns = captured(mods["prose-style"].check_file, path)
-        errors += [f"[prose-style] {label}{m}" for m in errs]
-        warnings += [f"[prose-style] {label}{m}" for m in warns]
         with open(path, encoding="utf-8", errors="replace") as handle:
             content = handle.read()
         if path != skill_md:
@@ -153,7 +149,7 @@ def check_one(path: str, kind: str, mods: Dict[str, Any]) -> Dict[str, Any]:
     elif kind == "agent":
         errors, warnings = captured(mods["agent"].check_agent, path)
     else:
-        errors, warnings = captured(mods["prose-style"].check_file, path)
+        errors, warnings = [], []
     if kind in ("command", "agent"):
         with open(path, encoding="utf-8", errors="replace") as handle:
             eco_errors, eco_warnings = captured(mods["xref"].check_reference_economy, path, handle.read())

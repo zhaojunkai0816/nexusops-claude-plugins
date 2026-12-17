@@ -96,7 +96,7 @@ python3 <check.py 路径> <在范围目标> --json > <报告目录>/machine.json
 
 ### 时效性
 
-- 证据：退役契约登记、当前资产清单、`xref.json` 死引用、`repo-stale-policy` / `repo-component-reference-target` 输出、代码/配置反证。
+- 证据：退役契约登记、当前资产清单、`xref.json` 死引用、`repo-component-reference-target` 输出、代码/配置反证。
 - 只有满足其一才记时效问题：已登记退役；引用目标在当前清单不存在；现行代码/配置有直接反证并引用原文。否则标 `UNVERIFIED`。
 - ADR、变更记录、迁移说明与演进状态段默认豁免。
 
