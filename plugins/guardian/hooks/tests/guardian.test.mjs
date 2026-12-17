@@ -944,6 +944,7 @@ test('上下文交接：mode=handoff 达硬门注入交接指令，无 active �
   ok(out.hookSpecificOutput.additionalContext.includes('handoff-'), '应给出交接文件命名')
   ok(out.hookSpecificOutput.additionalContext.includes('.claude/handoff/'), '应给出统一落点')
   ok(out.hookSpecificOutput.additionalContext.includes('What is ruled out'), '应要求关键节模板')
+  ok(out.hookSpecificOutput.additionalContext.includes('prompt <交接文件>'), '应要求输出续做提示词')
   ok(!out.hookSpecificOutput.additionalContext.includes('spawn <交接文件>'), '不再自动拉起后继会话')
   // 硬门：无 active 交接，下一轮仍拦（每轮拦到写完为止）
   const again = runHook(GUARD, ['context'], ctxPayload(dir, 900, { cwd: proj }), env)
@@ -1133,6 +1134,7 @@ test('PreCompact：auto 且无 active 交接 block 一次', () => {
   strictEqual(out.decision, 'block')
   ok(out.reason.includes('.claude/handoff/'), r.stdout)
   ok(out.reason.includes('handoff-template'), r.stdout)
+  ok(out.reason.includes('prompt <交接文件>'), '应要求输出续做提示词')
 })
 test('PreCompact：写完 active 交接放行', () => {
   const dir = setup()

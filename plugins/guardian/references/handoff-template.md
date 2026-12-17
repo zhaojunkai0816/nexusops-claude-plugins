@@ -102,4 +102,4 @@ bash plugins/guardian/scripts/handoff.sh status
 3. `What is ruled out` 必填：每个被证伪的方向一行（假设 → 排除证据），确实没有写 `none`。
 4. `Next move` 必须可执行：给出具体文件/命令/参数，接手者第一步就能动手。
 5. `Do not` 防复读：刚失败 N 次的同一动作写进这里，附失败次数。
-6. 写完跑 `validate` 通过后再结束/换会话；把交接文件路径告诉用户，由用户决定何时续接。用户明确要求「直接拉起」时才 `spawn`。
+6. 写完跑 `validate` 通过后再结束/换会话；再跑 `handoff.sh prompt <file>` 把 stdout 原样放进代码块给用户（新会话可直接粘贴），附交接文件路径。用户明确要求「直接拉起」时才 `spawn`。

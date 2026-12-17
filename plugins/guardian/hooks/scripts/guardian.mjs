@@ -1731,7 +1731,7 @@ try {
         reason:
           `上下文即将压缩但还没有交接文件。先跑 \`${handoffSh()} new <slug>\` 在 .claude/handoff/ 建骨架（status: draft），` +
           '按 guardian:handoff-template 各节补全正文（User ask 保留原话；What is ruled out / Next move / Do not 必填），' +
-          `再跑 \`${handoffSh()} validate <交接文件>\`（通过自动置 active）；` +
+          `再跑 \`${handoffSh()} validate <交接文件>\`（通过自动置 active），然后跑 \`${handoffSh()} prompt <交接文件>\` 把续做提示词完整输出给用户；` +
           '在跑的后台子代理产出先落盘并记入 Agents 节。写完后下一轮压缩会正常放行。',
       }),
     )
@@ -1912,7 +1912,7 @@ try {
           `上下文约 ${pct}%（${tokens} / ${windowTokens} tokens），本轮不能空手结束：\n` +
           bgLine +
           `2) 跑 \`${sh} new <slug>\` 在 .claude/handoff/ 建骨架（status: draft），按 ${template} 各节补全正文（User ask 保留原话；What is ruled out / Next move / Do not 必填）；\n` +
-          `3) 跑 \`${sh} validate <交接文件>\`（通过自动置 active）；校验通过后把交接文件路径告诉用户，由用户决定何时开新会话续接（不要自动拉起后继会话）。\n` +
+          `3) 跑 \`${sh} validate <交接文件>\`（通过自动置 active）；再跑 \`${sh} prompt <交接文件>\`，把 stdout 原样放进代码块给用户（新会话可直接粘贴），并附交接文件路径；用户明确要求「直接拉起」时才 \`spawn\`（不要自动拉起后继会话）。\n` +
           `当前步收尾后立即做交接，交接写完再结束本轮。`
       } else {
         action = 'handoff-hold' // 已有 active 交接：放行
