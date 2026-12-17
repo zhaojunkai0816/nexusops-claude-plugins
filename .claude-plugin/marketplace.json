@@ -65,7 +65,7 @@
       "name": "web",
       "source": "./plugins/web",
       "description": "跨框架前端公共能力：组件/单元测试方法论（Vitest + Testing Library）+ 前端性能量化验证（Lighthouse CI/bundle/Web Vitals）+ 多包 workspace 编码纪律。框架专属查 react/vue，测试闭环归 autotest，性能方法论归 performance",
-      "version": "2.1.0"
+      "version": "2.1.1"
     },
     {
       "name": "devops",
@@ -98,7 +98,7 @@
       "name": "harness",
       "source": "./plugins/harness",
       "description": "项目 AI harness 工程化：工程骨架与版本基线、上下文初始化/同步/优化、资产架构与加载层重构、组件评审、知识库治理、验证门禁、观测报告与自进化",
-      "version": "3.5.0"
+      "version": "3.5.1"
     },
     {
       "name": "observability",
@@ -110,13 +110,13 @@
       "name": "autotest",
       "source": "./plugins/autotest",
       "description": "自动化测试一体插件：补测编排入口 /autotest:gaps + pytest 测试一体（接口/BDD 剧本/UI 自动化）+ 测试设计与变异门（test-design/结果锚点/样例值+结果变异）+ autotest-loop 补测闭环（覆盖率 CLI）。工具链强制 uv + ruff + pytest；质量度量归 code-quality，前端组件/单测归 web",
-      "version": "5.3.0"
+      "version": "5.3.1"
     },
     {
       "name": "code-quality",
       "source": "./plugins/code-quality",
       "description": "代码质量度量硬门：CRAP 风险分 / 源码变异与 AC 样例变异 / 结构重复检测；变异按栈路由 PIT / Stryker / mutmut / cosmic-ray，mutator 做跨栈统一快照；diff 审查归 code-review，补测闭环归 autotest",
-      "version": "1.1.4"
+      "version": "1.1.5"
     },
     {
       "name": "webapp-testing",

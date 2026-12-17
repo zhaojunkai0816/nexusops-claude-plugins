@@ -163,4 +163,4 @@ nexusops-insight metrics gate [--mutation]  # 按 .metrics/ 快照判定，exit 
   - 样例：`tests/mutation/examples/<specId>.json`，是数据，不被 pytest 收集。
   - runner：`tests/mutation/runner/test_ac_mutation.py`，是唯一通用适配器。
 - 默认套件跑基线必须绿，变异作业独立 CI job。
-- 作用域是 specId，同一份样例可跨 API / UI / UNIT 层。
+- 作用域是 specId，同一份样例可跨 api / ui / unit 层。

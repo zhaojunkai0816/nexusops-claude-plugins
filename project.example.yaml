@@ -25,8 +25,8 @@ nexusops:
         allow_paths: []           # 凭据豁免路径，如 [docs/references/**]
     push:
       protected_branches: []      # 受保护分支，如 [main, master]
-    ac: {}                        # nexusops-autotest ac 覆盖（requirements / id_pattern / require_layer / layers）；缺省扫 features/**/story-*.md 与 docs/requirements/**/story-*.md，测试层取 contract.json 的 acs[].test.layer（存量 story 取行内「层级：」）
-    scenario: {}                  # nexusops-autotest scenario 覆盖（enabled / spec）
+    ac: {}                        # nexusops-autotest ac 覆盖（enabled / requirements / id_pattern / require_layer / layers）；缺省扫 features/**/story-*.md，测试层取同目录 contract.json 的 acs[].test.layer（小写 unit / api / ui / e2e）
+    scenario: {}                  # nexusops-autotest scenario 覆盖（enabled / spec）；缺省扫 features/**/spec.md 的「业务链路覆盖矩阵」节，旧 docs/spec 下 _baseline.md 不再支持
     css_prefix: ""                # scoped css 类前缀（react R07 校验口径，如 superone）
 
   # ② 版本模块（选装，单开关；方法论见 harness:version-management）

@@ -7,10 +7,10 @@
 
 | AC ID | 主断言层 | 断言命题 | 其他层证据 | 文案来源 | 状态 |
 | --- | --- | --- | --- | --- | --- |
-| <story>-ac1 | API | HTTP 契约、业务码与落库结果 | UI 断言渲染；UNIT 断言分支 | MSG-<...> | planned |
-| <story>-ac2 | UNIT | 业务规则、边界与状态不变量 | API 用真栈复验；UI 只渲染结果 | 无 | planned |
-| <story>-ac3 | UI | 字段校验、交互与错误挂载 | API 断言后端拒绝 | MSG-<...> | planned |
-| <story>-ac4 | E2E | 跨页用户旅程 | 不重复字段级断言 | 无 | planned |
+| <story>-ac1 | api | HTTP 契约、业务码与落库结果 | ui 断言渲染；unit 断言分支 | MSG-<...> | planned |
+| <story>-ac2 | unit | 业务规则、边界与状态不变量 | api 用真栈复验；ui 只渲染结果 | 无 | planned |
+| <story>-ac3 | ui | 字段校验、交互与错误挂载 | api 断言后端拒绝 | MSG-<...> | planned |
+| <story>-ac4 | e2e | 跨页用户旅程 | 不重复字段级断言 | 无 | planned |
 
 状态取值：`planned` / `covered` / `gap` / `manual` / `n-a` / `redundant`。
 
@@ -18,13 +18,13 @@
 
 | 断言命题 | 主断言层 | 其他层证据 |
 | --- | --- | --- |
-| <业务规则 / 协议 / 交互 / 旅程> | UNIT / API / UI / E2E | <本层独有事实，或「无」> |
+| <业务规则 / 协议 / 交互 / 旅程> | unit / api / ui / e2e | <本层独有事实，或「无」> |
 
 ## 文案断言
 
 | 文案编号 | 断言方式 | 状态 |
 | --- | --- | --- |
-| MSG-<...> | API 响应体 + UI 渲染断言 | planned |
+| MSG-<...> | api 响应体 + ui 渲染断言 | planned |
 
 ## 环境能力
 

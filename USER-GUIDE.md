@@ -282,7 +282,7 @@ claude plugin update harness@nexusops-plugins -s project
 
 ```text
 /agile-dev:design 做一套设备台账管理，支持导入导出和权限分级
-/agile-dev:director 按 docs/requirements 里的定稿需求实现
+/agile-dev:director 按 features/ 里的定稿需求实现
 ```
 
 - `design` 产出需规（epic / feature / story 三层）并过独立产品评审。
