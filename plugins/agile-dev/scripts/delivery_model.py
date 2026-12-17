@@ -411,10 +411,9 @@ def scan_handoffs(root: Path, directory: str) -> List[Dict[str, str]]:
             found.append(
                 {
                     "file": path.name,
-                    "id": meta.get("id", ""),
-                    "generation": meta.get("generation", ""),
                     "status": meta.get("status", ""),
-                    "created": meta.get("created", ""),
+                    "from": meta.get("from", ""),
+                    "delivery": meta.get("delivery", ""),
                 }
             )
     return found

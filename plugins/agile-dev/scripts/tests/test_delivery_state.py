@@ -252,9 +252,7 @@ class DeliveryStateTest(unittest.TestCase):
         handoff = self.root / ".claude" / "handoff" / f"handoff-20261210120000-{CARD}.md"
         handoff.parent.mkdir(parents=True, exist_ok=True)
         handoff.write_text(
-            f"---\nid: {CARD}\ndelivery: {CARD}\n"
-            "status: active\ngeneration: 2\n"
-            "created: 2026-12-10T12:00:00Z\n---\n\n# HANDOFF\n",
+            f"---\nfrom: sid-1\ndelivery: {CARD}\nstatus: active\n---\n\n# HANDOFF\n",
             encoding="utf-8",
         )
         result = self.state("handoff", CARD)

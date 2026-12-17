@@ -22,8 +22,6 @@ export const ACTION_LABELS = {
   'guardian/reset': '人工介入重置',
   'adapter/event-mismatch': '事件不匹配已丢弃',
   'handoff-guard/handoff-resume': '接手指路',
-  'handoff-guard/handoff-claimed-elsewhere': '交接已被其他会话认领',
-  'handoff-guard/handoff-claim-takeover': '接管过期认领',
   'handoff-guard/block': '拦截自动压缩',
   'handoff-guard/release-overflow': '溢出恢复放行',
   'context-meter/observe': '上下文水位观测',
@@ -110,11 +108,8 @@ export function normalizeEntry(entry) {
       break
     case 'handoff-guard':
       out.handoff_file = pick(entry.handoff_file, entry.file)
-      out.handoff_generation = pick(entry.handoff_generation, entry.generation)
       out.handoff_from_session_id = pick(entry.handoff_from_session_id, entry.handoffFrom)
-      out.claim_status = pick(entry.claim_status, entry.claim)
-      out.claimed_by_session_id = pick(entry.claimed_by_session_id, entry.claimedBy)
-      out.parent_session_id = pick(entry.parent_session_id, entry.parentSession)
+      out.active_handoff_count = entry.active_handoff_count
       break
     case 'context-meter':
       out.context_percent = pick(entry.context_percent, entry.pct)
@@ -180,11 +175,7 @@ export function describeEvent(entry) {
       return `事件不匹配：收到 ${text(e.received_event)}，子命令 ${text(e.subcommand)}（已丢弃）`
     case 'handoff-guard':
       if (action === 'handoff-resume')
-        return `发现交接文件 ${text(e.handoff_file)}（第 ${count(e.handoff_generation)} 代，来自会话 ${text(e.handoff_from_session_id)}），本会话接手`
-      if (action === 'handoff-claimed-elsewhere')
-        return `交接文件 ${text(e.handoff_file)} 已被会话 ${text(e.claimed_by_session_id)} 认领`
-      if (action === 'handoff-claim-takeover')
-        return `接管过期认领：${text(e.handoff_file)}（第 ${count(e.handoff_generation)} 代）`
+        return `发现交接文件 ${text(e.handoff_file)}（来自会话 ${text(e.handoff_from_session_id)}），本会话接手`
       if (action === 'block') return '拦截自动压缩：要求先写交接文件'
       if (action === 'release-overflow') return '上下文接近上限，放行本次压缩'
       return ''

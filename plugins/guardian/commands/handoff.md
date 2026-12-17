@@ -20,13 +20,14 @@ allowed-tools: Bash, Read, Edit
 bash "${CLAUDE_PLUGIN_ROOT}/scripts/handoff.sh" new <slug>
 ```
 
-脚本会在 `.claude/handoff/` 下建 `handoff-<时间戳>-<slug>.md`，frontmatter 的代数、commit、脏工作树声明已按实际情况算好，stdout 给出完整路径。只补正文，不要改脚本算出的字段；工作树若确有未提交改动，正文用一句话说明改了什么。
+脚本会在 `.claude/handoff/` 下建 `handoff-<时间戳>-<slug>.md`，frontmatter 已写好 `status: draft`、`from`、`delivery`（交付链消费方用 `--delivery <id>` 传入），stdout 给出完整路径。只补正文，不要改脚本算出的字段。
 
 ## 3. 补全正文
 
 Read 该文件，按本会话真实发生的事替换占位内容，不编造：
 
-- `What is true`：已验证的事实，每条附命令与输出要点。
+- `User ask (verbatim)`：用户原话或关键约束原句，不改写（必填，validate 检查非空）。
+- `What is true`：已验证的事实，每条附命令与输出要点；worktree 未提交工作写路径/分支/HEAD。
 - `What is done`：实际完成的改动，`path:line` + 验证方式；已提交的给 commit。
 - `What is ruled out`：已排除的方向与证据，本轮确实没有排除动作才写 none。
 - `Where it broke`：错误签名与出现次数，没有写 none。
@@ -34,13 +35,15 @@ Read 该文件，按本会话真实发生的事替换占位内容，不编造：
 - `Do not`：刚浪费预算、下一个会话禁止重复的动作。
 - 有后台子代理或长耗时任务才补 `Agents` / `Executions`；跨进程接手的子代理产物没落盘就先落盘。
 
+不要手动改 `status`；下一步的 validate 通过会自动把它从 `draft` 置为 `active`。
+
 ## 4. 校验
 
 ```bash
 bash "${CLAUDE_PLUGIN_ROOT}/scripts/handoff.sh" validate <交接文件>
 ```
 
-退出码必须为 0；报错按提示改到通过。通过时脚本会把同一条链上的上一代自动置 `superseded`（更早的已在各自上一步置好，不用回头改），stdout 会点名被收口的文件。
+退出码必须为 0；报错按提示改到通过（缺节、节空、仍是 `待填` 占位符、delivery 目录不存在都会被拦）。通过时脚本会把本交接置 `active`，并把其它 `active` 交接收口为 `superseded`，stdout 会点名被收口的文件。
 
 ## 5. 输出续做提示词
 
@@ -48,6 +51,6 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/handoff.sh" validate <交接文件>
 bash "${CLAUDE_PLUGIN_ROOT}/scripts/handoff.sh" prompt <交接文件>
 ```
 
-把 stdout 原样放进代码块给用户，附一句：新开会话粘贴即可，guardian 会在会话启动时自动认领并指路。
+把 stdout 原样放进代码块给用户，附一句：新开会话粘贴即可，guardian 会在会话启动时自动指路。
 
 用户明确说「直接拉起 / 开新会话继续」时，改跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts/handoff.sh" spawn <交接文件>`，不要同时再输出提示词；否则不要自动拉起。

@@ -12,8 +12,8 @@
 //                                     （签名归一化是启发式 → 只提醒不拦，known-bad-patterns 反模式九）
 //   prompt  (UserPromptSubmit)        人介入 → 失败计数全清 + 并发会话知情确认（并发门 deny 的重新授权出口）；记录最后指令
 //   session (SessionStart)            source=compact 注入状态摘要；startup/resume 注入上次会话接续摘要；清理过期产物；
-//                                     发现 active 交接文件 → 认领并注入接手指路（他人已认领则降级提示，
-//                                     过期接管；留痕 handoff-resume / handoff-claimed-elsewhere / takeover）
+//                                     发现 status=active 交接文件 → 注入接手指路（多条 active 列出异常提示；
+//                                     blocked 只给一行只读提示；留痕 handoff-resume）
 //   context (Stop)                    上下文水位：写跨会话接续摘要 + 读 transcript 末条 usage 算占用，
 //                                     60%（GUARDIAN_CONTEXT_WARN）软提示、70%（GUARDIAN_CONTEXT_HANDOFF）硬门——
 //                                     无 active 交接则每轮注入「先交接再停」（放行：有 active 交接或 stop_hook_active），
@@ -66,7 +66,7 @@ import {
   sessionDirOf,
   writeJsonAtomic,
 } from '../lib/hook-log.mjs'
-import { acquireLease, claimHandoff, pruneClaims, workspaceKey } from '../../scripts/ownership.mjs'
+import { acquireLease, workspaceKey } from '../../scripts/ownership.mjs'
 
 const STATE_TTL_MS = 24 * 60 * 60 * 1000
 const PRUNE_STATE_MS = 24 * 60 * 60 * 1000
@@ -102,8 +102,6 @@ const CONTEXT_WARN = intEnv('GUARDIAN_CONTEXT_WARN', 60)
 const CONTEXT_HANDOFF = intEnv('GUARDIAN_CONTEXT_HANDOFF', 70)
 const CONTEXT_CRITICAL = intEnv('GUARDIAN_CONTEXT_CRITICAL', 85)
 const SUBAGENT_STATE_MAX = 50
-// 交接认领 TTL（分钟）：认领过期后新会话可接管；同为 SessionStart 续租周期。
-const HANDOFF_CLAIM_TTL_MS = intEnv('HANDOFF_CLAIM_TTL', 1440) * 60 * 1000
 // 工作空间租约：他人持有时 remind（默认，放行 + 提醒）/ deny / off；TTL 内持有人续租。
 const LEASE_TTL_MS = intEnv('GUARDIAN_LEASE_TTL', 30) * 60 * 1000
 const LEASE_MODE = (() => {
@@ -202,6 +200,7 @@ function contextToPersisted(ctx) {
     warned: Boolean(ctx.warned),
     handoff: Boolean(ctx.handoff),
     compact_blocked: Boolean(ctx.compactBlocked),
+    done_hint: Boolean(ctx.doneHint),
   }
 }
 
@@ -220,6 +219,7 @@ function contextFromPersisted(raw) {
     warned: Boolean(raw.warned),
     handoff: Boolean(raw.handoff),
     compactBlocked: Boolean(raw.compact_blocked ?? raw.compactBlocked),
+    doneHint: Boolean(raw.done_hint ?? raw.doneHint),
   }
 }
 
@@ -995,14 +995,9 @@ function handoffDir() {
   return join(root, '.claude', 'handoff')
 }
 
-/** 交接链键：显式 chain 优先；无 chain 的存量文件视作同一条默认链。 */
-function handoffChainKey(meta) {
-  return String(meta?.chain ?? '').trim() || '__default__'
-}
-
 /**
  * 读取 .claude/handoff/ 下全部交接的 frontmatter，按文件名倒序（时间新→旧）。
- * @returns {Array<{name: string, meta: Record<string,string>, generation: number, chain: string}>} 交接条目。
+ * @returns {Array<{name: string, meta: Record<string,string>}>} 交接条目。
  */
 function readHandoffItems() {
   const items = []
@@ -1021,12 +1016,7 @@ function readHandoffItems() {
           const kv = line.match(/^([A-Za-z_][\w-]*)\s*:\s*(.*)$/)
           if (kv) meta[kv[1]] = kv[2].trim()
         }
-        items.push({
-          name,
-          meta,
-          generation: Number.parseInt(meta.generation, 10) || 0,
-          chain: handoffChainKey(meta),
-        })
+        items.push({ name, meta })
       } catch {
         /* 跳过损坏文件 */
       }
@@ -1037,44 +1027,9 @@ function readHandoffItems() {
   return items
 }
 
-/** 每条链的链头代数（同链最大 generation）。 */
-function handoffHeadGenerations(items) {
-  const head = new Map()
-  for (const it of items) {
-    if (!head.has(it.chain) || it.generation > head.get(it.chain)) head.set(it.chain, it.generation)
-  }
-  return head
-}
-
-/**
- * 找可接手的交接：只认链头（同链最新一代）且 status=active，不回落到被后代替换的旧代。
- * @returns {{name: string, meta: Record<string, string>}|null} 无可用链头返回 null。
- */
-function activeHandoff() {
-  const items = readHandoffItems()
-  const head = handoffHeadGenerations(items)
-  for (const it of items) {
-    if (it.meta.status !== 'active') continue
-    if (it.generation < (head.get(it.chain) ?? it.generation)) continue
-    return { name: it.name, meta: it.meta }
-  }
-  return null
-}
-
-/**
- * 当前有效链头交接文件名集合（只有 active 的链头算有效，认领清理用）。
- * @returns {Set<string>} 有效链头交接文件名。
- */
-function activeHandoffNames() {
-  const items = readHandoffItems()
-  const head = handoffHeadGenerations(items)
-  const names = new Set()
-  for (const it of items) {
-    if (it.meta.status !== 'active') continue
-    if (it.generation < (head.get(it.chain) ?? it.generation)) continue
-    names.add(it.name)
-  }
-  return names
+/** 待续接交接：status=active（单一活跃槽，正常至多一份）。 */
+function activeHandoffs() {
+  return readHandoffItems().filter((it) => String(it.meta.status ?? '').trim() === 'active')
 }
 
 /**
@@ -1087,17 +1042,13 @@ function fmtStamp(iso) {
   return /^\d{4}-\d{2}-\d{2}T/.test(s) ? `${s.slice(0, 10)} ${s.slice(11, 16)}` : s || '未知时间'
 }
 
-/**
- * 交接认领的接管命令（用户可直接粘贴）。
- * @param {string} name - 交接文件名。
- * @returns {string} 可直接执行的 release 命令。
- */
-function handoffReleaseCmd(name) {
+/** handoff.sh 可执行前缀（提示文案用；插件根缺失时退回仓库相对路径）。 */
+function handoffSh() {
   const pluginRoot = String(process.env.CLAUDE_PLUGIN_ROOT || '').trim()
   const script = pluginRoot
     ? join(pluginRoot, 'scripts', 'handoff.sh')
     : 'plugins/guardian/scripts/handoff.sh'
-  return `bash "${script}" release .claude/handoff/${name}`
+  return `bash "${script}"`
 }
 
 /**
@@ -1682,74 +1633,50 @@ try {
       if (prev) sessionParts.push(formatCatchup(prev))
     }
     // 交接接手：除 clear（用户清空重来）外，任何会话起点都检查 active 交接并指路 + 留痕。
-    // 认领（消费确认）：首个会话持有认领；其他存活会话降级为一行提示；过期可接管。
+    // 单一活跃槽：没有认领与所有权判定，多条 active 属人工改文件造成的异常，列出并要求 activate 选定。
     if (source !== 'clear') {
-      const active = activeHandoff()
-      if (active) {
-        const gen = active.meta.generation || '?'
-        const from = active.meta.from || '?'
-        const unit =
-          active.meta.unit && active.meta.unit !== 'none' ? ` · 单元 ${active.meta.unit}` : ''
-        const claim = sid
-          ? claimHandoff(handoffDir(), active.name, {
-              by: sid,
-              generation: active.meta.generation || '',
-              source: 'session',
-              parent: String(process.env.NEXUSOPS_HANDOFF_PARENT_SESSION || ''),
-              ttlMs: HANDOFF_CLAIM_TTL_MS,
-            })
-          : null
-        const handoffFrom = active.meta.from || ''
-        const parentSession = claim?.claim.parent_session_id || ''
-        if (claim?.result === 'other') {
-          sessionParts.push(
-            `有待续接的交接文件：.claude/handoff/${active.name}（第 ${gen} 代，来自会话 ${from}${unit}），但已被会话 ${claim.claim.claimed_by_session_id} 于 ${fmtStamp(claim.claim.claimed_at)} 认领。\n` +
-              `先确认那个会话是否还在推进；若它已经结束，运行 \`${handoffReleaseCmd(active.name)}\` 接管（或等待认领过期）。`,
-          )
-          logEvent(
-            root,
-            {
-              plugin: 'guardian',
-              hook: 'handoff-guard',
-              event: 'SessionStart',
-              handoff_file: clip(active.name, 120),
-              handoff_generation: gen,
-              handoff_from_session_id: handoffFrom,
-              claimed_by_session_id: clip(claim.claim.claimed_by_session_id, 60),
-              parent_session_id: parentSession ? clip(parentSession, 60) : '',
-              action: 'handoff-claimed-elsewhere',
-            },
-            payload,
-          )
+      const items = readHandoffItems()
+      const actives = items.filter((it) => String(it.meta.status ?? '').trim() === 'active')
+      const blockedCount = items.filter(
+        (it) => String(it.meta.status ?? '').trim() === 'blocked',
+      ).length
+      const sh = handoffSh()
+      if (actives.length > 0) {
+        const first = actives[0]
+        let text
+        if (actives.length > 1) {
+          const listed = actives
+            .slice(0, 3)
+            .map((it) => `- .claude/handoff/${it.name}（来自会话 ${it.meta.from || '?'}）`)
+            .join('\n')
+          text =
+            `检测到 ${actives.length} 份 active 交接（异常，正常至多一份）：\n${listed}\n` +
+            `先用 \`${sh} activate .claude/handoff/<要保留的文件>\` 选定一份（其余自动置 superseded），再按它的 Next move 接手。`
         } else {
-          const takeover =
-            claim?.result === 'takeover' ? '（上一个会话的认领已过期，本会话已接管）' : ''
-          const spawnedBy =
-            claim?.claim.claim_source === 'spawn' && parentSession
-              ? `（由会话 ${parentSession} 拉起）`
-              : ''
-          sessionParts.push(
-            `有待续接的交接文件：.claude/handoff/${active.name}（第 ${gen} 代，来自会话 ${from}${unit}）${spawnedBy}${takeover}。\n` +
-              `接手第一步先读它的 What is ruled out 与 Do not，核对原方向是否还成立；方向不明或需要用户拍板就先标 status: blocked 停手，不猜着改。任务真完成标 status: done；需要再交接就 handoff new 写下一代，脚本会在新代校验通过时把本代自动置 superseded。`,
-          )
-          logEvent(
-            root,
-            {
-              plugin: 'guardian',
-              hook: 'handoff-guard',
-              event: 'SessionStart',
-              handoff_file: clip(active.name, 120),
-              handoff_generation: gen,
-              handoff_from_session_id: handoffFrom,
-              parent_session_id: parentSession ? clip(parentSession, 60) : '',
-              claim_status: claim?.result || 'unclaimed',
-              action: claim?.result === 'takeover' ? 'handoff-claim-takeover' : 'handoff-resume',
-            },
-            payload,
-          )
+          text =
+            `有待续接的交接文件：.claude/handoff/${first.name}（来自会话 ${first.meta.from || '?'}）。\n` +
+            `接手第一步先跑 \`${sh} validate .claude/handoff/${first.name}\`（旧格式缺节按报错补齐）；通过后再读它的 What is ruled out 与 Do not，核对原方向是否还成立；方向不明或需要用户拍板就把 status 改为 blocked 停手，不猜着改。任务真完成把 status 改为 done；需要再交接就跑 \`${sh} new <slug>\` 写新一代（validate 通过后本代自动置 superseded）。`
         }
+        sessionParts.push(text)
+        logEvent(
+          root,
+          {
+            plugin: 'guardian',
+            hook: 'handoff-guard',
+            event: 'SessionStart',
+            handoff_file: clip(first.name, 120),
+            handoff_from_session_id: first.meta.from || '',
+            active_handoff_count: actives.length,
+            action: 'handoff-resume',
+          },
+          payload,
+        )
       }
-      pruneClaims(handoffDir(), activeHandoffNames())
+      if (blockedCount > 0) {
+        sessionParts.push(
+          `另有 ${blockedCount} 份 blocked 交等待解除（\`${sh} status\` 查看）；解除时跑 \`${sh} activate <file>\`。`,
+        )
+      }
     }
     if (sessionParts.length > 0) ctx('SessionStart', sessionParts.join('\n\n'))
     process.exit(0)
@@ -1765,7 +1692,7 @@ try {
   if (mode === 'precompact') {
     // PreCompact 仅 Claude Code 有（ZCode 无此事件，hook 不会注册触发）；手动 /compact 是用户主动，不拦。
     if (String(payload.trigger || '') !== 'auto') process.exit(0)
-    if (activeHandoff()) process.exit(0) // 已有 active 交接，放行压缩
+    if (activeHandoffs().length > 0) process.exit(0) // 已有 active 交接，放行压缩
     const st = loadState()
     if (st?.ctx?.compactBlocked) process.exit(0) // 本压缩窗口已拦过一代，放行（防反复拦截）
     // 溢出恢复让路：官方语义里为「从上下文超限错误恢复」触发的压缩被 block 会让底层错误显现、
@@ -1802,8 +1729,9 @@ try {
       JSON.stringify({
         decision: 'block',
         reason:
-          '上下文即将压缩但还没有交接文件。先在 .claude/handoff/ 写 handoff-<yyyyMMddHHmmss>-<slug>.md（status: active），' +
-          '按 guardian:handoff-template 各节全写（What is ruled out 与 Do not 必填），' +
+          `上下文即将压缩但还没有交接文件。先跑 \`${handoffSh()} new <slug>\` 在 .claude/handoff/ 建骨架（status: draft），` +
+          '按 guardian:handoff-template 各节补全正文（User ask 保留原话；What is ruled out / Next move / Do not 必填），' +
+          `再跑 \`${handoffSh()} validate <交接文件>\`（通过自动置 active）；` +
           '在跑的后台子代理产出先落盘并记入 Agents 节。写完后下一轮压缩会正常放行。',
       }),
     )
@@ -1954,24 +1882,27 @@ try {
     const { windowTokens, windowSource } = contextWindowOf(usage.model)
     const pct = Math.min(100, Math.round((tokens / windowTokens) * 100))
     const prev =
-      st.ctx && Number.isFinite(st.ctx.pct) ? st.ctx : { pct: 0, warned: false, handoff: false }
+      st.ctx && Number.isFinite(st.ctx.pct)
+        ? st.ctx
+        : { pct: 0, warned: false, handoff: false, doneHint: false }
     // 本代提醒额度：水位回落 >10 点重置（与可配置压缩线解耦，防跨档抖动重复提醒）
     if (pct < prev.pct - 10) {
       prev.warned = false
       prev.compactBlocked = false
     }
+    const activeList = activeHandoffs()
+    const hasActive = activeList.length > 0
+    const sh = handoffSh()
     let action = 'observe'
     let text = ''
     if (CONTEXT_MODE === 'handoff' && pct >= CONTEXT_HANDOFF) {
       // 70% 硬门：无 active 交接则每轮拦到写完为止（同轮由 stop_hook_active 挡重复，官方 8 次上限兜底）
-      const active = activeHandoff()
-      if (!active) {
+      if (!hasActive) {
         action = 'handoff'
         const pluginRoot = String(process.env.CLAUDE_PLUGIN_ROOT || '').trim()
         const template = pluginRoot
           ? join(pluginRoot, 'references', 'handoff-template.md')
           : 'guardian:handoff-template'
-        const script = pluginRoot ? join(pluginRoot, 'scripts', 'handoff.sh') : ''
         const bg = backgroundTaskNames(payload.background_tasks)
         const bgLine =
           bg.length > 0
@@ -1980,13 +1911,17 @@ try {
         text =
           `上下文约 ${pct}%（${tokens} / ${windowTokens} tokens），本轮不能空手结束：\n` +
           bgLine +
-          `2) 在 .claude/handoff/ 写 handoff-<yyyyMMddHHmmss>-<slug>.md（status: active），正文按 ${template} 各节全写（What is ruled out 与 Do not 必填）；\n` +
-          (script
-            ? `3) 写完跑 bash "${script}" validate <交接文件> 校验；校验通过后把交接文件路径告诉用户，由用户决定何时开新会话续接（不要自动拉起后继会话）。\n`
-            : `3) 交接脚本不可用：把交接文件路径告诉用户，请其手动续接。\n`) +
+          `2) 跑 \`${sh} new <slug>\` 在 .claude/handoff/ 建骨架（status: draft），按 ${template} 各节补全正文（User ask 保留原话；What is ruled out / Next move / Do not 必填）；\n` +
+          `3) 跑 \`${sh} validate <交接文件>\`（通过自动置 active）；校验通过后把交接文件路径告诉用户，由用户决定何时开新会话续接（不要自动拉起后继会话）。\n` +
           `当前步收尾后立即做交接，交接写完再结束本轮。`
       } else {
-        action = 'handoff-hold' // 已有 active 交接：放行，不重复打扰
+        action = 'handoff-hold' // 已有 active 交接：放行
+        if (!prev.doneHint) {
+          prev.doneHint = true
+          text =
+            `已有 active 交接（.claude/handoff/${activeList[0].name}）：任务若已完成，把它的 status 改为 done；` +
+            `仍需续做跑 \`${sh} new <slug>\` 写新一代。`
+        }
       }
     } else if (pct >= CONTEXT_WARN && !prev.warned) {
       prev.warned = true
@@ -1998,6 +1933,12 @@ try {
       text =
         `上下文水位：约 ${pct}%（${tokens} / ${windowTokens} tokens）。` +
         `到 ${CONTEXT_HANDOFF}% 未写交接会被要求先交接，先把关键结论落盘。${sessHint}`
+      if (hasActive && !prev.doneHint) {
+        prev.doneHint = true
+        text += `\n已有 active 交接（.claude/handoff/${activeList[0].name}）：任务若已完成，把它的 status 改为 done。`
+      }
+    } else if (!hasActive) {
+      prev.doneHint = false
     }
     prev.pct = pct
     prev.model = usage.model

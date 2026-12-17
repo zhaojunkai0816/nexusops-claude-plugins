@@ -10,7 +10,7 @@
 ## 默认：手动交接
 
 1. `delivery_state.py handoff <directory>` 拿 `delivery` 字段与 `Next move`。
-2. `/guardian:handoff` 写交接，frontmatter 填 `delivery: <directory>`。
+2. `/guardian:handoff` 写交接，跑 `handoff.sh new <slug> --delivery <directory>` 填 `delivery` 字段。
 3. 正文只写 `What is ruled out` / `Next move` / `Do not`；不复制状态、门控、提交。
 4. 停下，给用户 `/agile-dev:director 继续 <directory>`。
 5. 不调用 `handoff.sh spawn`。
@@ -18,9 +18,9 @@
 ## 无人值守（用户显式动作）
 
 - 开启：由用户显式手动执行 `handoff.sh spawn <file>`。模型不得自行决定拉起；guardian 不再提供自动拉起开关或自动调用。
-- 前置：交付边界清楚、预算/代数上限已设、子会话有工作区权限、敏感确认与用户拍板点不会被跳过。
+- 前置：交付边界清楚、预算上限已设（`HANDOFF_MAX_BUDGET_USD`）、子会话有工作区权限、敏感确认与用户拍板点不会被跳过。
 - 子会话顺序：先读 handoff 的排除项与下一步，再跑 `/agile-dev:status <directory>` 读 `delivery.json`，从第一个未完成工作项继续。
-- 命中即停：敏感改动二次确认、需要用户拍板、3 轮返工、代数/预算上限、状态冲突无法用 git 判定。
+- 命中即停：敏感改动二次确认、需要用户拍板、3 轮返工、状态冲突无法用 git 判定。
 
 ## 权威顺序
 

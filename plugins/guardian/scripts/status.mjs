@@ -7,7 +7,7 @@
 // 用法：node status.mjs（无参数；GUARDIAN_LOG_DIR 重定向与 hook 侧同链）。
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { readClaim, readLeases } from './ownership.mjs'
+import { readLeases } from './ownership.mjs'
 
 const root = process.env.CLAUDE_PROJECT_DIR || process.env.ZCODE_PROJECT_DIR || process.cwd()
 const override = String(process.env.GUARDIAN_LOG_DIR || '').trim()
@@ -138,9 +138,8 @@ try {
         handoffFiles.push({
           f,
           status: pick('status'),
-          gen: pick('generation'),
           from: pick('from'),
-          claim: readClaim(handoffDir, f),
+          delivery: pick('delivery'),
         })
       } catch {
         /* 跳过损坏文件 */
@@ -150,10 +149,9 @@ try {
     /* 目录不存在 = 无交接 */
   }
   const actives = handoffFiles.filter((h) => h.status === 'active')
+  const blocked = handoffFiles.filter((h) => h.status === 'blocked')
   const hardBlocks = events.filter((e) => e.action === 'handoff').length
   const resumes = events.filter((e) => e.action === 'handoff-resume').length
-  const claimedElsewhere = events.filter((e) => e.action === 'handoff-claimed-elsewhere').length
-  const takeovers = events.filter((e) => e.action === 'handoff-claim-takeover').length
   const compactBlocks = events.filter(
     (e) => e.hook === 'handoff-guard' && e.action === 'block',
   ).length
@@ -169,32 +167,16 @@ try {
     /* 无审计目录 */
   }
   out.push(
-    `\n会话交接：${actives.length} 份待续接 / 共 ${handoffFiles.length} 份（${handoffDir}）；` +
-      `强制交接 ${hardBlocks} 次 · 接手指路 ${resumes} 次 · 已被他会话认领 ${claimedElsewhere} 次 · 过期接管 ${takeovers} 次 · ` +
-      `压缩兜底 ${compactBlocks} 次 · 已拉起后继 ${spawns} 次`,
+    `\n会话交接：${actives.length} 份待续接 · ${blocked.length} 份 blocked / 共 ${handoffFiles.length} 份（${handoffDir}）；` +
+      `强制交接 ${hardBlocks} 次 · 接手指路 ${resumes} 次 · 压缩兜底 ${compactBlocks} 次 · 已拉起后继 ${spawns} 次`,
   )
   for (const h of actives) {
-    const claimText = h.claim ? ` · 已由会话 ${h.claim.claimed_by_session_id} 认领` : ' · 未认领'
     out.push(
-      `  待续接：${h.f}（第 ${h.gen} 代）${claimText}——新会话开工时自动指路，也可手动调 handoff.sh spawn`,
+      `  待续接：${h.f}（来自会话 ${h.from || '?'}，delivery=${h.delivery || 'none'}）——新会话开工时自动指路，也可手动调 handoff.sh spawn`,
     )
   }
-
-  // 交接血缘：原会话 → 交接文件 → 接手会话（spawn 的标出拉起方）
-  const chain = handoffFiles
-    .filter((h) => h.claim)
-    .sort((a, b) => (Number(a.gen) || 0) - (Number(b.gen) || 0))
-  if (chain.length > 0) {
-    out.push('\n交接链（原会话 → 交接文件 → 接手会话）：')
-    for (const h of chain) {
-      const via =
-        h.claim.claim_source === 'spawn' && h.claim.parent_session_id
-          ? `（由 ${h.claim.parent_session_id} 拉起）`
-          : `（${h.claim.claim_source || 'session'}）`
-      out.push(
-        `  第 ${h.gen} 代：${h.from || '?'} → ${h.f} → ${h.claim.claimed_by_session_id}${via}`,
-      )
-    }
+  for (const h of blocked) {
+    out.push(`  blocked：${h.f}（来自会话 ${h.from || '?'}）——解除时跑 handoff.sh activate ${h.f}`)
   }
 
   // 交付/规格工作空间租约（他人持有时新会话写入会收到提醒或拒绝）
