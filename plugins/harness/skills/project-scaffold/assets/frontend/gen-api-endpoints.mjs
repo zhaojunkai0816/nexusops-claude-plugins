@@ -10,8 +10,8 @@
  * 模板落点：项目根 `scripts/gen-api-endpoints.mjs`（从 project-scaffold 的
  * `assets/frontend/gen-api-endpoints.mjs` 原样复制）。
  *
- * 用法：
- *   node scripts/gen-api-endpoints.mjs [--spec openapi.json] [--out src/api/endpoints.gen.ts] [--check]
+ * 用法（在 web 包根执行，模板位于仓库根 scripts/）：
+ *   node ../scripts/gen-api-endpoints.mjs --spec ../openapi.json --out src/api/endpoints.gen.ts [--check]
  *
  * 退出码：0 通过；1 生成物漂移或输入非法；2 用法错误；3 读取 / 写入失败。
  */
@@ -75,7 +75,11 @@ function screamingSnake(segment) {
  * @returns 常量键名（大写下划线）
  */
 function operationKey(operationId) {
-  return screamingSnake(operationId)
+  const key = screamingSnake(operationId)
+  if (!/^[A-Z_][A-Z0-9_]*$/.test(key)) {
+    throw new Error(`operationId 无法派生合法常量键：${operationId}`)
+  }
+  return key
 }
 
 /**

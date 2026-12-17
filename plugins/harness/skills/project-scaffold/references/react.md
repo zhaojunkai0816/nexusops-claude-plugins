@@ -112,7 +112,7 @@ import boundaries from 'eslint-plugin-boundaries'
     'boundaries/elements': [
       { type: 'shared', pattern: ['src/{api,components,hooks,lib,layouts,stores,styles,types,utils}/**'], mode: 'full' },
       { type: 'router', pattern: ['src/router/**'], mode: 'full' },
-      { type: 'page-entry', pattern: ['src/pages/*/index.ts'], mode: 'full' },
+      { type: 'page-entry', pattern: ['src/pages/(*):domain/index.ts'], mode: 'full' },
       { type: 'page', pattern: ['src/pages/(*):domain/**'], mode: 'full' },
     ],
   },

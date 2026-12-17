@@ -557,8 +557,9 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | 审查 / 安全 / 评估报告 | `.claude/reports/<插件名>/` |
 | hook 与运行日志 | `.claude/logs/` |
 | 交接笔记 | `.claude/handoff/` |
-| 需求文档 | `docs/requirements/` |
-| 技术方案 | `docs/spec/` |
+| 需求文档 | `features/<epic>/<feature>/story-*.md` |
+| 技术方案 | `features/<epic>/<feature>/spec.md` |
+| 需求契约状态 | `features/<epic>/<feature>/contract.json` |
 | 交付过程状态 | `.claude/specs/`、`.claude/delivery/` |
 | 代码图谱 | `.code-review-graph/` |
 | 项目观测台账与报告 | `.claude/logs/observation/`、`.claude/reports/harness/` |

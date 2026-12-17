@@ -13,7 +13,7 @@
 
 ## 说明
 
-- **需求文档守卫（hook）**：插件带 `PostToolUse` 守卫 `requirement-guard.sh`，按路径分流校验：`docs/requirements/**` 与 `docs/spec/**` 写入调用 `nexusops-knowledge docs check --file <path>` 校验文头、状态台账与 spec 元数据；`features/features.json`、`features/<epic>/<feature>/story-*.md` 与 `contract.json` 写入调用项目级契约工具 `scripts/features.py check`（项目无该脚本则静默跳过）。通过静默，失败用 additionalContext 提示，不阻塞编辑。带 hook 的插件按项目级启用，不要用户级全局启用。
+- **需求文档守卫（hook）**：插件带 `PostToolUse` 守卫 `requirement-guard.sh`，只支持 `features/` 新契约：`features/features.json`、`features/<epic>/<feature>/story-*.md`、`contract.json`、`spec.md` 写入调用项目级契约工具 `scripts/features.py check`（项目无该脚本则静默跳过）。写入旧路径 `docs/requirements/**`、`docs/spec/**` 不再校验，注入迁移提示要求改写到 `features/<epic>/<feature>/`。通过静默，失败用 additionalContext 提示，不阻塞编辑。带 hook 的插件按项目级启用，不要用户级全局启用。
 - **与 agile-dev 的衔接**：`/agile-dev:design` 调度 product-manager / product-reviewer，文档格式约定（epic `_index.md` / `feature-<name>/story-*.md` / Given-When-Then AC）与本插件一致；落盘位置由项目根 `AGENTS.md`「目录结构」段「文档落点」约定（项目初始化的敏捷需求流形态产物；存量 `.claude/rules/docs-convention.md` 兼容读取）决定，本 skill 只管文档形态。
 - **自包含**：判例库（cases-e2e.md）正反例全文内嵌，不读项目本地 rules、不外链项目样本。
 

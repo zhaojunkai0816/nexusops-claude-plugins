@@ -1,9 +1,9 @@
 // requirement-guard.mjs —— 需求/契约文档 PostToolUse 守卫。
 //
-// 读 stdin，按路径分流校验：
-// - 存量需求/契约文档（docs/requirements/**、docs/spec/**）：调用 nexusops-knowledge docs check；
-// - 新契约文件（features/features.json、features/<epic>/<feature>/story-*.md、contract.json）：
-//   调用项目级 feature 契约工具 `scripts/features.py check`（无该脚本则静默跳过）。
+// 读 stdin，按路径处理：
+// - 新契约文件（features/features.json、features/<epic>/<feature>/story-*.md、contract.json、spec.md）：
+//   调用项目级 feature 契约工具 `scripts/features.py check`（无该脚本则静默跳过）；
+// - 旧路径（docs/requirements/**、docs/spec/**）：不再支持，注入迁移提示。
 // 通过静默；失败只注入不超过 8 行的 additionalContext；任何异常 exit 0，不阻塞宿主。
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
@@ -12,30 +12,37 @@ import { pathToFileURL } from 'node:url'
 
 const LEGACY_TARGET = /(?:^|\/)docs\/(?:requirements|spec)\//
 const FEATURES_TARGET =
-  /(?:^|\/)features\/(?:features\.json|[^/]+\/[^/]+\/(?:story-[^/]+\.md|contract\.json))$/
-const RULES = [
-  'docs-header-schema',
-  'docs-header-status',
-  'docs-status-ledger',
-  'docs-spec-metadata',
-  'docs-spec-mirror-layout',
-]
+  /(?:^|\/)features\/(?:features\.json|[^/]+\/[^/]+\/(?:story-[^/]+\.md|contract\.json|spec\.md))$/
 const PYTHON_CANDIDATES = ['python3', 'python', 'py']
+const PYTHON_PROBE_TIMEOUT_MS = 1000
 const MAX_CONTEXT_LINES = 8
 
 /**
- * 判断写入路径是否属于需求/契约文档（存量 docs 路径或 features 新契约路径）。
+ * 判断写入路径是否属于 features 新契约文件。
  *
  * @param file 文件路径。
  *
- * @returns 是否目标文件。
+ * @returns 是否新契约文件。
  */
 export function isTargetFile(file) {
   if (typeof file !== 'string') {
     return false
   }
-  const normalized = file.replace(/\\/g, '/')
-  return LEGACY_TARGET.test(normalized) || FEATURES_TARGET.test(normalized)
+  return FEATURES_TARGET.test(file.replace(/\\/g, '/'))
+}
+
+/**
+ * 判断写入路径是否属于已废弃的旧需求/契约路径。
+ *
+ * @param file 文件路径。
+ *
+ * @returns 是否旧路径。
+ */
+export function isLegacyPath(file) {
+  if (typeof file !== 'string') {
+    return false
+  }
+  return LEGACY_TARGET.test(file.replace(/\\/g, '/'))
 }
 
 /**
@@ -94,7 +101,7 @@ function runPython(script, root, timeout) {
     const probe = spawnSync(bin, ['--version'], {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
-      timeout: 2000,
+      timeout: PYTHON_PROBE_TIMEOUT_MS,
     })
     if (probe.error || probe.status !== 0) {
       continue
@@ -121,15 +128,15 @@ function runPython(script, root, timeout) {
 function checkFeaturesFile(file, options = {}) {
   const root = findFeaturesRoot(file)
   if (root === undefined) {
-    return { skipped: false, context: '' }
+    return { skipped: true, context: '' }
   }
   const script = join(root, 'scripts', 'features.py')
   if (!existsSync(script)) {
-    return { skipped: false, context: '' }
+    return { skipped: true, context: '' }
   }
-  const result = runPython(script, root, options.timeout ?? 8000)
+  const result = runPython(script, root, options.timeout ?? 6000)
   if (result === undefined || result.error || typeof result.status !== 'number') {
-    return { skipped: false, context: '' }
+    return { skipped: true, context: '' }
   }
   if (result.status === 0) {
     return { skipped: false, context: '' }
@@ -145,55 +152,27 @@ function checkFeaturesFile(file, options = {}) {
 }
 
 /**
- * 对单个需求/契约文档跑校验。
+ * 对单个需求/契约文档跑校验或迁移提示。
  *
  * @param file 文件路径。
  * @param options 选项。
- * @param options.bin nexusops-knowledge CLI 可执行文件。
  * @param options.timeout 超时毫秒。
  *
  * @returns 是否跳过与要注入的上下文。
  */
 export function checkDocsFile(file, options = {}) {
+  if (isLegacyPath(file)) {
+    return {
+      skipped: false,
+      context:
+        `需求/契约文档已迁移到 features/<epic>/<feature>/（story-*.md / contract.json / spec.md），` +
+        `不再支持旧路径（${file}）；请把内容迁移到新契约格式后重写。`,
+    }
+  }
   if (!isTargetFile(file)) {
     return { skipped: true, context: '' }
   }
-  const normalized = file.replace(/\\/g, '/')
-  if (FEATURES_TARGET.test(normalized) && !LEGACY_TARGET.test(normalized)) {
-    return checkFeaturesFile(file, options)
-  }
-  const bin = options.bin ?? process.env.NEXUSOPS_KNOWLEDGE_BIN ?? 'nexusops-knowledge'
-  const args = [
-    'docs',
-    'check',
-    '--file',
-    file,
-    '--format',
-    'text',
-    ...RULES.flatMap((rule) => ['--rule', rule]),
-  ]
-  let result
-  try {
-    result = spawnSync(bin, args, {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-      timeout: options.timeout ?? 8000,
-    })
-  } catch {
-    return { skipped: false, context: '' }
-  }
-  // CLI 缺失 / 被杀 / 非退出码失败：静默。
-  if (result.error || typeof result.status !== 'number' || result.status === 0) {
-    return { skipped: false, context: '' }
-  }
-  return {
-    skipped: false,
-    context: formatContext(
-      '需求文档检查未通过',
-      file,
-      `${result.stdout ?? ''}${result.stderr ?? ''}`,
-    ),
-  }
+  return checkFeaturesFile(file, options)
 }
 
 /**

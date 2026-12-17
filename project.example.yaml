@@ -54,7 +54,7 @@ nexusops:
   # ④ 知识库：保鲜 / 审计与整理（/harness:knowledge organize）
   knowledge:
     enabled: true
-    status_ledger: false          # true 时需求状态写 feature status.yaml，story / epic / spec 的 Markdown 不写 status
+    status_ledger: false          # 遗留开关：features 契约状态由 contract.json 的 story.status 承载，不写文档 Markdown，也不建 status.yaml
     notes: []                     # 项目写作引导（text/author），注入生成与整理子代理
     documents: []                 # 目标文档计划/优先级（title/goal/parent/hints/priority）——覆盖基线，非硬白名单
     freshness:
