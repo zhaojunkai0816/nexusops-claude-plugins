@@ -22,8 +22,6 @@ export const ACTION_LABELS = {
   'guardian/reset': '人工介入重置',
   'adapter/event-mismatch': '事件不匹配已丢弃',
   'handoff-guard/handoff-resume': '接手指路',
-  'handoff-guard/handoff-claimed-elsewhere': '交接已被其他会话认领',
-  'handoff-guard/handoff-claim-takeover': '接管过期认领',
   'handoff-guard/block': '拦截自动压缩',
   'handoff-guard/release-overflow': '溢出恢复放行',
   'context-meter/observe': '上下文水位观测',
@@ -31,6 +29,13 @@ export const ACTION_LABELS = {
   'context-meter/handoff': '强制交接',
   'context-meter/handoff-hold': '已有交接放行',
   'context-meter/no-usage': '读不到上下文用量',
+  'subagent-context/observe': '子代理上下文水位观测',
+  'subagent-context/warn': '子代理上下文水位提醒',
+  'subagent-context/converge': '子代理上下文收敛提醒',
+  'subagent-context/critical': '子代理上下文临界提醒',
+  'subagent-context/deny': '子代理临界档拒绝扩展工具',
+  'subagent-context/stop-block': '子代理收尾拦截',
+  'subagent-context/stop-allow': '子代理收尾放行',
   'lint-post/pass': '检查通过',
   'lint-post/red': '检查发现问题',
   'lint-post/warn': '检查只有警告',
@@ -103,13 +108,18 @@ export function normalizeEntry(entry) {
       break
     case 'handoff-guard':
       out.handoff_file = pick(entry.handoff_file, entry.file)
-      out.handoff_generation = pick(entry.handoff_generation, entry.generation)
       out.handoff_from_session_id = pick(entry.handoff_from_session_id, entry.handoffFrom)
-      out.claim_status = pick(entry.claim_status, entry.claim)
-      out.claimed_by_session_id = pick(entry.claimed_by_session_id, entry.claimedBy)
-      out.parent_session_id = pick(entry.parent_session_id, entry.parentSession)
+      out.active_handoff_count = entry.active_handoff_count
       break
     case 'context-meter':
+      out.context_percent = pick(entry.context_percent, entry.pct)
+      out.context_tokens = pick(entry.context_tokens, entry.tokens)
+      out.context_window_tokens = pick(entry.context_window_tokens, entry.window)
+      out.context_window_source = pick(entry.context_window_source, entry.windowSource)
+      break
+    case 'subagent-context':
+      out.agent_id = pick(entry.agent_id, entry.agentId)
+      out.agent_type = pick(entry.agent_type, entry.agentType)
       out.context_percent = pick(entry.context_percent, entry.pct)
       out.context_tokens = pick(entry.context_tokens, entry.tokens)
       out.context_window_tokens = pick(entry.context_window_tokens, entry.window)
@@ -165,11 +175,7 @@ export function describeEvent(entry) {
       return `事件不匹配：收到 ${text(e.received_event)}，子命令 ${text(e.subcommand)}（已丢弃）`
     case 'handoff-guard':
       if (action === 'handoff-resume')
-        return `发现交接文件 ${text(e.handoff_file)}（第 ${count(e.handoff_generation)} 代，来自会话 ${text(e.handoff_from_session_id)}），本会话接手`
-      if (action === 'handoff-claimed-elsewhere')
-        return `交接文件 ${text(e.handoff_file)} 已被会话 ${text(e.claimed_by_session_id)} 认领`
-      if (action === 'handoff-claim-takeover')
-        return `接管过期认领：${text(e.handoff_file)}（第 ${count(e.handoff_generation)} 代）`
+        return `发现交接文件 ${text(e.handoff_file)}（来自会话 ${text(e.handoff_from_session_id)}），本会话接手`
       if (action === 'block') return '拦截自动压缩：要求先写交接文件'
       if (action === 'release-overflow') return '上下文接近上限，放行本次压缩'
       return ''
@@ -179,6 +185,21 @@ export function describeEvent(entry) {
       if (action === 'handoff') return `强制交接：上下文 ${count(e.context_percent)}%，要求先写交接`
       if (action === 'handoff-hold') return `上下文 ${count(e.context_percent)}%，已有交接，放行`
       return `上下文 ${count(e.context_percent)}%（${count(e.context_tokens)}/${count(e.context_window_tokens)} tokens，窗口来源 ${text(e.context_window_source)}）`
+    case 'subagent-context': {
+      const who = text(e.agent_type) || text(e.agent_id)
+      if (action === 'deny')
+        return `子代理 ${who} 上下文 ${count(e.context_percent)}%，拒绝扩展工具 ${text(e.tool_name)}`
+      if (action === 'warn') return `子代理 ${who} 上下文水位提醒：${count(e.context_percent)}%`
+      if (action === 'converge')
+        return `子代理 ${who} 上下文 ${count(e.context_percent)}%，要求收敛收尾`
+      if (action === 'critical')
+        return `子代理 ${who} 上下文 ${count(e.context_percent)}%，临界收尾提醒`
+      if (action === 'stop-block')
+        return `子代理 ${who} 上下文 ${count(e.context_percent)}%，收尾拦截：要求结构化答复`
+      if (action === 'stop-allow')
+        return `子代理 ${who} 上下文 ${count(e.context_percent)}%，收尾放行`
+      return `子代理 ${who} 上下文 ${count(e.context_percent)}%（${count(e.context_tokens)}/${count(e.context_window_tokens)} tokens，窗口来源 ${text(e.context_window_source)}）`
+    }
     case 'test-signal':
       return `测试结果：${text(e.test_runner)}，通过 ${count(e.passed_test_count)} / 失败 ${count(e.failed_test_count)}`
     default:

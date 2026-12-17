@@ -41,7 +41,7 @@ skills:
 
 - 同一事实不在两处重抄；重点 spec↔services、domain↔architecture、根 README↔目录 README。
 - 派生镜像（字段表、端点清单、列字典、错误码对照、依赖树、技术栈版本、配置键、模块树）出现即要求改指针。
-- 判据：删掉这段，从代码、DDL、OpenAPI、CRG 能拿到同样内容 → 不写。
+- 判据：删掉这段，从代码、DDL、OpenAPI 能拿到同样内容 → 不写。
 
 ### 保鲜与状态
 

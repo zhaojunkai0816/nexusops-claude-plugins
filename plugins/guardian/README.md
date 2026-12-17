@@ -7,10 +7,12 @@
 | 事件                 | matcher                     | mode       | 行为                                                                                                                                                                                            |
 | -------------------- | --------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `PreToolUse`         | `Edit\|Write\|NotebookEdit` | prewrite   | 写前检查：主工作区写门——项目显式设 `GUARDIAN_MAIN_CHECKOUT_MODE=deny` 时，主检出写项目内文件直接拦，指路先派生 worktree（默认 off；非 git 项目回落并发门，见「主工作区写门」）；交付/规格工作空间先过租约闸门（见「工作空间租约」）；同时记入文件改动记录与跨会话改动流、交接文件落盘留痕 |
+| `PreToolUse`         | `Read\|Grep\|Glob\|WebSearch\|WebFetch\|Bash\|PowerShell\|Agent\|Skill\|mcp__.*` | subguard   | 子代理上下文水位（载荷带 `agent_id` 才生效，主会话在启动器 shell 层快退）：读该子代理 transcript 算水位，60% 注入收敛提醒、70% 强制收敛、85% 或已自动压缩拒绝扩展类工具、放行 `Write` / `Edit`；每 agent 每档一次 |
+| `SubagentStop`       | —                           | subagent   | 子代理收尾兜底：`agent_type` 非空且有 usage 时按同一口径算水位，70% 或已自动压缩且非 `stop_hook_active` → 拦一次要求把最终答复整理成「结论 / 证据 / 未完成项 / 下一步」，再次停止放行；内部 agent 跳过 |
 | `PostToolUse`        | `Bash`                      | postok     | 同命令签名成功 → 清该签名失败计数；`bashEditDiff.changedFiles` 并入文件改动记录                                                                                                                 |
 | `PostToolUseFailure` | `Bash`                      | failure    | 失败签名归一化；首次命中常见模式 → 首因提示；连败 ≥ `GUARDIAN_LOOP_THRESHOLD` → WARN 提醒（additionalContext，不拦截）                                                                          |
 | `UserPromptSubmit`   | —                           | prompt     | 人介入 → 失败计数全清 + 并发会话知情放行（并发门 deny 的重新授权出口；文件改动记录保留，在场并发源记入确认表）                                                                                    |
-| `SessionStart`       | —                           | session    | `source=compact` 注入压缩前状态；startup/resume 注入上次会话接续摘要；发现 active 交接文件 → 认领并注入接手指路（他人已认领则降级提示，过期可接管；留痕）；顺手清理过期状态、失效认领与轮转日志 |
+| `SessionStart`       | —                           | session    | `source=compact` 注入压缩前状态；startup/resume 注入上次会话接续摘要；发现 `status=active` 交接 → 注入接手指路（多条 active 列出异常提示；blocked 只给一行只读提示；留痕）；顺手清理过期状态与轮转日志 |
 | `Stop`               | —                           | context    | 写跨会话接续摘要；上下文水位：60% 软提示、70% 硬门（无 active 交接每轮拦到写完为止；`GUARDIAN_CONTEXT_MODE=off\|warn\|handoff`，默认 `handoff`）                                                |
 | `PreCompact`         | —                           | precompact | 压缩兜底（仅 Claude Code，ZCode 无此事件自然降级）：`trigger=auto` 且无 active 交接 → 拦一次让对话先写交接，同压缩窗口只拦一代                                                                  |
 | `SessionEnd`         | —                           | end        | 轻量收尾：把最终接续摘要再落盘一次（1.5 秒共享预算）                                                                                                                                            |
@@ -84,28 +86,21 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 
 任务中断、失败循环不过、水位到顶时的跨会话续做机制，模板与脚本都在本插件（`references/handoff-template.md` + `scripts/handoff.sh`），交付流程（agile-dev 等）只是消费方。交接文件统一落 `.claude/handoff/`（整目录 gitignore，写入自动留痕），写法、frontmatter 契约、止损与子代理两种接手形态见模板。
 
-正文首行 `User ask (verbatim)` 保留用户原话与关键约束，跨代交接不改写成自己的总结。用户也可用 `/guardian:handoff` 主动生成交接并拿到续做提示词；hook 只负责在水位/压缩时注入「该写交接了」的指令。
+手动续接，不做认领与代数账：交接 = 一篇结构化笔记 + 结构门禁（`validate`），续接靠用户开新会话或显式 `spawn`。frontmatter 只有 `status`（必填）/ `from` / `delivery` 三个字段；状态机 `draft → active → done | blocked | superseded`，`draft → active` 由 `validate` 自动完成。单一活跃槽：同一目录至多一份 `status: active`；新交接 `validate` / `activate` 通过时自动把其它 active 置 `superseded`（写序先收口后激活，中途崩溃最坏 0 个 active，重跑收敛）。回退 / 解 blocked 用 `handoff.sh activate <file>`。校验与状态改写在 `.claude/handoff/.lock` 内完成（fail-closed）。
 
-多代续做走代际链：同一任务的新一代交接继承链头 `chain`，`validate` / `prompt` / `spawn` 落地时脚本自动把同链上一代置 `superseded`（更早的已在各自上一步置好），每步只收口一代。不变式是每条链最多一个非 `superseded` 文件（链头），SessionStart 只认链头、不回落到已作废旧代，连着十次交接也只会剩一个 active 链头。
+`validate` 是**结构门禁**：查文件名、`status`、`delivery` 目标（`.claude/delivery/<id>/` 存在）、`User ask (verbatim)` 与 `What is ruled out` / `Next move` / `Do not` 三节（存在且非 `待填` 骨架占位符）；通过不代表内容质量可执行。`validate` 只拦骨架固定占位串，`none` / `无` 合法；`User ask` 只保证非空，verbatim 靠写交接者自觉。
 
 触发链全程留痕，`/guardian:status` 聚合呈现：
 
-1. 强制交接（Stop，`action=handoff`）：70% 且无 active 交接 → 注入「先交接再停」，点名在跑的后台子代理先收割落盘；写完 active 交接自动放行（`handoff-hold`）。
+1. 强制交接（Stop，`action=handoff`）：70% 且无 active 交接 → 注入「先交接再停」，点名在跑的后台子代理先收割落盘；写完 active 交接自动放行（`handoff-hold`，每会话一次附一行「完成记得改 done」提醒）。
 2. 落盘观测（PreToolUse，`handoff-write`）：交接文件写入时留痕（不进改动记录）。
-3. 认领与接手指路（SessionStart）：
-   - 首个会话认领交接并注入路径与摘要（`handoff-resume`）
-   - 交接已被存活会话认领时降级为一行提示（`handoff-claimed-elsewhere`）
-   - 认领过期由新会话接管（`handoff-claim-takeover`）
+3. 接手指路（SessionStart，`handoff-resume`）：发现 `status: active` 交接注入路径与接手纪律；多条 active 列出并要求 `activate` 选定；blocked 只给一行只读提示。
 4. 压缩兜底（PreCompact，`block`）：官方空闲压缩/自动压缩触发但无交接 → 拦一次先写交接（同窗口只拦一代，压缩完成后解锁）。
-5. 校验与拉起（`scripts/handoff.sh`）：validate/spawn/release 写 `.claude/logs/handoff/<delivery>/events.jsonl`；spawn 用新会话 id 预认领，被存活认领时拒绝重复拉起。
+5. 校验与交接（`scripts/handoff.sh`）：`validate` / `activate` / `spawn` 写 `.claude/logs/handoff/<delivery>/events.jsonl`；`spawn` 仅由用户显式调用（`/guardian:handoff` 明确要求或手动 `handoff.sh spawn`），hook 不自动拉起后继会话。
 
-配置经 `HANDOFF_*` 键（见配置表）。自动拉起默认开启：强制交接会要求会话写完交接并执行 `spawn`；项目设 `HANDOFF_AUTOSPAWN: 0` 可退回「只写交接、路径告诉用户」。
+配置经 `HANDOFF_*` 键（见配置表）。强制交接写完交接文件后把路径告诉用户，由用户决定何时开新会话续接。
 
-认领（消费确认）：`.claude/handoff/.claims/<交接文件名>.json` 记录谁接手、由谁拉起（`by` / `source` / `parent`），`HANDOFF_CLAIM_TTL`（分钟，默认 1440）过期后可被接管；`handoff.sh release <file>` 手动释放。认领解决「自动拉起 + 人工会话重复认领同一交接」与双后继问题；交接文件里的 `to` 只是人读备注。
-
-血缘追溯：`handoff.sh lineage` 按代际输出「原会话 → 交接文件 → 接手会话」链；spawn 审计（`events.jsonl`）记录 `parent_session_id` / `child_session_id` / `handoff_file` / `handoff_generation`，认领侧车记 `parent_session_id`，后继会话的 SessionStart 日志记 `handoff_from_session_id` / `parent_session_id`，三处可互相印证谁拉起了谁。
-
-定位上，guardian 只做传感器 + 注入：发现中断、认领交接、把接手指路交给新会话；诊断与执行由接手会话读交接、git 与日志后自己判断，方向不明或要人拍板就标 `status: blocked` 停手。不在 hook 里跑诊断子进程或合并管线，合并走项目正常提交与 Gate。
+定位上，guardian 只做传感器 + 注入：发现中断、把接手指路交给新会话；诊断与执行由接手会话读交接、git 与日志后自己判断，方向不明或要人拍板就标 `status: blocked` 停手。不在 hook 里跑诊断子进程或合并管线，合并走项目正常提交与 Gate。
 
 ### 工作空间租约（并发写保护）
 
@@ -135,6 +130,11 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 - 硬门放行：`.claude/handoff/` 存在 active 交接，或 `stop_hook_active` 为真（同轮不重复）。
 - 防死循环：最终兜底为官方续跑上限（Claude Code 8 次 / ZCode 3 次）。
 - 协议：Claude Code 走 `hookSpecificOutput.additionalContext`，ZCode 走 `decision: block` + `reason`。
+- 子代理水位（Claude Code 独占，ZCode 无 `SubagentStop` 事件自然降级）：子代理不写交接文件、不拉起后继会话，水位满时只做「收敛 + 结构化返回」，重派由父会话决定。
+  - 中途（`subguard`，PreToolUse 载荷带 `agent_id` / `agent_type`）：读子代理 transcript 尾部 usage 与 `compact_boundary` 同口径算水位，60% 注入收敛提醒、70% 注入强制收敛、85% 或已自动压缩拒绝扩展类工具（`Read` / `Grep` / `Glob` / `WebSearch` / `WebFetch` / `Bash` / `PowerShell` / `Agent` / `Skill` / MCP），放行 `Write` / `Edit` / `NotebookEdit`；每 agent 每档只提醒一次，回落 >10 点重置。
+  - 收尾（`subagent`，SubagentStop）：70% 或已自动压缩且 `stop_hook_active` 未置位 → `decision: block` 一次，要求把最终答复整理为「已确认结论 / 证据路径 / 未完成项 / 下一步」；再次停止放行；`agent_type` 为空、无 transcript 的内部 agent 跳过。
+  - mod `hooks/context-meter.ts` 的 `turn.step` 按 `agentId` 记账，状态行追加 `· 子代理 <类型> <百分比>%`（≥60% 才显示），子代理 ≥85% 弹一次 toast；ZCode 无 mod 仅少展示。
+  - 日志 `hook=subagent-context`：`action` 为 `observe` / `warn` / `converge` / `critical` / `deny` / `stop-block` / `stop-allow`。
 - 定位：官方自动压缩被禁用（`DISABLE_AUTO_COMPACT`）时，本机制是上下文的唯一护栏。
 
 ## 观测日志（`.claude/logs/hook/`，gitignore）
@@ -159,34 +159,32 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 | `GUARDIAN_LOG_DIR`         | `<项目根>/.claude/logs/hook` | 日志根重定向                                                                                                                                               |
 | `GUARDIAN_CONTEXT_MODE`    | handoff                      | `off` / `warn`（只提醒）/ `handoff`（提醒 + 硬门 + 压缩兜底）                                                                                              |
 | `GUARDIAN_CONTEXT_WARN`    | 60                           | 上下文水位提醒阈值（%）                                                                                                                                    |
-| `GUARDIAN_CONTEXT_HANDOFF` | 70                           | 交接硬门阈值（%）                                                                                                                                          |
+| `GUARDIAN_CONTEXT_HANDOFF` | 70                           | 交接硬门阈值（%）；子代理 70% 强制收敛 / 收尾拦截                                                                                                          |
+| `GUARDIAN_CONTEXT_CRITICAL` | 85                          | 临界阈值（%）；子代理临界档拒绝扩展类工具、状态行临终估算                                                                                                  |
 | `GUARDIAN_CONTEXT_WINDOW`  | 按模型                       | 显式窗口 tokens（最高优先级）；空则退 `CLAUDE_CODE_MAX_CONTEXT_TOKENS` / 模型映射 / 模型与别名推断，兜底 1M；最终与 `CLAUDE_CODE_AUTO_COMPACT_WINDOW` 取小 |
 | `GUARDIAN_CONCURRENCY_MODE` | deny                        | 并发改动硬门（仅非 git 项目）：`deny`（写过文件才拦，拦到转 worktree 或用户确认）/ `remind` / `off`                                                       |
 | `GUARDIAN_MAIN_CHECKOUT_MODE` | off                       | 主工作区写门：`deny` 时主检出写项目内文件被拦（项目级 opt-in）；`off` 放行                                                                                  |
 | `GUARDIAN_ACTIVE_MIN`      | 10                           | 并发窗口（分钟）：写过文件 → deny，纯活动痕迹 → 一次性提醒（宽松值即可，纯活动误报只是一条提醒）                                                          |
 | `GUARDIAN_MODEL_WINDOWS`   | 空                           | 模型子串→窗口映射，如 `deepseek-v4.1-flash=1m,alias=200k`（大小写不敏感、最长键优先），覆盖内置窗口表；用于代理网关改写模型名且别名环境变量不带 `[1M]` 时  |
-| `HANDOFF_AUTOSPAWN`        | 1                            | 交接写完后是否自动拉起后继会话（会话按注入指令执行 `spawn`）；设 `0` 关闭                                                                                  |
-| `HANDOFF_CLAIM_TTL`        | 1440                         | 交接认领有效期（分钟）；过期后新会话可接管                                                                                                                 |
 | `GUARDIAN_LEASE_MODE`      | remind                       | 工作空间被其他会话持有时：`remind` / `deny` / `off`                                                                                                        |
 | `GUARDIAN_LEASE_TTL`       | 30                           | 工作空间租约有效期（分钟）；持有会话每次写入续租                                                                                                           |
-| `HANDOFF_MAX_GENERATIONS`  | 5                            | 代数上限，超过拒绝拉起                                                                                                                                     |
-| `HANDOFF_MAX_BUDGET_USD`   | off                          | 单代后继会话预算上限（美元，`--max-budget-usd`）；默认不设上限，设数字才封顶                                                                               |
+| `HANDOFF_MAX_BUDGET_USD`   | off                          | 拉起后继会话预算上限（美元，`--max-budget-usd`）；默认不设上限，设数字才封顶                                                                               |
 | `HANDOFF_PERMISSION_MODE`  | acceptEdits                  | 拉起权限档                                                                                                                                                 |
 | `HANDOFF_CLAUDE_BIN`       | claude                       | CLI 路径（测试可替换）                                                                                                                                     |
 
 ## /guardian:status
 
-查询看板（只读，用户手动调用）：失败循环提醒记录、改动流、活跃会话状态、交接认领与血缘链、工作空间租约、日志采集开关。数据源 `scripts/status.mjs`；退出码 0 正常 / 1 读取失败（如实报错）。
+查询看板（只读，用户手动调用）：失败循环提醒记录、改动流、活跃会话状态、交接状态（active / blocked）、工作空间租约、日志采集开关。数据源 `scripts/status.mjs`；退出码 0 正常 / 1 读取失败（如实报错）。
 
 ## /guardian:handoff
 
-手动生成交接（用户主动调用）：`/guardian:handoff <一句话任务或停下原因>` 按模板落 `.claude/handoff/handoff-<时间戳>-<slug>.md`，校验通过后输出新会话可直接粘贴的续做提示词；用户明确要求「直接拉起」时改跑 `spawn`。机制不重复：骨架与代数由 `scripts/handoff.sh new` 生成，提示词由 `prompt` 输出且与 `spawn` 共用同一份。
+手动生成交接（用户主动调用）：`/guardian:handoff <一句话任务或停下原因>` 按模板落 `.claude/handoff/handoff-<时间戳>-<slug>.md`，校验通过后输出新会话可直接粘贴的续做提示词；用户明确要求「直接拉起」时改跑 `spawn`。机制不重复：骨架与状态由 `scripts/handoff.sh new` 生成，提示词由 `prompt` 输出且与 `spawn` 共用同一份。
 
 ## 前置与启用
 
 - 依赖 Node ≥ 18（`hooks/tests` 用 node:test 内建测试器）；配置读取依赖 `nexusops-plugins` CLI 的 `env` 子命令。
 - `nexusops-plugins` 缺失时 hook 静默走默认值（上下文水位默认 `handoff` 档）。
-- `PreCompact` 事件仅 Claude Code 有；ZCode 侧上下文水位硬门与提醒不受影响，仅压缩兜底降级为无。
+- `PreCompact` 事件仅 Claude Code 有；ZCode 侧上下文水位硬门与提醒不受影响，仅压缩兜底、子代理水位与状态行降级为无。
 - 本插件设计为全局常开（跨项目运行时守护）：`claude plugin install guardian@nexusops-plugins --scope user`；装后重启 Claude Code 生效。项目级安装需在每个项目的 `.claude/settings.json` 单独启用。
 
 ## 测试

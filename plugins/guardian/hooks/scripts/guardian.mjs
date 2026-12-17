@@ -12,8 +12,8 @@
 //                                     （签名归一化是启发式 → 只提醒不拦，known-bad-patterns 反模式九）
 //   prompt  (UserPromptSubmit)        人介入 → 失败计数全清 + 并发会话知情确认（并发门 deny 的重新授权出口）；记录最后指令
 //   session (SessionStart)            source=compact 注入状态摘要；startup/resume 注入上次会话接续摘要；清理过期产物；
-//                                     发现 active 交接文件 → 认领并注入接手指路（他人已认领则降级提示，
-//                                     过期接管；留痕 handoff-resume / handoff-claimed-elsewhere / takeover）
+//                                     发现 status=active 交接文件 → 注入接手指路（多条 active 列出异常提示；
+//                                     blocked 只给一行只读提示；留痕 handoff-resume）
 //   context (Stop)                    上下文水位：写跨会话接续摘要 + 读 transcript 末条 usage 算占用，
 //                                     60%（GUARDIAN_CONTEXT_WARN）软提示、70%（GUARDIAN_CONTEXT_HANDOFF）硬门——
 //                                     无 active 交接则每轮注入「先交接再停」（放行：有 active 交接或 stop_hook_active），
@@ -22,10 +22,17 @@
 //                                     与官方实际压缩线对齐
 //   precompact (PreCompact, auto)     压缩兜底：trigger=auto 且无 active 交接 → decision:block 拦一次让对话先写交接
 //                                     （同压缩窗口只拦一代；手动 /compact 不拦；ZCode 无 PreCompact 事件自然降级）
+//   subguard (PreToolUse 子代理工具)  子代理上下文水位：载荷带 agent_id 时读该子代理 transcript 尾 usage 算水位，
+//                                     60% 注入收敛提醒、70% 注入强制收敛、85%（或已自动压缩）拒绝扩展类工具、
+//                                     放行 Write/Edit 类（可落检查点）；主会话无 agent_id 在启动器层快退
+//   subagent (SubagentStop)           子代理收尾兜底：agent_type 非空且有 usage 时按同一口径算水位，
+//                                     70%（或已自动压缩）且非 stop_hook_active → decision:block 一次，
+//                                     要求把最终答复整理成「结论 / 证据 / 未完成项 / 下一步」；再次停止放行
+//                                     子代理不写交接文件、不拉起后继会话，重派由父会话决定。
 //
 // 状态与日志落 <项目根>/.claude/logs/hook/（gitignore；GUARDIAN_LOG_DIR 可重定向；GUARDIAN_LOG=off 全关）。
 // 红线：引擎自身任何异常静默 exit 0（失败静默）；命中规则的提醒/拦截是 hook 在正常工作。
-// 用法：node guardian.mjs prewrite|postok|failure|prompt|session|context|precompact|end（由 hooks 启动器调用）。
+// 用法：node guardian.mjs prewrite|postok|failure|prompt|session|context|precompact|end|subguard|subagent（由 hooks 启动器调用）。
 import { execFileSync } from 'node:child_process'
 import {
   appendFileSync,
@@ -59,7 +66,7 @@ import {
   sessionDirOf,
   writeJsonAtomic,
 } from '../lib/hook-log.mjs'
-import { acquireLease, claimHandoff, pruneClaims, workspaceKey } from '../../scripts/ownership.mjs'
+import { acquireLease, workspaceKey } from '../../scripts/ownership.mjs'
 
 const STATE_TTL_MS = 24 * 60 * 60 * 1000
 const PRUNE_STATE_MS = 24 * 60 * 60 * 1000
@@ -93,8 +100,8 @@ const CONTEXT_MODE = (() => {
 })()
 const CONTEXT_WARN = intEnv('GUARDIAN_CONTEXT_WARN', 60)
 const CONTEXT_HANDOFF = intEnv('GUARDIAN_CONTEXT_HANDOFF', 70)
-// 交接认领 TTL（分钟）：认领过期后新会话可接管；同为 SessionStart 续租周期。
-const HANDOFF_CLAIM_TTL_MS = intEnv('HANDOFF_CLAIM_TTL', 1440) * 60 * 1000
+const CONTEXT_CRITICAL = intEnv('GUARDIAN_CONTEXT_CRITICAL', 85)
+const SUBAGENT_STATE_MAX = 50
 // 工作空间租约：他人持有时 remind（默认，放行 + 提醒）/ deny / off；TTL 内持有人续租。
 const LEASE_TTL_MS = intEnv('GUARDIAN_LEASE_TTL', 30) * 60 * 1000
 const LEASE_MODE = (() => {
@@ -193,6 +200,7 @@ function contextToPersisted(ctx) {
     warned: Boolean(ctx.warned),
     handoff: Boolean(ctx.handoff),
     compact_blocked: Boolean(ctx.compactBlocked),
+    done_hint: Boolean(ctx.doneHint),
   }
 }
 
@@ -211,6 +219,7 @@ function contextFromPersisted(raw) {
     warned: Boolean(raw.warned),
     handoff: Boolean(raw.handoff),
     compactBlocked: Boolean(raw.compact_blocked ?? raw.compactBlocked),
+    doneHint: Boolean(raw.done_hint ?? raw.doneHint),
   }
 }
 
@@ -233,6 +242,7 @@ function loadState() {
       ackedSessions: [],
       remindedSessions: [],
       ctx: null,
+      subagents: {},
     } // 超 TTL 视为新会话（隔天续跑不继承旧计数与并发确认表）
   }
   return {
@@ -251,6 +261,7 @@ function loadState() {
         ? st.remindedSessions
         : [],
     ctx: contextFromPersisted(st.context || st.ctx),
+    subagents: st.subagents && typeof st.subagents === 'object' ? st.subagents : {},
   }
 }
 
@@ -265,7 +276,20 @@ function saveState(st) {
     concurrency_acked_sessions: st.ackedSessions || [],
     concurrency_reminded_sessions: st.remindedSessions || [],
     context: contextToPersisted(st.ctx),
+    subagents: pruneSubagentState(st.subagents || {}),
   })
+}
+
+/** 子代理水位状态表按 updated_at 淘汰最旧，防长会话无限增长。 */
+function pruneSubagentState(map) {
+  const keys = Object.keys(map)
+  if (keys.length <= SUBAGENT_STATE_MAX) return map
+  keys.sort((a, b) =>
+    String(map[a]?.updated_at || '').localeCompare(String(map[b]?.updated_at || '')),
+  )
+  const out = {}
+  for (const k of keys.slice(keys.length - SUBAGENT_STATE_MAX)) out[k] = map[k]
+  return out
 }
 
 // ── 会话文件改动记录：Edit/Write/NotebookEdit 与 Bash 改动的项目内相对路径 ─────────────
@@ -765,6 +789,198 @@ function resolveContextWindow(model) {
   return { tokens: 1_000_000, source: 'default' }
 }
 
+/** 上下文窗口分母：与官方 auto-compact 窗口取小，返回 tokens 与来源标识（主会话与子代理同口径）。 */
+function contextWindowOf(model) {
+  const resolved = resolveContextWindow(model)
+  const nominal = resolved.tokens
+  const windowTokens = AUTO_COMPACT_WINDOW > 0 ? Math.min(nominal, AUTO_COMPACT_WINDOW) : nominal
+  const windowSource =
+    AUTO_COMPACT_WINDOW > 0 && AUTO_COMPACT_WINDOW < nominal ? 'auto-compact' : resolved.source
+  return { windowTokens, windowSource }
+}
+
+/**
+ * 读 transcript 尾部：最后一条 assistant usage（tokens + model）与最后一条 compact_boundary 的 preTokens。
+ * @param {string|undefined} path - transcript 路径（可带 ~）。
+ * @param {number} [maxBytes] - 尾部读取窗口大小。
+ * @returns {{tokens: number|null, model: string, compactPreTokens: number|null}|null} 不可读或无信息返回 null。
+ */
+function transcriptTailInfo(path, maxBytes = TRANSCRIPT_TAIL_BYTES) {
+  try {
+    const file = String(path || '').replace(/^~(?=\/)/, process.env.HOME || '')
+    if (!file) return null
+    const fd = openSync(file, 'r')
+    try {
+      const size = fstatSync(fd).size
+      if (size <= 0) return null
+      const start = Math.max(0, size - maxBytes)
+      const buf = Buffer.alloc(size - start)
+      readSync(fd, buf, 0, buf.length, start)
+      const lines = buf.toString('utf8').split('\n')
+      if (start > 0) lines.shift() // 截断窗口的首行可能不完整
+      let tokens = null
+      let model = ''
+      let compactPreTokens = null
+      for (let i = lines.length - 1; i >= 0; i--) {
+        const line = lines[i].trim()
+        if (!line) continue
+        let entry
+        try {
+          entry = JSON.parse(line)
+        } catch {
+          continue
+        }
+        if (tokens === null) {
+          const u = entry?.message?.usage
+          if (u) {
+            const t =
+              Number(u.input_tokens || 0) +
+              Number(u.cache_read_input_tokens || 0) +
+              Number(u.cache_creation_input_tokens || 0)
+            if (t > 0) {
+              tokens = t
+              model = String(entry.message.model || '')
+            }
+          }
+        }
+        if (compactPreTokens === null) {
+          const pre = Number(entry?.compactMetadata?.preTokens)
+          if (Number.isFinite(pre) && pre > 0) compactPreTokens = pre
+        }
+        if (tokens !== null && compactPreTokens !== null) break
+      }
+      if (tokens === null && compactPreTokens === null) return null
+      return { tokens, model, compactPreTokens }
+    } finally {
+      closeSync(fd)
+    }
+  } catch {
+    return null
+  }
+}
+
+/** 子代理专属扫描窗口：SubagentStop 收尾时多扫一点，尽量发现较早的自动压缩边界。 */
+const SUBAGENT_STOP_SCAN_BYTES = 2 * 1024 * 1024
+
+/** 子代理 transcript 路径：SubagentStop 直接给 agent_transcript_path；工具事件由主 transcript 推导。 */
+function subagentTranscriptPath(payload) {
+  if (payload?.agent_transcript_path) return String(payload.agent_transcript_path)
+  const id = String(payload?.agent_id || '').trim()
+  const mainPath = String(payload?.transcript_path || '').replace(
+    /^~(?=\/)/,
+    process.env.HOME || '',
+  )
+  if (!id || !mainPath) return null
+  const base = join(dirname(mainPath), basename(mainPath).replace(/\.jsonl$/i, ''), 'subagents')
+  const names = id.startsWith('agent-') ? [`${id}.jsonl`] : [`agent-${id}.jsonl`, `${id}.jsonl`]
+  for (const name of names) {
+    const p = join(base, name)
+    if (existsSync(p)) return p
+  }
+  return null
+}
+
+/**
+ * 子代理上下文水位：读子代理自己的 transcript，返回占用与压缩边界信息。
+ * 主会话口径（contextWindowOf）复用，不另立阈值体系。
+ * @param {object} payload - hook stdin JSON（工具事件需带 transcript_path + agent_id，或 agent_transcript_path）。
+ * @param {number} [maxBytes] - transcript 尾部扫描窗口。
+ * @returns {object|null} 水位信息；读不到返回 null。
+ */
+function subagentWater(payload, maxBytes = TRANSCRIPT_TAIL_BYTES) {
+  const path = subagentTranscriptPath(payload)
+  if (!path) return null
+  const info = transcriptTailInfo(path, maxBytes)
+  if (!info) return null
+  const { windowTokens, windowSource } = contextWindowOf(info.model)
+  const tokens = info.tokens
+  const pct = tokens !== null ? Math.min(100, Math.round((tokens / windowTokens) * 100)) : null
+  const compactPreTokens = info.compactPreTokens
+  const compactPct =
+    compactPreTokens !== null
+      ? Math.min(100, Math.round((compactPreTokens / windowTokens) * 100))
+      : null
+  const effectivePct = Math.max(pct ?? 0, compactPct ?? 0)
+  return {
+    path,
+    tokens,
+    model: info.model,
+    windowTokens,
+    windowSource,
+    pct,
+    compactPreTokens,
+    compactPct,
+    effectivePct,
+    compacted: compactPreTokens !== null,
+  }
+}
+
+/** 子代理水位档位：已发生自动压缩按临界档处理（状态已受损，先收尾）。 */
+function subagentTier(water) {
+  if (!water) return 'safe'
+  if (water.compacted || water.effectivePct >= CONTEXT_CRITICAL) return 'critical'
+  if (water.effectivePct >= CONTEXT_HANDOFF) return 'handoff'
+  if (water.effectivePct >= CONTEXT_WARN) return 'warn'
+  return 'safe'
+}
+
+/** 子代理水位档位序：safe < warn < handoff < critical（用于按档位去重提醒）。 */
+const SUBAGENT_TIER_RANK = { safe: 0, warn: 1, handoff: 2, critical: 3 }
+
+/** 子代理收敛话术：按档位给出可执行收尾指令（注入 additionalContext / deny reason 共用）。 */
+function subagentGuidance(tier, water) {
+  const pct = water.effectivePct
+  const compacted = water.compacted ? '（已发生自动压缩）' : ''
+  if (tier === 'critical') {
+    return (
+      `子代理上下文水位约 ${pct}%${compacted}：停止扩展调研与新的工具调用，不要再重试被拒的同类工具。` +
+      '立即把已确认的结论、证据路径（file:line 或命令输出要点）、未完成项与下一步作为最终答复返回；' +
+      '有写文件能力可先用 Write 把检查点写到项目内文件并在答复里给出路径。'
+    )
+  }
+  if (tier === 'handoff') {
+    return (
+      `子代理上下文水位约 ${pct}%${compacted}（已到收尾线）：停止扩展调研，只做收尾。` +
+      '把最终答复整理为：已确认结论 / 证据路径 / 未完成项与下一步；' +
+      '有写文件能力可先把检查点落盘并在答复里给出路径。'
+    )
+  }
+  return (
+    `子代理上下文水位约 ${pct}%：开始收敛。优先把已验证的结论与证据（file:line 或命令输出要点）写进最终答复，` +
+    '不要开展新的调研方向；有未完成项直接写明。'
+  )
+}
+
+/** 子代理收尾拦截文案：不写交接文件、不拉新会话，只要求结构化收尾答复。 */
+function subagentStopReason(water) {
+  const pct = water.effectivePct
+  return (
+    `子代理上下文水位约 ${pct}%${water.compacted ? '（已发生自动压缩）' : ''}，本轮不能直接结束：` +
+    '不要继续调研，把最终答复整理成四段——已确认结论 / 证据路径（file:line 或命令输出要点）/ 未完成项 / 下一步；' +
+    '有写文件能力可先把检查点写到项目内文件并在答复里给出路径。整理完再次结束即放行。'
+  )
+}
+
+/** 取子代理水位状态条目（按 agent_id 键，存主会话 state.subagents）。 */
+function subagentStateOf(st, agentId) {
+  if (!st.subagents || typeof st.subagents !== 'object') st.subagents = {}
+  let s = st.subagents[agentId]
+  if (!s || typeof s !== 'object') {
+    s = { percent: 0, peak: 0, reminded: '', denied: false, updated_at: '' }
+    st.subagents[agentId] = s
+  }
+  return s
+}
+
+/** 子代理扩展类工具（临界档拒绝）：会继续消耗/扩展上下文的调研与执行工具。 */
+function isExpansionTool(toolName) {
+  const t = String(toolName || '')
+  return (
+    /^(Read|Grep|Glob|WebSearch|WebFetch|Bash|PowerShell|Agent|Skill)$/.test(t) ||
+    t.startsWith('mcp__')
+  )
+}
+
 /** ZCode Stop 用顶层 decision:block 继续；Claude Code 用 hookSpecificOutput.additionalContext。 */
 function stopFeedback(text) {
   if (process.env.ZCODE_PLUGIN_ID || process.env.ZCODE_PLUGIN_ROOT) {
@@ -779,14 +995,9 @@ function handoffDir() {
   return join(root, '.claude', 'handoff')
 }
 
-/** 交接链键：显式 chain 优先；无 chain 的存量文件视作同一条默认链。 */
-function handoffChainKey(meta) {
-  return String(meta?.chain ?? '').trim() || '__default__'
-}
-
 /**
  * 读取 .claude/handoff/ 下全部交接的 frontmatter，按文件名倒序（时间新→旧）。
- * @returns {Array<{name: string, meta: Record<string,string>, generation: number, chain: string}>} 交接条目。
+ * @returns {Array<{name: string, meta: Record<string,string>}>} 交接条目。
  */
 function readHandoffItems() {
   const items = []
@@ -805,12 +1016,7 @@ function readHandoffItems() {
           const kv = line.match(/^([A-Za-z_][\w-]*)\s*:\s*(.*)$/)
           if (kv) meta[kv[1]] = kv[2].trim()
         }
-        items.push({
-          name,
-          meta,
-          generation: Number.parseInt(meta.generation, 10) || 0,
-          chain: handoffChainKey(meta),
-        })
+        items.push({ name, meta })
       } catch {
         /* 跳过损坏文件 */
       }
@@ -821,44 +1027,9 @@ function readHandoffItems() {
   return items
 }
 
-/** 每条链的链头代数（同链最大 generation）。 */
-function handoffHeadGenerations(items) {
-  const head = new Map()
-  for (const it of items) {
-    if (!head.has(it.chain) || it.generation > head.get(it.chain)) head.set(it.chain, it.generation)
-  }
-  return head
-}
-
-/**
- * 找可接手的交接：只认链头（同链最新一代）且 status=active，不回落到被后代替换的旧代。
- * @returns {{name: string, meta: Record<string, string>}|null} 无可用链头返回 null。
- */
-function activeHandoff() {
-  const items = readHandoffItems()
-  const head = handoffHeadGenerations(items)
-  for (const it of items) {
-    if (it.meta.status !== 'active') continue
-    if (it.generation < (head.get(it.chain) ?? it.generation)) continue
-    return { name: it.name, meta: it.meta }
-  }
-  return null
-}
-
-/**
- * 当前有效链头交接文件名集合（只有 active 的链头算有效，认领清理用）。
- * @returns {Set<string>} 有效链头交接文件名。
- */
-function activeHandoffNames() {
-  const items = readHandoffItems()
-  const head = handoffHeadGenerations(items)
-  const names = new Set()
-  for (const it of items) {
-    if (it.meta.status !== 'active') continue
-    if (it.generation < (head.get(it.chain) ?? it.generation)) continue
-    names.add(it.name)
-  }
-  return names
+/** 待续接交接：status=active（单一活跃槽，正常至多一份）。 */
+function activeHandoffs() {
+  return readHandoffItems().filter((it) => String(it.meta.status ?? '').trim() === 'active')
 }
 
 /**
@@ -871,17 +1042,13 @@ function fmtStamp(iso) {
   return /^\d{4}-\d{2}-\d{2}T/.test(s) ? `${s.slice(0, 10)} ${s.slice(11, 16)}` : s || '未知时间'
 }
 
-/**
- * 交接认领的接管命令（用户可直接粘贴）。
- * @param {string} name - 交接文件名。
- * @returns {string} 可直接执行的 release 命令。
- */
-function handoffReleaseCmd(name) {
+/** handoff.sh 可执行前缀（提示文案用；插件根缺失时退回仓库相对路径）。 */
+function handoffSh() {
   const pluginRoot = String(process.env.CLAUDE_PLUGIN_ROOT || '').trim()
   const script = pluginRoot
     ? join(pluginRoot, 'scripts', 'handoff.sh')
     : 'plugins/guardian/scripts/handoff.sh'
-  return `bash "${script}" release .claude/handoff/${name}`
+  return `bash "${script}"`
 }
 
 /**
@@ -968,9 +1135,11 @@ const MODE_EVENTS = {
   failure: 'PostToolUseFailure',
   postok: 'PostToolUse',
   prewrite: 'PreToolUse',
+  subguard: 'PreToolUse',
   prompt: 'UserPromptSubmit',
   session: 'SessionStart',
   context: 'Stop',
+  subagent: 'SubagentStop',
   precompact: 'PreCompact',
   end: 'SessionEnd',
 }
@@ -979,8 +1148,10 @@ const STATE_LOCK_MODES = new Set([
   'failure',
   'postok',
   'prewrite',
+  'subguard',
   'prompt',
   'context',
+  'subagent',
   'end',
   'precompact',
 ])
@@ -1462,74 +1633,50 @@ try {
       if (prev) sessionParts.push(formatCatchup(prev))
     }
     // 交接接手：除 clear（用户清空重来）外，任何会话起点都检查 active 交接并指路 + 留痕。
-    // 认领（消费确认）：首个会话持有认领；其他存活会话降级为一行提示；过期可接管。
+    // 单一活跃槽：没有认领与所有权判定，多条 active 属人工改文件造成的异常，列出并要求 activate 选定。
     if (source !== 'clear') {
-      const active = activeHandoff()
-      if (active) {
-        const gen = active.meta.generation || '?'
-        const from = active.meta.from || '?'
-        const unit =
-          active.meta.unit && active.meta.unit !== 'none' ? ` · 单元 ${active.meta.unit}` : ''
-        const claim = sid
-          ? claimHandoff(handoffDir(), active.name, {
-              by: sid,
-              generation: active.meta.generation || '',
-              source: 'session',
-              parent: String(process.env.NEXUSOPS_HANDOFF_PARENT_SESSION || ''),
-              ttlMs: HANDOFF_CLAIM_TTL_MS,
-            })
-          : null
-        const handoffFrom = active.meta.from || ''
-        const parentSession = claim?.claim.parent_session_id || ''
-        if (claim?.result === 'other') {
-          sessionParts.push(
-            `有待续接的交接文件：.claude/handoff/${active.name}（第 ${gen} 代，来自会话 ${from}${unit}），但已被会话 ${claim.claim.claimed_by_session_id} 于 ${fmtStamp(claim.claim.claimed_at)} 认领。\n` +
-              `先确认那个会话是否还在推进；若它已经结束，运行 \`${handoffReleaseCmd(active.name)}\` 接管（或等待认领过期）。`,
-          )
-          logEvent(
-            root,
-            {
-              plugin: 'guardian',
-              hook: 'handoff-guard',
-              event: 'SessionStart',
-              handoff_file: clip(active.name, 120),
-              handoff_generation: gen,
-              handoff_from_session_id: handoffFrom,
-              claimed_by_session_id: clip(claim.claim.claimed_by_session_id, 60),
-              parent_session_id: parentSession ? clip(parentSession, 60) : '',
-              action: 'handoff-claimed-elsewhere',
-            },
-            payload,
-          )
+      const items = readHandoffItems()
+      const actives = items.filter((it) => String(it.meta.status ?? '').trim() === 'active')
+      const blockedCount = items.filter(
+        (it) => String(it.meta.status ?? '').trim() === 'blocked',
+      ).length
+      const sh = handoffSh()
+      if (actives.length > 0) {
+        const first = actives[0]
+        let text
+        if (actives.length > 1) {
+          const listed = actives
+            .slice(0, 3)
+            .map((it) => `- .claude/handoff/${it.name}（来自会话 ${it.meta.from || '?'}）`)
+            .join('\n')
+          text =
+            `检测到 ${actives.length} 份 active 交接（异常，正常至多一份）：\n${listed}\n` +
+            `先用 \`${sh} activate .claude/handoff/<要保留的文件>\` 选定一份（其余自动置 superseded），再通读它的上下文按 Next move 接手。`
         } else {
-          const takeover =
-            claim?.result === 'takeover' ? '（上一个会话的认领已过期，本会话已接管）' : ''
-          const spawnedBy =
-            claim?.claim.claim_source === 'spawn' && parentSession
-              ? `（由会话 ${parentSession} 拉起）`
-              : ''
-          sessionParts.push(
-            `有待续接的交接文件：.claude/handoff/${active.name}（第 ${gen} 代，来自会话 ${from}${unit}）${spawnedBy}${takeover}。\n` +
-              `接手第一步先读它的 What is ruled out 与 Do not，核对原方向是否还成立；方向不明或需要用户拍板就先标 status: blocked 停手，不猜着改。任务真完成标 status: done；需要再交接就 handoff new 写下一代，脚本会在新代校验通过时把本代自动置 superseded。`,
-          )
-          logEvent(
-            root,
-            {
-              plugin: 'guardian',
-              hook: 'handoff-guard',
-              event: 'SessionStart',
-              handoff_file: clip(active.name, 120),
-              handoff_generation: gen,
-              handoff_from_session_id: handoffFrom,
-              parent_session_id: parentSession ? clip(parentSession, 60) : '',
-              claim_status: claim?.result || 'unclaimed',
-              action: claim?.result === 'takeover' ? 'handoff-claim-takeover' : 'handoff-resume',
-            },
-            payload,
-          )
+          text =
+            `有待续接的交接文件：.claude/handoff/${first.name}（来自会话 ${first.meta.from || '?'}）。\n` +
+            `接手第一步先跑 \`${sh} validate .claude/handoff/${first.name}\`（旧格式缺节按报错补齐）；通过后先通读交接文件：User ask 的原始约束、What is true 的已确认结论与决定、What is ruled out 的排除项与 Do not，继承会话上下文后再按 Next move 接着做；方向不明或需要用户拍板就把 status 改为 blocked 停手，不猜着改。任务真完成把 status 改为 done；需要再交接就跑 \`${sh} new <slug>\` 写新一代（validate 通过后本代自动置 superseded）。`
         }
+        sessionParts.push(text)
+        logEvent(
+          root,
+          {
+            plugin: 'guardian',
+            hook: 'handoff-guard',
+            event: 'SessionStart',
+            handoff_file: clip(first.name, 120),
+            handoff_from_session_id: first.meta.from || '',
+            active_handoff_count: actives.length,
+            action: 'handoff-resume',
+          },
+          payload,
+        )
       }
-      pruneClaims(handoffDir(), activeHandoffNames())
+      if (blockedCount > 0) {
+        sessionParts.push(
+          `另有 ${blockedCount} 份 blocked 交等待解除（\`${sh} status\` 查看）；解除时跑 \`${sh} activate <file>\`。`,
+        )
+      }
     }
     if (sessionParts.length > 0) ctx('SessionStart', sessionParts.join('\n\n'))
     process.exit(0)
@@ -1545,7 +1692,7 @@ try {
   if (mode === 'precompact') {
     // PreCompact 仅 Claude Code 有（ZCode 无此事件，hook 不会注册触发）；手动 /compact 是用户主动，不拦。
     if (String(payload.trigger || '') !== 'auto') process.exit(0)
-    if (activeHandoff()) process.exit(0) // 已有 active 交接，放行压缩
+    if (activeHandoffs().length > 0) process.exit(0) // 已有 active 交接，放行压缩
     const st = loadState()
     if (st?.ctx?.compactBlocked) process.exit(0) // 本压缩窗口已拦过一代，放行（防反复拦截）
     // 溢出恢复让路：官方语义里为「从上下文超限错误恢复」触发的压缩被 block 会让底层错误显现、
@@ -1582,11 +1729,129 @@ try {
       JSON.stringify({
         decision: 'block',
         reason:
-          '上下文即将压缩但还没有交接文件。先在 .claude/handoff/ 写 handoff-<yyyyMMddHHmmss>-<slug>.md（status: active），' +
-          '按 guardian:handoff-template 各节全写（What is ruled out 与 Do not 必填），' +
+          `上下文即将压缩但还没有交接文件。先跑 \`${handoffSh()} new <slug>\` 在 .claude/handoff/ 建骨架（status: draft），` +
+          '按 guardian:handoff-template 各节补全正文（User ask 保留原话；What is ruled out / Next move / Do not 必填），' +
+          `再跑 \`${handoffSh()} validate <交接文件>\`（通过自动置 active）；` +
           '在跑的后台子代理产出先落盘并记入 Agents 节。写完后下一轮压缩会正常放行。',
       }),
     )
+    process.exit(0)
+  }
+
+  if (mode === 'subguard') {
+    // PreToolUse：子代理内的工具调用。主会话无 agent_id 由启动器快退，这里只处理子代理。
+    const agentId = String(payload.agent_id || '').trim()
+    if (!sid || !agentId || CONTEXT_MODE === 'off') process.exit(0)
+    const water = subagentWater(payload)
+    if (!water) process.exit(0)
+    const tier = subagentTier(water)
+    if (tier === 'safe') process.exit(0)
+    const st = loadState()
+    if (!st) process.exit(0)
+    const entry = subagentStateOf(st, agentId)
+    const pct = water.effectivePct
+    const prevPct = Number(entry.percent) || 0
+    const prevPeak = Number(entry.peak) || 0
+    const prevReminded = String(entry.reminded || '')
+    let reminded = prevReminded
+    if (prevPeak > 0 && pct < prevPeak - 10) {
+      reminded = ''
+      entry.denied = false
+    }
+    entry.peak = Math.max(prevPeak, pct)
+    entry.percent = pct
+    entry.agent_type = String(payload.agent_type || '')
+    entry.updated_at = new Date().toISOString()
+    const toolName = String(payload.tool_name || '')
+    const baseLog = {
+      plugin: 'guardian',
+      hook: 'subagent-context',
+      event: 'PreToolUse',
+      agent_id: clip(agentId, 80),
+      agent_type: clip(String(payload.agent_type || ''), 80),
+      tool_name: clip(toolName, 40),
+      context_percent: pct,
+      context_tokens: water.tokens ?? water.compactPreTokens ?? 0,
+      context_window_tokens: water.windowTokens,
+      context_window_source: water.windowSource,
+      ...(water.compacted ? { context_compacted: true } : {}),
+    }
+    if (tier === 'critical' && CONTEXT_MODE === 'handoff' && isExpansionTool(toolName)) {
+      entry.reminded = 'critical'
+      if (!entry.denied) {
+        entry.denied = true
+        logEvent(root, { ...baseLog, action: 'deny' }, payload)
+      }
+      saveState(st)
+      process.stdout.write(
+        JSON.stringify({
+          hookSpecificOutput: {
+            hookEventName: 'PreToolUse',
+            permissionDecision: 'deny',
+            permissionDecisionReason: subagentGuidance('critical', water),
+          },
+        }),
+      )
+      process.exit(0)
+    }
+    if ((SUBAGENT_TIER_RANK[tier] || 0) <= (SUBAGENT_TIER_RANK[reminded] || 0)) {
+      // 本档已提醒：只落状态（峰值为回落重置服务），不重复注入
+      if (reminded !== prevReminded || Math.abs(pct - prevPct) >= 5) saveState(st)
+      process.exit(0)
+    }
+    entry.reminded = tier
+    const action = tier === 'warn' ? 'warn' : tier === 'handoff' ? 'converge' : 'critical'
+    logEvent(root, { ...baseLog, action }, payload)
+    saveState(st)
+    process.stdout.write(
+      JSON.stringify({
+        hookSpecificOutput: {
+          hookEventName: 'PreToolUse',
+          additionalContext: subagentGuidance(tier, water),
+        },
+      }),
+    )
+    process.exit(0)
+  }
+
+  if (mode === 'subagent') {
+    // SubagentStop：子代理整体结束前的兜底。内部 agent（agent_type 空）与拿不到 transcript 的静默跳过。
+    const agentId = String(payload.agent_id || '').trim()
+    const agentType = String(payload.agent_type || '').trim()
+    if (!sid || !agentId || !agentType || CONTEXT_MODE === 'off') process.exit(0)
+    if (!payload.agent_transcript_path) process.exit(0)
+    const water = subagentWater(payload, SUBAGENT_STOP_SCAN_BYTES)
+    if (!water) process.exit(0)
+    const tier = subagentTier(water)
+    const shouldBlock =
+      CONTEXT_MODE === 'handoff' &&
+      (tier === 'handoff' || tier === 'critical') &&
+      !payload.stop_hook_active
+    let action = 'observe'
+    if (shouldBlock) action = 'stop-block'
+    else if (tier === 'warn') action = 'warn'
+    else if (tier === 'handoff' || tier === 'critical')
+      action = payload.stop_hook_active ? 'stop-allow' : 'converge'
+    logEvent(
+      root,
+      {
+        plugin: 'guardian',
+        hook: 'subagent-context',
+        event: 'SubagentStop',
+        agent_id: clip(agentId, 80),
+        agent_type: clip(agentType, 80),
+        context_percent: water.effectivePct,
+        context_tokens: water.tokens ?? water.compactPreTokens ?? 0,
+        context_window_tokens: water.windowTokens,
+        context_window_source: water.windowSource,
+        ...(water.compacted ? { context_compacted: true } : {}),
+        action,
+      },
+      payload,
+    )
+    if (shouldBlock) {
+      process.stdout.write(JSON.stringify({ decision: 'block', reason: subagentStopReason(water) }))
+    }
     process.exit(0)
   }
 
@@ -1614,33 +1879,30 @@ try {
     const tokens = usage.tokens
     // 分母校准：官方 auto-compact 窗口（CLAUDE_CODE_AUTO_COMPACT_WINDOW）小于名义窗口时按它算，
     // 让 60/70 相对「实际会被压缩的点」而非名义满窗口
-    const resolved = resolveContextWindow(usage.model)
-    const nominal = resolved.tokens
-    const windowTokens = AUTO_COMPACT_WINDOW > 0 ? Math.min(nominal, AUTO_COMPACT_WINDOW) : nominal
-    const windowSource =
-      AUTO_COMPACT_WINDOW > 0 && AUTO_COMPACT_WINDOW < nominal ? 'auto-compact' : resolved.source
+    const { windowTokens, windowSource } = contextWindowOf(usage.model)
     const pct = Math.min(100, Math.round((tokens / windowTokens) * 100))
     const prev =
-      st.ctx && Number.isFinite(st.ctx.pct) ? st.ctx : { pct: 0, warned: false, handoff: false }
+      st.ctx && Number.isFinite(st.ctx.pct)
+        ? st.ctx
+        : { pct: 0, warned: false, handoff: false, doneHint: false }
     // 本代提醒额度：水位回落 >10 点重置（与可配置压缩线解耦，防跨档抖动重复提醒）
     if (pct < prev.pct - 10) {
       prev.warned = false
       prev.compactBlocked = false
     }
+    const activeList = activeHandoffs()
+    const hasActive = activeList.length > 0
+    const sh = handoffSh()
     let action = 'observe'
     let text = ''
     if (CONTEXT_MODE === 'handoff' && pct >= CONTEXT_HANDOFF) {
       // 70% 硬门：无 active 交接则每轮拦到写完为止（同轮由 stop_hook_active 挡重复，官方 8 次上限兜底）
-      const active = activeHandoff()
-      if (!active) {
+      if (!hasActive) {
         action = 'handoff'
         const pluginRoot = String(process.env.CLAUDE_PLUGIN_ROOT || '').trim()
         const template = pluginRoot
           ? join(pluginRoot, 'references', 'handoff-template.md')
           : 'guardian:handoff-template'
-        const script = pluginRoot ? join(pluginRoot, 'scripts', 'handoff.sh') : ''
-        // 默认自动拉起：项目设 HANDOFF_AUTOSPAWN=0 才降级为「把路径告诉用户」
-        const autospawn = String(process.env.HANDOFF_AUTOSPAWN || '1').trim() !== '0'
         const bg = backgroundTaskNames(payload.background_tasks)
         const bgLine =
           bg.length > 0
@@ -1649,15 +1911,17 @@ try {
         text =
           `上下文约 ${pct}%（${tokens} / ${windowTokens} tokens），本轮不能空手结束：\n` +
           bgLine +
-          `2) 在 .claude/handoff/ 写 handoff-<yyyyMMddHHmmss>-<slug>.md（status: active），正文按 ${template} 各节全写（What is ruled out 与 Do not 必填）；\n` +
-          (script
-            ? autospawn
-              ? `3) 写完先跑 bash "${script}" validate <交接文件>，通过后执行 bash "${script}" spawn <交接文件> 拉起后继会话（项目要关自动拉起设 HANDOFF_AUTOSPAWN=0）。\n`
-              : `3) 自动拉起已关闭（HANDOFF_AUTOSPAWN=0）：把交接文件路径告诉用户，由用户决定何时续接。\n`
-            : `3) 交接脚本不可用：把交接文件路径告诉用户，请其手动续接。\n`) +
+          `2) 跑 \`${sh} new <slug>\` 在 .claude/handoff/ 建骨架（status: draft），按 ${template} 各节补全正文（User ask 保留原话；What is ruled out / Next move / Do not 必填）；\n` +
+          `3) 跑 \`${sh} validate <交接文件>\`（通过自动置 active）；校验通过后把交接文件路径告诉用户，由用户决定何时开新会话续接（不要自动拉起后继会话）。\n` +
           `当前步收尾后立即做交接，交接写完再结束本轮。`
       } else {
-        action = 'handoff-hold' // 已有 active 交接：放行，不重复打扰
+        action = 'handoff-hold' // 已有 active 交接：放行
+        if (!prev.doneHint) {
+          prev.doneHint = true
+          text =
+            `已有 active 交接（.claude/handoff/${activeList[0].name}）：任务若已完成，把它的 status 改为 done；` +
+            `仍需续做跑 \`${sh} new <slug>\` 写新一代。`
+        }
       }
     } else if (pct >= CONTEXT_WARN && !prev.warned) {
       prev.warned = true
@@ -1669,6 +1933,12 @@ try {
       text =
         `上下文水位：约 ${pct}%（${tokens} / ${windowTokens} tokens）。` +
         `到 ${CONTEXT_HANDOFF}% 未写交接会被要求先交接，先把关键结论落盘。${sessHint}`
+      if (hasActive && !prev.doneHint) {
+        prev.doneHint = true
+        text += `\n已有 active 交接（.claude/handoff/${activeList[0].name}）：任务若已完成，把它的 status 改为 done。`
+      }
+    } else if (!hasActive) {
+      prev.doneHint = false
     }
     prev.pct = pct
     prev.model = usage.model

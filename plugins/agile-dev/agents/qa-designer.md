@@ -38,7 +38,6 @@ skills:
 - 公共契约：`agile-dev:agile-agent-protocol`；预载不可用时用 Skill 工具加载，仍拿不到返回 `BLOCKED(契约未加载)`。
 - 核心 skill：`autotest:test-design`。
 - 分层判据：`autotest:autotest-loop` 的 `references/testing-layer-boundaries.md`，设计前必读；不在本 agent 里复制决策树。
-- 结构性探索（既有测试、覆盖位置）先加载 `code-review-graph:code-review-graph`，显式传 `repo_root`；未装或未建图回退 Grep/Read 并写原因。
 - 其余 skill 按 description 命中即载，不预列菜单。
 
 ## 流程

@@ -16,6 +16,9 @@ import type { EngineInterface, On, PluginOptions } from 'claude-code'
 //      尾缀常驻完整会话 id，可直接对上目录名 .claude/logs/hook/sessions/<时间戳>-<完整session_id>/。
 //   2. 85% 将满预警：跨越一次 toast，剩余轮数 = 压缩线余量 ÷ 近 5 轮平均增量向下取整；
 //      回落超 10 个百分点或压缩后才允许再警。压缩本身不弹任何东西。
+//   3. 子代理水位展示：turn.step 带 agentId 的步按 agent 记账（不影响主会话水位），
+//      状态行追加 `· 子代理 <类型> <百分比>%`（≥60% 才显示），子代理 ≥85% 弹一次 toast；
+//      真正给子代理注入提醒/拦截的是 guardian.mjs 的 subguard / subagent hook。
 //
 // 数据：session.measure 每轮推送为主驱动（免轮询），turn.complete 兜底；压缩点重置预警周期
 // 并计入序列基线（水位监控常开、无独立开关）。
@@ -201,6 +204,10 @@ type ContextMeterStore = {
   warned: boolean
   /** 周期内峰值（回落超 FALLBACK_POINTS 判据） */
   warnPeak: number
+  /** 子代理水位（按 agentId 记最近一次响应 ctx；状态行只展示最超警戒线的那一个） */
+  subagents: Map<string, { percent: number; tokens: number; warned: boolean }>
+  /** agentId → 子代理类型（来自 $.agent.list()，拿不到时退回 id 前 8 位） */
+  agentTypes: Map<string, string>
 }
 
 const CONTEXT_METER_STORE = Symbol.for('guardian.context-meter.store')
@@ -216,6 +223,8 @@ const S = ((globalThis as { [CONTEXT_METER_STORE]?: ContextMeterStore })[CONTEXT
   compactLine: undefined,
   warned: false,
   warnPeak: 0,
+  subagents: new Map(),
+  agentTypes: new Map(),
 }) as ContextMeterStore)
 
 function resetSessionState(): void {
@@ -226,6 +235,57 @@ function resetSessionState(): void {
   S.compactLine = undefined
   S.warned = false
   S.warnPeak = 0
+  S.subagents.clear()
+  S.agentTypes.clear()
+}
+
+/** 子代理状态行尾缀：取最超阈值的子代理（≥WARN）展示，未到阈值不显示。 */
+function subagentSuffix(): string {
+  let worst: { id: string; percent: number } | undefined
+  for (const [id, v] of S.subagents) {
+    if (v.percent >= WARN_PERCENT && (!worst || v.percent > worst.percent)) {
+      worst = { id, percent: v.percent }
+    }
+  }
+  if (!worst) return ''
+  const label = S.agentTypes.get(worst.id) || worst.id.slice(0, 8)
+  return ` · 子代理 ${label} ${Math.round(worst.percent)}%`
+}
+
+/** 记一次子代理的末次响应 ctx 并刷新水位展示（不阻塞事件链；记录数上限 32 防无限增长）。 */
+function applySubagentUsage($: EngineInterface, agentId: string, tokens: number): void {
+  try {
+    const pct = percentOf(tokens, DEFAULT_WINDOW_TOKENS)
+    if (pct === undefined) return
+    const prev = S.subagents.get(agentId)
+    S.subagents.set(agentId, {
+      percent: pct,
+      tokens,
+      warned: prev?.warned ?? false,
+    })
+    if (S.subagents.size > 32) {
+      const oldest = S.subagents.keys().next().value
+      if (oldest !== undefined && oldest !== agentId) S.subagents.delete(oldest)
+    }
+    if (!S.agentTypes.has(agentId)) {
+      S.agentTypes.set(agentId, '')
+      try {
+        void $.agent
+          .list()
+          .then((list) => {
+            const hit = list.find((a) => a && a.id === agentId)
+            if (hit?.type) S.agentTypes.set(agentId, String(hit.type))
+            applyWaterState($)
+          })
+          .catch(() => {})
+      } catch {
+        // 静默红线：agent.list 不可用保持 id 缩写
+      }
+    }
+    applyWaterState($)
+  } catch {
+    // 静默红线
+  }
 }
 
 /**
@@ -270,12 +330,19 @@ function applyWaterState($: EngineInterface): void {
         window: DEFAULT_WINDOW_TOKENS,
         turnsLeft,
         sid: S.knownSid,
-      }),
+      }) + subagentSuffix(),
     )
     if (tier === 'critical' && !S.warned) {
       S.warned = true
       S.warnPeak = pct
       $.ui.toast(fullWarningText(pct, turnsLeft))
+    }
+    for (const [id, v] of S.subagents) {
+      if (v.percent >= CRITICAL_PERCENT && !v.warned) {
+        v.warned = true
+        const label = S.agentTypes.get(id) || id.slice(0, 8)
+        $.ui.toast(`子代理 ${label} 上下文快满了（${Math.round(v.percent)}%）——建议收尾。`)
+      }
     }
   } catch {
     // 静默红线
@@ -382,14 +449,16 @@ export function register(on: On, _options: PluginOptions | undefined) {
     const result = yield* next(e)
     try {
       await ensureSameSession($)
-      if (e.agentId === undefined) {
-        const usage = (result as { usage?: TurnUsageLike | null } | undefined)?.usage
-        if (usage !== null && usage !== undefined && typeof usage.input_tokens === 'number') {
-          const ctx = ctxOfUsage(usage)
+      const usage = (result as { usage?: TurnUsageLike | null } | undefined)?.usage
+      if (usage !== null && usage !== undefined && typeof usage.input_tokens === 'number') {
+        const ctx = ctxOfUsage(usage)
+        if (e.agentId === undefined) {
           S.lastTokens = ctx
           const pct = percentOf(ctx, DEFAULT_WINDOW_TOKENS)
           if (pct !== undefined) S.lastPercent = pct
           applyWaterState($)
+        } else {
+          applySubagentUsage($, String(e.agentId), ctx)
         }
       }
     } catch {

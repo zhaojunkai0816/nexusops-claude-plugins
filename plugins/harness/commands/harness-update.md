@@ -1,5 +1,5 @@
 ---
-description: "项目 harness 增量同步（手动触发）：幂等对账 memory / rules / docs / AGENTS.md / skills / commands / agents / 运维脚本 / CRG / 退役契约与学习沉淀"
+description: "项目 harness 增量同步（手动触发）：幂等对账 memory / rules / docs / AGENTS.md / skills / commands / agents / 运维脚本 / 退役契约与学习沉淀"
 argument-hint: "<同步范围，如：只同步 memory；可省略，默认全量>"
 allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQuestion
 ---
@@ -53,7 +53,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 
 先跑探针，全部零命中时输出「无需迁移」并进入下一步，不逐小节扫：
 
-- `.mcp.json*` 没有退役 server 名，CRG command 为 `uvx` 且 args 含 `serve`。
+- `.mcp.json*` 没有退役 server 名。
 - 项目根没有 `workspace.*`、旧 `project.local`、`.claude/nexusops-plugins.yaml`、`.claude/ainmm-knowledge.yaml`；`.claude/settings.local.json` 无 `env` 段。
 - AGENTS.md / docs / rules / pitfalls 没有旧载体引用；`.gitignore` 已排除 `project.local.yaml` 与 `.mcp.json`。
 - `project.example.yaml` 与 `.mcp.json.example` 在位。
@@ -64,28 +64,23 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 
 - 读 `.mcp.json` / `.mcp.json.example`，列出 `mcpServers` 下的 `antd` / `docker` / `mysql` / `yuque` / `chrome-devtools` 清单。
 - 用户确认后删除，删除前备份 `.mcp.json` 为 `.mcp.json.bak`；只看报告时只列不删。
-- 保留 `code-review-graph` 与其他自定义 server；JSON round-trip 校验失败还原不落盘。
-
-### CRG command 去绝对路径
-
-- `mcpServers.code-review-graph.command` 改为 `uvx`；args 缺 `serve` 时补成 `["code-review-graph","serve"]`（`mcp` 别名一并改）。
-- 本机 `.mcp.json` 若必须用绝对路径，保持本地不提交；`.mcp.json.example` 必须写 `uvx`。
+- 保留自定义 server；JSON round-trip 校验失败还原不落盘。
 
 ### 旧机器私有配置收口 project.local.yaml
 
 - 迁移来源：项目根旧 `workspace.local` / `workspace.example` / `workspace.local.example` / 旧 `project.local`（无 `.yaml` 后缀的 KEY=value）。
-  - 另含旧 `.claude/settings.local.json` 的 `env` 约定 KEY（`MYSQL_*`、`CRG_UVX_PATH`、项目私有 KEY）。
+  - 另含旧 `.claude/settings.local.json` 的 `env` 约定 KEY（`MYSQL_*`、项目私有 KEY）。
 - 解析后合并进 `project.local.yaml` 的 `nexusops.env`：已有 KEY 不覆盖，冲突列清单。
   - 删除旧文件前过两道门：旧文件每个非空 KEY 在 `project.local.yaml` 有对应行（冲突项除外），且文件可解析；任一不过停下报告，不删源文件。通过后先把旧文件拷为 `<旧文件>.bak` 再删。
 - 带组织前缀的生成 KEY 去前缀改名：`<旧前缀>_REPO_<仓库名大写>` → `REPO_<仓库名大写>`，同步改生成物里的引用。
 - `DOC_AUTHOR`（含带前缀变体）不再使用 → 从两份 yaml 删除并清理生成物引用。
-- 工具自有 KEY（`NEXUSOPS_RULES_BIN`、`CRG_UVX_PATH` 等）原样保留。
+- 工具自有 KEY（`NEXUSOPS_RULES_BIN` 等）原样保留。
 - 删除旧 `workspace.*` 与旧 `project.local`（无 `.yaml` 后缀），保留新 `project.local.yaml`。
   - `.claude/settings.local.json` 只留权限条目（移除写入的 env）；`.gitignore` 补 `project.local.yaml`。
 
 ### 生成与刷新模板
 
-- `project.example.yaml`（完整分节模板，`nexusops.env` 只放 KEY + 空值/占位符，禁真实值）与 `.mcp.json.example`（CRG command `uvx`）写 git 可见位置。
+- `project.example.yaml`（完整分节模板，`nexusops.env` 只放 KEY + 空值/占位符，禁真实值）与 `.mcp.json.example`（标准命令与占位符）写 git 可见位置。
 - 旧 `.claude/nexusops-plugins.yaml` / `.claude/ainmm-knowledge.yaml` → 分别迁 `project.yaml` 的 `nexusops.rules` / `nexusops.knowledge` 后删旧文件。
 - `.gitignore` 排除 `project.local.yaml`、`.mcp.json`。
 - MCP 本地 ↔ 模板对账：比对 `.mcp.json`（gitignore）与 `.mcp.json.example` 的 server 名和 command 形态。
@@ -120,7 +115,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scan.py" --root <项目根> --format json
 | memory / 学习沉淀 | [update-memory.md](${CLAUDE_PLUGIN_ROOT}/references/sync/update-memory.md) | memory 索引与学习沉淀 |
 | rules | [update-rules.md](${CLAUDE_PLUGIN_ROOT}/references/sync/update-rules.md) | rules 增量与退役契约（必跑） |
 | docs | [update-docs.md](${CLAUDE_PLUGIN_ROOT}/references/sync/update-docs.md) | 结构、保鲜、文头、spec、过程产物 |
-| crg / 观测 / workspace / 配置 | [update-integrations.md](${CLAUDE_PLUGIN_ROOT}/references/sync/update-integrations.md) | CRG、观测、配置分节、workspace 命令 |
+| 观测 / workspace / 配置 | [update-integrations.md](${CLAUDE_PLUGIN_ROOT}/references/sync/update-integrations.md) | 观测、配置分节、workspace 命令 |
 | agents / 路径 / 脚本 / 骨架 / 项目组件 | [update-project-map.md](${CLAUDE_PLUGIN_ROOT}/references/sync/update-project-map.md) | 项目地图与项目组件的机械漂移 |
 | plugin-refs | 正文「插件自身 reference」节 | 插件缓存只读纪律与改进候选 |
 
@@ -149,7 +144,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scan.py" --root <项目根> --format json
 输出示例：
 
 ```
-改了：强制迁移（删 MCP 条目 3 个 / CRG command 去绝对路径 / workspace.local 3 个 KEY 并入 project.local.yaml）、memory 索引对账（补 2 条/删 1 孤儿）、AGENTS.md 技术栈段
+改了：强制迁移（删 MCP 条目 3 个 / workspace.local 3 个 KEY 并入 project.local.yaml）、memory 索引对账（补 2 条/删 1 孤儿）、AGENTS.md 技术栈段
 收敛：CLAUDE.md 已合并退役（独有内容并入 AGENTS.md/rules 后删除）
 建议人工确认：verification-gates 的 Gate4 命令可能过时（项目已换构建工具）
 下一步：跑 /ainmm:ainmm-guide 让 AI 重新评估成熟度（看同步后分数变化）
@@ -163,6 +158,6 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scan.py" --root <项目根> --format json
 - 不修改已安装插件缓存；发现插件文档与实际行为不符只记改进候选，交插件仓处理。
 - 不改源码：只维护上下文物料。
 - 语义评审只提议不自动改，findings 全列清单交用户确认。
-  - 业务意图回源已确认知识（`confirmed`），不从代码反推；不做多跳引用遍历（只认一跳，结构查询归 CRG）。
+  - 业务意图回源已确认知识（`confirmed`），不从代码反推；不做多跳引用遍历（只认一跳）。
 - **不删第三方 docs/ 目录**（`.gitignore` 排除的）。
 - 失败不阻塞：扫不到就跳过、留建议，不报错中断。

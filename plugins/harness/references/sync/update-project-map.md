@@ -38,7 +38,7 @@
 
 跨 memory、docs、AGENTS.md，文档正文引用项目内文件的绝对路径（`/Users/<user>/...` 等本机路径）换机器即死链。Grep 扫描列清单，机械改写为相对项目根，自动修，改前列清单。
 
-仓外参考仓等机器私有信息收口 `project.local.yaml` 的 `nexusops.env` 分节（gitignore，模板 `project.example.yaml`），正文改引 KEY。豁免不入库文件或传参实情：`.mcp.json` command 的 `uvx`、`project.local.yaml` 里的 CRG 路径覆盖与本体、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置。
+仓外参考仓等机器私有信息收口 `project.local.yaml` 的 `nexusops.env` 分节（gitignore，模板 `project.example.yaml`），正文改引 KEY。豁免不入库文件或传参实情：`.mcp.json` command 的 `uvx`、项目路径覆盖、服务器部署路径、sibling 仓机器位置。
 
 ## 可执行运维入口对账
 

@@ -1,41 +1,46 @@
 #!/usr/bin/env node
-// handoff.mjs —— 自交接校验与拉起（guardian；Node 零依赖，CLI 由 handoff.sh 启动）。
+// handoff.mjs —— 自交接结构门禁与显式拉起（guardian；Node 零依赖，CLI 由 handoff.sh 启动）。
+//
+// 定位：交接 = 一篇结构化笔记 + 结构门禁；手动续接，不记账认领、不维护代数链。
+// 单一活跃槽：同一目录至多一份 status=active；新交接校验/激活通过时自动收口其它 active。
 //
 // 子命令：
-//   new <slug>                生成交接骨架（frontmatter 已算好代数/chain/commit/脏工作树，正文待补）
-//   validate <file>           frontmatter 必填 / commit 可解析 / 脏工作树已声明 / 代数递增 / 关键节齐全；
-//                             通过时把同链旧代自动置 superseded（每代落地只收口上一代）
-//   prompt <file>             校验通过后输出新会话可直接粘贴的续做提示词（同样收口旧代）
-//   spawn <file> [--force]    校验通过后认领并后台拉起 claude -p 续做；审计落 .claude/logs/handoff/<delivery>/
-//   release <file>            释放交接认领（手动接管入口）
-//   status [dir]              列交接代际、状态、认领（含拉起方）与后续工作
-//   lineage [dir]             按代际输出「原会话 → 交接文件 → 接手会话」血缘链
+//   new <slug> [--delivery <id>]   生成 draft 骨架（frontmatter 只写 status/from/delivery，正文待补）
+//   validate <file>                结构门禁；draft 通过自动置 active 并收口其它 active；其它状态只校验
+//   activate <file>                持锁把任意交接恢复为 active（回退 / 解 blocked），并收口其它 active
+//   prompt <file>                  结构门禁 + 要求 active，输出新会话可直接粘贴的续做提示词
+//   spawn <file>                   仅用户显式调用：结构门禁 + active 后手动拉起 claude -p 续做
+//   status [dir]                   列出交接文件 / status / from / delivery
 //
-// 配置（nexusops.env，启动器已注入）：HANDOFF_AUTOSPAWN / HANDOFF_MAX_GENERATIONS /
-// HANDOFF_MAX_BUDGET_USD / HANDOFF_PERMISSION_MODE / HANDOFF_CLAUDE_BIN / HANDOFF_CLAIM_TTL。
-// 默认自动拉起开启、单代预算默认不设上限；项目用 HANDOFF_AUTOSPAWN=0 关闭自动拉起，或用 HANDOFF_MAX_BUDGET_USD 设上限。
-// 退出码：0 成功；2 校验不过或被止损拦截；1 意外异常。
-import { spawn, spawnSync } from 'node:child_process'
+// 门禁范围：只查文件名、status、delivery 目标、User ask 与三个必填节（存在且非骨架占位符）。
+// validate 通过不代表内容质量可执行；语义质量靠写交接者与接手会话判断。
+// 结构校验与状态改写在 .claude/handoff/.lock 内完成（取锁失败 fail-closed，exit 2）。
+// 配置（nexusops.env，启动器已注入）：HANDOFF_MAX_BUDGET_USD / HANDOFF_PERMISSION_MODE / HANDOFF_CLAUDE_BIN。
+// 退出码：0 成功；2 校验不过 / 状态不符 / 锁超时；1 意外异常。
+import { spawn } from 'node:child_process'
 import {
-  appendFileSync,
   closeSync,
   existsSync,
   mkdirSync,
   openSync,
   readFileSync,
   readdirSync,
+  renameSync,
+  unlinkSync,
   writeFileSync,
 } from 'node:fs'
-import { basename, dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { claimHandoff, readClaim, releaseClaim } from './ownership.mjs'
+import { acquireLock, releaseLock } from '../hooks/lib/hook-log.mjs'
 
-const REQUIRED_FIELDS = ['id', 'from', 'to', 'type', 'generation', 'commit', 'created', 'status']
-const TYPES = new Set(['continue', 'parallel'])
-const STATUSES = new Set(['active', 'blocked', 'done', 'superseded'])
-const BODY_MARKERS = ['What is ruled out', 'Next move', 'Do not']
-const HANDOFF_NAME = /^handoff[\w.-]*\.md$/i // 宽匹配：扫描/豁免兼容存量散落文件
-const STAMPED_NAME = /^handoff-\d{14}-.+\.md$/ // 新建强制：yyyyMMddHHmmss 时间戳前缀，字典序即时间序
+const STATUSES = new Set(['draft', 'active', 'blocked', 'done', 'superseded'])
+const REQUIRED_SECTIONS = ['What is ruled out', 'Next move', 'Do not']
+const HANDOFF_NAME = /^handoff[\w.-]*\.md$/i
+const STAMPED_NAME = /^handoff-\d{14}-.+\.md$/
+const PLACEHOLDER_RE = /^\s*-?\s*待填([:：]|$)/
+const DELIVERY_RE = /^[A-Za-z0-9._-]+$/
+// 取锁等待须小于 hook-log 的陈旧锁阈值（LOCK_STALE_MS=1000）：拿不到即 fail-closed，不抢陈旧判定。
+const LOCK_TIMEOUT_MS = 500
 
 function envStr(name, fallback = '') {
   return String(process.env[name] ?? '').trim() || fallback
@@ -45,111 +50,225 @@ function projectRoot() {
   return process.env.CLAUDE_PROJECT_DIR || process.env.ZCODE_PROJECT_DIR || process.cwd()
 }
 
-function git(args, cwd) {
-  const r = spawnSync('git', args, { cwd, encoding: 'utf8' })
-  return { ok: r.status === 0, out: (r.stdout || '').trim(), err: (r.stderr || '').trim() }
+/** 交接目录（统一落点 .claude/handoff/）。 */
+function handoffDir(root = projectRoot()) {
+  return join(root, '.claude', 'handoff')
 }
 
-/** 解析 `---` 包裹的 frontmatter（只支持标量 key: value，交接文件约定如此）。 */
+/** 解析 `---` 包裹的 frontmatter（只支持标量 key: value）。 */
 function parseFrontmatter(file) {
-  const text = readFileSync(file, 'utf8')
+  let text
+  try {
+    text = readFileSync(file, 'utf8')
+  } catch {
+    return null
+  }
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/)
   if (!m) return null
   const meta = {}
   for (const line of m[1].split(/\r?\n/)) {
     const mm = line.match(/^([A-Za-z_][\w-]*)\s*:\s*(.*)$/)
-    if (!mm) continue
-    let v = mm[2].trim()
-    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'")))
-      v = v.slice(1, -1)
-    meta[mm[1]] = v
+    if (mm)
+      meta[mm[1]] = mm[2]
+        .trim()
+        .replace(/^"(.*)"$/, '$1')
+        .replace(/^'(.*)'$/, '$1')
   }
-  return { meta, body: text.slice(m[0].length) }
+  return { meta, body: text.slice(m[0].length), text }
 }
 
-/** 扫描目录内全部交接文件（排除自身），按 frontmatter generation 排序。 */
-function scanHandoffs(workspace, self) {
+/** 改 frontmatter 标量字段（保留其它字段与正文）；值为 null 时删除该字段。 */
+function setMetaFields(text, updates) {
+  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/)
+  if (!m) return null
+  const lines = m[1].split(/\r?\n/)
+  for (const [key, value] of Object.entries(updates)) {
+    const idx = lines.findIndex((l) => new RegExp(`^${key}\\s*:`).test(l))
+    if (value === null) {
+      if (idx >= 0) lines.splice(idx, 1)
+    } else if (idx >= 0) {
+      lines[idx] = `${key}: ${value}`
+    } else {
+      lines.push(`${key}: ${value}`)
+    }
+  }
+  return `---\n${lines.join('\n')}\n---\n${text.slice(m[0].length)}`
+}
+
+/** 在 .claude/handoff/.lock 内执行临界区；拿不到锁返回 { locked: false }（fail-closed）。 */
+function withLock(fn) {
+  const dir = handoffDir()
+  mkdirSync(dir, { recursive: true })
+  const lockPath = join(dir, '.lock')
+  const fd = acquireLock(lockPath, LOCK_TIMEOUT_MS)
+  if (fd === null) return { locked: false }
+  try {
+    return { locked: true, value: fn() }
+  } finally {
+    releaseLock(fd, lockPath)
+  }
+}
+
+/** 扫描目录内全部交接（排除自身），按文件名升序。 */
+function scanHandoffs(workspace, selfAbs = '') {
   let names
   try {
     names = readdirSync(workspace)
   } catch {
     return []
   }
-  const selfAbs = self ? resolve(self) : ''
   const items = []
   for (const name of names) {
     if (!HANDOFF_NAME.test(name)) continue
     const file = join(workspace, name)
-    if (resolve(file) === selfAbs) continue
-    try {
-      const parsed = parseFrontmatter(file)
-      const generation = Number.parseInt(String(parsed?.meta?.generation ?? ''), 10)
-      items.push({
-        file,
-        generation: Number.isFinite(generation) ? generation : 0,
-        meta: parsed?.meta || {},
-      })
-    } catch {
-      /* 损坏文件不阻塞扫描 */
+    if (selfAbs && resolve(file) === resolve(selfAbs)) continue
+    const parsed = parseFrontmatter(file)
+    if (!parsed) continue
+    items.push({ file, name, meta: parsed.meta })
+  }
+  return items.sort((a, b) => a.name.localeCompare(b.name))
+}
+
+function isPlaceholderLine(line) {
+  return PLACEHOLDER_RE.test(String(line).trim())
+}
+
+/** 按 `## 标题` 切分正文；同名标题取首次出现。 */
+function sectionsOf(body) {
+  const sections = new Map()
+  let cur = null
+  for (const line of body.split(/\r?\n/)) {
+    const m = line.match(/^##\s+(.+?)\s*$/)
+    if (m) {
+      cur = m[1].trim()
+      if (!sections.has(cur)) sections.set(cur, [])
+      continue
     }
+    if (cur) sections.get(cur).push(line)
   }
-  return items.sort((a, b) => a.generation - b.generation)
+  return sections
 }
 
-/** 交接链键：显式 chain 优先；缺省把无 chain 的存量文件视作同一条默认链。 */
-function chainKey(meta) {
-  return String(meta?.chain ?? '').trim() || '__default__'
-}
-
-/** 在给定状态集合里取代数最大的一条（链头候选）；没有命中返回 null。 */
-function latestOf(items, statuses) {
-  const picked = items.filter((it) => statuses.has(String(it.meta.status ?? '').trim()))
-  if (picked.length === 0) return null
-  return picked.reduce((a, b) => (a.generation >= b.generation ? a : b))
-}
-
-/** 只改 frontmatter 的 status / superseded_by，正文原样保留。 */
-function rewriteStatus(file, status, supersededBy) {
-  const text = readFileSync(file, 'utf8')
-  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/)
-  if (!m) return false
-  let fm = m[1]
-  fm = /^status:\s*.*$/m.test(fm)
-    ? fm.replace(/^status:\s*.*$/m, `status: ${status}`)
-    : `${fm}\nstatus: ${status}`
-  if (supersededBy) {
-    fm = /^superseded_by:\s*.*$/m.test(fm)
-      ? fm.replace(/^superseded_by:\s*.*$/m, `superseded_by: ${supersededBy}`)
-      : `${fm}\nsuperseded_by: ${supersededBy}`
+/** 取 User ask (verbatim) 段内容（标签行 + 续行直到下一个标题或 Stopped by / Budget used）。 */
+function userAskLines(bodyLines) {
+  const idx = bodyLines.findIndex((l) => /^User ask \(verbatim\)/.test(l.trim()))
+  if (idx < 0) return null
+  const out = []
+  const first = bodyLines[idx].replace(/^User ask \(verbatim\)\s*[:：]?\s*/, '')
+  out.push(first)
+  for (let i = idx + 1; i < bodyLines.length; i += 1) {
+    const line = bodyLines[i]
+    if (/^##\s+/.test(line)) break
+    if (/^(Stopped by|Budget used)\b/.test(line.trim())) break
+    out.push(line)
   }
-  writeFileSync(file, `---\n${fm}\n---\n${text.slice(m[0].length)}`)
-  return true
+  return out
 }
 
 /**
- * 新一代落地时收口同链旧代：同链、代数更小、非 done 的交接置 superseded 并回填 superseded_by。
- * 健康链里只有上一代链头命中（更早的已是 superseded），每步 O(1)；扫全量是为了自愈存量多 active。
- * @param {string} abs - 新代交接文件绝对路径（自身排除）。
- * @param {Record<string,string>} meta - 新代 frontmatter。
- * @returns {string[]} 实际被置为 superseded 的文件名。
+ * 结构门禁：文件名、frontmatter status、delivery 目标、User ask 与三个必填节。
+ * @param {string} abs - 交接文件绝对路径。
+ * @returns {{ok: boolean, errors: string[], meta?: Record<string,string>, body?: string, text?: string}} 检查结果。
  */
-function supersedePredecessors(abs, meta) {
-  const dir = dirname(abs)
-  const chain = chainKey(meta)
-  const generation = Number.parseInt(String(meta.generation ?? ''), 10)
-  const changed = []
-  for (const it of scanHandoffs(dir, abs)) {
-    if (!Number.isFinite(generation) || it.generation >= generation) continue
-    const status = String(it.meta.status ?? '').trim()
-    if (status === 'done' || status === 'superseded') continue
-    if (chainKey(it.meta) !== chain) continue
-    if (rewriteStatus(it.file, 'superseded', meta.id)) changed.push(basename(it.file))
+function checkStructure(abs) {
+  const errors = []
+  if (!existsSync(abs)) return { ok: false, errors: [`文件不存在：${abs}`] }
+  if (!STAMPED_NAME.test(basename(abs)))
+    errors.push('文件名须为 handoff-<yyyyMMddHHmmss>-<slug>.md（时间戳前缀保证目录字典序即时间序）')
+  const parsed = parseFrontmatter(abs)
+  if (!parsed) return { ok: false, errors: [...errors, '缺少 frontmatter（--- … ---）'] }
+  const meta = parsed.meta
+  const status = String(meta.status ?? '').trim()
+  if (!status) errors.push('frontmatter 缺 status')
+  else if (!STATUSES.has(status))
+    errors.push(`status 须为 draft / active / blocked / done / superseded（现 ${status}）`)
+  const delivery = String(meta.delivery ?? 'none').trim() || 'none'
+  if (delivery !== 'none') {
+    if (!DELIVERY_RE.test(delivery)) errors.push(`delivery 须为安全路径段或 none（现 ${delivery}）`)
+    else if (!existsSync(join(projectRoot(), '.claude', 'delivery', delivery)))
+      errors.push(`delivery 指向的交付目录不存在：.claude/delivery/${delivery}（改 id 或写 none）`)
   }
-  return changed
+  const bodyLines = parsed.body.split(/\r?\n/)
+  const ask = userAskLines(bodyLines)
+  if (ask === null) {
+    errors.push('正文缺「User ask (verbatim)」')
+  } else {
+    const content = ask.map((l) => l.trim()).filter(Boolean)
+    if (content.length === 0) errors.push('「User ask (verbatim)」为空')
+    else if (content.some(isPlaceholderLine))
+      errors.push('「User ask (verbatim)」仍是骨架占位（待填）')
+  }
+  const sections = sectionsOf(parsed.body)
+  for (const name of REQUIRED_SECTIONS) {
+    if (!sections.has(name)) {
+      errors.push(`正文缺「${name}」节`)
+      continue
+    }
+    const content = sections
+      .get(name)
+      .map((l) => l.trim())
+      .filter(Boolean)
+    if (content.length === 0) errors.push(`「${name}」节为空`)
+    else if (content.some(isPlaceholderLine)) errors.push(`「${name}」节仍是骨架占位（待填）`)
+  }
+  return { ok: errors.length === 0, errors, meta, body: parsed.body, text: parsed.text }
+}
+
+/**
+ * 激活目标并收口其它 active（调用方必须持锁）。
+ * 写序：先全部写临时文件，再先 rename 被收口者、最后 rename 目标自己 ——
+ * 任一步崩溃最坏只剩「0 个 active、目标仍 draft」，重跑 validate/activate 即收敛，绝不出现 2 个 active。
+ * @param {string} abs - 目标交接文件绝对路径。
+ * @param {{text: string}} checked - checkStructure 通过的结果（含原文）。
+ * @returns {{ok: boolean, error?: string, superseded: string[]}} 结果与被收口的文件名。
+ */
+function applyActivation(abs, checked) {
+  const base = basename(abs)
+  const others = scanHandoffs(dirname(abs), abs).filter(
+    (it) => String(it.meta.status ?? '').trim() === 'active',
+  )
+  const plans = []
+  for (const it of others) {
+    let text
+    try {
+      text = readFileSync(it.file, 'utf8')
+    } catch {
+      continue
+    }
+    const next = setMetaFields(text, { status: 'superseded', superseded_by: base })
+    if (next !== null) plans.push({ file: it.file, text: next, order: 0 })
+  }
+  const selfNext = setMetaFields(checked.text, { status: 'active', superseded_by: null })
+  if (selfNext === null) return { ok: false, error: 'frontmatter 不可写', superseded: [] }
+  plans.push({ file: abs, text: selfNext, order: 1 })
+  const written = []
+  try {
+    for (const p of plans) {
+      p.tmp = `${p.file}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`
+      writeFileSync(p.tmp, p.text)
+      written.push(p)
+    }
+    for (const p of plans.sort((a, b) => a.order - b.order)) {
+      renameSync(p.tmp, p.file)
+      p.done = true
+    }
+  } catch (err) {
+    for (const p of written) {
+      if (p.done) continue
+      try {
+        unlinkSync(p.tmp)
+      } catch {
+        /* tmp 可能已改名 */
+      }
+    }
+    return { ok: false, error: `写入失败：${err.message}`, superseded: [] }
+  }
+  return { ok: true, superseded: others.map((o) => o.name) }
 }
 
 function auditDir(root, delivery) {
-  const safe = /^[A-Za-z0-9._-]+$/.test(String(delivery || '')) ? delivery : 'adhoc'
+  const raw = String(delivery || '').trim()
+  const safe = raw && raw !== 'none' && DELIVERY_RE.test(raw) ? raw : 'adhoc'
   return join(root, '.claude', 'logs', 'handoff', safe)
 }
 
@@ -157,68 +276,18 @@ function audit(root, delivery, entry) {
   try {
     const dir = auditDir(root, delivery)
     mkdirSync(dir, { recursive: true })
-    appendFileSync(
+    writeFileSync(
       join(dir, 'events.jsonl'),
       `${JSON.stringify({ timestamp: new Date().toISOString(), ...entry })}\n`,
+      { flag: 'a' },
     )
   } catch {
     /* 审计失败不影响交接（工具脚本仍从 stdout/stderr 报结论） */
   }
 }
 
-function validate(file) {
-  const errors = []
-  const abs = resolve(file)
-  if (!existsSync(abs)) return { ok: false, errors: [`文件不存在：${abs}`], abs }
-  if (!STAMPED_NAME.test(basename(abs)))
-    errors.push('文件名须为 handoff-<yyyyMMddHHmmss>-<slug>.md（时间戳前缀保证目录字典序即时间序）')
-  const parsed = parseFrontmatter(abs)
-  if (!parsed) return { ok: false, errors: [...errors, '缺少 frontmatter（--- … ---）'], abs }
-  const meta = parsed.meta
-  for (const k of REQUIRED_FIELDS) {
-    if (!String(meta[k] ?? '').trim()) errors.push(`frontmatter 缺 ${k}`)
-  }
-  if (meta.type && !TYPES.has(meta.type))
-    errors.push(`type 须为 continue 或 parallel（现 ${meta.type}）`)
-  if (meta.status && !STATUSES.has(meta.status))
-    errors.push(`status 须为 active / blocked / done（现 ${meta.status}）`)
-  for (const marker of BODY_MARKERS) {
-    if (!parsed.body.includes(marker)) errors.push(`正文缺「${marker}」节`)
-  }
-  const root = projectRoot()
-  const commit = String(meta.commit || '')
-  if (commit && commit !== 'none' && !git(['cat-file', '-e', `${commit}^{commit}`], root).ok) {
-    errors.push(`commit ${commit} 不可解析（须为当前仓库可达提交或 none）`)
-  }
-  const generation = Number.parseInt(String(meta.generation ?? ''), 10)
-  if (!Number.isFinite(generation) || generation < 1)
-    errors.push('generation 须为正整数（首代从 1 起）')
-  const status = git(['status', '--porcelain'], root)
-  if (status.ok) {
-    const selfRel = relative(root, abs)
-    const dirtyRows = status.out
-      .split('\n')
-      .filter(Boolean)
-      .filter((line) => !line.includes(selfRel))
-    if (dirtyRows.length > 0 && meta.dirty !== 'true')
-      errors.push('工作树有未提交改动，需在 frontmatter 声明 dirty: true 并在正文说明')
-  }
-  if (errors.length === 0) {
-    const others = scanHandoffs(dirname(abs), abs)
-    const max = others.length > 0 ? others[others.length - 1].generation : 0
-    if (generation !== max + 1)
-      errors.push(`generation 须为 ${max + 1}（目录已有最大代 ${max}，代数只增不减）`)
-  }
-  return { ok: errors.length === 0, errors, abs, meta, root }
-}
-
 function printErrors(errors) {
   for (const e of errors) process.stderr.write(`handoff: ${e}\n`)
-}
-
-/** 交接目录（项目根下 .claude/handoff/）。 */
-function handoffDir(root) {
-  return join(root, '.claude', 'handoff')
 }
 
 /** 文件名 slug：小写、非字母数字折叠为连字符，空则 task。 */
@@ -232,7 +301,7 @@ function slugify(input) {
   return slug || 'task'
 }
 
-/** 文件名时间戳前缀 yyyyMMddHHmmss（本地时间；年份 4 位、各字段补零，字典序即时间序）。 */
+/** 文件名时间戳前缀 yyyyMMddHHmmss（本地时间；各字段补零，字典序即时间序）。 */
 function stamp(date) {
   const p = (n, width = 2) => String(n).padStart(width, '0')
   return (
@@ -248,15 +317,33 @@ function stamp(date) {
 /** 新会话续做提示词：spawn 与 prompt 共用，保证两条入口说法一致。 */
 function handoffPrompt(abs) {
   return (
-    `读取交接文件 ${abs} 并按其「Next move」继续。` +
-    `先读 What is ruled out 与 Do not，不重复已排除方向。` +
+    `读取交接文件 ${abs}：先通读 User ask 的原始约束、What is true 的已确认结论与决定、What is ruled out 的排除项与 Do not，继承会话上下文后再按「Next move」接着做。` +
+    `不重复已排除方向。` +
     `动手前先判断原方向是否还成立：证据不足、需要用户拍板或原假设不成立时，把交接标 status: blocked 并写明卡点后停下，不猜着继续。` +
-    `任务真完成标 status: done；需要再交接就跑 handoff.sh new 写下一代，脚本会在新代校验通过时把本代自动置 superseded。`
+    `任务真完成标 status: done；需要再交接就跑 handoff.sh new 写新一代，新交接 validate 通过时脚本会把本代自动置 superseded。`
   )
 }
 
-/** 生成交接骨架：frontmatter 机械字段由脚本算好，正文留给会话补全。 */
-function cmdNew(rawSlug) {
+/** 解析 new 的参数：第一个非 flag 作 slug，--delivery 取值。 */
+function parseNewArgs(args) {
+  let slug = ''
+  let delivery = 'none'
+  for (let i = 0; i < args.length; i += 1) {
+    const a = args[i]
+    if (a === '--delivery') delivery = String(args[i + 1] || '').trim() || 'none'
+    else if (a.startsWith('--delivery=')) delivery = a.slice('--delivery='.length).trim() || 'none'
+    else if (!a.startsWith('--') && !slug) slug = a
+  }
+  return { slug, delivery }
+}
+
+/** 生成 draft 骨架：frontmatter 只写 status/from/delivery，正文留给会话补全。 */
+function cmdNew(args) {
+  const { slug: rawSlug, delivery } = parseNewArgs(args)
+  if (delivery !== 'none' && !DELIVERY_RE.test(delivery)) {
+    printErrors([`delivery 须为安全路径段或 none（现 ${delivery}）`])
+    return 2
+  }
   const root = projectRoot()
   const dir = handoffDir(root)
   const slug = slugify(rawSlug)
@@ -266,39 +353,10 @@ function cmdNew(rawSlug) {
   let name = `handoff-${ts}-${slug}.md`
   for (let n = 2; existsSync(join(dir, name)); n += 1) name = `handoff-${ts}-${slug}-${n}.md`
   const abs = join(dir, name)
-  const others = scanHandoffs(dir, abs)
-  const generation = (others.length > 0 ? others[others.length - 1].generation : 0) + 1
-  // 链头继承：有未收口的上一代（active/blocked）就续同一条链，否则铸新链（新任务）。
-  const prevHead = latestOf(others, new Set(['active', 'blocked']))
-  const id = `${ts}-${slug}`
-  const chain = prevHead ? chainKey(prevHead.meta) : id
-  const supersedes = prevHead ? basename(prevHead.file) : 'none'
-  const head = git(['rev-parse', 'HEAD'], root)
-  const commit = head.ok ? head.out : 'none'
-  const status = git(['status', '--porcelain'], root)
-  const selfRel = relative(root, abs)
-  const dirty =
-    status.ok &&
-    status.out
-      .split('\n')
-      .filter(Boolean)
-      .some((line) => !line.includes(selfRel))
   const sessionId =
     String(process.env.CLAUDE_CODE_SESSION_ID || process.env.ZCODE_SESSION_ID || '').trim() ||
     'unknown'
-  const meta = [
-    `id: ${id}`,
-    `chain: ${chain}`,
-    `from: ${sessionId}`,
-    'to: pending',
-    'type: continue',
-    `generation: ${generation}`,
-    `commit: ${commit}`,
-    `dirty: ${dirty ? 'true' : 'false'}`,
-    `created: ${now.toISOString()}`,
-    'status: active',
-    `supersedes: ${supersedes}`,
-  ].join('\n')
+  const meta = [`status: draft`, `from: ${sessionId}`, `delivery: ${delivery}`].join('\n')
   const body = [
     '',
     `# HANDOFF — ${slug}`,
@@ -309,7 +367,7 @@ function cmdNew(rawSlug) {
     'Budget used: 待填',
     '',
     '## What is true',
-    '- 待填：已验证的事实（命令 + 输出要点）',
+    '- 待填：本次讨论已确认的结论、决定与事实（含依据；代码事实附命令 + 输出要点）',
     '',
     '## What is done',
     '- 待填：已完成的改动（path:line + 验证方式），已提交的给 commit',
@@ -330,164 +388,149 @@ function cmdNew(rawSlug) {
   writeFileSync(abs, `---\n${meta}\n---\n${body}`)
   process.stdout.write(
     `交接骨架已创建：${abs}\n` +
-      `第 ${generation} 代 · dirty=${dirty ? 'true' : 'false'} · commit=${commit === 'none' ? 'none' : commit.slice(0, 12)}\n` +
-      '下一步：补全正文 → validate → prompt\n',
+      `status=draft · from=${sessionId} · delivery=${delivery}\n` +
+      '下一步：补全正文 → validate（通过自动置 active）→ prompt\n',
   )
-  return 0
-}
-
-function cmdPrompt(file) {
-  const v = validate(file)
-  if (!v.ok) {
-    printErrors(v.errors)
-    return 2
-  }
-  supersedePredecessors(v.abs, v.meta)
-  process.stdout.write(`${handoffPrompt(v.abs)}\n`)
   return 0
 }
 
 function cmdValidate(file) {
-  const v = validate(file)
-  if (!v.ok) {
-    printErrors(v.errors)
+  const res = withLock(() => {
+    const abs = resolve(file)
+    const checked = checkStructure(abs)
+    if (!checked.ok) return { errors: checked.errors, abs }
+    const status = String(checked.meta.status ?? '').trim()
+    if (status === 'draft' || status === 'active') {
+      const applied = applyActivation(abs, checked)
+      if (!applied.ok) return { errors: [applied.error], abs }
+      audit(projectRoot(), checked.meta.delivery, {
+        event: 'validate',
+        handoff_file: basename(abs),
+        handoff_status: 'active',
+        ...(applied.superseded.length > 0 ? { superseded_files: applied.superseded } : {}),
+      })
+      return {
+        abs,
+        activated: status === 'draft',
+        superseded: applied.superseded,
+        meta: checked.meta,
+      }
+    }
+    return { abs, noteStatus: status, meta: checked.meta }
+  })
+  if (!res.locked) {
+    printErrors(['另一个交接操作正在进行（.lock 超时），请稍后重试'])
     return 2
   }
-  const superseded = supersedePredecessors(v.abs, v.meta)
-  audit(v.root, v.meta.delivery, {
-    event: 'validate',
-    handoff_id: v.meta.id,
-    handoff_generation: Number.parseInt(v.meta.generation, 10),
-    handoff_status: v.meta.status,
-    ...(superseded.length > 0 ? { superseded_files: superseded } : {}),
-  })
+  const r = res.value
+  if (r.errors) {
+    printErrors(r.errors)
+    return 2
+  }
+  if (r.noteStatus) {
+    process.stdout.write(
+      `handoff 校验通过（结构门禁）：${r.abs}（status=${r.noteStatus}，未激活）\n` +
+        `note: 恢复为 active 请跑 handoff.sh activate ${file}\n`,
+    )
+    return 0
+  }
+  const sup = r.superseded.length > 0 ? `，已收口其它 active：${r.superseded.join(', ')}` : ''
   process.stdout.write(
-    `handoff 校验通过：${v.abs}（第 ${v.meta.generation} 代）` +
-      `${superseded.length > 0 ? `，已收口上一代：${superseded.join(', ')}` : ''}\n`,
+    `handoff 校验通过（结构门禁）：${r.abs}（status=active${r.activated ? '，由 draft 激活' : ''}）${sup}\n`,
   )
   return 0
 }
 
-function cmdSpawn(file, force) {
-  const v = validate(file)
-  if (!v.ok) {
+function cmdActivate(file) {
+  const res = withLock(() => {
+    const abs = resolve(file)
+    const checked = checkStructure(abs)
+    if (!checked.ok) return { errors: checked.errors, abs }
+    const applied = applyActivation(abs, checked)
+    if (!applied.ok) return { errors: [applied.error], abs }
+    audit(projectRoot(), checked.meta.delivery, {
+      event: 'activate',
+      handoff_file: basename(abs),
+      handoff_status: 'active',
+      ...(applied.superseded.length > 0 ? { superseded_files: applied.superseded } : {}),
+    })
+    return { abs, superseded: applied.superseded }
+  })
+  if (!res.locked) {
+    printErrors(['另一个交接操作正在进行（.lock 超时），请稍后重试'])
+    return 2
+  }
+  const r = res.value
+  if (r.errors) {
+    printErrors(r.errors)
+    return 2
+  }
+  const sup = r.superseded.length > 0 ? `，已收口其它 active：${r.superseded.join(', ')}` : ''
+  process.stdout.write(`handoff 已激活：${r.abs}（status=active）${sup}\n`)
+  return 0
+}
+
+function cmdPrompt(file) {
+  const res = withLock(() => {
+    const abs = resolve(file)
+    const checked = checkStructure(abs)
+    if (!checked.ok) return { errors: checked.errors, abs }
+    const status = String(checked.meta.status ?? '').trim()
+    if (status !== 'active') {
+      const hint = status === 'draft' ? '先跑 validate' : `恢复请跑 handoff.sh activate ${file}`
+      return { errors: [`status=${status}，只有 active 交接可输出续做提示词（${hint}）`], abs }
+    }
+    return { abs }
+  })
+  if (!res.locked) {
+    printErrors(['另一个交接操作正在进行（.lock 超时），请稍后重试'])
+    return 2
+  }
+  const r = res.value
+  if (r.errors) {
+    printErrors(r.errors)
+    return 2
+  }
+  process.stdout.write(`${handoffPrompt(r.abs)}\n`)
+  return 0
+}
+
+function cmdSpawn(file) {
+  const res = withLock(() => {
+    const abs = resolve(file)
+    const checked = checkStructure(abs)
+    if (!checked.ok) return { errors: checked.errors, abs }
+    const status = String(checked.meta.status ?? '').trim()
+    if (status !== 'active') return { errors: [`status=${status}，只有 active 交接可拉起`], abs }
+    return { abs, meta: checked.meta }
+  })
+  if (!res.locked) {
+    printErrors(['另一个交接操作正在进行（.lock 超时），请稍后重试'])
+    return 2
+  }
+  const v = res.value
+  const meta = v.meta || {}
+  if (v.errors) {
     printErrors(v.errors)
-    audit(projectRoot(), '', {
+    audit(projectRoot(), meta.delivery, {
       event: 'blocked',
       handoff_file: basename(resolve(file)),
       validation_errors: v.errors,
     })
     return 2
   }
-  const { abs, meta, root } = v
-  const generation = Number.parseInt(meta.generation, 10)
-  if (meta.status !== 'active') {
-    printErrors([`status=${meta.status}，只有 active 交接可拉起`])
-    audit(root, meta.delivery, {
-      event: 'blocked',
-      handoff_id: meta.id,
-      handoff_generation: generation,
-      reason: 'not-active',
-    })
-    return 2
-  }
-  const maxGenerations = Number.parseInt(envStr('HANDOFF_MAX_GENERATIONS', '5'), 10) || 5
-  if (generation > maxGenerations) {
-    printErrors([`已达代数上限 ${maxGenerations}（第 ${generation} 代），停止自动拉起`])
-    audit(root, meta.delivery, {
-      event: 'blocked',
-      handoff_id: meta.id,
-      handoff_generation: generation,
-      reason: 'max-generations',
-    })
-    return 2
-  }
-  const autospawnOff = envStr('HANDOFF_AUTOSPAWN', '1') === '0'
-  if (autospawnOff && !force) {
-    printErrors(['HANDOFF_AUTOSPAWN=0 已关闭自动拉起（需要拉起时加 --force）'])
-    audit(root, meta.delivery, {
-      event: 'blocked',
-      handoff_id: meta.id,
-      handoff_generation: generation,
-      reason: 'autospawn-off',
-    })
-    return 2
-  }
-  const previous = scanHandoffs(dirname(abs), abs).at(-1)
-  if (previous && meta.commit && meta.commit !== 'none' && previous.meta.commit === meta.commit) {
-    printErrors([
-      `第 ${previous.generation} → ${generation} 代 commit 无变化（${meta.commit}），判空转停止`,
-    ])
-    audit(root, meta.delivery, {
-      event: 'blocked',
-      handoff_id: meta.id,
-      handoff_generation: generation,
-      reason: 'no-progress',
-    })
-    return 2
-  }
-
-  // 认领门：交接已被存活会话认领时不重复拉起后继（--force 显式接管）。
-  const handoffDir = dirname(abs)
-  const handoffName = basename(abs)
-  const claimTtlMs = (Number.parseInt(envStr('HANDOFF_CLAIM_TTL', '1440'), 10) || 1440) * 60 * 1000
-  if (!force) {
-    const existing = readClaim(handoffDir, handoffName)
-    const live =
-      existing && Date.now() - Date.parse(String(existing.claimed_at || '')) <= claimTtlMs
-    if (live) {
-      printErrors([
-        `交接已被会话 ${existing.claimed_by_session_id} 认领（${existing.claimed_at}）；先确认它是否还在推进，确定要接管用 --force`,
-      ])
-      audit(root, meta.delivery, {
-        event: 'blocked',
-        handoff_id: meta.id,
-        handoff_generation: generation,
-        reason: 'claimed',
-        claimed_by_session_id: existing.claimed_by_session_id,
-      })
-      return 2
-    }
-  }
-  if (force) releaseClaim(handoffDir, handoffName)
-
   const bin = envStr('HANDOFF_CLAUDE_BIN', 'claude')
   if ((bin.includes('/') || bin.includes('\\')) && !existsSync(bin)) {
     printErrors([`HANDOFF_CLAUDE_BIN 指向的 CLI 不存在：${bin}`])
     return 1
   }
+  const root = projectRoot()
   const sessionId = randomUUID()
-  // 拉起方：当前会话（Bash 工具里的 CLAUDE_CODE_SESSION_ID）；缺失时退回交接作者。
-  // 父子关系同时写进认领侧车、子进程环境与 spawn 审计，三处可互相追溯。
   const parentSession = String(process.env.CLAUDE_CODE_SESSION_ID || meta.from || '')
-  // 拉起前用新会话 id 预认领：后继 SessionStart 看到的是自己的认领，不会降级
-  const claim = claimHandoff(handoffDir, handoffName, {
-    by: sessionId,
-    generation,
-    source: 'spawn',
-    parent: parentSession,
-    ttlMs: claimTtlMs,
-  })
-  if (claim.result === 'other') {
-    printErrors([
-      `交接刚被会话 ${claim.claim.claimed_by_session_id} 认领（${claim.claim.claimed_at}）；确定要接管用 --force`,
-    ])
-    audit(root, meta.delivery, {
-      event: 'blocked',
-      handoff_id: meta.id,
-      handoff_generation: generation,
-      reason: 'claimed',
-      claimed_by_session_id: claim.claim.claimed_by_session_id,
-    })
-    return 2
-  }
-  // 校验与认领都通过，这一代确定落地：收口同链旧代后再拉起
-  const superseded = supersedePredecessors(abs, meta)
   const sessionFile = join(auditDir(root, meta.delivery), 'sessions', `${sessionId}.jsonl`)
-  const prompt = handoffPrompt(abs)
   const args = [
     '-p',
-    prompt,
+    handoffPrompt(v.abs),
     '--session-id',
     sessionId,
     '--permission-mode',
@@ -500,19 +543,12 @@ function cmdSpawn(file, force) {
   // off / none / 不限 / 未设置 → 不传预算上限；其余按美元值传给 CLI
   const budget = /^(off|none|不限)$/i.test(budgetRaw) ? '' : budgetRaw
   if (budget) args.push('--max-budget-usd', budget)
-
   const childEnv = { ...process.env }
   delete childEnv.CLAUDE_CODE_CHILD_SESSION
   for (const key of Object.keys(childEnv)) {
     if (/^CLAUDE_CODE_MESSAGING/i.test(key)) delete childEnv[key]
   }
   childEnv.CLAUDE_CODE_FORCE_SESSION_PERSISTENCE = '1'
-  // 血缘变量：后继 SessionStart 据此在 hook 日志里写 parentSession
-  childEnv.NEXUSOPS_HANDOFF_PARENT_SESSION = parentSession
-  childEnv.NEXUSOPS_HANDOFF_FILE = handoffName
-  childEnv.NEXUSOPS_HANDOFF_GENERATION = String(generation)
-  childEnv.NEXUSOPS_HANDOFF_DELIVERY = String(meta.delivery || '')
-
   try {
     mkdirSync(dirname(sessionFile), { recursive: true })
     const fd = openSync(sessionFile, 'a')
@@ -525,114 +561,63 @@ function cmdSpawn(file, force) {
     child.unref()
     closeSync(fd)
   } catch (err) {
-    releaseClaim(handoffDir, handoffName) // 拉起失败回滚预认领，避免留下死认领
     printErrors([`拉起会话失败：${err.message}`])
     audit(root, meta.delivery, {
       event: 'blocked',
-      handoff_id: meta.id,
-      handoff_generation: generation,
+      handoff_file: basename(v.abs),
       reason: 'spawn-error',
     })
     return 1
   }
   audit(root, meta.delivery, {
     event: 'spawn',
-    handoff_id: meta.id,
-    handoff_generation: generation,
-    handoff_file: handoffName,
+    handoff_file: basename(v.abs),
     parent_session_id: parentSession,
     child_session_id: sessionId,
-    claim_status: claim.result,
     working_directory: root,
     permission_mode: envStr('HANDOFF_PERMISSION_MODE', 'acceptEdits'),
     max_budget_usd: budget || null,
-    ...(superseded.length > 0 ? { superseded_files: superseded } : {}),
   })
   process.stdout.write(
-    `handoff 已拉起：第 ${generation} 代 · 父会话 ${parentSession || '?'} → 子会话 ${sessionId}\n` +
-      `  交接：${abs}\n  输出：${sessionFile}\n`,
+    `handoff 已拉起：父会话 ${parentSession || '?'} → 子会话 ${sessionId}\n` +
+      `  交接：${v.abs}\n  输出：${sessionFile}\n`,
   )
   return 0
 }
 
 function cmdStatus(workspace) {
-  const dir = resolve(workspace || join(projectRoot(), '.claude', 'handoff'))
+  const dir = resolve(workspace || handoffDir())
   const items = scanHandoffs(dir, '')
   if (items.length === 0) {
     process.stdout.write(`无交接文件：${dir}\n`)
     return 0
   }
   for (const it of items.slice().reverse()) {
-    const claim = readClaim(dir, basename(it.file))
-    const claimText = claim
-      ? `${claim.claimed_by_session_id}@${claim.claimed_at}${claim.parent_session_id ? ` parent_session_id=${claim.parent_session_id}` : ''}${claim.claim_source ? ` claim_source=${claim.claim_source}` : ''}`
-      : 'none'
-    process.stdout.write(
-      `gen ${it.generation}\t${it.meta.status || '?'}\t${it.meta.id || '?'}\t${it.file}\tclaim=${claimText}\n`,
-    )
-  }
-  return 0
-}
-
-/** 交接血缘：按代际输出「原会话 → 交接文件 → 接手的子会话」链。 */
-function cmdLineage(workspace) {
-  const dir = resolve(workspace || join(projectRoot(), '.claude', 'handoff'))
-  const items = scanHandoffs(dir, '')
-  if (items.length === 0) {
-    process.stdout.write(`无交接文件：${dir}\n`)
-    return 0
-  }
-  for (const it of items) {
-    const claim = readClaim(dir, basename(it.file))
+    const status = String(it.meta.status || '?').trim()
     const from = it.meta.from || '?'
-    const to = claim ? claim.claimed_by_session_id : '未认领'
-    const via = claim
-      ? claim.claim_source === 'spawn' && claim.parent_session_id
-        ? `（由 ${claim.parent_session_id} 拉起）`
-        : `（${claim.claim_source}）`
-      : ''
-    process.stdout.write(
-      `gen ${it.generation}\t${it.meta.status || '?'}\t${from} → ${basename(it.file)} → ${to}${via}\n`,
-    )
+    const delivery = it.meta.delivery || 'none'
+    process.stdout.write(`${status}\tfrom=${from}\tdelivery=${delivery}\t${it.name}\n`)
   }
   return 0
 }
 
-function cmdRelease(file) {
-  const abs = resolve(file)
-  if (!existsSync(abs)) {
-    printErrors([`文件不存在：${abs}`])
-    return 2
-  }
-  const parsed = parseFrontmatter(abs)
-  const root = projectRoot()
-  const removed = releaseClaim(dirname(abs), basename(abs))
-  audit(root, parsed?.meta?.delivery, {
-    event: 'release',
-    handoff_file: basename(abs),
-    handoff_id: parsed?.meta?.id,
-    claim_removed: removed,
-  })
-  process.stdout.write(removed ? `认领已释放：${abs}\n` : `该交接没有认领：${abs}\n`)
-  return 0
+function usage() {
+  process.stderr.write(
+    '用法：handoff.sh new <slug> [--delivery <id>] | validate <file> | activate <file> | prompt <file> | spawn <file> | status [dir]\n',
+  )
+  return 2
 }
 
-const [cmd, target, ...rest] = process.argv.slice(2)
+const [cmd, ...rest] = process.argv.slice(2)
 try {
   let code
-  if (cmd === 'new') code = target ? cmdNew(target) : 2
-  else if (cmd === 'validate') code = target ? cmdValidate(target) : 2
-  else if (cmd === 'prompt') code = target ? cmdPrompt(target) : 2
-  else if (cmd === 'spawn') code = target ? cmdSpawn(target, rest.includes('--force')) : 2
-  else if (cmd === 'release') code = target ? cmdRelease(target) : 2
-  else if (cmd === 'lineage') code = cmdLineage(target)
-  else if (cmd === 'status') code = cmdStatus(target)
-  else {
-    process.stderr.write(
-      '用法：handoff.sh new <slug> | validate <file> | prompt <file> | spawn <file> [--force] | release <file> | status [dir] | lineage [dir]\n',
-    )
-    code = 2
-  }
+  if (cmd === 'new') code = rest.length > 0 ? cmdNew(rest) : usage()
+  else if (cmd === 'validate') code = rest[0] ? cmdValidate(rest[0]) : usage()
+  else if (cmd === 'activate') code = rest[0] ? cmdActivate(rest[0]) : usage()
+  else if (cmd === 'prompt') code = rest[0] ? cmdPrompt(rest[0]) : usage()
+  else if (cmd === 'spawn') code = rest[0] ? cmdSpawn(rest[0]) : usage()
+  else if (cmd === 'status') code = cmdStatus(rest[0])
+  else code = usage()
   process.exit(code)
 } catch (err) {
   process.stderr.write(`handoff: ${err?.message || err}\n`)

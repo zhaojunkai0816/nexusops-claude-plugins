@@ -28,7 +28,7 @@ user-invocable: false
 - 档位与实现属性：`W` 档、`B` 档、`非阻塞`、`启发式`、`fail-open`。
 - 流程编号与阶段代号：`Gate1-3`、`Gate4`、`S7`。
 - 规则 ID、脚本名、环境变量、内部枚举：`PROVEN`、`SKIP`、`verdict`、`obs-distill`。
-- 团队缩写：`两臂`、`Δ`、`ML1`、`CRG`、`AINMM`。
+- 团队缩写：`两臂`、`Δ`、`ML1`、`AINMM`。
 
 机器细节留在产物文件。规则 ID 可以留在 findings 行内供查询，不能单独当标题。
 
@@ -65,7 +65,6 @@ user-invocable: false
 | Gate4 | 验收核对 |
 | ML1 | 成熟度等级 1 |
 | 两臂、Δ | 挂载前后对比、效果差异 |
-| CRG | 代码图谱 |
 | specId | 需求标识 |
 
 翻译按上下文取最自然的结果语言，不机械替换。没有合适译法时宁可多说一句白话。

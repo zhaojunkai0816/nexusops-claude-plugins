@@ -1,29 +1,8 @@
 # update · 接入与工作空间对账
 
-> `/harness:harness-update` 的分类对账明细。管 `project.yaml` 配置分节、CRG 接入、观测台账与 project-workspace 命令。用户点名 crg、观测、workspace 或配置时读；未点名而下令全量同步时同读。
+> `/harness:harness-update` 的分类对账明细。管 `project.yaml` 配置分节、观测台账与 project-workspace 命令。用户点名观测、workspace 或配置时读；未点名而下令全量同步时同读。
 >
 > 先跑 `scan.py --section config`（必落键）、`--section hooks`（hook 接线）与 `--section version`（版本开关与遗留载体），机械项以脚本为准；本节判读接入形态、迁移与配置语义项。
-
-## crg 接入对账
-
-### 适用前提
-
-项目 `project.yaml` 的 `nexusops.code_review_graph.enabled` 为 true（已接入），或项目已有 CRG 接入信号（如 `.mcp.json` 已有条目）。两者皆无就跳过：未接入项目只在有图谱诉求时提议接入，不主动推销。
-
-### 五面对账
-
-- 配置对工作区：`nexusops.code_review_graph` 的 `repos` 对实际 sibling git 仓清单。多出新 sibling 仓未入配置就提议补，配置里的仓目录已不存在就提议移除，都要确认。形态也要对：单 git 仓（含 monorepo）不写 `repos`，仓库根等于 `project.yaml` 所在目录；根不是 git 仓、sibling 独立子仓才写 `repos`。配置形态与实际布局不符时提议改。
-- 图谱已建：每仓 `<repo>/.code-review-graph/graph.db` 存在且大于 0 字节。缺了说明该仓没 build，register 过不等于建过图。
-- hook 已装：每仓 `.git/hooks/post-commit` 存在且可执行。
-- MCP 条目：`.mcp.json` 有 `mcpServers.code-review-graph`，command 是 `uvx`，args 含 `serve` 子命令；缺了 MCP 连不上，写成 `mcp` 别名的一并改 `serve`。本机绝对路径不提交，`.mcp.json.example` 必须写 `uvx`，`.gitignore` 排除 `.mcp.json`。
-- AGENTS.md「代码探索」段在位：接入项目应含该段，缺了机械补，模板见 [AGENTS.md.tmpl](../../assets/templates/AGENTS.md.tmpl) 的「代码探索」段。`repos` 与实际仓清单保持一致，新仓入配置后补行；仓外参考仓路径放 `project.local.yaml` 的 KEY。
-
-### 修正动作
-
-- 注册、建图、hook、MCP 条目与权限白名单类漂移按 `code-review-graph:code-review-graph` skill 的「接入自理」幂等补差，或指引用户跑 `/code-review-graph:setup`（已就绪仓会全量重 build）。
-- `project.yaml` 的 `nexusops.code_review_graph` 分节与 AGENTS.md 代码探索段的机械同步可自动修，用户确认后落盘，沿 rules 确认红线。
-- 旧载体 `.claude/code-review-graph.yaml` 的内容并进 `project.yaml` 的 `nexusops.code_review_graph`：删 `mode`，`repos` 非空即多仓，绝对路径移 `project.local.yaml`；删旧文件并清 `.gitignore` 行，确认后执行。
-- 存量 `.claude/rules/code-exploration.md`（旧版产物）提议迁移：`repo_root` 速查并进 `nexusops.code_review_graph`，原则并进 AGENTS.md 段后删文件并清 `.gitignore` 对应行，确认后执行。
 
 ## 观测台账
 
@@ -79,7 +58,7 @@
 
 - 栈运行时：pom.xml、package.json、pyproject.toml、go.mod 与 lock 文件的版本对命令的「读项目基线」与「能力清单」。新增栈或版本升降就提议改对应行，确认后落盘。
 - 依赖服务：compose 或 deploy 文件新增、移除服务时对命令的能力清单，提议增删行；远端服务保持「远端」标注。
-- 插件 CLI：项目启用的 CLI 型插件与能力（mysql、docker、playwright-cli、antd、chrome-devtools、CRG）对命令的能力清单；CRG 接入状态变化就同步命令里的检查项。安装命令由各插件 skill 与 README 自持，不与项目命令重复；插件升级后安装命令变了，提议刷新对应 skill 与 README。
+- 插件 CLI：项目启用的 CLI 型插件与能力（mysql、docker、playwright-cli、antd、chrome-devtools）对命令的能力清单；安装命令由各插件 skill 与 README 自持，不与项目命令重复；插件升级后安装命令变了，提议刷新对应 skill 与 README。
 - 提交守卫 CLI：`nexusops-plugins` 的版本下限与规则 ID 按 update-rules.md 的「退役契约对账」处理；命令能力清单缺该行或下限过旧时按该节提议补或改。
 - 规则预设：`project.yaml` 与 `project.local.yaml` 的顶层 `nexusops.preset` 对命令能力清单的预设行；旧的 `nexusops.rules.preset` 写法迁到顶层。声明、安装与加载校验见「project.yaml 配置分节对账」。
 - KEY 清单：`project.example.yaml` 的 KEY 对命令「读项目基线」的机器私有值行，补缺失 KEY、删已退役 KEY；只列 KEY 与用途，禁把实际值写进命令。

@@ -35,7 +35,7 @@
 
 - 缺则 copy `project.example.yaml.tmpl` 后按装配方案填实；已存在只补缺键，不覆盖已有值。
 - 必落键：`project.name`、`rules.provenance.enabled`、`rules.push.protected_branches`、`knowledge.enabled`。
-- 按方案补：`preset`、`rules.lint.scan_paths`、`code_review_graph.enabled`、`autotest_loop`。
+- 按方案补：`preset`、`rules.lint.scan_paths`、`autotest_loop`。
 - 完成自检：`validate.py config <项目根>` 退 0（CLI 不可用时跳过并提示）。
 
 ### 规则预设声明（确认启用后执行）
@@ -60,7 +60,7 @@
 
 | 项 | 做法 |
 | --- | --- |
-| 项目 settings | python3 最小 merge 写 `.claude/settings.json`：补 `extraKnownMarketplaces.nexusops-plugins`（git 源 `ref: dev`）与 `enabledPlugins` 子集；round-trip 失败还原不落盘，已有条目只补不改，`permissions.allow` 不动（CRG 白名单在 CRG 接入时补） |
+| 项目 settings | python3 最小 merge 写 `.claude/settings.json`：补 `extraKnownMarketplaces.nexusops-plugins`（git 源 `ref: dev`）与 `enabledPlugins` 子集；round-trip 失败还原不落盘，已有条目只补不改，`permissions.allow` 不动 |
 | worktree 基线 | git 项目同一 merge 补 `"worktree": { "baseRef": "head" }`；缺则补、已有不覆盖；从当前本地分支最新提交派生 |
 | 安装 | 读本机 `~/.claude/plugins/installed_plugins.json`；缺失由主会话 `claude plugin install <id>@nexusops-plugins --scope project` 补装，scope=user 或已装跳过，失败如实提示、重启生效 |
 | 全新机器 | committed 声明不触发新机器拉取；队友先手装一次 `harness` 才能跑本 skill，安装命令见 project-workspace 的「插件补齐」步骤 |

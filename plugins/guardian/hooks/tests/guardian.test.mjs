@@ -1,7 +1,7 @@
 // guardian.test.mjs —— guardian 哨兵引擎测试（stdin 模拟 + 协议断言 + 异常留痕元检查）。
 import { test, after } from 'node:test'
 import { strictEqual, ok, doesNotThrow } from 'node:assert'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import {
   existsSync,
   mkdirSync,
@@ -25,31 +25,15 @@ function setup() {
   return dir
 }
 /** 在隔离项目根写一份 active 交接文件（activeHandoff 的扫描目标）。 */
-function writeActiveHandoff(
-  proj,
-  name = 'handoff-20261123000001-t1.md',
-  status = 'active',
-  generation = '1',
-) {
+function writeActiveHandoff(proj, name = 'handoff-20261123000001-t1.md', status = 'active') {
   const d = join(proj, '.claude', 'handoff')
   mkdirSync(d, { recursive: true })
   writeFileSync(
     join(d, name),
-    `---\nid: t1\nfrom: s1\nto: pending\ntype: continue\ngeneration: ${generation}\ncommit: none\n` +
-      `dirty: false\ncreated: 2026-11-23T00:00:00Z\nstatus: ${status}\ndelivery: none\nunit: none\n---\n\n` +
+    `---\nstatus: ${status}\nfrom: s1\ndelivery: none\n---\n\n` +
       `# HANDOFF — t\n\n## What is ruled out\nnone\n\n## Agents\nnone\n\n## Next move\ndo\n\n## Do not\nthat\n`,
   )
   return join(d, name)
-}
-/** 直接写认领侧车（模拟 spawn 预认领或上个会话遗留认领）。 */
-function writeClaimFile(proj, name, claim) {
-  const d = join(proj, '.claude', 'handoff', '.claims')
-  mkdirSync(d, { recursive: true })
-  writeFileSync(
-    join(d, `${name}.json`),
-    JSON.stringify({ handoff: name, generation: '1', at: new Date().toISOString(), ...claim }),
-  )
-  return join(d, `${name}.json`)
 }
 after(() => {
   for (const p of homeProjects) rmSync(p, { recursive: true, force: true })
@@ -960,13 +944,17 @@ test('上下文交接：mode=handoff 达硬门注入交接指令，无 active �
   ok(out.hookSpecificOutput.additionalContext.includes('handoff-'), '应给出交接文件命名')
   ok(out.hookSpecificOutput.additionalContext.includes('.claude/handoff/'), '应给出统一落点')
   ok(out.hookSpecificOutput.additionalContext.includes('What is ruled out'), '应要求关键节模板')
+  ok(!out.hookSpecificOutput.additionalContext.includes('spawn <交接文件>'), '不再自动拉起后继会话')
   // 硬门：无 active 交接，下一轮仍拦（每轮拦到写完为止）
   const again = runHook(GUARD, ['context'], ctxPayload(dir, 900, { cwd: proj }), env)
   ok(again.stdout.includes('不能空手结束'), `无交接时应反复拦截：${again.stdout}`)
-  // 写入 active 交接后放行
+  // 写入 active 交接后放行；首次 Stop 附一行「完成记得改 done」提醒，之后静默
   writeActiveHandoff(proj)
   const after = runHook(GUARD, ['context'], ctxPayload(dir, 900, { cwd: proj }), env)
-  strictEqual(after.stdout, '', '有 active 交接应放行')
+  const afterText = JSON.parse(after.stdout).hookSpecificOutput.additionalContext
+  ok(afterText.includes('status 改为 done'), afterText)
+  const after2 = runHook(GUARD, ['context'], ctxPayload(dir, 900, { cwd: proj }), env)
+  strictEqual(after2.stdout, '', '有 active 交接应放行（done 提醒每会话一次）')
 })
 test('上下文交接：硬门点名 background_tasks 收割', () => {
   const dir = setup()
@@ -1195,55 +1183,62 @@ test('SessionStart：发现 active 交接注入接手指路', () => {
   const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
   ok(text.includes('handoff-20261123000001-t1.md'), r.stdout)
   ok(text.includes('What is ruled out'), r.stdout)
-  ok(text.includes('status: blocked'), '接手指路应给出方向不明就 blocked 的停手规则')
+  ok(
+    text.includes('User ask') && text.includes('What is true'),
+    '接手指路应要求先继承原始约束与已确认结论',
+  )
+  ok(text.includes('改为 blocked'), '接手指路应给出方向不明就 blocked 的停手规则')
   const log = readFileSync(streamPath(dir, 'sid-s'), 'utf8')
   ok(log.includes('handoff-resume'), `应留痕 handoff-resume：${log}`)
+  ok(log.includes('"handoff_from_session_id":"s1"'), log)
 })
-test('activeHandoff：多个 active 交接取字典序最新（时间戳序）', () => {
+test('SessionStart：多条 active 属异常，列出并要求 activate 选定', () => {
   const dir = setup()
-  const proj = mkdtempSync(join(tmpdir(), 'guardian-ho-order-'))
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-ho-multi-'))
   dirs.push(proj)
   writeActiveHandoff(proj, 'handoff-20261123000001-old.md')
   writeActiveHandoff(proj, 'handoff-20261123000002-new.md')
-  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
-  // 硬门看「存在 active 交接」即放行；接手指路取字典序最新
-  const r = runHook(GUARD, ['context'], ctxPayload(dir, 900, { cwd: proj }), env)
-  strictEqual(r.stdout, '', '有 active 交接硬门应放行')
-  const r2 = runHook(
+  const r = runHook(
     GUARD,
     ['session'],
     { hook_event_name: 'SessionStart', session_id: sid('ord'), cwd: proj, source: 'startup' },
     { GUARDIAN_LOG_DIR: dir },
   )
-  const text = JSON.parse(r2.stdout).hookSpecificOutput.additionalContext
-  ok(text.includes('handoff-20261123000002-new.md'), `应取字典序最新：${text}`)
-  ok(!text.includes('000001-old'), '不应取较旧交接')
+  const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
+  ok(text.includes('2 份 active'), text)
+  ok(text.includes('000001-old') && text.includes('000002-new'), text)
+  ok(text.includes('activate'), text)
 })
 
-test('activeHandoff：旧代 active 被新代压过，链头 done 后也不复活', () => {
+test('SessionStart：done / superseded 交接不注入', () => {
   const dir = setup()
-  const proj = mkdtempSync(join(tmpdir(), 'guardian-ho-chain-'))
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-ho-nonactive-'))
   dirs.push(proj)
-  writeActiveHandoff(proj, 'handoff-20261123000001-old.md', 'active', '1')
-  writeActiveHandoff(proj, 'handoff-20261123000002-new.md', 'active', '2')
-  const start = (session_id) =>
-    runHook(
-      GUARD,
-      ['session'],
-      {
-        hook_event_name: 'SessionStart',
-        session_id: sid(session_id),
-        cwd: proj,
-        source: 'startup',
-      },
-      { GUARDIAN_LOG_DIR: dir },
-    )
-  const text = JSON.parse(start('c1').stdout).hookSpecificOutput.additionalContext
-  ok(text.includes('handoff-20261123000002-new.md'), text)
-  ok(!text.includes('000001-old'), '旧代 active 不应被接手')
+  writeActiveHandoff(proj, 'handoff-20261123000001-done.md', 'done')
+  writeActiveHandoff(proj, 'handoff-20261123000002-super.md', 'superseded')
+  const r = runHook(
+    GUARD,
+    ['session'],
+    { hook_event_name: 'SessionStart', session_id: sid('n'), cwd: proj, source: 'startup' },
+    { GUARDIAN_LOG_DIR: dir },
+  )
+  strictEqual(r.stdout, '')
+})
 
-  writeActiveHandoff(proj, 'handoff-20261123000002-new.md', 'done', '2')
-  strictEqual(start('c2').stdout, '', '链头 done 后不应回落到旧 active')
+test('SessionStart：blocked 只给一行只读提示，不注入接手指路', () => {
+  const dir = setup()
+  const proj = mkdtempSync(join(tmpdir(), 'guardian-ss-blocked-'))
+  dirs.push(proj)
+  writeActiveHandoff(proj, 'handoff-20261123000001-b.md', 'blocked')
+  const r = runHook(
+    GUARD,
+    ['session'],
+    { hook_event_name: 'SessionStart', session_id: sid('b'), cwd: proj, source: 'startup' },
+    { GUARDIAN_LOG_DIR: dir },
+  )
+  const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
+  ok(text.includes('1 份 blocked'), text)
+  ok(!text.includes('有待续接的交接文件'), 'blocked 不应作为待续接注入')
 })
 
 test('SessionStart：source=clear 不注入交接', () => {
@@ -1258,96 +1253,6 @@ test('SessionStart：source=clear 不注入交接', () => {
     pcEnv(dir),
   )
   strictEqual(r.stdout, '')
-  strictEqual(existsSync(join(proj, '.claude', 'handoff', '.claims')), false, 'clear 不认领')
-})
-
-test('SessionStart：交接已被他会话认领时降级提示，同一会话仍是完整指路', () => {
-  const dir = setup()
-  const proj = mkdtempSync(join(tmpdir(), 'guardian-ss-claim-'))
-  dirs.push(proj)
-  writeActiveHandoff(proj)
-  const payload = (session_id, source = 'startup') => ({
-    hook_event_name: 'SessionStart',
-    session_id,
-    cwd: proj,
-    source,
-  })
-  const first = runHook(GUARD, ['session'], payload(sid('a')), pcEnv(dir))
-  ok(
-    JSON.parse(first.stdout).hookSpecificOutput.additionalContext.includes('接手第一步先读'),
-    '首个会话应拿到完整接手指路',
-  )
-  const second = runHook(GUARD, ['session'], payload(sid('b')), pcEnv(dir))
-  const text = JSON.parse(second.stdout).hookSpecificOutput.additionalContext
-  ok(text.includes('已被会话 sid-a'), text)
-  ok(!text.includes('接手第一步先读'), '降级提示不应再给完整接手指令')
-  const again = runHook(GUARD, ['session'], payload(sid('a'), 'resume'), pcEnv(dir))
-  ok(
-    JSON.parse(again.stdout).hookSpecificOutput.additionalContext.includes('接手第一步先读'),
-    '同一会话 resume 应续租并保持完整指路',
-  )
-})
-
-test('SessionStart：spawn 后继日志记录 parent_session_id、原交接作者与血缘文案', () => {
-  const dir = setup()
-  const proj = mkdtempSync(join(tmpdir(), 'guardian-ss-lineage-'))
-  dirs.push(proj)
-  const name = 'handoff-20261123000001-t1.md'
-  writeActiveHandoff(proj, name)
-  writeClaimFile(proj, name, {
-    by: sid('child'),
-    source: 'spawn',
-    parent: 'sid-parent',
-  })
-  const r = runHook(
-    GUARD,
-    ['session'],
-    { hook_event_name: 'SessionStart', session_id: sid('child'), cwd: proj, source: 'startup' },
-    { ...pcEnv(dir), NEXUSOPS_HANDOFF_PARENT_SESSION: 'sid-parent' },
-  )
-  const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
-  ok(text.includes('由会话 sid-parent 拉起'), text)
-  const log = readFileSync(streamPath(dir, 'sid-child'), 'utf8')
-  ok(log.includes('"parent_session_id":"sid-parent"'), log)
-  ok(log.includes('"handoff_from_session_id":"s1"'), log)
-})
-
-test('SessionStart：认领过期由新会话接管并留痕', () => {
-  const dir = setup()
-  const proj = mkdtempSync(join(tmpdir(), 'guardian-ss-takeover-'))
-  dirs.push(proj)
-  const name = 'handoff-20261123000001-t1.md'
-  writeActiveHandoff(proj, name)
-  writeClaimFile(proj, name, {
-    by: sid('old'),
-    at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
-  })
-  const r = runHook(
-    GUARD,
-    ['session'],
-    { hook_event_name: 'SessionStart', session_id: sid('new'), cwd: proj, source: 'startup' },
-    pcEnv(dir),
-  )
-  const text = JSON.parse(r.stdout).hookSpecificOutput.additionalContext
-  ok(text.includes('认领已过期'), text)
-  const log = readFileSync(streamPath(dir, 'sid-new'), 'utf8')
-  ok(log.includes('handoff-claim-takeover'), log)
-})
-
-test('SessionStart：清理不再 active 的交接认领', () => {
-  const dir = setup()
-  const proj = mkdtempSync(join(tmpdir(), 'guardian-ss-prune-'))
-  dirs.push(proj)
-  const name = 'handoff-20261123000001-t1.md'
-  writeActiveHandoff(proj, name, 'done')
-  const claim = writeClaimFile(proj, name, { by: sid('old') })
-  runHook(
-    GUARD,
-    ['session'],
-    { hook_event_name: 'SessionStart', session_id: sid('new'), cwd: proj, source: 'startup' },
-    pcEnv(dir),
-  )
-  strictEqual(existsSync(claim), false, 'done 交接的认领应被清理')
 })
 
 // ── PreToolUse：交接文件豁免 + 留痕 ─────────────────────────────────────────────────────
@@ -1460,4 +1365,232 @@ test('lease：过期接管 fence 递增，旧会话迟到写入收到冲突', ()
     pcEnv(dir),
   )
   ok(JSON.parse(late.stdout).hookSpecificOutput.additionalContext.includes('另一个会话写入'))
+})
+
+// ── 子代理上下文水位（subguard / subagent）──────────────────────────────────────
+/** 在 dir 下按 host 布局造主 transcript 与子代理 transcript，返回两路径。 */
+function writeSubagentTranscript(dir, sidTag, agentId, tokens, opts = {}) {
+  const main = join(dir, `${sidTag}.jsonl`)
+  const sub = join(dir, sidTag, 'subagents', `agent-${agentId}.jsonl`)
+  mkdirSync(join(dir, sidTag, 'subagents'), { recursive: true })
+  writeFileSync(
+    main,
+    JSON.stringify({ type: 'user', message: { role: 'user', content: 'main' } }) + '\n',
+  )
+  const lines = [JSON.stringify({ type: 'user', message: { role: 'user', content: 'task' } })]
+  if (opts.compactPreTokens) {
+    lines.push(
+      JSON.stringify({
+        type: 'system',
+        subtype: 'compact_boundary',
+        compactMetadata: { trigger: 'auto', preTokens: opts.compactPreTokens },
+      }),
+    )
+  }
+  lines.push(
+    JSON.stringify({
+      type: 'assistant',
+      message: {
+        role: 'assistant',
+        model: opts.model || 'claude-test',
+        usage: {
+          input_tokens: 10,
+          cache_creation_input_tokens: 0,
+          cache_read_input_tokens: Math.max(0, tokens - 10),
+        },
+      },
+    }),
+  )
+  writeFileSync(sub, lines.join('\n') + '\n')
+  return { main, sub }
+}
+
+function subagentToolPayload(files, agentId, agentType, toolName, extra = {}) {
+  return {
+    hook_event_name: 'PreToolUse',
+    session_id: sid('sub'),
+    cwd: process.cwd(),
+    transcript_path: files.main,
+    agent_id: agentId,
+    agent_type: agentType,
+    tool_name: toolName,
+    tool_input: { file_path: 'x' },
+    ...extra,
+  }
+}
+
+function subagentStopPayload(files, agentId, agentType, extra = {}) {
+  return {
+    hook_event_name: 'SubagentStop',
+    session_id: sid('sub'),
+    cwd: process.cwd(),
+    transcript_path: files.main,
+    agent_id: agentId,
+    agent_type: agentType,
+    agent_transcript_path: files.sub,
+    stop_hook_active: false,
+    last_assistant_message: 'done',
+    ...extra,
+  }
+}
+
+test('子代理水位：60% 注入收敛提醒一次，回落 >10 点后重置', () => {
+  const dir = setup()
+  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
+  const files = writeSubagentTranscript(dir, 'main-a', 'abc123', 650)
+  const first = runHook(
+    GUARD,
+    ['subguard'],
+    subagentToolPayload(files, 'abc123', 'agile-dev:dev', 'Read'),
+    env,
+  )
+  const out = JSON.parse(first.stdout)
+  strictEqual(out.hookSpecificOutput.hookEventName, 'PreToolUse')
+  ok(out.hookSpecificOutput.additionalContext.includes('开始收敛'), first.stdout)
+  ok(out.hookSpecificOutput.additionalContext.includes('65%'), first.stdout)
+  strictEqual(out.hookSpecificOutput.permissionDecision, undefined, '提醒不改变工具权限')
+
+  const again = runHook(
+    GUARD,
+    ['subguard'],
+    subagentToolPayload(files, 'abc123', 'agile-dev:dev', 'Read'),
+    env,
+  )
+  strictEqual(again.stdout, '', '同档不重复提醒')
+
+  writeSubagentTranscript(dir, 'main-a', 'abc123', 350) // 回落 30 点，重置额度
+  runHook(GUARD, ['subguard'], subagentToolPayload(files, 'abc123', 'agile-dev:dev', 'Read'), env)
+  writeSubagentTranscript(dir, 'main-a', 'abc123', 700)
+  const converge = runHook(
+    GUARD,
+    ['subguard'],
+    subagentToolPayload(files, 'abc123', 'agile-dev:dev', 'Read'),
+    env,
+  )
+  ok(
+    JSON.parse(converge.stdout).hookSpecificOutput.additionalContext.includes('收尾线'),
+    converge.stdout,
+  )
+
+  const log = readFileSync(streamPath(dir, sid('sub')), 'utf8')
+  ok(log.includes('"hook":"subagent-context"'), log)
+  ok(log.includes('"action":"warn"'), log)
+  ok(log.includes('"action":"converge"'), log)
+})
+
+test('子代理水位：85% 拒绝扩展类工具、放行 Write 类', () => {
+  const dir = setup()
+  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
+  const files = writeSubagentTranscript(dir, 'main-b', 'def456', 900)
+
+  const write = runHook(
+    GUARD,
+    ['subguard'],
+    subagentToolPayload(files, 'def456', 'agile-dev:dev', 'Write'),
+    env,
+  )
+  const writeOut = JSON.parse(write.stdout)
+  strictEqual(writeOut.hookSpecificOutput.permissionDecision, undefined, 'Write 放行')
+  ok(writeOut.hookSpecificOutput.additionalContext.includes('90%'), write.stdout)
+
+  const read = runHook(
+    GUARD,
+    ['subguard'],
+    subagentToolPayload(files, 'def456', 'agile-dev:dev', 'Read'),
+    env,
+  )
+  const readOut = JSON.parse(read.stdout)
+  strictEqual(readOut.hookSpecificOutput.permissionDecision, 'deny')
+  ok(readOut.hookSpecificOutput.permissionDecisionReason.includes('停止扩展调研'), read.stdout)
+  const log = readFileSync(streamPath(dir, sid('sub')), 'utf8')
+  ok(log.includes('"action":"deny"'), log)
+})
+
+test('子代理水位：发生过自动压缩按临界档处理', () => {
+  const dir = setup()
+  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
+  const files = writeSubagentTranscript(dir, 'main-c', 'ghi789', 200, { compactPreTokens: 800 })
+  const r = runHook(
+    GUARD,
+    ['subguard'],
+    subagentToolPayload(files, 'ghi789', 'agile-dev:dev', 'Grep'),
+    env,
+  )
+  const out = JSON.parse(r.stdout)
+  strictEqual(out.hookSpecificOutput.permissionDecision, 'deny')
+  ok(out.hookSpecificOutput.permissionDecisionReason.includes('自动压缩'), r.stdout)
+})
+
+test('子代理水位：SubagentStop 70% 以上拦一次，stop_hook_active 放行', () => {
+  const dir = setup()
+  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
+  const files = writeSubagentTranscript(dir, 'main-d', 'jkl012', 750)
+  const blocked = runHook(
+    GUARD,
+    ['subagent'],
+    subagentStopPayload(files, 'jkl012', 'agile-dev:dev'),
+    env,
+  )
+  const out = JSON.parse(blocked.stdout)
+  strictEqual(out.decision, 'block')
+  ok(out.reason.includes('证据路径') && out.reason.includes('未完成项'), blocked.stdout)
+  ok(out.reason.includes('75%'), blocked.stdout)
+
+  const allowed = runHook(
+    GUARD,
+    ['subagent'],
+    subagentStopPayload(files, 'jkl012', 'agile-dev:dev', { stop_hook_active: true }),
+    env,
+  )
+  strictEqual(allowed.stdout, '')
+
+  const log = readFileSync(streamPath(dir, sid('sub')), 'utf8')
+  ok(log.includes('"action":"stop-block"'), log)
+  ok(log.includes('"action":"stop-allow"'), log)
+})
+
+test('子代理水位：SubagentStop 低水位 / 内部 agent / warn 模式放行', () => {
+  const dir = setup()
+  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
+  const low = writeSubagentTranscript(dir, 'main-e', 'low123', 400)
+  const rLow = runHook(GUARD, ['subagent'], subagentStopPayload(low, 'low123', 'Explore'), env)
+  strictEqual(rLow.stdout, '')
+
+  const high = writeSubagentTranscript(dir, 'main-f', 'inner1', 900)
+  const rInner = runHook(GUARD, ['subagent'], subagentStopPayload(high, 'inner1', ''), env)
+  strictEqual(rInner.stdout, '', 'agent_type 为空的内部 agent 跳过')
+
+  const rWarn = runHook(
+    GUARD,
+    ['subagent'],
+    subagentStopPayload(high, 'inner1', 'agile-dev:dev'),
+    ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'warn' }),
+  )
+  strictEqual(rWarn.stdout, '', 'warn 模式只记录不拦')
+})
+
+test('子代理水位：SubagentStop 检测到自动压缩也拦', () => {
+  const dir = setup()
+  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })
+  const files = writeSubagentTranscript(dir, 'main-g', 'cmp123', 200, { compactPreTokens: 800 })
+  const r = runHook(GUARD, ['subagent'], subagentStopPayload(files, 'cmp123', 'agile-dev:dev'), env)
+  const out = JSON.parse(r.stdout)
+  strictEqual(out.decision, 'block')
+  ok(out.reason.includes('自动压缩'), r.stdout)
+})
+
+test('子代理水位：启动器 subguard 主会话载荷快退（无 agent_id 不启 Node）', () => {
+  const sh = new URL('../scripts/guardian.sh', import.meta.url).pathname
+  const r = spawnSync('bash', [sh, 'subguard'], {
+    input: JSON.stringify({
+      hook_event_name: 'PreToolUse',
+      session_id: 'x',
+      tool_name: 'Read',
+      tool_input: {},
+    }),
+    encoding: 'utf8',
+    timeout: 10000,
+  })
+  strictEqual(r.status, 0)
+  strictEqual(r.stdout, '')
 })

@@ -30,7 +30,6 @@ SCAN_SKIP_DIRS = {
     "node_modules",
     "dist",
     "target",
-    ".code-review-graph",
     "__pycache__",
     ".venv",
     "venv",

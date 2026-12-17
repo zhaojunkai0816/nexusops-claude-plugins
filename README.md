@@ -33,7 +33,7 @@ Harness 约束（agent 读项目本地 `.claude/rules/`，不凭记忆）+ Spec 
 /plugin install <plugin-name>@nexusops-plugins --scope project
 ```
 
-- **默认项目级启用（`--scope project`）**：带 hook 的插件（java / react / vue / autotest / agile-dev / code-review-graph / security / impeccable / guardian）一旦用户级全局启用，hook 会在**所有项目**的每次编辑 / Bash / Stop 触发——静默 exit 0 不等于零成本。唯一可用户级常开的是 `harness`（跨项目观测采集设计如此）。
+- **默认项目级启用（`--scope project`）**：带 hook 的插件（java / react / vue / autotest / agile-dev / security / impeccable / guardian）一旦用户级全局启用，hook 会在**所有项目**的每次编辑 / Bash / Stop 触发——静默 exit 0 不等于零成本。可用户级常开的是 `harness`（跨项目观测采集设计如此）与纯 skill 收录插件（如 `code-review-graph`：无 hook、无常驻进程）。
 - URL 末尾 `#dev` 指定 `dev` 分支；不带 `#` 会拉仓库默认分支（master）。
 - `<plugin-name>` 以 `.claude-plugin/marketplace.json` 的 `name` 为准，例如 `java@nexusops-plugins`、`agile-dev@nexusops-plugins`，可多次 `/plugin install`。
 - 私库走 SSH，需本机已配 codeup 的 SSH key（能 `git pull` 该仓库即可）。

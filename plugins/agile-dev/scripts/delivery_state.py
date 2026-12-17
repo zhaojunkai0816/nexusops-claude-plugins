@@ -236,7 +236,7 @@ def cmd_show(args: argparse.Namespace, root: Path) -> int:
     if handoffs:
         print("相关交接：")
         for handoff in handoffs:
-            print(f"  {handoff['file']}  status={handoff['status'] or '?'}  generation={handoff['generation'] or '?'}")
+            print(f"  {handoff['file']}  status={handoff['status'] or '?'}  from={handoff['from'] or '?'}")
     else:
         print("相关交接：无")
     if issues:

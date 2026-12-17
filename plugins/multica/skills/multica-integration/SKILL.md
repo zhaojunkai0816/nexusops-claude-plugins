@@ -124,4 +124,3 @@ headless 或用户说「你看着办」时取默认值，把假设写进方案�
 
 - 平台命令契约：`multica:multica-platform`
 - 敏捷交付流程与角色：`agile-dev` 插件
-- 代码探索与影响面：`code-review-graph:code-review-graph`

@@ -200,7 +200,7 @@ echo "[my-plugin] config missing, skipping" >&2
 
 ### 为什么错
 
-公共插件的 hook 红线：失败/诊断一律静默 exit 0，不弹 stderr、不阻塞 Claude。诊断该留给用户主动调的 command（如 /code-review-graph:doctor）。
+公共插件的 hook 红线：失败/诊断一律静默 exit 0，不弹 stderr、不阻塞 Claude。诊断该留给用户主动调的 command（如 /guardian:status）。
 
 ### 正例
 

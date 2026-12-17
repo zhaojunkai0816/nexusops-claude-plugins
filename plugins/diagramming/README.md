@@ -14,7 +14,7 @@
 - **数据图表 / 仪表盘 / 统计可视化** → dataviz（不在本插件）；本插件管软件/系统/流程类图。
 - **UI 线框 / 视觉设计 / 设计系统** → product-design、ui-ux-pro-max、frontend-design；本插件不做界面设计。
 - **C4 / 架构语义建模 / 证据模型** → architecture 插件（`architecture:architecture` 等）；本插件只提供格式与交付。
-- **代码结构图谱 / 调用关系查询** → code-review-graph；本插件消费其结果出图，不重复解析代码。
+- **代码结构图谱 / 调用关系查询** → 静态分析工具；本插件消费其结果出图，不重复解析代码。
 
 ## 交付方式
 

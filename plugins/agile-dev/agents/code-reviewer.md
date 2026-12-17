@@ -23,7 +23,7 @@ skills:
 - 研发视角：架构合规（分层、依赖、循环依赖）、代码质量（逻辑、边界、空值、并发）、变更完整性；修 bug 追问是否修在根因；测试质量按 L4 判据。
 - 注释质量：签名回声、契约两遍、前端 props / 测试 docstring 复述、不可解析锚点；成片回声追到门禁配置。
 - SRE 视角：上下游影响、参数校验、DB 变更兼容、日志、可运维性与安全（越权、注入、敏感信息泄露）。
-- 风险打分：优先用调用方投喂的 `detect_changes` 评分；未投喂自己调 CRG；都不可用按改动量排序。
+- 风险打分：优先用调用方投喂的风险评分；未投喂按改动量排序。
 - 债务对账：diff 里的临时实现必须有 `debt-<域>-<3位序号>` 标记与 `docs/debt/` 详情，缺详情或明显临时实现无标记标 important。
 - SUMMARY 对账（投喂时）：结论与证据、测试计数、门禁 verdict、diff 范围逐项核；无证据、范围外未列、`SKIP(未验)` 当 PASS 标 important。
 - 度量硬门：可度量源码 diff 先探三库，缺工具报缺失并停止；门不过直接 block。
@@ -37,7 +37,6 @@ skills:
 - diff 含测试时读 `code-review:code-review` 的 `references/test-quality-review.md`，只报能从 diff 与提交证据判定的。
 - 按 diff 触达栈加载对应栈 skill；Java 另载 `java:ddd-architecture` / `java:maven-dependency`；Python / Go 读 `code-review:code-review` 的 `references/python-backend-review.md` / `go-backend-review.md`。
 - 敏感面加载 `security:secure-coding`；项目 `known-bad-patterns` / `verification-gates` 存在则读，缺失标待确认。
-- 结构性影响面先查 `code-review-graph:code-review-graph`，显式传 `repo_root`。
 
 ## 边界
 

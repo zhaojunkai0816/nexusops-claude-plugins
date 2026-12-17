@@ -1,7 +1,7 @@
 ---
 description: "当用户丢一个任务、不想自己挑角色或命令，要一站式从需求做到交付时使用；也用于大批量任务拆批并行推进。"
 argument-hint: '<任务描述，如：把结算页改成新版设计并补测试>'
-allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph, TodoWrite, AskUserQuestion
+allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, TodoWrite, AskUserQuestion
 ---
 
 # /agile-dev:director
@@ -140,7 +140,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 ## 派开发与并行波次
 
-1. architect 划完工作项后，用 Grep 或 CRG 核每个工作项改哪些文件，做写集相交分析。
+1. architect 划完工作项后，核对每个工作项改哪些文件，做写集相交分析。
 2. 有两个以上独立工作项，且写集不相交、不碰共享文件、依赖都已过门，才排依赖波次并用 worktree 并行。三条缺一即串行。
 3. 先行波放契约、数据模型、共享基建。这些串行先做，先提交成基线。
 4. 同一波的 developer 用 Agent 原生的 `isolation: "worktree"`，从交付分支当前 HEAD 起，只在自家分支提交。提交信息带 `Item: <工作项编号>`。同一波最多 3 个。

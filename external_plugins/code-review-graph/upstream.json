@@ -1,0 +1,17 @@
+{
+  "name": "code-review-graph",
+  "upstream_url": "https://github.com/tirth8205/code-review-graph",
+  "upstream_repo": "tirth8205/code-review-graph",
+  "upstream_ref": "main",
+  "upstream_path": "skills",
+  "skills_root": true,
+  "license": "MIT",
+  "vendored_sha": "3d49909e995b7a70ccff4b9bd7717a05149c5ab8",
+  "vendored_date": "2026-12-17",
+  "mirror": "https://gh-proxy.com",
+  "copy_extra": [
+    "LICENSE"
+  ],
+  "replacements": [],
+  "notes": "原样收录官方 skill 家族（skills/ 整目录，7 个：build-graph / debug-issue / explore-codebase / refactor-safely / review-changes / review-delta / review-pr），零适配（frontmatter 可见性不自动套用本仓库约定）。上游仓库本体是 CLI/MCP 工具（PyPI 包 code-review-graph），不做 Claude Code 插件发行：图谱接入与更新走官方 CLI（code-review-graph install / build / update），skill 只提供各场景查图工作流。插件层 README + plugin.json 不随 update 替换。注意事项（多仓调 MCP 必传 repo_root 等）写消费项目 AGENTS.md，不改上游 skill。"
+}

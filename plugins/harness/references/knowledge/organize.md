@@ -18,7 +18,6 @@
 - 读配置：`nexusops-plugins config knowledge --format json`（schema 见项目根 `project.example.yaml`）。缺失按内置默认（全库整理），不阻塞；`enabled: false` 提示但允许手动跑。
 - `git status` 检查工作区，不干净时建议先提交或开分支，重构要可回滚。
 - 方法论在单一 skill `harness:project-knowledge`，references 分结构、内容、审计三份，按阶段读对应文件；Skill 工具不可用时直接 Read `${CLAUDE_PLUGIN_ROOT}/skills/project-knowledge/references/`（`${CLAUDE_PLUGIN_ROOT}` 不可用时 Glob 定位 `**/harness/skills/project-knowledge/references/*.md`），仍读不到则该域降级为代码证据并在报告标「低置信 / 未加载方法论」，不静默假装。
-- CRG 可用则先 `get_minimal_context_tool`（显式 `repo_root`）；不可用回退 Grep 与 Glob 并显式告知。
 - 续跑检测：目标报告目录已有 `audit.md` 与 `actions.json` 时，先重跑审计按现状重算未达标项，再问继续还是重来。重来从审计重出，继续只做仍未达标的动作，不重复写盘。
 
 ## 阶段 1 · 审计（只读）
@@ -34,7 +33,7 @@ nexusops-knowledge audit --root <项目根> --format json
 nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 `docs` 与 `audit` 命令）。脚本的 `--exclude` 由命令从 `nexusops.knowledge.audit.exclude` 与 `freshness.exclude` 读取后传入，配置解析交 CLI。
 
 - 审计六维（结构、覆盖、深度、格式、保鲜、过程泄漏）按 `harness:project-knowledge` 的 `references/audit.md`「审计六维」逐项核，判定标准与证据表以该 reference 为准。格式基线：标题不跳级、引用可解析；块长、括号、小节长度按语感判，机检只定位计数；过程产物指 `.claude/specs|todo|plans|reports`。
-- 覆盖分析用 CRG（`get_minimal_context_tool`、`list_communities_tool`、`list_flows_tool`）取模块与链路清单，对照 `docs/services/` 契约语义与 `docs/flows/`；端点、字段、列字典、模块树以代码、OpenAPI、迁移脚本、CRG 为准，不算文档缺口。CRG 不可用则扫 Controller、Facade、migration、路由、deploy、compose、MQ 与定时任务等代码信号。
+- 覆盖分析扫 Controller、Facade、migration、路由、deploy、compose、MQ 与定时任务等代码信号，对照 `docs/services/` 契约语义与 `docs/flows/`；端点、字段、列字典、模块树以代码、OpenAPI、迁移脚本为准，不算文档缺口。
 - 语义评审默认关；用户要求或变更面大时提议，跑前报预估量。开启时逐篇读正文加一跳引用，只报矛盾、过期、双真相源、越界四类，`confirmed` 文档只给 diff。
 
 产出 `.claude/reports/harness/knowledge/audit-<YYYYMMDD>/`：
@@ -89,7 +88,7 @@ nexusops-knowledge 不可用时按团队 CLI 分发安装（需 ≥ 0.1.0，含 
 - 错位文档归位：执行计划与任务清单 → 交付卡 `TODO.md` 或 `.claude/todo/`；前端呈现 → `ui/`；机制详设 → `architecture/<子系统>/`。
 - `data-model/` 的数据架构（ER、约束、索引推导、取舍）并入 `architecture/<子系统>/`；字段字典与 DDL 直接读代码或迁移脚本，不迁清单，清空后删目录；新产出同样落 `architecture/`，不重建独立目录。
 - 重复或语义重叠文档合并，保留信息全的一份，另一份加指向；单文件 >500 行或单目录 >10 文件按「总览 + 每域一文件」拆分。
-- 缺失目录或主题文档生成；派生清单（端点、字段、列、依赖）不生成文档，直接读代码、DDL、OpenAPI、CRG；自造顶层目录归拢进规范目录。
+- 缺失目录或主题文档生成；派生清单（端点、字段、列、依赖）不生成文档，直接读代码、DDL、OpenAPI；自造顶层目录归拢进规范目录。
 - 移动用 `git mv` 保历史，移动后同批修正文内相对链接。
 
 ## 阶段 5 · 深度补全（子代理直派）
@@ -104,7 +103,7 @@ doc_type: <type>
 route: <route skill，无则留空>
 confirmed: <true|false>
 notes: <nexusops.knowledge.notes 列表，无则留空>
-evidence: <代码路径 / CRG 查询 / ADR / 需求>
+evidence: <代码路径 / ADR / 需求>
 findings: <审计发现>
 ```
 
@@ -114,7 +113,7 @@ findings: <审计发现>
 
 | 文档域 | 域方法论（含可选增强） | 证据来源 |
 | --- | --- | --- |
-| `architecture/**`、`flows/**` | `architecture:architecture` | 代码、CRG、ADR、需求 |
+| `architecture/**`、`flows/**` | `architecture:architecture` | 代码、ADR、需求 |
 | `services/**` | `harness:project-knowledge` + 架构方法论 | Controller/Facade、OpenAPI、代码 |
 | `domain/**` | `harness:project-knowledge` + 架构证据模型 | 枚举/状态机、需求、ADR |
 | `sop/**`、`troubleshooting/**` | `devops:docker` / `harness:project-scaffold` | deploy/compose、脚本、CI、故障现场 |

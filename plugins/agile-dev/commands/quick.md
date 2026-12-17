@@ -1,7 +1,7 @@
 ---
 description: "当改动 10 个文件以内、单栈或前后端各一处小改、不新增接口契约或表结构，且不想走需求设计链时使用。"
 argument-hint: '<要改什么，如：给订单列表加导出按钮>'
-allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mcp__code-review-graph, TodoWrite, AskUserQuestion
+allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, TodoWrite, AskUserQuestion
 ---
 
 # /agile-dev:quick —— 轻量直做
@@ -47,7 +47,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 读项目上下文。缺失就跳过，标「项目未 init」，不阻塞。
 - 跑 `git status`、`git diff --stat`、`git log --oneline -5`。确认工作区现状，避免覆盖未提交改动。
 - 判断项目栈，然后读 [skill-loading-rules.md](../skills/agile-delivery-flow/references/skill-loading-rules.md)，拿本栈的必载清单。
-- 结构性问题，比如实现在哪、谁调用、影响面多大，先用 CRG 图谱查。查法：先用 ToolSearch 载入工具，显式传 `repo_root`。只有调用报错才回退 Grep，并在产出里写原因。
+- 结构性问题先摸清调用与影响面，再动手。
 
 完成标准：项目上下文已读或标未 init；栈与必载清单已定。
 
@@ -55,7 +55,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 
 这一节点只出轻量方案，不产正式 spec。
 
-- 已有定稿需规、story 契约或交付设计，就直接读。没有就用 CRG 影响面加项目现有代码约定推方案。
+- 已有定稿需规、story 契约或交付设计，就直接读。没有就用影响面加项目现有代码约定推方案。
 - 按加载表加载本栈架构节点 skill。例如 `java:ddd-architecture` 或 `react:react-coding-style`。
 - 在会话里给用户 3 到 5 行方案，写清：改哪些文件和模块、接口契约有没有变化、数据模型有没有变化、风险与待确认点。方案明确就继续实现，不额外等确认。
 - 出现方向性分歧或高风险项才停下问。
@@ -71,7 +71,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, mc
 - 核心逻辑和修 bug 按 `tdd:tdd` 先写测试。样式、胶水、CRUD 可以先写实现，事后补测试。
 - 每批跑门控：
   - 编译和 lint：命令取项目 `verification-gates.md`。项目没写就用栈 skill 给的默认命令。
-  - 风险打分：优先用 CRG 的 `detect_changes`。不可用时人工审 diff，记 `SKIP(替代补验: 人工审 diff)`。
+  - 风险打分：人工审 diff，记 `SKIP(替代补验: 人工审 diff)`。
   - 单测：只跑受影响集，全绿才算过。
 - 作用域判定和全量触发条件见 [affected-test-scope.md](../skills/agile-delivery-flow/references/affected-test-scope.md)。没写触发条件，不许跑全量。
 - 门控与 SKIP 分档按 `agile-delivery-flow` 的门控结论执行；所有 SKIP 在汇总里列出。

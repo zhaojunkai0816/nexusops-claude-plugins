@@ -108,6 +108,16 @@ function wire(on: On) {
   }))
   on('session.compact', () => ({ skip: 'stub' }))
   on('turn.complete', () => ({ text: '' }))
+  on('agent.list', () => ({
+    value: [
+      {
+        id: 'agent-x',
+        type: 'agile-dev:dev',
+        description: 'subtask',
+        status: 'running',
+      },
+    ],
+  }))
   // turn.step 是流式事件，stub 须为异步生成器（yield 流片段，return 整请求结果）
   on('turn.step', async function* (_$, e) {
     yield { kind: 'text', index: 0, text: 'ok' }
@@ -359,6 +369,43 @@ describe('session.start 初始水位行', () => {
     }
     await readAll($.turn.step({ turnId: 't', index: 1, model: 'm', messageCount: 2 }))
     expect(statuses.at(-1)).toBe(`上下文 500k/1M（50%）${sidOf(sidRef)}`)
+  })
+
+  test('子代理 turn.step 追加状态行且不污染主会话水位；≥85% 弹子代理 toast', async ($, on) => {
+    const { statuses, toasts, sidRef, stepUsage } = wire(on)
+    await $.session.start(START)
+    const readAll = async (s: ReturnType<typeof $.turn.step>) => {
+      let r = await s.next()
+      while (r.done !== true) r = await s.next()
+    }
+    stepUsage.value = {
+      input_tokens: 650_000,
+      output_tokens: 5,
+      cache_read_input_tokens: 0,
+      cache_creation_input_tokens: 0,
+      model: 'm',
+    }
+    await readAll(
+      $.turn.step({ turnId: 't', index: 0, model: 'm', messageCount: 1, agentId: 'agent-x' }),
+    )
+    await flush()
+    expect(statuses.at(-1)).toBe(`上下文 0/1M（0%）${sidOf(sidRef)} · 子代理 agile-dev:dev 65%`)
+    expect(toasts).toHaveLength(0)
+
+    stepUsage.value = {
+      input_tokens: 900_000,
+      output_tokens: 5,
+      cache_read_input_tokens: 0,
+      cache_creation_input_tokens: 0,
+      model: 'm',
+    }
+    await readAll(
+      $.turn.step({ turnId: 't', index: 1, model: 'm', messageCount: 2, agentId: 'agent-x' }),
+    )
+    await flush()
+    expect(statuses.at(-1)).toBe(`上下文 0/1M（0%）${sidOf(sidRef)} · 子代理 agile-dev:dev 90%`)
+    expect(toasts).toHaveLength(1)
+    expect(toasts[0]).toContain('子代理 agile-dev:dev 上下文快满了（90%）')
   })
 
   test('无 UI 会话（status 抛错）：fail-open 不阻塞 session.start', async ($, on) => {

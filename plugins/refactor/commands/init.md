@@ -25,7 +25,6 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 - 既有测试资产：测试框架、套件位置、能跑哪些
 - project.local.yaml 现状：有无本体/模板（`project.local.yaml` / `project.example.yaml`）、已有哪些 `REPO_*` KEY、`.gitignore` 有无 `project.local.yaml` 或 `*.local` 规则
 - 敏感路径信号：支付/资金、鉴权/权限、文件上传、外部调用、DB migration、CI/发布，作保护路径候选
-- CRG 现状：`project.yaml` 的 `nexusops.code_review_graph` 有没有开、图谱建没建（只记录，接入归 code-review-graph 插件自理）
 - 项目自有规范与 skill：这些是 executor/architect 装配的项目特化真相源（项目特化优先于栈通用），装配方案里逐项声明接入
   - 项目 `AGENTS.md` 有无「关键编码约定/禁止事项/文档落点」段
   - `.claude/rules/` 机制文件清单、`.claude/pitfalls/<栈>-pitfalls.md` 有无
@@ -66,7 +65,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 
 ### 4. 存量散落事实文件（只建议不代做）
 
-发现根级散落的事实文件（历史遗留基线快照、图谱规模表等）：按载体三问判据给合并建议（内容归属哪个既有载体、哪些是过时过程态可直接删），列成清单输出，并提示「要落待办写本批工作空间的 `TODO.md`，无工作空间写 `.claude/todo/`」。**不迁移、不删除、不改既有文件**。
+发现根级散落的事实文件（历史遗留基线快照、规模统计表等）：按载体三问判据给合并建议（内容归属哪个既有载体、哪些是过时过程态可直接删），列成清单输出，并提示「要落待办写本批工作空间的 `TODO.md`，无工作空间写 `.claude/todo/`」。**不迁移、不删除、不改既有文件**。
 
 ### 5. 验证与输出
 

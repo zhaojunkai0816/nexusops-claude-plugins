@@ -62,7 +62,7 @@
 
 ### 平台侧动作
 
-- 平台 run 设置 `HANDOFF_AUTOSPAWN=0`：guardian 的本地 `handoff.sh spawn` 只用于本地会话；平台续跑只由编排器建续跑 issue，避免两套续接方式并存。
+- guardian 不自动拉起后继会话（`handoff.sh spawn` 只由本地用户显式手动执行）；平台续跑只由编排器建续跑 issue，避免两套续接方式并存。
 - 续跑 issue 用 `multica issue create` 创建，先 `backlog` 再启动，避免创建即跑。
 - metadata 记录业务键、part、继续自哪个 issue，便于查重与追溯。
 - hook 只发信号；由编排器创建 issue。不要让 hook 直接创建，重试会重复。

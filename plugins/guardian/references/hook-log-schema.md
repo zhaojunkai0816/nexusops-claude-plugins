@@ -52,9 +52,7 @@
 | `file-changes`    | `add`                       | 记录会话改动文件                   | `added_file_count` / `total_changed_files`                                               |
 | `guardian`        | `reset`                     | 用户发消息，重置失败计数           | `failure_signature_count`                                                                |
 | `adapter`         | `event-mismatch`            | 宿主事件与子命令不匹配，丢弃       | `received_event` / `expected_event` / `subcommand`                                       |
-| `handoff-guard`   | `handoff-resume`            | 发现交接，本会话接手               | `handoff_file` / `handoff_generation` / `handoff_from_session_id`                        |
-| `handoff-guard`   | `handoff-claimed-elsewhere` | 交接已被其他会话认领               | `claimed_by_session_id`                                                                  |
-| `handoff-guard`   | `handoff-claim-takeover`    | 认领过期，本会话接管               | `handoff_file` / `handoff_generation`                                                    |
+| `handoff-guard`   | `handoff-resume`            | 发现 active 交接，注入接手指路      | `handoff_file` / `handoff_from_session_id` / `active_handoff_count`                      |
 | `handoff-guard`   | `block`                     | 拦截自动压缩，要求先写交接         | 无附加字段                                                                               |
 | `handoff-guard`   | `release-overflow`          | 水位过高，溢出恢复型压缩放行       | 无附加字段                                                                               |
 | `context-meter` | `observe`                  | 正常记录上下文水位水位             | `context_tokens` / `context_window_tokens` / `context_window_source` / `context_percent` |
@@ -62,6 +60,13 @@
 | `context-meter` | `handoff`                  | 达到硬门且无交接                   | `context_percent`                                                                        |
 | `context-meter` | `handoff-hold`             | 达到硬门但已有交接，放行           | `context_percent`                                                                        |
 | `context-meter` | `no-usage`                 | transcript 读不到用量，跳过        | 无附加字段                                                                               |
+| `subagent-context` | `observe`                | 子代理收尾观测水位                 | `agent_id` / `agent_type` / `context_percent` / `context_tokens` / `context_window_tokens` / `context_window_source` |
+| `subagent-context` | `warn`                   | 子代理 60% 水位提醒                | 同上 + `tool_name`（PreToolUse 时）                                                     |
+| `subagent-context` | `converge`               | 子代理 70% 强制收敛 / 收尾提示     | 同上                                                                                    |
+| `subagent-context` | `critical`               | 子代理 85% 临界提醒                | 同上                                                                                    |
+| `subagent-context` | `deny`                   | 子代理 85% 拒绝扩展类工具          | 同上 + `context_compacted`（发生过自动压缩）                                            |
+| `subagent-context` | `stop-block`             | 子代理收尾拦截，要求结构化答复     | `agent_id` / `agent_type` / `context_percent` / `context_compacted`                     |
+| `subagent-context` | `stop-allow`             | 子代理收尾已拦截过，放行           | 同上                                                                                    |
 
 `context_window_source` 取值：`config` / `model-map` / `model-table` / `model-marker` / `env-alias` / `auto-compact` / `default`。
 
@@ -105,17 +110,13 @@ lint 记录字段：`stack` / `file_path` / `error_count` / `warning_count` / `r
 | 字段                                                       | 含义                                                                                                                 |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `timestamp`                                                | ISO 8601 时间                                                                                                        |
-| `event`                                                    | `validate` / `spawn` / `release` / `blocked`                                                                         |
-| `handoff_id`                                               | 交接 id                                                                                                              |
-| `handoff_generation`                                       | 交接代数                                                                                                             |
-| `handoff_status`                                           | `active` / `blocked` / `done`                                                                                        |
+| `event`                                                    | `validate` / `activate` / `spawn` / `blocked`                                                                       |
 | `handoff_file`                                             | 交接文件名                                                                                                           |
-| `reason`                                                   | 拦截原因：`invalid` / `not-active` / `max-generations` / `autospawn-off` / `no-progress` / `claimed` / `spawn-error` |
+| `handoff_status`                                           | `active` / `blocked` / `done` / `superseded`                                                                         |
+| `superseded_files`                                         | 本次 validate/activate 收口的其它 active 文件名                                                                       |
+| `reason`                                                   | 仅 `spawn-error`                                                                                                     |
 | `parent_session_id` / `child_session_id`                   | spawn 的父会话与子会话                                                                                               |
-| `claimed_by_session_id`                                    | 持认领的会话                                                                                                         |
-| `claim_status`                                             | `mine` / `other` / `takeover`                                                                                        |
 | `validation_errors`                                        | 校验失败明细                                                                                                         |
-| `claim_removed`                                            | release 是否真的移除了认领                                                                                           |
 | `working_directory` / `permission_mode` / `max_budget_usd` | spawn 运行参数                                                                                                       |
 
 ## 旧记录兼容
@@ -134,12 +135,7 @@ lint 记录字段：`stack` / `file_path` / `error_count` / `warning_count` / `r
 | `tokens`                                | `context_tokens`                    |
 | `window`                                | `context_window_tokens`             |
 | `windowSource`                          | `context_window_source`             |
-| `generation`                            | `handoff_generation`                |
 | `handoffFrom`                           | `handoff_from_session_id`           |
-| `parentSession`                         | `parent_session_id`                 |
-| `claim`                                 | `claim_status`                      |
-| `by`                                    | `claimed_by_session_id`             |
-| `at`                                    | `claimed_at`                        |
 | `red`                                   | `error_count`                       |
 | `warn`                                  | `warning_count`                     |
 | `rules`                                 | `rule_ids`                          |

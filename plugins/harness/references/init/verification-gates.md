@@ -48,7 +48,7 @@ Java 构建脚本必须内置坏桩防护：build 前 clean（失败重试加强
 
 ## Gate 3 · 架构与约束
 
-查分层与组织合规、无循环依赖、不违反陷阱清单。手段是 code-review-graph 的 `detect_changes` 风险打分、`get_impact_radius` 爆炸半径、栈规范自检与踩坑逐条对照。有分层边界机器门的项目（前端 eslint boundaries、Python import-linter）随 lint 一并跑，零命中才算过。
+查分层与组织合规、无循环依赖、不违反陷阱清单。手段是静态分析、栈规范自检与踩坑逐条对照。有分层边界机器门的项目（前端 eslint boundaries、Python import-linter）随 lint 一并跑，零命中才算过。
 
 ## Gate 4 · 单元测试（受影响优先）
 
@@ -132,7 +132,7 @@ Gate2 与 Gate4 按检测到的栈取对应行，再扫项目构建与测试配�
 ## 默认改动后的最小验证集
 
 - 纯后端：Gate1（pre-commit 自动）→ Gate2 → Gate3（`detect_changes` 加分层自检）→ 触及逻辑则 Gate4（受影响集，不全量）。
-- 纯前端：Gate1 → Gate2 → Gate3（图谱加组织自检）→ 涉及逻辑则 Gate4 → 涉及交互则可视化验证。
+- 纯前端：Gate1 → Gate2 → Gate3（架构与约束自检）→ 涉及逻辑则 Gate4 → 涉及交互则可视化验证。
 - 跨端或接口变更：补 Gate5（受影响用例、marker 或 spec）。
 - 全量构建与全量测试属交付基线、发版与 CI，不在每批内环与每次返工跑。
 - 性能验证按发布或里程碑节奏由性能专项执行，交付说明列出「待专项验证」项与依据。

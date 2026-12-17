@@ -105,9 +105,9 @@ nexusops:
     #   examples: autotest/tests/mutation/examples
     #   runner: ""
 
-  # ⑧ CRG 代码图谱写入端（code-review-graph 插件；读取端 MCP 配置归项目 .mcp.json）
+  # ⑧ CRG 代码图谱仓库约定（repo_root 解析；图谱接入与维护走官方 code-review-graph CLI）
   code_review_graph:
-    enabled: false                # true 才装 post-commit hook、提交即增量更新图谱
+    enabled: false                # true 表示本项目使用 CRG 图谱约定
     # repos: [repo-a, repo-b]     # 多仓工作区：子仓库目录名列表；省略 = 单仓
     # workspace_root: ""          # 多仓父路径；省略 = project.yaml 所在目录（绝对路径放 project.local.yaml）
     # repo_root: ""               # 单仓仓库路径覆盖；省略 = project.yaml 所在目录（绝对路径放 project.local.yaml）
@@ -124,11 +124,9 @@ nexusops:
     # GUARDIAN_MODEL_WINDOWS: "my-gateway-alias=1m,another-alias=200k"
     # GUARDIAN_CONTEXT_WARN: 70
     # GUARDIAN_CONTEXT_HANDOFF: 85
+    # GUARDIAN_CONTEXT_CRITICAL: 90
     # 自交接与工作空间租约（键语义见 guardian README）
-    # HANDOFF_AUTOSPAWN: 1              # 写 0 关闭自动拉起
-    # HANDOFF_MAX_GENERATIONS: 5
-    # HANDOFF_MAX_BUDGET_USD: off       # 单代预算上限（美元），默认不限制；设数字才封顶
+    # HANDOFF_MAX_BUDGET_USD: off       # 拉起后继会话预算上限（美元），默认不限制；设数字才封顶
     # HANDOFF_PERMISSION_MODE: acceptEdits
-    # HANDOFF_CLAIM_TTL: 1440
     # GUARDIAN_LEASE_MODE: remind
     # GUARDIAN_LEASE_TTL: 30

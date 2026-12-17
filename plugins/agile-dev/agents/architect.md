@@ -55,7 +55,6 @@ skills:
 - 写 ADR 或划契约与交付设计边界时加载 `product-design:spec-design`；只出技术方案、接口或数据模型时不加载。
 - 判断 story 与契约边界时读 `product-design:requirements-design` 正文，不预载。
 - 条件加载：Java 项目出分层 / 领域模型时加载 `java:ddd-architecture`；出接口契约加载 `java:java-api-design`；出数据模型加载 `db:db-design-migration`；命中关键链路画图判据、要出 flow 文档时加载 `diagramming:diagramming`（Mermaid 优先内嵌文档）。
-- 结构性探索（定义、调用链、影响面）先加载 `code-review-graph:code-review-graph`，显式传 `repo_root`；未装或未建图回退 Grep/Read 并写原因。
 
 ## 流程
 

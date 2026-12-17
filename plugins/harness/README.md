@@ -15,7 +15,7 @@
 | 入口 | 作用 |
 | --- | --- |
 | `/harness:project-new` | 项目初始化：新项目落工程骨架并建上下文，已有项目只建上下文。 |
-| `/harness:harness-init` | 已有项目 harness 初始化：扫现状、按装配决策生成 AGENTS.md / docs / MEMORY / 机制 rules / project-workspace，装 Gate1 与 CRG。 |
+| `/harness:harness-init` | 已有项目 harness 初始化：扫现状、按装配决策生成 AGENTS.md / docs / MEMORY / 机制 rules / project-workspace，装 Gate1。 |
 | `/harness:harness-update` | harness 增量同步：memory、rules、docs、AGENTS.md、项目 skills/commands/agents、运维脚本、观测台账的漂移对账。 |
 | `/harness:component-optimize` | 组件与知识资产深度优化：审 skill、command、agent、rules、hooks、docs 的设计、内容、冗余、文风、过时、自动化缺口与触发链路，确认后落地并复评。 |
 | `/harness:harness-optimize` | harness 优化：读 component-optimize 报告或快速审计，确认后改结构、上下文、rules、docs 与组件，逐批复验。 |
@@ -86,7 +86,7 @@
 ## 配置
 
 - 观测采集开关在 `observability` 插件的 `userConfig`（`AINMM_OBS_*`）；本插件只消费全局台账与出报告。
-- 项目配置统一读 `project.yaml` 的 `nexusops.*` 分节（规则豁免、knowledge、refactor、autotest_loop、version、code_review_graph 等），机器私有值放 `project.local.yaml`；schema 以项目根 `project.example.yaml` 为准。
+- 项目配置统一读 `project.yaml` 的 `nexusops.*` 分节（规则豁免、knowledge、refactor、autotest_loop、version 等），机器私有值放 `project.local.yaml`；schema 以项目根 `project.example.yaml` 为准。
 - 报告落 `.claude/reports/harness/`；项目日志落 `.claude/logs/<来源>/`；观测台账在全局 `~/.nexusops/observation/`，不进 git。
 
 ## 依赖
