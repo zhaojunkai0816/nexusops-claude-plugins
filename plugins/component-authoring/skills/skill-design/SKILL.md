@@ -71,12 +71,12 @@ skill 是一类任务的可复用方法论。description 常驻，正文在触�
 
 ## 结构模式与拆分
 
-结构模式与体量预期读 [loading-and-patterns.md](references/loading-and-patterns.md) 的「内部逻辑的设计模式」与「工作流形态」。
+结构模式读 [loading-and-patterns.md](references/loading-and-patterns.md) 的「内部逻辑的设计模式」与「工作流形态」。
 
 - 拆分按用户要解决的问题和加载频率，不按行数。每次都要用的核心判据进主 skill；条件触发或独立问题独立成 skill，主 skill 单向指向卫星。
 - 同一个问题、不同视图或输出，做一个 skill 加 references。不同问题、共享基础纪律，每个问题一个 skill。
 - 判定是否拆碎了，问三句：两个 skill 需要第三者来路由吗，两者的触发词互为子集、在列表里竞争同一句话吗，一份共享契约被大多数 skill 共读吗。命中任一就该合并。
-- 正文 2K 至 5K token，单份 reference 1K 至 3K。正文超过 500 行或单份 reference 超过 300 行时，先复核能不能拆。
+- 正文写每次触发都要用的判据与最小骨架，条件性细节按决策点拆进 reference；拆分看内容是否条件性，不看行数。
 
 ## scripts 与 assets
 
@@ -103,7 +103,6 @@ skill 是一类任务的可复用方法论。description 常驻，正文在触�
 - [ ] 每个 reference 有加载触发、读什么、产出什么。
 - [ ] 正文与 reference 的引用按职责定向；主子与边界引用合法，对等 peer 环已判 owner。
 - [ ] 没有裸「见 X」、回指、跨 skill 点名、重复指针。
-- [ ] 正文与单份 reference 的体量在预算内。
 - [ ] 每步有可观测的完成判据，停止条件写死。
 - [ ] 确定性操作在 `scripts/`，产出模板与资源在 `assets/`（共享放插件根，私有放 skill 内）。
 - [ ] 同一规则只放一处。

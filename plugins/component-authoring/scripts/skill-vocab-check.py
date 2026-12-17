@@ -1,19 +1,11 @@
 #!/usr/bin/env python3
-"""skill 措辞机检：description 硬门 + 正文讨论语汇。
+"""skill description 硬限与跨 skill 引用机检。
 
-判据出处（规范真相源，本脚本只做机械复验）：
-  .claude/rules/known-bad-patterns.md 反模式八/十八/十九。
+只判事实：
+  - description >1024 字符 → ERROR（agentskills.io 官方硬限）
+  - 正文（代码块外）出现其他 command 入口或跨 skill 引用 → WARN（结构依赖方向，非语感）
 
-description（frontmatter）：
-  - >1024 字符 → ERROR（agentskills.io 官方硬限）
-  - 否定边界词（不用于/不要用于/禁止用于/不适用于/不要在/不要用来/严禁用于）→ WARN（语义启发式，反模式八，交评审判）
-  - 归属路由（「归 X 管」「由 X 负责」）→ WARN（语义启发式，反模式八）
-  - 工作流总结（第一步/Step N）→ WARN（启发式，描述里出现步骤字样多半在总结流程）
-正文（SKILL.md + references，代码块外）：
-  - 讨论语汇（暂缓/待定/待实测/预研/TBD/以后再说/后续再评估/另行讨论）→ ERROR
-    （反模式十八：正文只写执行事实，讨论与路线落 docs/topics/）
-  误报豁免：引号内内容不扫（借口引用/用户选项是纪律件本体）；「待定」仅在非复合词时
-  命中（语义待定/风险待定是领域判定值，不是讨论语汇）。
+写法质量（description 措辞、正文语汇、排版与文风）不机检，交方法论与组件评审。
 
 用法：python3 plugins/component-authoring/scripts/skill-vocab-check.py [SKILL.md 或 skill 目录 ...]
   不传参数：在本仓扫全部自研插件 skills/*（收录插件整目录跳过）。
@@ -28,24 +20,10 @@ import sys
 from typing import List, Optional, Set, Tuple
 
 DESC_MAX = 1024
-NEGATIVE_WORDS = ["不用于", "不要用于", "禁止用于", "不适用于", "不要在", "不要用来", "严禁用于"]
-ROUTE_RES = [re.compile(r"归\s*\S{1,16}管"), re.compile(r"由\s*\S{1,16}负责")]
-WORKFLOW_RE = re.compile(r"第[一二三四五六七八九十1-9]步|Step\s*[1-9]", re.IGNORECASE)
-# (词, 匹配正则)；待定加 CJK 左界防复合词（语义待定/风险待定）
-VOCAB_RES = [
-    ("暂缓", re.compile(r"暂缓")),
-    ("待定", re.compile(r"(?<![一-鿿])待定")),
-    ("待实测", re.compile(r"待实测")),
-    ("预研", re.compile(r"预研")),
-    ("TBD", re.compile(r"(?<![A-Za-z_])TBD(?![A-Za-z_])")),
-    ("以后再说", re.compile(r"以后再说")),
-    ("后续再评估", re.compile(r"后续再评估")),
-    ("另行讨论", re.compile(r"另行讨论")),
-]
-QUOTE_RE = re.compile(r"「[^」]*」|《[^》]*》|\"[^\"]*\"|“[^”]*”|‘[^’]*’")
 
 FM_RE = re.compile(r"^---\s*$")
 DESC_RE = re.compile(r"^description:\s*(.*)$")
+QUOTE_RE = re.compile(r"「[^」]*」|《[^》]*》|\"[^\"]*\"|“[^”]*”|‘[^’]*’")
 
 
 def find_plugins_dir() -> Optional[str]:
@@ -78,33 +56,6 @@ def extract_description(path: str) -> Optional[str]:
                     v = m.group(1).strip()
                     return v.strip("\"'")
     return None
-
-
-def body_vocab_hits(path: str) -> List[Tuple[int, str, str]]:
-    """扫正文（代码块外）讨论语汇，返回 (行号, 词, 行片段)。"""
-    hits = []
-    in_fence = False
-    in_fm = False
-    with open(path, encoding="utf-8", errors="ignore") as f:
-        for i, raw in enumerate(f, 1):
-            s = raw.strip()
-            if FM_RE.match(s):
-                in_fm = not in_fm
-                continue
-            if in_fm:
-                continue
-            if s.startswith("```"):
-                in_fence = not in_fence
-                continue
-            if in_fence or not s:
-                continue
-            s = QUOTE_RE.sub("", s)
-            for w, pat in VOCAB_RES:
-                m = pat.search(s)
-                if m:
-                    hits.append((i, w, s[:50]))
-                    break
-    return hits
 
 
 ENTRY_RE = re.compile(r"/[a-z][a-z0-9-]*:[a-z][a-z0-9-]+")
@@ -147,28 +98,16 @@ def reference_hits(path: str, names: Set[str]) -> List[Tuple[int, str, str]]:
 
 
 def check_skill(skill_dir: str, skill_name: str) -> Tuple[List[str], List[str]]:
-    """检查单个 skill 的 description 与正文语汇，返回 (errors, warnings)。"""
+    """检查单个 skill 的 description 硬限与跨 skill 引用，返回 (errors, warnings)。"""
     skill_md = os.path.join(skill_dir, "SKILL.md")
     errors = []
     warnings = []
     desc = extract_description(skill_md)
-    if desc is not None:
-        if len(desc) > DESC_MAX:
-            errors.append(f"description {len(desc)} 字符（>官方硬限 {DESC_MAX}）")
-        for w in NEGATIVE_WORDS:
-            if w in desc:
-                warnings.append(f"description 含否定边界词「{w}」（反模式八：否定边界放正文）")
-        for r in ROUTE_RES:
-            m = r.search(desc)
-            if m:
-                warnings.append(f"description 疑似归属路由「{m.group(0)}」（反模式八：路由放编排层）")
-        if WORKFLOW_RE.search(desc):
-            warnings.append("description 疑似工作流总结（出现步骤字样；反模式十九：只写触发）")
+    if desc is not None and len(desc) > DESC_MAX:
+        errors.append(f"description {len(desc)} 字符（>官方硬限 {DESC_MAX}）")
     refs = sorted(glob.glob(os.path.join(skill_dir, "references", "**", "*.md"), recursive=True))
     names = plugin_names()
     for md in [skill_md] + refs:
-        for ln, w, frag in body_vocab_hits(md):
-            errors.append(f"讨论语汇「{w}」（{os.path.relpath(md)}:{ln}）：{frag}…")
         for ln, kind, token in reference_hits(md, names):
             label = "command 入口引用" if kind == "command-entry" else "跨 skill 引用"
             warnings.append(f"{label}「{token}」（{os.path.relpath(md)}:{ln}）")
@@ -226,7 +165,7 @@ def resolve_targets(args: List[str], plugins_dir: Optional[str]) -> List[str]:
 
 
 def main() -> int:
-    """跑措辞检查；返回 0（无 ERROR）/ 1（有 ERROR）。"""
+    """跑 description 硬限与跨 skill 引用检查；返回 0（无 ERROR）/ 1（有 ERROR）。"""
     plugins_dir = find_plugins_dir()
     targets = resolve_targets(sys.argv[1:], plugins_dir)
     if not targets:
@@ -240,9 +179,8 @@ def main() -> int:
         total_warn += len(warns)
     if total_err:
         print(f"\n[FAIL] {len(targets)} skill：{total_err} ERROR / {total_warn} WARN")
-        print("    判据见 known-bad-patterns 八/十八/十九")
         return 1
-    print(f"\n[PASS] {len(targets)} 个 skill 措辞全部达标（{total_warn} 处 WARN）")
+    print(f"\n[PASS] {len(targets)} 个 skill 无 ERROR（{total_warn} 处 WARN）")
     return 0
 
 

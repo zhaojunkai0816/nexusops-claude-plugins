@@ -22,10 +22,6 @@
 
 写用户会自然说的关键词；写法见 `component-authoring:skill-design`「二、description」。
 
-## 六、SKILL.md 不宜过长（P1）
-
-过长时把条件性细节移 references；不以行数作门禁，按内容判断；拆分判据见 `component-authoring:skill-design`「四、正文与 reference 边界」与「五、结构模式与拆分」。
-
 ## 七、hook 脚本静默、不阻塞 Claude（P0）
 
 失败 / 诊断一律静默 exit 0，不弹 stderr、不阻塞；实现见 `plugin-authoring.md` 失败静默节。
@@ -57,10 +53,6 @@
 
 文档只写调用 + 出参 + 退出码；模板即产物豁免；收录插件禁改。语言与跨平台约束见 `plugin-authoring.md`「脚本规范」。
 
-## 十四、必读内容不拆 reference（P1）
-
-拆分依据是条件性不是行数；核心判据、阈值、模板留正文，reference 只在决策点给加载触发。
-
 ## 十五、正文不写死环境专属命令流水线（P1）
 
 方法论留正文，可变参数进 `scripts/`；文档只写调用 + 出参 + 退出码。
@@ -80,10 +72,6 @@ description 一句话（≤150 字）；表格只做索引、单格 ≤1 句；�
 ## 十九、skill description 短、祈使、正向触发在前（P0）
 
 只写触发不写工作流总结；1–1024 字符（+ `when_to_use` 合计 1536 截断），触发短语 ≤10、关键词 ≤8。判据见 `component-authoring:skill-design`「二、description」。
-
-## 二十、正文可读性与结构化（P0）
-
-标题用名词短语、不跳级、不加中文序号；层级靠标题不靠加粗伪标题。粗体只标扫描锚点（判据名、禁令词、关键差异），不整句整段加粗。表格单格装短语（reference 矩阵可长，格内有完整句子时改小节）；命令与多行示例进代码块。破折号是正常标点，不用 `——` 焊合独立句。排版是语感判断，不设机检阈值；判据见 `writing-style:operational-writing`。
 
 ## 二十一、command 正文不写跨入口边界矩阵（P0）
 
@@ -108,10 +96,6 @@ description 一句话（≤150 字）；表格只做索引、单格 ≤1 句；�
 ## 二十六、living 文档只写现状（P0）
 
 删 / 迁对象时引用句一并删光，不写「已退役 / 已迁移 /（原 X）」；判据见 `decision-hygiene.md`。
-
-## 二十七、视觉符号只做二元判定标记（P0）
-
-skill / agent / command 正文可用 `✅` / `❌` / `⚠` 做二元判定、正反例、必填 / 可选标记；符号只做视觉辅助，判定词、状态、动作、后果必须用文字写全；不用 emoji 装饰；同文档同套符号；表格判定列优先文字。
 
 ## 二十八、手动 command 不带 disable-model-invocation（P0）
 

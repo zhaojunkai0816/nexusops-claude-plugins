@@ -63,19 +63,8 @@ nexusops:
           - docs/decisions/adr-20261121-commit-attribution-provenance.md
           - docs/domain/glossary.md
         reason: .claude/logs/provenance/commits.jsonl 是 gitignored 运行时台账，路径字面量不是可跳转的仓库文件
-      # 仓库自检同规则域（repo-*）对同一批第三方快照的豁免
-      - rule: repo-prose-structure
-        paths:
-          - docs/references/cursor-plugins-official/**
-          - docs/references/qoder-forge-team/**
-        reason: 官方/第三方文档快照
-      - rule: repo-prose-layout
-        paths:
-          - docs/references/cursor-plugins-official/**
-          - docs/references/qoder-forge-team/**
-        reason: 官方/第三方文档快照
     repo_lint:
-      # repo-uncertain-wording / repo-skill-bare-reference / repo-skill-reverse-reference 误报收口：相对仓库根路径 → 允许的命中子串（命中行含任一子串即跳过）
+      # 相对仓库根路径 → 允许的命中子串（命中行含任一子串即跳过）
       allow:
         plugins/autotest/skills/pytest-api-autotest/references/field-contract-consistency.md:
           - 语义待定
@@ -147,20 +136,6 @@ nexusops:
           - 不再使用
         AGENTS.md:
           - deprecated
-      # repo-tombstone 墓碑句豁免节标题 + 跳过命令目录
-      tombstone:
-        exempt_headings:
-          - 来源
-          - 来源与致谢
-          - 整合来源
-          - 整合
-          - 迁移说明
-          - 状态与后续
-          - 状态
-          - 演进史
-          - 变更记录
-        skip_commands:
-          - harness
       # repo-skill-wiring-orphan 直驱型/工具型方法论 skill 装配豁免
       skill_wiring_exempt:
         - [component-cli, component-cli]

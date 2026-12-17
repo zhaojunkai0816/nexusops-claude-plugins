@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-"""子代理（agent）frontmatter 与正文机检。
+"""子代理（agent）frontmatter 与结构事实机检。
 
-判据出处（规范真相源，本脚本只做机械复验）：
-  plugins/component-authoring/skills/agent-design/references/definition-and-contract.md
-  .claude/rules/known-bad-patterns.md 反模式八 / 十九 / 二十四
+只判事实：字段存在性、字段解析、字段面与取值合法性、工具面、绝对路径与跨插件引用可解析。
+写法与措辞（description 措辞、正文体量、语汇、角色表述）不机检，交方法论与组件评审。
 
 frontmatter：
   - 缺 name / description、name 不合规（kebab-case、3-50 字符、不含冒号）→ ERROR
-  - description 含否定边界词 / 归属路由 → WARN（语义启发式，交评审判）；出现步骤字样 → WARN
-  - description 用箭头串起多步 → WARN（流程总结；存量普遍这么写，先提醒，清零后升 ERROR）
   - description >1024 字符 → WARN（agent 无官方硬限，取 skill 同口径做团队提醒）
   - 插件子代理忽略 permissionMode / hooks / mcpServers → ERROR
     （写进插件 agents/ 不生效且不报错；非插件路径降为 WARN）
@@ -17,17 +14,9 @@ frontmatter：
   - 未知字段 → WARN（Claude Code 静默忽略）
   - tools 与 disallowedTools 重复条目 → WARN（重复条目会被移除）
   - tools 为空、model / memory / omitClaudeMd 取值异常 → ERROR
-  - memory 自动启用 Read/Write/Edit，正文声称只读时 → WARN
-  - 正文声称只读但 disallowedTools 未禁 Agent → WARN（审查者可经子代理改文件；tools 白名单已不含 Agent 时不报）
 
 正文：
-  - 正文提到机检脚本名却没给隔离上下文能定位的路径 → WARN（委派信息自包含；路径写法不止一种，只提醒）
-  - 正文 <500 或 >6000 字符 → WARN（复杂角色可超，先看是否该拆；官方 agent 中位数约 3500）
-  - 正文声称只读 / 不落码但未声明 tools 或 disallowedTools → WARN
   - 硬编码绝对路径 → WARN
-  - 配置取值指引句（「看/读/速查 … project.yaml〈键〉」）→ WARN（语义启发式，交评审判）
-    （角色 agent 不携带配置载体取值说明：取值真相源在项目 AGENTS.md / project.yaml，
-     agent 正文只写动作纪律；owner 插件与 harness 生成端文档不受此限——本检查只扫 agents/）
 
 跨插件引用（解析逻辑在 xref.py，本仓外使用时跳过）：
   - `插件:skill` 在本仓找不到对应 skill / agent / command → ERROR
@@ -51,27 +40,7 @@ import xref  # noqa: E402
 
 NAME_RE = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 DESC_MAX = 1024
-NEGATIVE_WORDS = [
-    "不用于",
-    "不要用于",
-    "禁止用于",
-    "不适用于",
-    "不要在",
-    "不要用来",
-    "严禁用于",
-]
-ROUTE_RES = [re.compile(r"归\s*\S{1,16}管"), re.compile(r"由\s*\S{1,16}负责")]
-WORKFLOW_RE = re.compile(r"第[一二三四五六七八九十1-9]步|Step\s*[1-9]", re.IGNORECASE)
-READONLY_CLAIM = re.compile("不落码|只返回内容|只返回文本|交调用方落盘|不落任何码|不修改任何文件")
-# description 里的箭头流程串：两处及以上箭头多半在用步骤串总结工作流（启发式 → WARN）。
-ARROW_CHAIN_MIN = 2
-SCRIPT_NAME_RE = re.compile(
-    r"prose-style-check|skill-dup-check|skill-vocab-check|command-check|agent-check|\bcheck\.py"
-)
 ABS_PATH_RE = re.compile(r"(?<![\w.])/(?:Users|home|tmp|var|opt)/|(?<![\w])[A-Za-z]:[\\/]")
-# 配置取值指引句：取值动词（看/读/速查）+ 近邻 project(.local).yaml 载体名。
-# agent 不携带配置取值说明——真相源在项目 AGENTS.md / project.yaml（本仓 2026-12 收敛裁定）。
-CONFIG_POINTER_RE = re.compile(r"(?:看|读|速查)(?:项目)?[^。\n]{0,8}project(?:\.local)?\.yaml")
 KEY_RE = re.compile(r"^([A-Za-z][A-Za-z0-9_]*):\s*(.*)$")
 FM_RE = re.compile(r"^---\s*$")
 
@@ -211,20 +180,8 @@ def check_frontmatter(data: Dict[str, object], path: str, errors: List[str], war
     desc = str(data.get("description", "")).strip()
     if not desc:
         errors.append("缺少 description")
-    else:
-        if len(desc) > DESC_MAX:
-            warnings.append(f"description {len(desc)} 字符（团队提醒上限 {DESC_MAX}）")
-        for word in NEGATIVE_WORDS:
-            if word in desc:
-                warnings.append(f"description 含否定边界词「{word}」")
-        for route in ROUTE_RES:
-            match = route.search(desc)
-            if match:
-                warnings.append(f"description 疑似归属路由「{match.group(0)}」")
-        if WORKFLOW_RE.search(desc):
-            warnings.append("description 疑似工作流总结（出现步骤字样）")
-        if desc.count("→") + desc.count("->") + desc.count("=>") >= ARROW_CHAIN_MIN:
-            warnings.append("description 疑似流程总结（用箭头串起多步；只写能力与场景词，反模式十九）")
+    elif len(desc) > DESC_MAX:
+        warnings.append(f"description {len(desc)} 字符（团队提醒上限 {DESC_MAX}）")
 
     model = str(data.get("model", "")).strip()
     if model and model not in MODEL_ALIASES and not model.startswith("claude-"):
@@ -263,7 +220,7 @@ def check_frontmatter(data: Dict[str, object], path: str, errors: List[str], war
 
 
 def check_tools(data: Dict[str, object], body: str, errors: List[str], warnings: List[str]) -> None:
-    """检查工具面：空允许列表、重复条目、只读声明未落工具层。"""
+    """检查工具面：空允许列表、重复条目。"""
     tools = as_list(data, "tools")
     disallowed = as_list(data, "disallowedTools")
     if "tools" in data and not tools:
@@ -272,36 +229,11 @@ def check_tools(data: Dict[str, object], body: str, errors: List[str], warnings:
     if overlap:
         warnings.append(f"tools 与 disallowedTools 重复条目 {', '.join(overlap)}（重复条目会被移除）")
 
-    claim_lines = [line for line in body.splitlines() if READONLY_CLAIM.search(line) and not re.search(r"归\s*`", line)]
-    if claim_lines and "tools" not in data and "disallowedTools" not in data:
-        warnings.append("正文声称只读 / 不落码但未声明 tools 或 disallowedTools（只读约束疑似未落工具层）")
-    if claim_lines and disallowed and not any(tool.split("(")[0].strip() == "Agent" for tool in disallowed):
-        # tools 白名单里没有 Agent（也没给通配）时，子代理本来就派不了子代理，不算漏洞。
-        agent_reachable = "tools" not in data or any(t.split("(")[0].strip() in ("Agent", "*") for t in tools)
-        if agent_reachable:
-            warnings.append("正文声称只读但 disallowedTools 未禁 Agent（审查者可经子代理改文件）")
-    if claim_lines and str(data.get("memory", "")).strip():
-        warnings.append("正文声称只读但启用了 memory（memory 会自动启用 Read/Write/Edit 管记忆文件）")
-
 
 def check_body(body: str, errors: List[str], warnings: List[str]) -> None:
-    """检查体量、硬编码路径与配置取值指引句。"""
-    length = len(body)
-    if length < 500:
-        warnings.append(f"正文 {length} 字符（提醒线 500-6000，可能缺少流程或输出契约）")
-    elif length > 6000:
-        warnings.append(f"正文 {length} 字符（提醒线 500-6000，复杂角色可超，先看是否该拆角色或移条件性知识进 skill）")
-    if SCRIPT_NAME_RE.search(body) and "${CLAUDE_PLUGIN_ROOT}" not in body and "Glob" not in body:
-        warnings.append(
-            "正文提到机检脚本名，但没给隔离上下文能定位的路径（用 ${CLAUDE_PLUGIN_ROOT}/scripts/ 或写明用 Glob 定位）"
-        )
+    """检查正文结构事实：硬编码绝对路径。"""
     if ABS_PATH_RE.search(body):
         warnings.append("正文含硬编码绝对路径，改用相对路径或运行时取证")
-    match = CONFIG_POINTER_RE.search(body)
-    if match:
-        warnings.append(
-            f"配置取值指引句「…{match.group(0)}…」（取值真相源在项目 AGENTS.md / project.yaml，agent 只写动作纪律）"
-        )
 
 
 def check_agent(path: str) -> Tuple[List[str], List[str]]:
@@ -316,12 +248,6 @@ def check_agent(path: str) -> Tuple[List[str], List[str]]:
         return errors, warnings
     data = parse_frontmatter(frontmatter)
     check_frontmatter(data, path, errors, warnings)
-    preloaded = as_list(data, "skills")
-    if preloaded and not ("预载不可用" in body or "Skill 工具加载" in body):
-        warnings.append(
-            "skills 预载了 " + "、".join(preloaded) + "，但正文没有「预载不可用 / Skill 工具加载」的跨工具回退句"
-            "（ZCode 等不支持 frontmatter 预载）"
-        )
     check_tools(data, body, errors, warnings)
     if not body.strip():
         errors.append("正文为空，缺少 system prompt")

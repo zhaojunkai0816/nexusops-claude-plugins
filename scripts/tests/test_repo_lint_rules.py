@@ -246,24 +246,5 @@ class HooksAssemblyTest(RepoLintCase):
         self.assertTrue(any("modules 入口不存在" in message for message in self.rule_hits("repo-hooks-assembly")))
 
 
-class DocSymbolTest(RepoLintCase):
-    """repo-output-badge 文档面：判定符号放行，装饰符号与围栏代码块内容不报。"""
-
-    def test_decorative_symbol_warns(self):
-        self.skill("p1", "demo", "🚀 一键搞定。\n")
-        repo_lint.check_r29_doc_symbols(["p1"])
-        self.assertTrue(self.rule_hits("repo-output-badge", repo_lint.warnings))
-
-    def test_judgment_symbol_passes(self):
-        self.skill("p1", "demo", "| 缺实现 | ✅ 进 GREEN |\n")
-        repo_lint.check_r29_doc_symbols(["p1"])
-        self.assertEqual(self.rule_hits("repo-output-badge", repo_lint.warnings), [])
-
-    def test_fenced_code_is_skipped(self):
-        self.skill("p1", "demo", "```text\n🚀 模板\n```\n")
-        repo_lint.check_r29_doc_symbols(["p1"])
-        self.assertEqual(self.rule_hits("repo-output-badge", repo_lint.warnings), [])
-
-
 if __name__ == "__main__":
     unittest.main()
