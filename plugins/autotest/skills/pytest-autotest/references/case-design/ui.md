@@ -18,8 +18,8 @@
 
 ### 1.1 逐条 AC 标层
 
-- 每条 AC 标一个主测试层：`UI` / `E2E`（组件逻辑类可标 `UNIT`）。其他层只作证据，不重复同一断言；不写多选。
-- UI/E2E 型 AC 必须由对应层用例引用，API 用例引用不能替代。机器核对用项目契约工具的 trace（如 `scripts/features.py trace`）。
+- 每条 AC 标一个主测试层：`ui` / `e2e`（组件逻辑类可标 `unit`）。其他层只作证据，不重复同一断言；不写多选。
+- ui/e2e 型 AC 必须由对应层用例引用，api 用例引用不能替代。机器核对用项目契约工具的 trace（如 `scripts/features.py trace`）。
 - AC ID 写全（`<story-id>-ac<n>`），禁裸 `AC5` / `§4.1`；用例用项目约定的标注（如 `ac(ids, title, fn)`）引用 AC，标题与注释不写 AC ID，只标本用例直接证明的 AC。
 
 ### 1.2 视觉层 AC 必须落到可观察断言

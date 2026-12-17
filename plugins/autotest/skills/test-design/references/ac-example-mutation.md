@@ -25,7 +25,7 @@
 
 - 样例：`tests/mutation/examples/<specId>.json`。
 - 通用 runner：`tests/mutation/runner/test_ac_mutation.py`（模板见本 skill [`assets/test_ac_mutation.py`](../assets/test_ac_mutation.py)）。
-- 目录固定 `tests/mutation/{examples,runner}`，不按 feature / 层拆。作用域是 specId，同一份样例可跨 API / UI / UNIT 层。
+- 目录固定 `tests/mutation/{examples,runner}`，不按 feature / 层拆。作用域是 specId，同一份样例可跨 api / ui / unit 层。
 - `TEST-DESIGN.md` 与变异工作目录落调用方指定位置（过程产物，不入库）。
 
 ```json
@@ -36,7 +36,7 @@
     {
       "id": "EX-001",
       "ac": "AC-1",
-      "layer": "API",
+      "layer": "api",
       "values": {
         "amount": "100.00",
         "status": "pending",
@@ -48,7 +48,7 @@
       "id": "EX-010",
       "ac": "AC-7",
       "anchor": "A-1",
-      "layer": "UI",
+      "layer": "ui",
       "mutation": "result",
       "values": {
         "closure_break": "none",
@@ -69,7 +69,7 @@
 - `closure_break` 基线固定 `"none"`，破坏令牌由项目 runner 定义（如 `code_corrupted` / `file_truncated` / `db_stale` / `db_missing` / `ack_rejected` / `readback_stale`）。
 - runner 必须读取 `closure_break` 并施加对应破坏，再断言原产物。忽略该字段 = 结果变异必然 survived。
 - 样例值集中表驱动，禁止散落在测试体里的魔法值。测试从 `AC_EXAMPLES_FILE` 读取当前样例。
-- `id` 稳定（`EX-<序号>`），`ac` 用 story 的 AC 标识，`layer` 取 `API` / `UNIT` / `UI`。
+- `id` 稳定（`EX-<序号>`），`ac` 用 story 的 AC 标识，`layer` 取小写 `api` / `unit` / `ui` / `e2e`。
 - 样例文件与 runner 是仓库资产：评审、回滚、CI 复用同一份。过程设计/工作目录落调用方指定位置。
 
 ## 2. Runner 契约
@@ -87,7 +87,7 @@ pytest -q tests/mutation/runner/test_ac_mutation.py
 - 退出码：`0` = 测试通过（survived），`1` = 测试失败（killed），其他 = 基础设施错误。
 - 如果测试在环境不可用时被整体 skip，runner 必须返回非 0（如 `pytest.exit(..., returncode=2)`）。全 skip 不是通过，否则变异会被误判为 survived。
 - 结果变异：runner 读取 `closure_break`，按令牌施加破坏（置坏码内容 / 截断文件 / 写后改库 / 回执拒绝等），再执行原断言。破坏施加失败也必须返回非 0，不能静默退化成基线。
-- runner 只跑受影响用例，不跑全量套件，UI 层只跑受影响 spec。
+- runner 只跑受影响用例，不跑全量套件，ui 层只跑受影响 spec。
 
 ## 3. 执行
 
@@ -150,7 +150,7 @@ nexusops-autotest ac-mutation \
 - 默认差分复用，不每次全跑。
 - 单 story ≤50 个变异，优先覆盖业务规则/状态转移/金额边界。
 - 结果变异优先核心链路（码、文件、落库、下游回执）。
-- runner 只跑受影响用例，UI/E2E 只在样例可观察时纳入。
+- runner 只跑受影响用例，ui/e2e 只在样例可观察时纳入。
 - 不因变异跑全量构建或三栈全量测试。默认只跑受影响用例 / 受影响 spec，全量只在交付基线、公共契约或影响面不可判时跑。
 
 ## 7. 边界

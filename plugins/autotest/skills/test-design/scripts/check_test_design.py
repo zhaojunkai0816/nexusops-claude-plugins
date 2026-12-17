@@ -16,7 +16,7 @@ import re
 import sys
 from pathlib import Path
 
-PRIMARY_LAYERS = {"UNIT", "API", "UI", "E2E", "非用户可见"}
+PRIMARY_LAYERS = {"unit", "api", "ui", "e2e", "非用户可见"}
 STATUSES = {"planned", "covered", "gap", "manual", "n-a", "redundant"}
 TEXT_ID = re.compile(r"^MSG-[A-Z0-9-]+$")
 AC_ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*-ac\d+$")

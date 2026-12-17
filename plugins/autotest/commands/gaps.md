@@ -77,7 +77,7 @@ nexusops-autotest-loop-cli round unit      # 或 round auto；一次 auto 可同
 
 覆盖率只回答「哪行没被跑到」，不回答「哪些承诺没人验」。三路都要：
 
-1. AC 分层与视觉 AC：跑项目契约工具的 trace（如 `scripts/features.py trace`）拿机器清单，逐条 AC 确认对应层用例（API / UI / E2E / UNIT），UI/E2E 型 AC 不得只被 API 用例覆盖。
+1. AC 分层与视觉 AC：跑项目契约工具的 trace（如 `scripts/features.py trace`）拿机器清单，逐条 AC 确认对应层用例（api / ui / e2e / unit），ui/e2e 型 AC 不得只被 api 用例覆盖。
    视觉/交互 AC 按 `autotest:pytest-autotest` 的 `references/case-design/ui.md`「AC 分层与视觉层 AC 一一映射」映射到具体断言，无法自动化的显式标 manual。
 2. 字段契约三方一致性：按 `autotest:pytest-autotest` 的 `references/case-design/field-contract.md` 逐字段对账前端规则 × 后端注解 × DB 约束；判定前端严 / 后端严 / DB 严 / 缺失。UI 负向只在「前端可绕过、后端必须拒绝」的安全边界与 API 直调负向成对；普通字段提示三层各测职责，不重复同一断言。
 3. 交互面与场景矩阵：按 `case-design/ui.md`「交互面清单」~「场景矩阵」扫页面态/角色/数据态/浮层/状态流转/空加载错误/并发，标 covered / gap / manual / n-a。
