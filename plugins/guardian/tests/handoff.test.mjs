@@ -302,6 +302,12 @@ test('prompt：active 输出提示词；draft / superseded 被拒', () => {
   strictEqual(r.code, 0, r.stderr)
   ok(r.stdout.includes(active), r.stdout)
   ok(r.stdout.includes('status: blocked'), r.stdout)
+  ok(
+    r.stdout.includes('User ask') &&
+      r.stdout.includes('What is true') &&
+      r.stdout.includes('What is ruled out'),
+    `提示词应要求先继承交接上下文：${r.stdout}`,
+  )
 
   writeFileSync(
     active,

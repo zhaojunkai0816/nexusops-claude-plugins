@@ -317,8 +317,8 @@ function stamp(date) {
 /** 新会话续做提示词：spawn 与 prompt 共用，保证两条入口说法一致。 */
 function handoffPrompt(abs) {
   return (
-    `读取交接文件 ${abs} 并按其「Next move」继续。` +
-    `先读 What is ruled out 与 Do not，不重复已排除方向。` +
+    `读取交接文件 ${abs}：先通读 User ask 的原始约束、What is true 的已确认结论与决定、What is ruled out 的排除项与 Do not，继承会话上下文后再按「Next move」接着做。` +
+    `不重复已排除方向。` +
     `动手前先判断原方向是否还成立：证据不足、需要用户拍板或原假设不成立时，把交接标 status: blocked 并写明卡点后停下，不猜着继续。` +
     `任务真完成标 status: done；需要再交接就跑 handoff.sh new 写新一代，新交接 validate 通过时脚本会把本代自动置 superseded。`
   )
@@ -367,7 +367,7 @@ function cmdNew(args) {
     'Budget used: 待填',
     '',
     '## What is true',
-    '- 待填：已验证的事实（命令 + 输出要点）',
+    '- 待填：本次讨论已确认的结论、决定与事实（含依据；代码事实附命令 + 输出要点）',
     '',
     '## What is done',
     '- 待填：已完成的改动（path:line + 验证方式），已提交的给 commit',

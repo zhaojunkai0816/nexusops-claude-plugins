@@ -27,7 +27,7 @@ bash "${CLAUDE_PLUGIN_ROOT}/scripts/handoff.sh" new <slug>
 Read 该文件，按本会话真实发生的事替换占位内容，不编造：
 
 - `User ask (verbatim)`：用户原话或关键约束原句，不改写（必填，validate 检查非空）。
-- `What is true`：已验证的事实，每条附命令与输出要点；worktree 未提交工作写路径/分支/HEAD。
+- `What is true`：本次讨论已确认的结论、决定与已验证事实（含依据）；代码事实附命令与输出要点，worktree 未提交工作写路径/分支/HEAD。
 - `What is done`：实际完成的改动，`path:line` + 验证方式；已提交的给 commit。
 - `What is ruled out`：已排除的方向与证据，本轮确实没有排除动作才写 none。
 - `Where it broke`：错误签名与出现次数，没有写 none。
