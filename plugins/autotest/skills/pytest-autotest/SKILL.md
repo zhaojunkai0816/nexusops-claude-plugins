@@ -42,7 +42,7 @@ paths:
 
 后端导出 `openapi.json` 快照入库，前端类型与 autotest 端点 / 模型都从同一份快照生成，不手写镜像：
 
-- 生成物落 `generated/endpoints.py`（按后端显式唯一 `operationId` 转大写下划线命名，路径含前缀；只允许 GET / POST）与 `generated/schema.py`（pydantic v2）；生成器 `scripts/gen_from_openapi.py` 带 `--check` 门禁，生成物与快照同一提交，勿手改。
+- 生成物落 `generated/endpoints.py`（按路径资源段分组、按后端显式唯一 `operationId` 去分组前缀派生语义动作键，如 `Endpoints.USERS.LIST` / `Endpoints.AUTH.LOGIN`；同 URL 多操作共享路径常量，路径含前缀；只允许 GET / POST）与 `generated/schema.py`（pydantic v2）；生成器 `scripts/gen_from_openapi.py` 带 `--check` 门禁，生成物与快照同一提交，勿手改。
 - schema 名以 `Request` 结尾的生成模型继承 `StrictApiModel`（`extra=forbid`），响应模型继承 `ApiModel`（`extra=ignore`）；基类、统一信封与序列化助手留 `models/common.py`。
 - 生成模型带服务端约束：正向直接用；负向探针显式绕过本地校验（`model_construct`），交服务端裁决。
 - spec 未暴露的接口（`@Hidden` 等）进手写补充常量并注明原因；端点与模型不再进配置载体。

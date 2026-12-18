@@ -83,7 +83,7 @@ autotest/
 - BDD 集中一家：`tests/bdd/features/` 是唯一 Gherkin 池，`scenario/` 与 `e2e/` 是两种 runner，同一 feature 可双驱动。步骤实现按 `steps/{common,api,ui}/` 分层，新增步骤模块在 runner 顶部经 `load_steps()` 注入（必须在 `@scenario` 之前）。
 - 初始化边界：只落目录骨架、工具类（api_client / api_reply / assert_utils / db_assert_utils / poll / allure / settings / fake）、conftest 装配、BaseAO/HealthAO、BaseFactory、BasePage、Model 基类、BDD loader 与健康冒烟。
   - `services/` 保持空目录（`.gitkeep`），业务 AO / Service / Model / 页面 / 用例不落。
-  - 有 OpenAPI 快照时把快照放仓库根并提供 `scripts/gen_from_openapi.py`，生成 `generated/endpoints.py` 与 `generated/schema.py`；其余场景端点常量按项目现状。
+  - 有 OpenAPI 快照时把快照放仓库根并提供 `scripts/gen_from_openapi.py`，生成 `generated/endpoints.py` 与 `generated/schema.py`；端点常量与前端同规则（按路径资源分组、`operationId` 语义键、同 URL 多操作共享路径常量）；其余场景端点常量按项目现状。
   - `tests/epic_<name>/` 随需求开发期用例才建。
 
 ## conftest 装配要点

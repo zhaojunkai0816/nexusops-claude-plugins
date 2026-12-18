@@ -33,7 +33,7 @@ paths:
 ## URL 与请求头
 
 - 资源路径写复数名词（`/users`、`/admins`、`/organization`），权限分组走安全规则、不写进路径段；全局前缀 `/api` 只配置一次（给本应用 `@RestController` 统一加前缀），控制器只写资源路径，禁每个类重复 `/api` 或 `/api/admin/...`。
-- 每个接口显式写唯一 `operationId`（`@Operation(operationId = "...")`），命名 `<控制器路由语义><方法名>`（`/users` 的 `list` → `usersList`，`/admins` 的 `list` → `adminsList`），跨 Controller 不复用；禁依赖 springdoc 自动方法名（重名会变 `list_1` / `detail_1`）。前端与测试的端点常量按 `operationId` 生成。
+- 每个接口显式写唯一 `operationId`（`@Operation(operationId = "...")`）——它是前后端契约标识（前端端点语义键来源）：`<资源><动作>` camelCase，资源前缀 = 类级路由首段转 camelCase（`/users` → `users`、`/login-logs` → `loginLogs`、`/public/...` → `public`）；动作词受控：集合查询 `List`、按 id 单资源 `Detail`、单例配置 / 二进制资产 `Get`、创建 / 编辑 `Create` / `Update`、领域动作 `Enable` / `Disable` / `Unlock` / `ResetPassword` / `Assign` / `Revoke` / `Export` 等；全局唯一、跨 Controller 不复用；禁依赖 springdoc 自动方法名（重名会变 `list_1` / `detail_1`）。后端加反射契约测试校验格式与唯一性，前端与测试的端点常量按 `operationId` 生成。
 - HTTP 方法只用 GET 与 POST：查询用 GET（无副作用、可缓存），创建 / 更新 / 删除 / 状态迁移 / 批量等一切写操作用 POST；禁 PUT / PATCH / DELETE。
 - 层级最多两层，更深关系用查询参数（`GET /orders?userId=x`）；状态机迁移、删除等无法映射为资源名的动作，用「子资源 + 动词」收敛到一处：`POST /orders/{id}/cancellation`、`POST /orders/{id}/deletion`。
 - 自定义头不加 `X-` 前缀（RFC 6648）：用描述性名（`Idempotency-Key`、`Request-Id`、`Trace-Id`）；对接既有事实标准头（网关 `X-Forwarded-For` 等）照旧跟对方走。

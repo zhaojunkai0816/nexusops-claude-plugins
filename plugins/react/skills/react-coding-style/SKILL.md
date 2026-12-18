@@ -81,8 +81,8 @@ src/
 
 项目接入 OpenAPI 契约生成（仓库根 `openapi.json` 快照生成 `src/api/schema.gen.ts` 与 `src/api/endpoints.gen.ts`，由 `openapi:gen` 产出、`openapi:check` 校验）时：
 
-- 请求路径与方法引生成端点常量（`ENDPOINTS.<OPERATION_ID>.path` / `.method`，键 = 后端显式唯一 `operationId` 大写下划线，如 `AUTH_LOGIN`、`USERS_LIST`），不在请求函数手写 `/api/...` 字面量；`.gen.ts` 落 `api/` 层，禁手改。
-- 手写 API 函数的入参、出参类型必须直接取自 `components['schemas']` 或 `operations`，禁止重复定义镜像后端的 interface；浏览器特有输入（如 `File` 头像包装、UI 筛选草稿模型）可从生成类型 `Omit` / `Pick` 派生或单独定义，不做逐字段 mapper。
+- 请求只引生成端点 URL 常量（`ENDPOINTS.<GROUP>.<ACTION>`，分组取路径资源段、动作取 `operationId` 去分组前缀，如 `ENDPOINTS.USERS.LIST` / `ENDPOINTS.USERS.DETAIL`；值为契约完整路径模板，不含 method），不在请求函数手写 `/api/...` 或 method 字面量；`.gen.ts` 落 `api/` 层，禁手改。HTTP 方法由请求客户端统一封装的方法函数决定（axios 封装，如 `apiGet` / `apiPost` / `apiPostJson` / `apiPostForm`），路径参数填充、查询串、鉴权头与错误归一在客户端统一处理。
+- 手写 API 函数的响应类型直接取自 `components['schemas']`，禁止重复定义镜像后端的 interface；请求入参若含浏览器特有形态（如 `File` 头像）或页面表单约束（必填、空串清空），用页面级命令模型（`pages/*/types.ts` 或表单 schema 推断）承载 UI 约束，由 `api.ts` 适配成 JSON 或 `FormData`（仅文件上传接口用 multipart），不用 `Omit` 改写契约请求类型、不做逐字段 mapper。
 - 字段结构一致就直接用生成物类型，只有真实形状分叉（单位换算、枚举转文案、分页结构、null 三态）与前端 UI 模型才在域内定义。
 
 没有生成接线的项目不适用这条。

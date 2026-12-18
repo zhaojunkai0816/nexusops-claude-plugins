@@ -83,7 +83,7 @@ Factory → Fake + Model（生成模型或手写基类）
 ### 生成优先（有 OpenAPI 快照时）
 
 - 契约快照 `openapi.json` 入库，生成器 `scripts/gen_from_openapi.py` 产出 `generated/endpoints.py` + `generated/schema.py`；`--check` 进 CI 门禁，生成物与快照、前端类型同一提交。
-- 端点命名按后端显式唯一 `operationId` 转大写下划线（如 `usersDetail` → `USERS_DETAIL`），路径含前缀；缺 `operationId` 或撞名生成器报错；AO 不再拼前缀。
+- 端点命名按路径资源段分组、按 `operationId` 去分组前缀派生语义动作键（如 `usersDetail` → `Endpoints.USERS.DETAIL`），路径含前缀；缺 `operationId`、前缀与路径资源不匹配或撞名生成器报错；AO 不再拼前缀。
 - schema 名以 `Request` 结尾的生成模型继承 `StrictApiModel`（`extra=forbid`），响应模型继承 `ApiModel`（`extra=ignore`）。
 - 生成模型带服务端校验约束（`min_length` / `pattern` / 枚举）：正向构造 / 校验；负向探针用 `Model.model_construct(...)` 绕过本地校验，提交由服务端裁决。
 - 生成模型无业务方法：序列化统一走 `models/common.py` 的助手（`to_payload()` = `by_alias` + `exclude_none`；`to_multipart_fields()` 处理 multipart 文本字段）。
