@@ -1,0 +1,9 @@
+[project]
+name = "microservice-split"
+version = "2.2.0"
+description = "One-skill monolith-to-microservice workflow: dependency extraction, subagent/algorithm division, community semantic review, reconstruction, build and startup validation."
+requires-python = ">=3.13"
+dependencies = [
+    "networkx>=3.0",
+    "python-louvain>=0.16",
+]

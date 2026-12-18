@@ -393,6 +393,12 @@
       "source": "./external_plugins/ima",
       "description": "IMA 腾讯知识库与笔记 skill：搜索、创建、追加笔记，上传文件/网页到知识库并读原文。管个人知识库与笔记存取；项目文档沉淀归 harness",
       "version": "1.1.11"
+    },
+    {
+      "name": "microservice-split",
+      "source": "./external_plugins/microservice-split",
+      "description": "单体→微服务端到端拆分（Java / Spring Boot）：静态依赖提取、子代理语义或 Louvain 划分、质量评估、多模块重构与编译验证；交付编译通过的工程。管拆分落地，Java 编码规范归 java",
+      "version": "2.2.0"
     }
   ]
 }

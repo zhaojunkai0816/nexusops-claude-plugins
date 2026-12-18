@@ -1,0 +1,57 @@
+{
+  "endpoint": {
+    "description": "Inbound entrypoint modeling: what capabilities it exposes, which business domain it belongs to.",
+    "details": {
+      "overview": "string | 2-4 sentences: who/what triggers this entrypoint, what capabilities it provides, which service layer it delegates to.",
+      "capabilities": "string[] | business capability phrases (<=6).",
+      "domain_context": "string | owning domain/subdomain (one short phrase)."
+    }
+  },
+  "service": {
+    "description": "Business service modeling: what business capabilities it implements, which domain it belongs to.",
+    "details": {
+      "overview": "string | 2-4 sentences: service responsibility boundary, core business goal, key orchestration steps (storage/external deps).",
+      "capabilities": "string[] | business capability phrases (<=8).",
+      "domain_context": "string | owning domain/subdomain (one short phrase)."
+    }
+  },
+  "model": {
+    "description": "Model modeling: what business concept/contract it represents, which domain it belongs to.",
+    "details": {
+      "overview": "string | 2-4 sentences: what this model is, where it is used (domain concept/interface contract/event/enum etc.).",
+      "concept": "string | core concept name (one short phrase).",
+      "domain_context": "string | owning domain/subdomain (one short phrase)."
+    }
+  },
+  "persistence": {
+    "description": "Persistence modeling: what business data it reads/writes, which capabilities it supports, which domain it belongs to.",
+    "details": {
+      "overview": "string | 2-4 sentences: main data scope and typical usage (which business capabilities it supports).",
+      "data_scope": "string | core data scope (one short phrase, e.g. 'order and order-item data').",
+      "domain_context": "string | owning domain/subdomain (one short phrase)."
+    }
+  },
+  "integration": {
+    "description": "Integration modeling: what external target it connects to, for which capabilities, which domain it belongs to.",
+    "details": {
+      "overview": "string | 2-4 sentences: who the external target is, business purpose, interaction style (sync/async).",
+      "targets": "string[] | external target summaries (<=5).",
+      "domain_context": "string | owning domain/subdomain (one short phrase)."
+    }
+  },
+  "utils": {
+    "description": "Utility modeling: what generic capabilities it provides, whether it could become a shared asset.",
+    "details": {
+      "overview": "string | 2-4 sentences: generic capabilities and typical usage (avoid implementation details).",
+      "capabilities": "string[] | generic capability phrases (<=6).",
+      "sharing_hint": "string | sharing tendency: keep_local|likely_shared (with one-sentence reason)."
+    }
+  },
+  "support": {
+    "description": "Support file modeling: what type it is, impact on system runtime/build (not included in business capability summary).",
+    "details": {
+      "overview": "string | 1-3 sentences: purpose and impact scope.",
+      "support_kind": "string | test|config|build|deploy|observability|security|script|doc|generated|other."
+    }
+  }
+}
