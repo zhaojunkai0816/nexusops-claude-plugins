@@ -17,6 +17,15 @@
 - 生成物落顶层共享层 `src/api/`：`schema.gen.ts`（类型）与 `endpoints.gen.ts`（语义键 URL 常量，按资源分组嵌套如 `ENDPOINTS.USERS.LIST` / `ENDPOINTS.AUTH.LOGIN`，同 URL 多操作共享内部 `URLS` 常量），均入库、diff 可评审、`.gen.ts` 后缀标明禁手改，并加入 eslint / prettier 忽略；项目检查薄入口（Gate2）加契约过期门步骤跑 `openapi:check`。
 - 请求层与消费纪律：客户端统一用 axios 封装传输层，按 HTTP 方法暴露 `apiGet` / `apiPost` / `apiPostJson` / `apiPostForm` 等函数（方法由函数名决定，不写进端点常量或调用点；路径参数 `{param}` 填充、URL 编码、查询串、鉴权头、响应信封与错误归一都在客户端统一处理，调用点不手写 `/api/...` 与 method 字面量）。域 `api.ts` 的响应类型 alias 自生成物、禁手写接口镜像、禁逐字段 mapper；请求入参若含浏览器 `File` 或页面自己的必填/表单约束，用页面级命令模型（`pages/*/types.ts`）并由 `api.ts` 适配成 JSON 或 FormData，不通过 `Omit` 改写契约请求类型；只有文件上传接口用 `multipart/form-data`，其余请求体一律 JSON。细节查对应栈 `coding-style` 的「就近 API」节。
 
+## ESLint 质量基线（前端必配）
+
+基线与依赖清单以脚手架 assets 为准，不再只配注释门与设计红线：
+
+- 完整 flat config 照抄 `assets/react/eslint.config.js`（React）或 `assets/vue/eslint.config.js`（Vue）；devDependencies 必须装齐该文件 import 的插件包（清单见 `react.md` / `vue.md` 的 devDependencies 关键件）。
+- 必配能力块：严格类型感知（`typescript-eslint` strictTypeChecked）、分层边界（`eslint-plugin-boundaries` + `import/no-cycle` + `max-params`）、请求与 Query 纪律（no-restricted-imports / no-restricted-syntax）、复杂度阈值（complexity 15 / max-depth 4 / max-statements 40 / max-lines-per-function 150）、命名（`check-file`）、坏味道与重复（`sonarjs`）、现代 JS 写法（`unicorn` 非争议）、正则（`regexp`）、导入排序（`simple-import-sort`）、安全（`no-unsanitized`）、Tailwind 类名（`better-tailwindcss`，`entryPoint` 指向项目样式入口）、注释门与 eslint-disable 说明门（`jsdoc` + `eslint-comments`）、测试（`vitest` / `testing-library` / `jest-dom`）、React 专属（`react` / `react-hooks` / `react-refresh` / `react-you-might-not-need-an-effect` / `jsx-a11y`）或 Vue 专属（`eslint-plugin-vue`）。
+- 设计红线 `eslint.design-rules.mjs` 导出的规则数组必须与上述架构规则合并进同一配置块（flat config 同规则后写覆盖先写）。
+- 接入完成判据：`pnpm lint` 零错、`pnpm format:check` 零差异；首轮命中的存量代码当轮改造，项目级豁免逐条写 `-- 理由`。
+
 ## 格式基线
 
 照抄即用，全仓唯一一份，子目录不另立：

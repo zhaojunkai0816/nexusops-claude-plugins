@@ -76,7 +76,7 @@ src/
 - 服务端数据（接口结果）统一走 TanStack Query：查询在 hooks 层 `useQuery`，写操作 `useMutation`；接口数据不塞进全局 store，弹窗开关 / 选中项 / 表单草稿这类 UI 状态才放组件 state 或全局 store。
 - `queryKey` 用 `query-keys.ts` 工厂；默认策略（`staleTime` / `retry` 等）集中 `api/query-client.ts`，局部覆盖要在该行注明理由。
 - 写操作成功后失效受影响 key（至少列表与详情），失效范围按消费方判断；乐观更新必须配 `onError` 回滚。
-- 状态就近放在用到它的组件里，跨页共享才提升到全局（store、context 或 model）。
+- 状态就近放在用到它的组件里，跨页共享才提升到全局（store、context 或 model）；副作用只做真正的外部同步（订阅 / 事件监听），派生状态在渲染期计算，事件响应写进事件处理器，不用 `useEffect` 模拟。
 
 ## 就近 API
 

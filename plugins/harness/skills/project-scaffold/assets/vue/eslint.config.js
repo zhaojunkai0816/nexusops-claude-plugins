@@ -3,12 +3,18 @@ import js from '@eslint/js'
 import eslintComments from '@eslint-community/eslint-plugin-eslint-comments'
 import query from '@tanstack/eslint-plugin-query'
 import vitest from '@vitest/eslint-plugin'
+import betterTailwindcss from 'eslint-plugin-better-tailwindcss'
 import boundaries from 'eslint-plugin-boundaries'
+import checkFile from 'eslint-plugin-check-file'
 import importPlugin from 'eslint-plugin-import'
 import jsdoc from 'eslint-plugin-jsdoc'
 import prettierConfig from 'eslint-config-prettier'
 import pluginVue from 'eslint-plugin-vue'
+import regexp from 'eslint-plugin-regexp'
+import simpleImportSort from 'eslint-plugin-simple-import-sort'
+import sonarjs from 'eslint-plugin-sonarjs'
 import testingLibrary from 'eslint-plugin-testing-library'
+import unicorn from 'eslint-plugin-unicorn'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
@@ -111,7 +117,7 @@ export default [
   // TypeScript 推荐规则（含 TS 解析器）
   ...tseslint.configs.recommended,
   // 类型感知规则（仅 .ts；.vue 由 vue-tsc 类型检查兜底）
-  ...tseslint.configs.recommendedTypeChecked.map((config) => ({
+  ...tseslint.configs.strictTypeChecked.map((config) => ({
     ...config,
     files: ['src/**/*.ts', 'tests/**/*.ts'],
   })),
@@ -119,6 +125,13 @@ export default [
     files: ['src/**/*.ts', 'tests/**/*.ts'],
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: {
+      '@typescript-eslint/no-confusing-void-expression': [
+        'error',
+        { ignoreArrowShorthand: true },
+      ],
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
     },
   },
   // Vue 官方 flat 推荐预设
@@ -316,6 +329,102 @@ export default [
   {
     ...testingLibrary.configs['flat/vue'],
     files: TEST_FILES,
+  },
+  // 复杂度阈值（核心规则）：函数复杂度 / 嵌套 / 语句数 / 单函数行数 / 单文件类数
+  {
+    files: ['src/**/*.{ts,vue}'],
+    ignores: ['**/*.test.ts', '**/*.spec.ts', '**/__tests__/**'],
+    rules: {
+      complexity: ['error', 15],
+      'max-depth': ['error', 4],
+      'max-statements': ['error', 40],
+      'max-lines-per-function': ['error', { max: 150, skipBlankLines: true, skipComments: true }],
+      'max-classes-per-file': ['error', 1],
+    },
+  },
+  // 文件命名：src 下 .ts 走 kebab-case；.vue 走 PascalCase；页面出口禁 index.vue
+  {
+    files: ['src/**/*.ts'],
+    plugins: { 'check-file': checkFile },
+    rules: {
+      'check-file/filename-naming-convention': [
+        'error',
+        { '**/*.ts': 'KEBAB_CASE' },
+        { ignoreMiddleExtensions: true },
+      ],
+    },
+  },
+  {
+    files: ['src/**/*.vue'],
+    plugins: { 'check-file': checkFile },
+    rules: {
+      'check-file/filename-naming-convention': [
+        'error',
+        { '**/*.vue': 'PASCAL_CASE' },
+        { ignoreMiddleExtensions: true },
+      ],
+    },
+  },
+  {
+    files: ['src/views/**/*.vue'],
+    plugins: { 'check-file': checkFile },
+    rules: {
+      'check-file/filename-blocklist': ['error', { '**/index.vue': '*.vue' }],
+    },
+  },
+  {
+    files: ['tests/**/*.{ts,vue}'],
+    plugins: { 'check-file': checkFile },
+    rules: {
+      'check-file/filename-naming-convention': [
+        'error',
+        { '**/*.{ts,vue}': 'KEBAB_CASE' },
+        { ignoreMiddleExtensions: true },
+      ],
+    },
+  },
+  // 正则质量：灾难性回溯 / 冗余量词 / 无效正则
+  regexp.configs['flat/recommended'],
+  // 坏味道与重复：sonarjs 推荐规则
+  { ...sonarjs.configs.recommended, files: ['src/**/*.{ts,vue}', 'tests/**/*.ts'] },
+  // 现代 JS 写法与常见坑：unicorn 非争议规则
+  {
+    ...unicorn.configs.unopinionated,
+    files: ['src/**/*.{ts,vue}', 'tests/**/*.ts'],
+    rules: {
+      ...unicorn.configs.unopinionated.rules,
+      'unicorn/prefer-global-this': 'off',
+    },
+  },
+  // 导入 / 导出排序与重复导入
+  {
+    files: ['src/**/*.{ts,vue}', 'tests/**/*.ts'],
+    plugins: { import: importPlugin, 'simple-import-sort': simpleImportSort },
+    rules: {
+      'simple-import-sort/imports': 'error',
+      'simple-import-sort/exports': 'error',
+      'import/no-duplicates': 'error',
+    },
+  },
+  // Tailwind 类名正确性：拼接类 / 冲突类 / 未知类 + 重复 / 废弃 / 规范写法
+  {
+    ...betterTailwindcss.configs.correctness,
+    files: ['src/**/*.{ts,vue}'],
+    settings: {
+      // 入口按项目实际样式入口调整
+      'better-tailwindcss': { entryPoint: './src/styles/index.css' },
+    },
+    rules: {
+      ...betterTailwindcss.configs.correctness.rules,
+      'better-tailwindcss/no-duplicate-classes': 'error',
+      'better-tailwindcss/no-deprecated-classes': 'error',
+      'better-tailwindcss/enforce-canonical-classes': 'error',
+    },
+  },
+  // 测试夹具里的示例 IP 是有意写死的，生产代码仍受 sonarjs/no-hardcoded-ip 约束
+  {
+    files: ['src/**/*.test.ts', 'tests/**/*.ts'],
+    rules: { 'sonarjs/no-hardcoded-ip': 'off' },
   },
   // 末位关闭与 prettier 冲突的格式规则
   prettierConfig,

@@ -3,15 +3,24 @@ import js from '@eslint/js'
 import eslintComments from '@eslint-community/eslint-plugin-eslint-comments'
 import query from '@tanstack/eslint-plugin-query'
 import vitest from '@vitest/eslint-plugin'
+import betterTailwindcss from 'eslint-plugin-better-tailwindcss'
 import boundaries from 'eslint-plugin-boundaries'
+import checkFile from 'eslint-plugin-check-file'
 import importPlugin from 'eslint-plugin-import'
+import jestDom from 'eslint-plugin-jest-dom'
 import jsdoc from 'eslint-plugin-jsdoc'
 import jsxA11y from 'eslint-plugin-jsx-a11y'
+import noUnsanitized from 'eslint-plugin-no-unsanitized'
 import prettierConfig from 'eslint-config-prettier'
 import react from 'eslint-plugin-react'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
+import reactYouMightNotNeedAnEffect from 'eslint-plugin-react-you-might-not-need-an-effect'
+import regexp from 'eslint-plugin-regexp'
+import simpleImportSort from 'eslint-plugin-simple-import-sort'
+import sonarjs from 'eslint-plugin-sonarjs'
 import testingLibrary from 'eslint-plugin-testing-library'
+import unicorn from 'eslint-plugin-unicorn'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
@@ -114,8 +123,8 @@ export default [
   js.configs.recommended,
   // TypeScript 推荐规则（含 TS 解析器）
   ...tseslint.configs.recommended,
-  // 类型感知规则（仅业务 TS/TSX）：浮空 Promise、误用 Promise、await 非 Thenable 等
-  ...tseslint.configs.recommendedTypeChecked.map((config) => ({
+  // 类型感知规则（仅业务 TS/TSX）：strict 档（浮空 Promise、误用 Promise、废弃 API、多余条件等）
+  ...tseslint.configs.strictTypeChecked.map((config) => ({
     ...config,
     files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
   })),
@@ -123,6 +132,14 @@ export default [
     files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: {
+      // 事件回调的 void 箭头简写是惯用写法；模板插值允许数字
+      '@typescript-eslint/no-confusing-void-expression': [
+        'error',
+        { ignoreArrowShorthand: true },
+      ],
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
     },
   },
   // React 规则（jsx-key / no-unknown-property / no-danger 等）
@@ -317,6 +334,127 @@ export default [
   {
     ...testingLibrary.configs['flat/react'],
     files: TEST_FILES,
+  },
+  // 复杂度阈值（核心规则）：函数复杂度 / 嵌套 / 语句数 / 单函数行数 / 单文件类数
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}', '**/__tests__/**', 'src/components/ui/**'],
+    rules: {
+      complexity: ['error', 15],
+      'max-depth': ['error', 4],
+      'max-statements': ['error', 40],
+      'max-lines-per-function': ['error', { max: 150, skipBlankLines: true, skipComments: true }],
+      'max-classes-per-file': ['error', 1],
+    },
+  },
+  // 文件命名：src 下 .ts 走 kebab-case；.tsx 走 PascalCase（基础组件层 / 入口 / router 入口除外）；页面出口禁 index.tsx
+  {
+    files: ['src/**/*.ts'],
+    plugins: { 'check-file': checkFile },
+    rules: {
+      'check-file/filename-naming-convention': [
+        'error',
+        { '**/*.ts': 'KEBAB_CASE' },
+        { ignoreMiddleExtensions: true },
+      ],
+    },
+  },
+  {
+    files: ['src/**/*.tsx'],
+    ignores: ['src/components/ui/**', 'src/main.tsx', 'src/router/index.tsx'],
+    plugins: { 'check-file': checkFile },
+    rules: {
+      'check-file/filename-naming-convention': [
+        'error',
+        { '**/*.tsx': 'PASCAL_CASE' },
+        { ignoreMiddleExtensions: true },
+      ],
+    },
+  },
+  {
+    files: ['src/pages/**/*.tsx'],
+    plugins: { 'check-file': checkFile },
+    rules: {
+      'check-file/filename-blocklist': ['error', { '**/index.tsx': '*.ts' }],
+    },
+  },
+  {
+    files: ['tests/**/*.{ts,tsx}'],
+    plugins: { 'check-file': checkFile },
+    rules: {
+      'check-file/filename-naming-convention': [
+        'error',
+        { '**/*.{ts,tsx}': 'KEBAB_CASE' },
+        { ignoreMiddleExtensions: true },
+      ],
+    },
+  },
+  // React 副作用纪律：禁 useEffect 派生状态 / 响应事件 / 取数
+  reactYouMightNotNeedAnEffect.configs.recommended,
+  // 正则质量：灾难性回溯 / 冗余量词 / 无效正则
+  regexp.configs['flat/recommended'],
+  // 坏味道与重复：sonarjs 推荐规则
+  { ...sonarjs.configs.recommended, files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}'] },
+  // 现代 JS 写法与常见坑：unicorn 非争议规则
+  {
+    ...unicorn.configs.unopinionated,
+    files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
+    rules: {
+      ...unicorn.configs.unopinionated.rules,
+      // 设计红线选择器按 window 匹配（原生弹窗 / 整页跳转），刻意保留 window 写法
+      'unicorn/prefer-global-this': 'off',
+    },
+  },
+  // 导入 / 导出排序与重复导入
+  {
+    files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
+    plugins: { import: importPlugin, 'simple-import-sort': simpleImportSort },
+    rules: {
+      'simple-import-sort/imports': 'error',
+      'simple-import-sort/exports': 'error',
+      'import/no-duplicates': 'error',
+    },
+  },
+  // DOM XSS：innerHTML / dangerouslySetInnerHTML 必须经 sanitize
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    plugins: { 'no-unsanitized': noUnsanitized },
+    rules: {
+      'no-unsanitized/property': 'error',
+      'no-unsanitized/method': 'error',
+    },
+  },
+  // React 条件渲染防空值泄漏（{count && <X/>} 会渲染 0）
+  {
+    files: ['src/**/*.tsx'],
+    rules: {
+      'react/jsx-no-leaked-render': ['error', { validStrategies: ['ternary', 'coerce'] }],
+    },
+  },
+  // Tailwind 类名正确性：拼接类 / 冲突类 / 未知类 + 重复 / 废弃 / 规范写法
+  {
+    ...betterTailwindcss.configs.correctness,
+    files: ['src/**/*.{ts,tsx}'],
+    settings: {
+      // 入口按项目实际样式入口调整
+      'better-tailwindcss': { entryPoint: './src/styles/index.css' },
+    },
+    rules: {
+      ...betterTailwindcss.configs.correctness.rules,
+      'better-tailwindcss/no-duplicate-classes': 'error',
+      'better-tailwindcss/no-deprecated-classes': 'error',
+      'better-tailwindcss/enforce-canonical-classes': 'error',
+    },
+  },
+  // 测试断言质量：jest-dom 推荐规则
+  {
+    ...jestDom.configs['flat/recommended'],
+    files: TEST_FILES,
+  },
+  // 测试夹具里的示例 IP 是有意写死的，生产代码仍受 sonarjs/no-hardcoded-ip 约束
+  {
+    files: TEST_FILES,
+    rules: { 'sonarjs/no-hardcoded-ip': 'off' },
   },
   // 末位关闭与 prettier 冲突的格式规则
   prettierConfig,

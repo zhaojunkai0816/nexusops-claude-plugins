@@ -40,7 +40,7 @@
 }
 ```
 
-- devDependencies 关键件：`@eslint/js` + `eslint-plugin-vue` + `typescript-eslint` + `eslint-plugin-jsdoc`（65.4.4，注释门）+ `globals` + `eslint-config-prettier` + 架构与数据纪律 lint（`eslint-plugin-boundaries` / `eslint-plugin-import` / `eslint-import-resolver-typescript` / `@tanstack/eslint-plugin-query` / `@vitest/eslint-plugin` / `eslint-plugin-testing-library` / `@eslint-community/eslint-plugin-eslint-comments`）+ `prettier` + `prettier-plugin-tailwindcss` + `@types/node` + 测试三件（`vitest` / `@vue/test-utils` / `jsdom`）。
+- devDependencies 关键件：`@eslint/js` + `eslint-plugin-vue` + `typescript-eslint` + `eslint-plugin-jsdoc`（65.4.4，注释门）+ `globals` + `eslint-config-prettier` + 架构与数据纪律 lint（`eslint-plugin-boundaries` / `eslint-plugin-import` / `eslint-import-resolver-typescript` / `@tanstack/eslint-plugin-query` / `@vitest/eslint-plugin` / `eslint-plugin-testing-library` / `@eslint-community/eslint-plugin-eslint-comments` + `eslint-plugin-regexp` + `eslint-plugin-check-file` + `eslint-plugin-sonarjs` + `eslint-plugin-unicorn` + `eslint-plugin-simple-import-sort` + `eslint-plugin-better-tailwindcss`）+ `prettier` + `prettier-plugin-tailwindcss` + `@types/node` + 测试三件（`vitest` / `@vue/test-utils` / `jsdom`）。
 
 ## 工程配置清单
 
@@ -103,7 +103,8 @@ Lint 基线（flat config，照抄即用）：
 | 分层边界 | `eslint-plugin-boundaries` + `eslint-import-resolver-typescript` | 共享层引 views、页面域互引（含相对路径）、router 引页面内部文件（仅允许 `index.ts`） |
 | 循环依赖 / 参数上限 | `import/no-cycle` + `max-params: 4` | 循环引用、参数 >4（收拢参数对象） |
 | 请求与 Query 纪律 | `no-restricted-imports` + `no-restricted-syntax` | 请求离开 `api/`、`useQuery` 离开 composables 层、`queryKey` 内联数组、默认策略改在 `query-client.ts` 之外、页面出口 `export *` / 本地声明 |
-| 类型感知 | `typescript-eslint` `recommendedTypeChecked`（`.ts` 文件） | 浮空 Promise、误用 Promise、await 非 Thenable |
+| 类型感知 | `typescript-eslint` `strictTypeChecked`（`.ts` 文件；`ignoreArrowShorthand`、模板允许数字） | 浮空 / 误用 Promise、废弃 API、多余条件、严格类型检查 |
+| 代码质量 | 核心复杂度阈值（complexity 15 / max-depth 4 / max-statements 40 / max-lines-per-function 150）+ `eslint-plugin-check-file` 命名 + `eslint-plugin-regexp` + `eslint-plugin-sonarjs` + `eslint-plugin-unicorn`（非争议）+ `eslint-plugin-simple-import-sort` + `eslint-plugin-better-tailwindcss` | 复杂 / 超长函数、命名与页面出口违规、正则回溯、坏味道重复、现代写法、导入排序、Tailwind 类名冲突 / 未知 / 废弃 |
 
 - 目录与 Nuxt `pages/` 等路由约定不一致时改 `boundaries/elements` 的 pattern，方向语义不变。
 - 违规修复：跨域互引 / 共享层引页面 → 提顶层共享或按消费者拆分；页面引用 `@/views/*` → 改相对路径（仅 router 走 `index.ts`）；参数 >4 → 收拢参数对象；环 → 拆下沉公共依赖；默认策略确需覆盖 → 该行写 `eslint-disable-next-line` + `-- 理由`。
@@ -132,6 +133,7 @@ Lint 基线（flat config，照抄即用）：
 - [ ] UI 组件库已确认：未确定用 element-plus，已定其他按用户；无手搓基础组件；只选一套。
 - [ ] scripts 齐（type-check 用 vue-tsc / lint / format / format:check / tokens:generate / tokens:check / test 在列）。
 - [ ] eslint flat（vue 插件）+ prettier（prettier.config.mjs，无 `.prettierrc`）+ tsconfig strict + alias 前后端一致；`pnpm format:check` 零差异。
+- [ ] eslint 质量基线接齐：按 `assets/vue/eslint.config.js` 装齐全部插件（boundaries / strictTypeChecked / query / vue / sonarjs / unicorn / regexp / check-file / simple-import-sort / better-tailwindcss + 复杂度和命名规则），`pnpm lint` 零错。
 - [ ] 注释门落：`eslint-plugin-jsdoc` 已配，导出函数 / composable / 组件 / 类 JSDoc 完整，`pnpm lint` 零错。
 - [ ] element-plus 经 unplugin 按需自动导入配置好。
 - [ ] Tailwind 4 经 vite 插件接入，CSS 入口 `@import "tailwindcss"`。
