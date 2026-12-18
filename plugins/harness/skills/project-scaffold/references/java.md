@@ -132,6 +132,7 @@
 ## 契约快照接线（全栈项目必配，纯后端跳过）
 
 - 仓库根 `openapi.json` 快照是前后端契约唯一交付真相：薄脚本 `scripts/openapi-export.sh` 拉运行中服务 `/v3/api-docs`（pretty + `ensure_ascii=false`）落盘入库；前端消费端接线查 [react.md](react.md) / [vue.md](vue.md)。
+- `operationId` 是前后端契约标识（前端端点语义键来源）：`@Operation(operationId = ...)` 必填且全局唯一，格式 `<资源><动作>` camelCase；资源前缀等于类级路由首段转 camelCase（`/login-logs` → `loginLogs`、`/public/...` → `public`）；动作词受控——集合查询 `List`、按 id 单资源 `Detail`、单例配置 / 二进制资产 `Get`、创建 / 编辑 `Create` / `Update`、领域动作 `Enable` / `Disable` / `Unlock` / `ResetPassword` / `Assign` / `Revoke` / `Export` 等。后端加反射契约测试校验格式与唯一性，改名视为契约变更。
 - 门双检：项目检查薄入口加「生成物 vs 快照」契约过期门（离线可跑）；链路冒烟门加「快照 vs 活服务」对账步（复用运行中服务前置）。
 - 纪律：接口落地即重导出 + 前端重生成，快照、生成物与后端改动同一提交。
 

@@ -7,15 +7,15 @@
 带 OpenAPI 后端的全栈项目必配；纯前端跳过。
 
 - 仓库根 `openapi.json` 快照是前后端契约唯一交付真相（快照导出与门接线查 [java.md](java.md)）；本包只接消费端。
-- devDependencies 加 `openapi-typescript`（^7）；端点常量生成脚本从 [`assets/frontend/gen-api-endpoints.mjs`](../assets/frontend/gen-api-endpoints.mjs) 原样复制到项目根 `scripts/gen-api-endpoints.mjs`（遍历快照 `paths` 的 GET / POST 方法，按后端显式唯一 `operationId` 转大写下划线生成 `ENDPOINTS.<OPERATION_ID>` = `{ method, path }`，`satisfies` `keyof paths`；缺 `operationId`、非 GET / POST 或键撞名直接报错），scripts 加两条（scripts 工作目录在包根，快照在仓库根，包更深时相对路径跟着调）：
+- devDependencies 加 `openapi-typescript`（^7）；端点常量生成脚本从 [`assets/frontend/gen-api-endpoints.mjs`](../assets/frontend/gen-api-endpoints.mjs) 原样复制到项目根 `scripts/gen-api-endpoints.mjs`（只取快照 `paths` 与 `operationId`：按路径资源段分组、按 `operationId` 去掉分组 camelCase 前缀派生语义动作键，生成 `ENDPOINTS.<GROUP>.<ACTION> = URLS.<URL_KEY>`，如 `usersList` → `ENDPOINTS.USERS.LIST`、`usersDetail` → `ENDPOINTS.USERS.DETAIL`；每条 path 在生成文件内 `URLS` 只写一次、同 URL 多操作共享引用；公共挂载前缀自动跳过或用 `--prefix` 指定，前缀只影响键名不影响值；`satisfies` `Record<string, Record<string, keyof paths>>`；`operationId` 缺分组前缀、非 GET / POST、首段为参数段、缺路径或键撞名直接报错；不守该命名约定的外部 OpenAPI 用 `--leaf path` 退回路径派生），scripts 加两条（scripts 工作目录在包根，快照在仓库根，包更深时相对路径跟着调）：
 
 ```json
 "openapi:gen": "openapi-typescript ../openapi.json -o src/api/schema.gen.ts && node ../scripts/gen-api-endpoints.mjs --spec ../openapi.json --out src/api/endpoints.gen.ts",
 "openapi:check": "mkdir -p node_modules/.cache && openapi-typescript ../openapi.json -o node_modules/.cache/schema.check.ts && diff src/api/schema.gen.ts node_modules/.cache/schema.check.ts && node ../scripts/gen-api-endpoints.mjs --check --spec ../openapi.json --out src/api/endpoints.gen.ts"
 ```
 
-- 生成物落顶层共享层 `src/api/`：`schema.gen.ts`（类型）与 `endpoints.gen.ts`（方法与路径常量，键 = operationId 大写下划线如 `AUTH_LOGIN` / `USERS_LIST`），均入库、diff 可评审、`.gen.ts` 后缀标明禁手改，并加入 eslint / prettier 忽略；项目检查薄入口（Gate2）加契约过期门步骤跑 `openapi:check`。
-- 消费纪律（请求路径与方法引 `ENDPOINTS.<OPERATION_ID>.path` / `.method`、不手写 `/api/...` 字面量；域 `api.ts` type alias 自生成物、禁手写接口镜像、禁逐字段 mapper）查对应栈 `coding-style` 的「就近 API」节。
+- 生成物落顶层共享层 `src/api/`：`schema.gen.ts`（类型）与 `endpoints.gen.ts`（语义键 URL 常量，按资源分组嵌套如 `ENDPOINTS.USERS.LIST` / `ENDPOINTS.AUTH.LOGIN`，同 URL 多操作共享内部 `URLS` 常量），均入库、diff 可评审、`.gen.ts` 后缀标明禁手改，并加入 eslint / prettier 忽略；项目检查薄入口（Gate2）加契约过期门步骤跑 `openapi:check`。
+- 请求层与消费纪律：客户端统一用 axios 封装传输层，按 HTTP 方法暴露 `apiGet` / `apiPost` / `apiPostJson` / `apiPostForm` 等函数（方法由函数名决定，不写进端点常量或调用点；路径参数 `{param}` 填充、URL 编码、查询串、鉴权头、响应信封与错误归一都在客户端统一处理，调用点不手写 `/api/...` 与 method 字面量）。域 `api.ts` 的响应类型 alias 自生成物、禁手写接口镜像、禁逐字段 mapper；请求入参若含浏览器 `File` 或页面自己的必填/表单约束，用页面级命令模型（`pages/*/types.ts`）并由 `api.ts` 适配成 JSON 或 FormData，不通过 `Omit` 改写契约请求类型；只有文件上传接口用 `multipart/form-data`，其余请求体一律 JSON。细节查对应栈 `coding-style` 的「就近 API」节。
 
 ## 格式基线
 
