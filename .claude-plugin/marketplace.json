@@ -41,7 +41,7 @@
       "name": "react",
       "source": "./plugins/react",
       "description": "React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，项目特化靠 agent Grep 现状",
-      "version": "1.20.0",
+      "version": "1.21.0",
       "relevance": {
         "topic": "React 前端",
         "signals": {
@@ -59,7 +59,7 @@
       "name": "vue",
       "source": "./plugins/vue",
       "description": "Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，不绑 UI 库",
-      "version": "1.21.0"
+      "version": "1.22.0"
     },
     {
       "name": "web",
@@ -98,7 +98,7 @@
       "name": "harness",
       "source": "./plugins/harness",
       "description": "项目 AI harness 工程化：工程骨架与版本基线、上下文初始化/同步/优化、资产架构与加载层重构、组件评审、知识库治理、验证门禁、观测报告与自进化",
-      "version": "3.5.1"
+      "version": "3.6.0"
     },
     {
       "name": "observability",
@@ -350,7 +350,7 @@
       "name": "ui",
       "source": "./plugins/ui",
       "description": "UI 设计方法论与资产：设计工艺/规格 + 设计系统（tokens/红线）+ UI 状态契约（schema/校验器）+ WCAG a11y 审查；交付链角色与编排门控在 agile-dev，本插件只提供能力与方法论",
-      "version": "2.2.0"
+      "version": "2.3.0"
     },
     {
       "name": "chrome-devtools-mcp",
