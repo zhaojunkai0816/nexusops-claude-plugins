@@ -11,7 +11,8 @@
 | 构建 | Vite 8 + `@vitejs/plugin-vue`（6.x） | |
 | Vue | 3.5.x | 组合式 API 基线 |
 | 路由 | vue-router 5 | |
-| 状态 | pinia 4 | Vue 3 官方配套 |
+| 状态 | pinia 4 | 客户端状态（UI 状态）；服务端状态走 `@tanstack/vue-query` |
+| 数据请求 | `@tanstack/vue-query` 5.x | 服务端状态统一走 Query；默认策略集中 `src/api/query-client.ts` |
 | UI 库 | element-plus + `@element-plus/icons-vue` | 默认组件库；日期依赖自带 dayjs |
 | 样式 | Tailwind CSS 4 + `@tailwindcss/vite` | 原子样式；v4 零配置（CSS 入口 `@import "tailwindcss"`） |
 | TypeScript | 6.x | `vue-tsc --noEmit` 类型检查 |
@@ -39,7 +40,7 @@
 }
 ```
 
-- devDependencies 关键件：`@eslint/js` + `eslint-plugin-vue` + `typescript-eslint` + `eslint-plugin-jsdoc`（65.4.4，注释门）+ `globals` + `eslint-config-prettier` + `prettier` + `prettier-plugin-tailwindcss` + `@types/node` + 测试三件（`vitest` / `@vue/test-utils` / `jsdom`）。
+- devDependencies 关键件：`@eslint/js` + `eslint-plugin-vue` + `typescript-eslint` + `eslint-plugin-jsdoc`（65.4.4，注释门）+ `globals` + `eslint-config-prettier` + 架构与数据纪律 lint（`eslint-plugin-boundaries` / `eslint-plugin-import` / `eslint-import-resolver-typescript` / `@tanstack/eslint-plugin-query` / `@vitest/eslint-plugin` / `eslint-plugin-testing-library` / `@eslint-community/eslint-plugin-eslint-comments`）+ `prettier` + `prettier-plugin-tailwindcss` + `@types/node` + 测试三件（`vitest` / `@vue/test-utils` / `jsdom`）。
 
 ## 工程配置清单
 
@@ -62,7 +63,7 @@
 - 通用技术红线（Snowflake ID 等）由 `nexusops-plugins lint --stack vue` 兜底，与项目 eslint 并行。
 - `tsconfig.json`：strict + paths alias 与 vite 一致；类型检查用 `vue-tsc`（认识 .vue 单文件）。
 - prettier：只留 `prettier.config.mjs`（不用 `.prettierrc`：strict JSON 写不了注释，调参理由无处记；同目录存在 `.prettierrc` 时它优先，Tailwind 插件静默失效），`.prettierignore` 排 dist；Gate2 跑 `pnpm format:check`。
-- `eslint.config.js`（flat）：基线见下，格式规则交给 `eslint-config-prettier` 关闭。
+- `eslint.config.js`（flat）：完整基线照抄 `assets/vue/eslint.config.js`（含类型感知、分层边界、Query 纪律、Vitest / Testing Library、eslint-disable 说明门），格式规则交给 `eslint-config-prettier` 关闭。
 - 注释门（必配）：`eslint-plugin-jsdoc` 65.4.4（`flat/recommended-typescript`）+ `require-jsdoc` / `require-description`，导出函数 / composable / 组件 / 类必须有 JSDoc 与描述；TS 类型走签名，props 语义写类型字段，其他参数标签按需写；JSDoc 不写 `{type}`；块标签前空一行；`pnpm lint`（Gate2）强制，违规即红。
 - `index.html` + `public/` + `src/` 起步（main.ts / App.vue / router 入口 / stores / 全局 CSS 入口）。
 - `.gitignore`：node_modules / dist / *.local / auto-imports.d.ts、components.d.ts（unplugin 生成物）。
@@ -93,58 +94,19 @@ Lint 基线（flat config，照抄即用）：
 - vitest + jsdom 环境 + `@vue/test-utils`（mount/shallowMount）；跨页集成/路由/API 测试放 `tests/`，页面私有单测与源码同目录 `<Name>.spec.ts` / `use-<name>.spec.ts`。
 - 共享 mock handlers / fixtures 统一 `tests/mocks/`，页面级测试 import 复用或覆盖单点，不在页面测试复制全局 mock；页面文案集中 `messages.ts` 导出 Key-Value 对象。
 
-## 分层边界基线（eslint-plugin-boundaries）
+## 分层边界与架构机器门（eslint 基线已内置）
 
-`vue:vue-coding-style`「目录与落位」依赖方向单向的机器投影：分层方向、页面入口边界、参数上限（>4 收拢参数对象）、循环依赖四件机械强制。`eslint-plugin-boundaries` 需显式安装（`pnpm add -D eslint-plugin-boundaries`），`import/no-cycle` 来自 `eslint-plugin-import`。
+`vue:vue-coding-style`「目录与落位」的机器投影全部在 `assets/vue/eslint.config.js` 里，无需另行追加：
 
-```js
-// eslint.config.mjs 追加（flat config；目录按项目实际改，方向语义不变）
-import boundaries from 'eslint-plugin-boundaries'
+| 机器门 | 规则 | 挡住什么 |
+| --- | --- | --- |
+| 分层边界 | `eslint-plugin-boundaries` + `eslint-import-resolver-typescript` | 共享层引 views、页面域互引（含相对路径）、router 引页面内部文件（仅允许 `index.ts`） |
+| 循环依赖 / 参数上限 | `import/no-cycle` + `max-params: 4` | 循环引用、参数 >4（收拢参数对象） |
+| 请求与 Query 纪律 | `no-restricted-imports` + `no-restricted-syntax` | 请求离开 `api/`、`useQuery` 离开 composables 层、`queryKey` 内联数组、默认策略改在 `query-client.ts` 之外、页面出口 `export *` / 本地声明 |
+| 类型感知 | `typescript-eslint` `recommendedTypeChecked`（`.ts` 文件） | 浮空 Promise、误用 Promise、await 非 Thenable |
 
-{
-  files: ['src/**/*.{ts,vue}'],
-  plugins: { boundaries },
-  settings: {
-    'boundaries/include': ['src/**/*.{ts,vue}'],
-    'boundaries/elements': [
-      { type: 'shared', pattern: ['src/{api,components,composables,lib,layouts,stores,styles,types,utils}/**'], mode: 'full' },
-      { type: 'router', pattern: ['src/router/**'], mode: 'full' },
-      { type: 'page-entry', pattern: ['src/views/(*):domain/index.ts'], mode: 'full' },
-      { type: 'page', pattern: ['src/views/(*):domain/**'], mode: 'full' },
-    ],
-  },
-  rules: {
-    'boundaries/element-types': [
-      'error',
-      {
-        default: 'disallow',
-        message: '${file.type}(${file.domain}) 禁止依赖 ${dependency.type}(${dependency.domain})——跨域共享先提顶层，页面内部走相对路径',
-        rules: [
-          { from: 'page', allow: ['shared', 'same'] },
-          { from: 'page-entry', allow: ['same'] },
-          { from: 'shared', allow: ['shared'] },
-          { from: 'router', allow: ['shared', 'page-entry'] },
-        ],
-      },
-    ],
-    'max-params': ['error', 4],
-    'import/no-cycle': ['error', { maxDepth: 1 }],
-  },
-}
-
-{
-  files: ['src/views/**/*.{ts,vue}'],
-  rules: {
-    'no-restricted-imports': [
-      'error',
-      { patterns: [{ group: ['@/views/*'], message: '页面内部文件用相对路径引用本页，禁止引用 @/views/*（含自身 index.ts，防循环依赖）' }] },
-    ],
-  },
-}
-```
-
-- `allow: ['same']` 指捕获域相同的实例（页面域只可引自己域）；文件路由框架把 `domain` pattern 对齐路由目录，`router` 对应路由清单文件。
-- 违规修复：跨域互引 / 共享层引页面 → 提顶层共享或按消费者拆分；页面引用 `@/views/*` → 改相对路径（仅 router 与外部测试走 `index.ts`）；参数 >4 → 收拢参数对象；环 → 拆下沉公共依赖。
+- 目录与 Nuxt `pages/` 等路由约定不一致时改 `boundaries/elements` 的 pattern，方向语义不变。
+- 违规修复：跨域互引 / 共享层引页面 → 提顶层共享或按消费者拆分；页面引用 `@/views/*` → 改相对路径（仅 router 走 `index.ts`）；参数 >4 → 收拢参数对象；环 → 拆下沉公共依赖；默认策略确需覆盖 → 该行写 `eslint-disable-next-line` + `-- 理由`。
 - 配置落好后无新增命令，Gate2 `pnpm lint` 一并跑、零错才算过；项目已有配置以项目为准。
 
 ## 对账扫描面

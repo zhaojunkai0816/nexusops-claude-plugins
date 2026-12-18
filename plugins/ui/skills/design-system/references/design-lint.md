@@ -17,10 +17,13 @@
 
 ## React flat config 片段
 
-项目根新建 `eslint.design-rules.mjs`（照抄即用，按项目组件库 / 图标层改文案与路径）：
+项目根新建 `eslint.design-rules.mjs`，只导出规则数组（照抄即用，按项目组件库 / 图标层改文案与路径）：
 
 ```js
-// eslint.design-rules.mjs —— 项目设计红线（由项目维护）
+// eslint.design-rules.mjs —— 项目设计红线（由项目维护）。
+// 只导出规则数组，不导出拼好的 config 块：flat config 里同一文件命中多个块时，
+// 后写块会整条覆盖先写块的 no-restricted-syntax / no-restricted-imports；
+// 设计红线必须与架构红线在同一个配置块里合并声明（骨架 eslint.config.js 已按此接线）。
 const NATIVE_PALETTE =
   'Literal[value=/(?:^|\\s)(?:(?:[a-z-]+|\\[[^\\]]+\\]):)*(?:bg|text|border|ring|outline|fill|stroke|from|via|to)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950)(?:\\s|$)/]'
 const ARBITRARY_COLOR =
@@ -28,76 +31,77 @@ const ARBITRARY_COLOR =
 const HEX_LITERAL = 'Literal[value=/#[0-9a-fA-F]{3,8}\\b/]'
 const TEMPLATE_HEX = 'TemplateElement[value.raw=/#[0-9a-fA-F]{3,8}\\b/]'
 
-export const designRules = [
+/** 页面层导入红线：禁非选定组件库与直引图标库。 */
+export const DESIGN_IMPORT_PATTERNS = [
   {
-    files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/styles/generated/**', 'src/**/*.test.{ts,tsx}'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['antd', 'antd/*'],
-              message: '项目组件库为 shadcn/ui；基础控件走 src/components/ui，不引 antd。',
-            },
-            {
-              group: ['lucide-react', 'lucide-react/*'],
-              message: '图标统一走项目图标层（src/components/icons），不直接引图标库。',
-            },
-          ],
-        },
-      ],
-      'no-restricted-syntax': [
-        'error',
-        { selector: NATIVE_PALETTE, message: '禁 Tailwind 原生色阶；用语义 token 类（bg-primary / text-ink）。' },
-        { selector: ARBITRARY_COLOR, message: '禁任意值颜色；用语义 token 类。' },
-        { selector: HEX_LITERAL, message: '禁硬编码色值；用生成的 designTokens 或语义 class。' },
-        { selector: TEMPLATE_HEX, message: '禁硬编码色值；用生成的 designTokens 或语义 class。' },
-        { selector: "CallExpression[callee.name='confirm']", message: '禁原生 confirm；用组件库 AlertDialog。' },
-        { selector: "CallExpression[callee.name='alert']", message: '禁原生 alert；用组件库 Dialog / Toast。' },
-        { selector: "CallExpression[callee.name='prompt']", message: '禁原生 prompt；用组件库 Dialog + 表单。' },
-        {
-          selector: "CallExpression[callee.object.name='window'][callee.property.name='confirm']",
-          message: '禁原生 confirm；用组件库 AlertDialog。',
-        },
-        {
-          selector: "AssignmentExpression[left.object.name='window'][left.property.name='location']",
-          message: '禁整页跳转；用路由导航（router.push / <Link>）。',
-        },
-        {
-          selector:
-            "AssignmentExpression[left.object.object.name='window'][left.object.property.name='location'][left.property.name='href']",
-          message: '禁整页跳转；用路由导航（router.push / <Link>）。',
-        },
-        {
-          selector:
-            "CallExpression[callee.object.object.name='window'][callee.object.property.name='location'][callee.property.name='assign']",
-          message: '禁整页跳转；用路由导航（router.push / <Link>）。',
-        },
-        {
-          selector:
-            "CallExpression[callee.object.object.name='window'][callee.object.property.name='location'][callee.property.name='replace']",
-          message: '禁整页跳转；用路由导航（router.push / <Link>）。',
-        },
-      ],
-    },
+    group: ['antd', 'antd/*'],
+    message: '项目组件库为 shadcn/ui；基础控件走 src/components/ui，不引 antd。',
+  },
+  {
+    group: ['lucide-react', 'lucide-react/*'],
+    message: '图标统一走项目图标层（src/components/icons），不直接引图标库。',
+  },
+]
+
+/** 页面层设计红线语法规则（颜色 + 原生弹窗 + 整页跳转）。 */
+export const DESIGN_SYNTAX_RULES = [
+  { selector: NATIVE_PALETTE, message: '禁 Tailwind 原生色阶；用语义 token 类（bg-primary / text-ink）。' },
+  { selector: ARBITRARY_COLOR, message: '禁任意值颜色；用语义 token 类。' },
+  { selector: HEX_LITERAL, message: '禁硬编码色值；用生成的 designTokens 或语义 class。' },
+  { selector: TEMPLATE_HEX, message: '禁硬编码色值；用生成的 designTokens 或语义 class。' },
+  { selector: "CallExpression[callee.name='confirm']", message: '禁原生 confirm；用组件库 AlertDialog。' },
+  { selector: "CallExpression[callee.name='alert']", message: '禁原生 alert；用组件库 Dialog / Toast。' },
+  { selector: "CallExpression[callee.name='prompt']", message: '禁原生 prompt；用组件库 Dialog + 表单。' },
+  {
+    selector: "CallExpression[callee.object.name='window'][callee.property.name='confirm']",
+    message: '禁原生 confirm；用组件库 AlertDialog。',
+  },
+  {
+    selector: "AssignmentExpression[left.object.name='window'][left.property.name='location']",
+    message: '禁整页跳转；用路由导航（router.push / <Link>）。',
+  },
+  {
+    selector:
+      "AssignmentExpression[left.object.object.name='window'][left.object.property.name='location'][left.property.name='href']",
+    message: '禁整页跳转；用路由导航（router.push / <Link>）。',
+  },
+  {
+    selector:
+      "CallExpression[callee.object.object.name='window'][callee.object.property.name='location'][callee.property.name='assign']",
+    message: '禁整页跳转；用路由导航（router.push / <Link>）。',
+  },
+  {
+    selector:
+      "CallExpression[callee.object.object.name='window'][callee.object.property.name='location'][callee.property.name='replace']",
+    message: '禁整页跳转；用路由导航（router.push / <Link>）。',
   },
 ]
 ```
 
-在 `eslint.config.js` 里引入：
+在 `eslint.config.js` 里与架构红线合并进同一块（骨架 `eslint.config.js` 已按此接线）：
 
 ```js
-import { designRules } from './eslint.design-rules.mjs'
+import { DESIGN_IMPORT_PATTERNS, DESIGN_SYNTAX_RULES } from './eslint.design-rules.mjs'
 
-export default [
-  // ...既有配置
-  ...designRules,
-]
+{
+  files: ['src/**/*.{ts,tsx}'],
+  ignores: ['src/styles/generated/**', 'src/components/ui/**', 'src/**/*.test.{ts,tsx}'],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      { patterns: [...DESIGN_IMPORT_PATTERNS /* , 架构红线 patterns */] },
+    ],
+    'no-restricted-syntax': [
+      'error',
+      ...DESIGN_SYNTAX_RULES,
+      // ...架构红线 selectors
+    ],
+  },
+}
 ```
 
-- `ignores` 必须排除 `src/styles/generated/**`（生成物允许含裸值）与测试文件（快照 / 固定值）。
+- `ignores` 必须排除 `src/styles/generated/**`（生成物允许含裸值）、测试文件（快照 / 固定值）与 UI 基础组件层。
+- flat config 同规则「后写覆盖先写」：设计红线与架构红线都命中 `no-restricted-syntax` / `no-restricted-imports` 时必须在同一配置块合并数组，分块声明会让先写的那组静默失效。
 - 组件库不是 antd 的项目删掉 antd 规则，换成实际禁用的库。
 - 图标层路径按项目实际改。
 - 规则命中即门禁红。

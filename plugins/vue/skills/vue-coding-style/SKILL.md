@@ -137,8 +137,10 @@ import 路径大小写必须与文件名逐字一致。macOS 默认不区分大�
 
 ## 状态管理
 
-- 只本页用：组件 ref 或 composable。
-- 跨页：提升到全局 store，默认 Pinia（Vue 3 官方状态库）；Vuex 只做存量迁移，不新建。
+- 服务端数据（接口结果）走 TanStack Query（`useQuery` / `useMutation`），只在 composables 层调用；接口数据不塞进 Pinia store。
+- `queryKey` 用 `query-keys.ts` 工厂；默认策略（`staleTime` / `retry` 等）集中 `api/query-client.ts`，局部覆盖要在该行注明理由；写操作成功后失效受影响 key，乐观更新配 `onError` 回滚。
+- 只本页用 UI 状态：组件 ref 或 composable。
+- 跨页客户端状态：提升到全局 store，默认 Pinia（Vue 3 官方状态库）；Vuex 只做存量迁移，不新建。
 - 有状态逻辑要复用：封装 composable，落点同「目录与落位」。
 - 就近优先，提升是例外。
 - store 写法细则加载 `vue:vue-pinia`。
