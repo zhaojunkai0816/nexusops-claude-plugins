@@ -37,7 +37,7 @@ user-invocable: false
 
 ## 设计红线进 eslint
 
-设计约束分三类：可 lint / 可测试 / 只能评审。可 lint 的必须落项目 `eslint.design-rules.mjs` 的 error，只写文档等于没有门。
+设计约束分三类：可 lint / 可测试 / 只能评审。可 lint 的必须落项目 eslint 门（项目特有红线进 `eslint.design-rules.mjs`；shadcn/ui 项目的组件使用规则走 `@shadcn/lint`），只写文档等于没有门。
 
 - 布局拓扑（外层卡、居中限宽、页头行数、行高与控件高）默认归「只能评审」：写进版式骨架，评审用截图与参考板对照，不要硬塞进 ESLint。
 - `tokens:check` 只报生成物漂移，不报版式；别把它当版式门。
@@ -45,6 +45,7 @@ user-invocable: false
 - 禁组件 / 样式 / `DESIGN.md` 出现令牌裸值。裸值绕过漂移门，主题切换时漏改。
 - 禁非选定组件库、禁绕过项目图标层。混用两套库会带来不一致的 props、a11y 与主题行为。
 - 禁原生 `confirm/alert/prompt` 与整页跳转。原生交互破坏组件库的焦点管理与路由状态。
+- shadcn/ui 项目：组件重塑、任意值、内联样式、未声明 token、未知类等设计系统规则用 `@shadcn/lint`（与 `better-tailwindcss` 分工、原生组件 token 映射、`cn` 边界见 [references/design-lint.md](references/design-lint.md)）；应用侧与组件库侧档位相反，接入片段与渐进升档同读该文件。
 - 规则接入 `eslint.config.js`，命中即门禁红。误报改选择器作用域，不用 eslint-disable 绕过。
 
 约束分类表、React flat config / Vue 模板适配片段、门禁接线在决策点读 [references/design-lint.md](references/design-lint.md)。
