@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 ## 任务边界与授权
 
-- 目标可以是插件级 Harness 或项目级 Harness；先明确对象，分别加载 `better-harness:better-harness` 或 `better-harness:better-project-harness`。
+- 目标可以是插件级 Harness 或项目级 Harness；先明确对象，分别显式调用 `better-harness:better-harness` 或 `better-harness:better-project-harness`；无法确认宿主加载时，读取对应文件作为方法材料并标记装配 UNKNOWN。
 - 用户提出“优化”不等于授权任意删除、覆盖、提交、发布或修改外部系统。明确本次允许修改的仓库、分支、目录和动作。
 - 默认只在用户指定分支工作。若指定分支不存在或基线无法确认，暂停，不得自行改到默认分支。
 - 修改前确认当前分支、HEAD、工作区状态和目标文件的现状。远程仓库通过 API 操作时，写入必须使用最新 blob SHA / expected SHA，拒绝强制覆盖。
