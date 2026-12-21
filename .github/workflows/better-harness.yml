@@ -1,0 +1,31 @@
+name: Better Harness validation
+
+on:
+  push:
+    branches: [dev, main]
+    paths:
+      - "plugins/better-harness/**"
+      - ".claude-plugin/marketplace.json"
+      - ".github/workflows/better-harness.yml"
+  pull_request:
+    paths:
+      - "plugins/better-harness/**"
+      - ".claude-plugin/marketplace.json"
+      - ".github/workflows/better-harness.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate plugin structure and references
+        run: python plugins/better-harness/scripts/validate.py
+      - name: Inspect plugin inventory
+        run: python plugins/better-harness/scripts/inspect_harness.py plugins/better-harness
+      - name: Check Agent configuration signals
+        run: python plugins/better-harness/scripts/check_agent.py plugins/better-harness/agents
+      - name: Run script tests
+        run: python -m unittest discover -s plugins/better-harness/tests -v
