@@ -71,13 +71,30 @@
 
 ## 7. 下一步必须完成
 
-1. 将 Commands 纳入 `inspect_harness.py`、`inventory.py` 和 `validate.py` 的资产发现与静态检查，补充相应单元测试。
-2. 核验 Command frontmatter、工具调用和 Skill 调用的目标版本平台契约。
-3. 在 Claude Code 宿主验证 `/harness-audit` 与 `/harness-optimize` 的发现、调用、参数和停止行为。
-4. 验证 `plugin-architecture-reviewer` 的实际发现、Skill 预加载和只读工具边界。
-5. 对现有 Scripts / Tests / CI 做完整映射，消除盘点与验证范围不一致。
-6. 再开展专业 Skill 体系的全量交叉审查与知识治理；不因新增入口而重写已经健康的专业材料。
+1. 在 Claude Code 宿主验证 `/harness-audit` 与 `/harness-optimize` 的发现、调用、参数和停止行为。
+2. 验证 `plugin-architecture-reviewer` 的实际发现、Skill 预加载和只读工具边界。
+3. 对现有 Scripts / Tests / CI 做完整映射，检查是否还有未覆盖资产或重复职责。
+4. 再开展专业 Skill 体系的全量交叉审查与知识治理；不因新增入口而重写已经健康的专业材料。
 
 ## 8. 结论
 
 首批实现补齐了缺失的用户编排入口，并增加一个边界明确的独立架构复核 Agent。它建立了可执行工作流的文件基础，但尚不能宣称 Command、Agent 或端到端链路已在 Claude Code 运行时验证。下一批应优先补齐脚本静态检查与测试，再进入宿主验证和其余组件重构。
+
+
+## 9. 第二批脚本接线与回归修复
+
+- 新增 Command 资产发现：`inspect_harness.py` 输出 Command 清单与数量；项目级 `inventory.py` 也纳入 `commands/**/*.md`。
+- `validate.py` 开始检查 Command frontmatter 的必需 `description` 字段，并验证 Command 中的本地资源引用。
+- 新增 Command 发现、项目清单和 Command frontmatter / 相对链接单元测试。
+- 首次 CI 发现一个真实回归：Markdown 相对链接 `../skills/.../references/guide.md` 被裸路径扫描器误截取为 `references/guide.md`，产生误报。
+- 修复方式：调整裸资源路径匹配的前置边界，避免从更长相对路径截取尾部资源路径；保留对普通脚本路径的检查。
+- 修复提交：`d08da00`。
+- GitHub Actions Run `50766896277`：Python 编译、插件结构校验、Command 资产盘点、Agent 静态检查和脚本测试均通过；13 项单元测试成功。
+- 架构基线同步提交：`16f9727`，明确两个 Command 和新增架构复核 Agent 取代旧文档中的单入口/不新增 Agent 规划。该提交的 CI 正在运行，最终状态以 Actions 为准。
+
+## 10. 当前提交链
+
+- `afd0b5e` — 增加两个 Command、架构复核 Agent、架构说明和 README。
+- `ed7ca6f` — 将 Command 纳入盘点、校验与单元测试；首次测试发现相对链接误报。
+- `d08da00` — 修复相对链接误报；CI 全部通过。
+- `16f9727` — 同步修订整体架构基线，避免旧设计表述与当前实现冲突。
