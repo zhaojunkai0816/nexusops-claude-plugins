@@ -749,6 +749,200 @@ Script 由 Command/主会话在确定性检查阶段调用；不通过 Agent 的
 - 证据之间矛盾时必须同时保留，并在分析中解释冲突，不能只选择支持预设结论的证据。
 - 结论引用应能从问题追溯到证据，再追溯到原始文件、日志或工具结果。
 
+### 16.7 JSON Schema 基线
+
+以下 Draft 2020-12 Schema 是报告、问题和证据的首期规范基线。实现可以拆分为独立 Schema 文件，但字段含义和枚举必须保持一致。若实现发现真实消费者需要扩展，应通过契约版本治理增加字段，不得私自改变现有字段语义。
+
+~~~json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexusops.dev/schemas/better-harness/report-1.0.schema.json",
+  "title": "Better Harness Review Report",
+  "type": "object",
+  "required": [
+    "schema_version", "run_id", "target", "baseline", "scope",
+    "workflow_status", "summary", "issues", "evidence", "coverage",
+    "limitations", "expert_reviews", "validation_results"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "run_id": {"type": "string", "minLength": 1},
+    "target": {
+      "type": "object",
+      "required": ["type", "name", "root", "revision"],
+      "properties": {
+        "type": {"enum": ["plugin", "project", "component", "mixed"]},
+        "name": {"type": "string"},
+        "root": {"type": "string"},
+        "revision": {"type": ["string", "null"]}
+      },
+      "additionalProperties": true
+    },
+    "baseline": {
+      "type": "object",
+      "required": ["host", "host_version", "started_at"],
+      "properties": {
+        "host": {"type": "string"},
+        "host_version": {"type": ["string", "null"]},
+        "started_at": {"type": "string", "format": "date-time"}
+      },
+      "additionalProperties": true
+    },
+    "scope": {
+      "type": "object",
+      "required": ["requested", "included", "excluded", "limitations"],
+      "properties": {
+        "requested": {"type": "array", "items": {"type": "string"}},
+        "included": {"type": "array", "items": {"type": "string"}},
+        "excluded": {"type": "array", "items": {"type": "string"}},
+        "limitations": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    },
+    "workflow_status": {"enum": ["ACCEPTED", "PARTIAL", "FAILED"]},
+    "summary": {
+      "type": "object",
+      "required": ["accepted", "issue_counts", "unknown_critical"],
+      "properties": {
+        "accepted": {"type": "boolean"},
+        "issue_counts": {
+          "type": "object",
+          "required": ["BLOCKER", "HIGH", "MEDIUM", "LOW"],
+          "properties": {
+            "BLOCKER": {"type": "integer", "minimum": 0},
+            "HIGH": {"type": "integer", "minimum": 0},
+            "MEDIUM": {"type": "integer", "minimum": 0},
+            "LOW": {"type": "integer", "minimum": 0}
+          },
+          "additionalProperties": false
+        },
+        "unknown_critical": {"type": "boolean"}
+      },
+      "additionalProperties": true
+    },
+    "issues": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/issue"}
+    },
+    "evidence": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/evidence"}
+    },
+    "coverage": {
+      "type": "object",
+      "required": ["discovered", "inspected", "skipped", "unreadable"],
+      "properties": {
+        "discovered": {"type": "integer", "minimum": 0},
+        "inspected": {"type": "integer", "minimum": 0},
+        "skipped": {"type": "integer", "minimum": 0},
+        "unreadable": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": true
+    },
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "expert_reviews": {"type": "array", "items": {"type": "object"}},
+    "validation_results": {"type": "array", "items": {"type": "object"}}
+  },
+  "$defs": {
+    "line_range": {
+      "type": "object",
+      "required": ["start", "end"],
+      "properties": {
+        "start": {"type": "integer", "minimum": 1},
+        "end": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    },
+    "issue": {
+      "type": "object",
+      "required": [
+        "issue_id", "title", "severity", "status", "evidence_ids",
+        "source_file", "line_range", "confidence", "owner", "impact",
+        "recommended_action", "verification_required"
+      ],
+      "properties": {
+        "issue_id": {"type": "string", "minLength": 1},
+        "title": {"type": "string", "minLength": 1},
+        "severity": {"enum": ["BLOCKER", "HIGH", "MEDIUM", "LOW"]},
+        "status": {
+          "enum": [
+            "OPEN", "CONFIRMED", "MITIGATED",
+            "ACCEPTED_RISK", "RESOLVED", "UNVERIFIED"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string"}
+        },
+        "source_file": {"type": ["string", "null"]},
+        "line_range": {
+          "anyOf": [{"$ref": "#/$defs/line_range"}, {"type": "null"}]
+        },
+        "confidence": {"enum": ["HIGH", "MEDIUM", "LOW"]},
+        "owner": {"type": "string", "minLength": 1},
+        "impact": {"type": "string"},
+        "recommended_action": {"type": "string"},
+        "verification_required": {"type": "boolean"}
+      },
+      "additionalProperties": true
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "evidence_id", "level", "status", "source",
+        "verification_method", "result", "host_version",
+        "observed_at", "limitations"
+      ],
+      "properties": {
+        "evidence_id": {"type": "string", "minLength": 1},
+        "level": {"enum": ["L1", "L2", "L3", "L4", "L5", "L6"]},
+        "status": {
+          "enum": [
+            "VERIFIED", "FAILED", "PARTIAL",
+            "UNKNOWN", "NOT_APPLICABLE"
+          ]
+        },
+        "source": {
+          "type": "object",
+          "required": ["kind", "path", "line_range"],
+          "properties": {
+            "kind": {
+              "enum": [
+                "file", "command", "tool_event",
+                "runtime_log", "screenshot", "test", "other"
+              ]
+            },
+            "path": {"type": ["string", "null"]},
+            "line_range": {
+              "anyOf": [{"$ref": "#/$defs/line_range"}, {"type": "null"}]
+            }
+          },
+          "additionalProperties": true
+        },
+        "verification_method": {"type": "string", "minLength": 1},
+        "result": {"type": "string"},
+        "host_version": {"type": ["string", "null"]},
+        "observed_at": {"type": "string", "format": "date-time"},
+        "limitations": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}
+~~~
+
+Schema 校验只是结构门禁，不能证明事实正确。报告生成后还必须执行跨字段语义校验：
+
+- `summary.issue_counts` 必须与 `issues` 实际数量一致；
+- 每个 `issue.evidence_ids` 必须引用存在的证据；
+- `coverage.inspected + coverage.skipped + coverage.unreadable` 不得在统计口径相同的情况下超过 discovered；
+- `workflow_status = ACCEPTED` 时，`summary.accepted` 必须为 true，且 `unknown_critical` 必须为 false；
+- `workflow_status` 为 PARTIAL 或 FAILED 时，`summary.accepted` 必须为 false；
+- `line_range.start` 不得大于 `line_range.end`；
+- 报告中所有文件路径必须相对于审查根目录，且不得越过授权根目录。
+
 ---
 
 ## 17. 风险分级、门禁与终态判定
