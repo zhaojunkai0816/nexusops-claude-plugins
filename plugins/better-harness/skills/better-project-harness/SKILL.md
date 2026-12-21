@@ -1,94 +1,94 @@
 ---
 name: better-project-harness
-description: Use when designing, auditing, restructuring, or improving a software repository's complete project-level AI harness, including CLAUDE.md or AGENTS.md context, rules, skills, agents, hooks, scripts, CI, and engineering automation.
+description: 当需要设计、审计、重构或改进软件仓库完整的项目级 AI Harness 时使用，涵盖 CLAUDE.md 或 AGENTS.md 上下文、规则、Skills、Agents、Hooks、脚本、CI 和工程自动化。
 ---
 
-# Better Project Harness
+# Better Project Harness（项目级 Harness）
 
-Own the architecture and quality of a software project's **local AI harness**. Review the complete system, not one file in isolation: project context, scoped rules, task methods, delegated roles, lifecycle automation, deterministic scripts, tests, CI, and their alignment with the actual repository.
+负责软件项目**本地 AI Harness**的架构与质量。审查完整系统，而不是孤立的某个文件：项目上下文、作用域规则、任务方法、委派角色、生命周期自动化、确定性脚本、测试、CI，以及它们与真实仓库的匹配情况。
 
-## Scope
+## 范围
 
-This skill absorbs the former better-agent-md and better-rule responsibilities. Their detailed placement, optimization, and anti-pattern guidance remains in dedicated references; do not recreate them as separate entry skills.
+本 Skill 吸收原 `better-agent-md` 和 `better-rule` 的职责。它们关于内容放置、优化和反模式的详细指导仍保留在专门 references 中；不要重新创建独立入口 Skill。
 
-Own:
-- Root and directory-scoped project context such as CLAUDE.md and AGENTS.md.
-- Rule admission, global/project scope, precedence, ownership, conflicts, and loading.
-- Project Skills, Agents, Hooks, and Scripts as one composed system.
-- Automation-first decisions and alignment with actual build, test, lint, format, and CI tooling.
-- Whole-project audit, remediation, and acceptance verification.
+负责：
+- 根目录和目录级项目上下文，例如 CLAUDE.md 与 AGENTS.md。
+- 规则准入、全局/项目作用域、优先级、所有权、冲突和加载。
+- 将项目 Skills、Agents、Hooks 和 Scripts 作为一个组合系统审查。
+- 自动化优先决策，以及与实际构建、测试、lint、格式化和 CI 工具的对齐。
+- 项目整体审计、整改和验收验证。
 
-When component-specific judgment is required, explicitly invoke better-harness:better-skill, better-harness:better-agent, or better-harness:better-hook. Invoke better-harness:better-writing for expression-only review. A textual mention is not proof that the specialist method was loaded. Use better-harness:better-harness for a distributable plugin's architecture.
+需要组件专项判断时，显式调用 `better-harness:better-skill`、`better-harness:better-agent` 或 `better-harness:better-hook`。只审查表达时调用 `better-harness:better-writing`。文字提及不代表专家方法已加载。目标是可分发插件架构时，使用 `better-harness:better-harness`。
 
-## Core ownership model
+## 核心归属模型
 
-| Asset | Owns | Must not become |
+| 资产 | 应负责的内容 | 不应演变成 |
 | --- | --- | --- |
-| Root context | Project map, critical always-needed facts, navigation, build/test entry points | Complete engineering handbook or all team standards |
-| Directory context | Unique local facts and constraints | A copied root file |
-| Rules | Durable constraints with scope and exceptions | General knowledge base or workflow |
-| Skills | Reusable methods and task knowledge | Persistent project fact store |
-| Agents | Bounded execution role and delegation contract | Duplicate method library |
-| Hooks | Lifecycle-bound automation | General workflow orchestrator |
-| Scripts / CI | Deterministic checks and operations | Semantic design judge |
+| 根上下文 | 项目地图、关键常驻事实、导航、构建/测试入口 | 完整工程手册或全部团队标准 |
+| 目录上下文 | 唯一的局部事实和约束 | 根文件的复制品 |
+| Rules | 带作用域和例外的持久约束 | 通用知识库或工作流 |
+| Skills | 可复用方法和任务知识 | 持久项目事实仓库 |
+| Agents | 有边界的执行角色和委派契约 | 重复的方法库 |
+| Hooks | 生命周期绑定自动化 | 通用工作流编排器 |
+| Scripts / CI | 确定性检查和操作 | 语义设计裁判 |
 
-The asset type alone does not decide placement. Consider truth source, consumer, scope, loading time, and whether deleting a copy makes information unreachable.
+资产类型本身不能决定内容放在哪里。应考虑事实来源、使用者、作用域、加载时机，以及删除副本是否会导致信息不可达。
 
-## Workflow
+## 工作流程
 
-1. Establish repository, branch/commit, stack, host and version, intended AI tasks, and change authorization.
-2. Inventory all context files, rules, skills, agents, hooks, scripts, package/build config, formatters, linters, type checkers, tests, CI, generators, and relevant automation.
-3. Build an asset responsibility table: path, purpose, consumer, scope, loading/trigger, owner, unique facts, dependencies, and disposition.
-4. Compare instructions with current source, configuration, executable scripts, tests, and CI. Facts are not true merely because documentation says so.
-5. Audit scope and placement, stale facts, duplicated ownership, contradictions, over-documentation, missing automation, unreachable components, and incorrect loading assumptions.
-6. Load specialist methods for component-specific design decisions.
-7. Classify findings: harness architecture, component design, writing style, engineering quality, or harness/project mismatch.
-8. Produce evidence-backed target design and prioritized migration plan.
-9. Implement in bounded batches. After each batch check information loss, broken references, duplicate copies, changed loading scope, and new dependency cycles.
-10. Re-run deterministic checks and representative workflows. Report unverified behavior honestly.
+1. 明确仓库、分支/提交、技术栈、宿主及版本、目标 AI 任务和修改授权。
+2. 盘点所有上下文文件、规则、Skills、Agents、Hooks、脚本、包/构建配置、格式化器、lint、类型检查器、测试、CI、生成器和相关自动化。
+3. 建立资产职责表：路径、目的、使用者、作用域、加载/触发方式、负责人、独有事实、依赖和处置意见。
+4. 将指令与当前源码、配置、可执行脚本、测试和 CI 对照。文档写了不代表事实成立。
+5. 审查作用域和放置、过期事实、重复归属、矛盾、过度文档化、自动化缺失、组件不可达和错误加载假设。
+6. 组件设计决策需要专家方法时，加载对应 Skill。
+7. 将发现分类为 Harness 架构、组件设计、写作风格、工程质量或 Harness/项目不匹配。
+8. 给出有证据支持的目标设计和按优先级排序的迁移计划。
+9. 分批实施。每批之后检查信息丢失、引用损坏、重复副本、加载作用域变化和新依赖环。
+10. 重新运行确定性检查和代表性工作流。诚实报告尚未验证的行为。
 
-## Project context placement
+## 项目上下文放置
 
-Root context should answer: what is this project, where are its main modules, what are the important architecture facts, how is it started/built/tested, which constraints must always be known, and where is more detail maintained?
+根上下文应回答：这是一个什么项目、主要模块在哪里、重要架构事实是什么、如何启动/构建/测试、哪些约束必须始终知晓，以及更多细节维护在哪里？
 
-Directory context should contain facts unique to that directory: module structure, local architecture, special build/test entry points, interfaces, or local constraints. If a rule applies to several non-contiguous paths, prefer a path-scoped rule over copies in multiple directory context files.
+目录上下文应包含该目录独有的事实：模块结构、局部架构、特殊构建/测试入口、接口或局部约束。如果一条规则适用于多个不连续路径，应优先使用路径作用域规则，而不是在多个目录上下文文件中复制。
 
-Do not assume CLAUDE.md and AGENTS.md have identical discovery or inheritance behavior across hosts. Verify the actual host and version.
+不要假设不同宿主对 CLAUDE.md 和 AGENTS.md 的发现或继承行为完全相同。必须验证实际宿主和版本。
 
-Read references/context-placement.md and references/context-optimization.md for the complete placement and migration method.
+完整放置与迁移方法见 `references/context-placement.md` 和 `references/context-optimization.md`。
 
-## Rules
+## Rules（规则）
 
-Rules own constraints that must remain active across applicable tasks. Before adding one, ask:
-1. Is it genuinely a constraint rather than knowledge or a procedure?
-2. Must it remain active across multiple tasks?
-3. Does it have a stable applicability scope?
-4. Does it encode a team/project decision or information the model cannot safely infer?
+Rules 负责在适用任务中持续生效的约束。新增前先问：
+1. 它确实是约束，而不是知识或流程吗？
+2. 它是否必须跨多个任务持续生效？
+3. 它是否有稳定的适用范围？
+4. 它是否表达团队/项目决策，或模型无法安全推断的信息？
 
-Global rules must apply across projects and must not depend on one repository's paths, stack, or tooling. Project rules may legitimately define local build gates, module boundaries, migration constraints, and team conventions. Do not use global admission standards to reject project-specific rules.
+全局规则必须适用于不同项目，不能依赖某个仓库的路径、技术栈或工具。项目规则可以合理定义本地构建门禁、模块边界、迁移约束和团队约定。不要用全局准入标准否决项目专属规则。
 
-Write each constraint with scenario, object, action, completion state, and nearby exceptions. Distinguish MUST/MUST NOT from SHOULD and MAY. One constraint has one authoritative owner; consumers may point to it but should not independently maintain a copy.
+每条约束应写清场景、对象、动作、完成状态和相邻例外。区分 MUST/MUST NOT、SHOULD 和 MAY。一条约束只有一个权威所有者；使用者可以引用它，但不应各自维护副本。
 
-Read references/rule-design-and-governance.md for admission, global/project scope, writing, and collection governance. Read references/rule-antipatterns.md before restructuring a large rule set.
+准入、全局/项目作用域、写作和集合治理见 `references/rule-design-and-governance.md`。重构大型规则集前先阅读 `references/rule-antipatterns.md`。
 
-## Automation first
+## 自动化优先
 
-Use deterministic tooling for objective requirements: formatting, linting, type checking, compilation, tests, schema validation, generated-file freshness, dependency checks, and naming invariants. Use prose for context-sensitive decisions, rationale, and navigation.
+客观要求优先交给确定性工具：格式化、lint、类型检查、编译、测试、schema 校验、生成文件新鲜度、依赖检查和命名不变量。上下文相关的决策、原因说明和导航使用文字表达。
 
-When tooling already enforces a behavior, document the enforcement mechanism, invocation, configuration owner, and guarantee rather than copying the full policy into AI instructions. Do not claim a prose rule is enforced automatically.
+如果工具已经强制执行某项行为，应记录执行机制、调用方式、配置负责人和保证范围，而不是把完整策略复制进 AI 指令。不要声称一条文字规则会被自动执行。
 
-## Distinguish issue classes
+## 区分问题类型
 
-- **Harness architecture:** duplicate ownership, contradictory instructions, missing consumer, broken handoff.
-- **Component design:** a Skill, Agent, or Hook violates its specialist design contract.
-- **Writing style:** unclear, redundant, inconsistent expression; route to better-writing.
-- **Engineering quality:** broken tests, CI, build, lint, or runtime behavior owned by project engineering.
-- **Harness/project mismatch:** instructions contradict actual source or tooling.
+- **Harness 架构：**重复归属、指令矛盾、没有使用者、交接链路损坏。
+- **组件设计：**Skill、Agent 或 Hook 违反其专项设计契约。
+- **写作风格：**表达不清、冗余或不一致；交由 better-writing。
+- **工程质量：**测试、CI、构建、lint 或运行时行为损坏，归项目工程体系负责。
+- **Harness/项目不匹配：**指令与实际源码或工具相矛盾。
 
-Report related issues together when useful, but do not misclassify every engineering defect as a harness defect.
+有必要时可以合并报告相关问题，但不要把所有工程缺陷都误分类为 Harness 缺陷。
 
-## Evidence and acceptance
+## 证据与验收
 
-Every finding identifies path and evidence: source/config, command output, test result, host trace, or reproducible behavior. Separate observation from inference. Static structure passing does not prove runtime loading. A migration is complete only when target ownership is clear, references resolve, deterministic checks pass, and representative tasks demonstrate intended behavior where the host is available.
+每项发现都必须标明路径和证据：源码/配置、命令输出、测试结果、宿主追踪或可复现行为。区分观察事实与推断。静态结构通过不能证明运行时加载。只有目标归属清晰、引用可解析、确定性检查通过，并且在宿主可用时代表性任务展示预期行为，迁移才算完成。
 
-Read references/project-review.md for the full audit and acceptance protocol. Read references/project-report-format.md when producing a complete project audit report. Read references/project-runtime-verification.md for the six-layer host/runtime verification method.
+完整审计与验收协议见 `references/project-review.md`；项目审计报告结构见 `references/project-report-format.md`；六层宿主/运行时验证方法见 `references/project-runtime-verification.md`。

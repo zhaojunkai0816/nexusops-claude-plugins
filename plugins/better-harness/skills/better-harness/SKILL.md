@@ -1,157 +1,157 @@
 ---
 name: better-harness
-description: Use when designing, auditing, restructuring, or validating a complete Claude Code plugin harness: capabilities, skills, agents, hooks, scripts, component ownership, composition, packaging, and runtime effectiveness.
+description: 当需要设计、审查、重构或验证完整的 Claude Code 插件 Harness 时使用，涵盖能力、Skills、Agents、Hooks、脚本、组件归属、组合、打包和运行时效果。
 ---
 
-# Better Harness
+# Better Harness（插件级 Harness）
 
-Own the architecture and quality of a complete **Claude Code plugin**. A plugin is not a directory containing individually plausible components; it is a packaged capability system whose entry points, methods, execution roles, automation, and dependencies must work together.
+负责完整 **Claude Code 插件**的架构与质量。插件不是一组单独看似合理的组件目录，而是一个打包后的能力系统，其入口、方法、执行角色、自动化和依赖必须协同工作。
 
-This skill is the plugin-level entry point. It absorbs the former plugin-product and workflow-composition responsibilities. It does not own detailed Skill, Agent, or Hook implementation methods.
+本 Skill 是插件级入口，承接原插件产品设计和工作流组合职责，但不拥有 Skill、Agent 或 Hook 的详细实现方法。
 
-## Scope and ownership
+## 范围与职责归属
 
-Own:
-- Product boundary: why this plugin exists, its users, capabilities, and distribution unit.
-- Capability map and user-facing entry points.
-- Component selection, composition, ownership, dependency direction, and handoffs.
-- Whole-plugin audit, architecture review, restructuring, packaging, manifest, and marketplace integration.
-- Cross-component duplication, discoverability, loading, and runtime effectiveness.
+本 Skill 负责：
+- 产品边界：插件为何存在、服务哪些用户、提供什么能力，以及分发单元是什么。
+- 能力地图和面向用户的入口。
+- 组件选择、组合、归属、依赖方向和交接。
+- 整体插件审计、架构审查、重构、打包、manifest 与 Marketplace 集成。
+- 跨组件重复、可发现性、加载和运行时效果。
 
-Delegate specialist judgments by explicitly invoking the relevant plugin Skill through the supported Skill mechanism:
-- `better-harness:better-skill` for Skill design, activation, loading, and references.
-- `better-harness:better-agent` for Agent role contracts, permissions, context, and delegation.
-- `better-harness:better-hook` for lifecycle and handler design.
-- `better-harness:better-writing` for expression-only review.
-- `better-harness:better-project-harness` when the target is a software project's local harness rather than a distributable plugin.
+需要专业组件判断时，必须通过受支持的 Skill 机制显式调用相应专家：
+- `better-harness:better-skill`：Skill 设计、激活、加载和参考资料。
+- `better-harness:better-agent`：Agent 角色契约、权限、上下文和委派。
+- `better-harness:better-hook`：生命周期与处理器设计。
+- `better-harness:better-writing`：仅审查表达方式。
+- `better-harness:better-project-harness`：目标是软件项目本地 Harness，而非可分发插件时使用。
 
-A textual mention is not proof that a Skill was loaded. Do not claim specialist review unless it was actually invoked or its method was explicitly read.
+仅在文字中提及某个 Skill，不代表它已加载。除非确实调用了专家 Skill 或明确阅读了其方法，否则不得声称完成了专家审查。
 
-## Non-negotiable distinctions
+## 不可妥协的区分
 
-1. **Capability is not component.** Start with user outcomes; choose components afterward.
-2. **Mention is not invocation.** A Markdown mention, path link, or skill name in prose does not prove loading, preloading, delegation, or execution.
-3. **Static validity is not runtime effectiveness.** File existence and valid frontmatter do not prove discovery, loading, triggering, or useful results.
-4. **Projection is not duplication.** Different consumers may need different-sized views of one owned fact. It becomes a defect when copies are independently maintained or drift.
-5. **One responsibility, one owner.** Consumers can point to the owner; they should not reproduce the complete method or contract.
-6. **Do not add components for symmetry.** A plugin may correctly have no hooks, no agents, or no scripts.
+1. **能力不等于组件。**先从用户结果出发，再选择组件。
+2. **提及不等于调用。**Markdown 提及、路径链接或正文中的 Skill 名称，不能证明加载、预加载、委派或执行。
+3. **静态有效不等于运行时有效。**文件存在且 frontmatter 合法，不代表组件已被发现、加载、触发或产生有用结果。
+4. **投影不等于重复。**不同使用者可以看到同一权威事实的不同粒度视图。只有副本被独立维护或发生漂移时才构成缺陷。
+5. **一项职责，一个所有者。**使用者可以引用所有者，但不应复制完整方法或契约。
+6. **不要为了对称而增加组件。**插件没有 Hook、Agent 或脚本，也可能是正确设计。
 
-## Product boundary
+## 产品边界
 
-A plugin is a distribution and capability-organization boundary; a workflow is a task-execution boundary. One plugin may contain several independent capabilities or one complex workflow. Do not force them to coincide.
+插件是分发和能力组织边界；工作流是任务执行边界。一个插件可以包含多个独立能力，也可以包含一个复杂工作流。不要强制二者一一对应。
 
-Split a plugin only when there is a concrete gain in at least one of these areas:
-- independent installation;
-- independent evolution and release cadence;
-- different permission or runtime dependencies;
-- materially different consumers;
-- clearer maintenance ownership.
+只有在以下至少一项有明确收益时才拆分插件：
+- 可以独立安装；
+- 可以独立演进并采用不同发布节奏；
+- 权限或运行时依赖有实质差异；
+- 服务对象明显不同；
+- 维护责任更清晰。
 
-Before splitting, account for the coordination cost of installation, configuration, version compatibility, and cross-plugin dependencies. Merge plugins when independent distribution adds no value and creates avoidable coordination. Delete empty shells that only forward calls.
+拆分前必须计算安装、配置、版本兼容和跨插件依赖带来的协调成本。如果独立分发没有价值，反而增加协调，就应合并。只负责转发调用的空壳应删除。
 
-## Component selection
+## 组件选择
 
-| Need | Prefer | Decision test |
+| 需求 | 优先机制 | 判断问题 |
 | --- | --- | --- |
-| Reusable knowledge or task method | Skill | Does the model need a reusable method or domain guidance? |
-| Independent execution context, permissions, or parallelism | Agent | Does delegation materially improve isolation, safety, or throughput? |
-| Lifecycle-bound automatic behavior | Hook | Must it happen at a host event without relying on model initiative? |
-| Deterministic inspection or transformation | Script | Can code establish the result reliably? |
-| External service capability | MCP | Is a real external system or tool required? |
-| Persistent project facts and conventions | Project context / rules | Must the information persist or constrain work in a project? |
+| 可复用知识或任务方法 | Skill | 模型是否需要可复用的方法或领域指导？ |
+| 独立执行上下文、权限或并行 | Agent | 委派是否实质改善隔离、安全或吞吐？ |
+| 生命周期绑定的自动行为 | Hook | 是否必须在宿主事件发生时执行，不能依赖模型主动发起？ |
+| 确定性检查或转换 | Script | 代码能否可靠确定结果？ |
+| 外部服务能力 | MCP | 是否确实需要外部系统或工具？ |
+| 持久项目事实和约定 | 项目上下文/规则 | 信息是否必须在项目中持续存在或约束工作？ |
 
-Use the simplest sufficient mechanism. Do not restore retired slash-command design as a current component model. Reuse only its still-valid general lessons about user intent, input contracts, explicit authorization, and failure handling.
+使用足以解决问题的最简单机制。不要把已退役的斜杠命令设计恢复为当前组件模型。只复用仍然有效的通用经验：用户意图、输入契约、明确授权和失败处理。
 
-## Capability map and ownership
+## 能力地图与归属
 
-Start from what the plugin promises users. For every capability record the user task, expected outcome, maintenance owner, component that carries it, user entry point, dependencies, and whether another component already implements it. Do not infer responsibility from directory names or README counts.
+从插件向用户承诺的能力出发。对每项能力记录：用户任务、预期结果、维护负责人、承载组件、用户入口、依赖，以及是否已有其他组件实现。不能根据目录名称或 README 数量推断职责。
 
-When two components appear similar, compare:
-- same problem;
-- same consumer;
-- same execution timing;
-- same decision criteria;
-- same deliverable;
-- whether removing one leaves the other fully able to satisfy the task.
+当两个组件看起来相似时，比较：
+- 是否解决同一个问题；
+- 是否服务同一使用者；
+- 是否在同一时机执行；
+- 是否使用相同决策标准；
+- 是否交付相同结果；
+- 删除其中一个后，另一个能否完整满足任务。
 
-Several aligned answers suggest responsibility duplication. Shared format, protocol, or reusable facts alone do not prove duplicate responsibility.
+多个答案相同可能意味着职责重复。仅共享格式、协议或可复用事实，并不能证明职责重复。
 
-## Whole-plugin workflow
+## 整体插件工作流程
 
-### 1. Establish scope
+### 1. 确定范围
 
-Record repository and plugin root, branch/commit snapshot, Claude Code version and surfaces, intended users, target workflows, distribution method, constraints, and what is authorized to change. Do not infer missing facts.
+记录仓库和插件根目录、分支/提交快照、Claude Code 版本及使用界面、目标用户、目标工作流、分发方式、约束和获准修改范围。不要臆测缺失事实。
 
-### 2. Inventory actual assets
+### 2. 盘点实际资产
 
-Discover manifest, marketplace entries, skills, agents, hooks, scripts, MCP/LSP configuration, references, tests, documentation, and external dependencies. Exclude README from component counts. Distinguish absent, not inspected, and not applicable.
+发现 manifest、Marketplace 条目、Skills、Agents、Hooks、脚本、MCP/LSP 配置、references、测试、文档和外部依赖。组件数量统计不包含 README。区分不存在、尚未检查和不适用。
 
-### 3. Build the capability and ownership model
+### 3. 建立能力与归属模型
 
-For every user capability record:
-- user task and expected outcome;
-- entry point and activation conditions;
-- responsible component and unique owner;
-- method loaded or delegated;
-- inputs, outputs, and consumer;
-- dependencies and failure behavior;
-- evidence that it is reachable and useful.
+对每项用户能力记录：
+- 用户任务与预期结果；
+- 入口和激活条件；
+- 负责组件与唯一所有者；
+- 加载或委派的方法；
+- 输入、输出和使用者；
+- 依赖与失败行为；
+- 能证明其可达且有用的证据。
 
-Build a component matrix and a relationship graph. Label edges precisely: `invokes`, `preloads`, `loads`, `delegates`, `triggers`, `executes`, `produces`, `consumes`, `validates`, or `documents`. A document link is not an execution edge.
+建立组件矩阵和关系图。边必须准确标记为 `invokes`、`preloads`、`loads`、`delegates`、`triggers`、`executes`、`produces`、`consumes`、`validates` 或 `documents`。文档链接不是执行关系。
 
-### 4. Audit responsibilities and composition
+### 4. 审查职责与组合
 
-Check:
-- missing capability or unreachable entry;
-- multiple components solving the same user task;
-- components with no real consumer;
-- a component owning unrelated responsibilities;
-- method duplicated in a Skill and Agent;
-- implicit or runtime-only loading where startup assembly is required;
-- dependency cycles, reverse dependencies, and empty forwarding layers;
-- handoffs without an artifact, acceptance condition, or failure path;
-- stage status inferred from an agent's message rather than verified output.
+检查：
+- 能力缺失或入口不可达；
+- 多个组件解决同一个用户任务；
+- 没有真实使用者的组件；
+- 单个组件承担互不相关的职责；
+- Skill 与 Agent 重复维护方法；
+- 启动时本应装配，却依赖隐式或运行时加载；
+- 依赖循环、反向依赖和空转发层；
+- 交接缺少产物、验收条件或失败路径；
+- 根据 Agent 消息而非已验证产物推断阶段完成。
 
-For a composed workflow, create a stage table with Purpose, Executor, Method, Input, Output, Gate, Failure, and Next. Split a stage only when it has a distinct goal, deliverable, owner, and acceptance condition.
+对组合工作流建立阶段表，字段包括目的、执行者、方法、输入、输出、门禁、失败和下一阶段。只有当阶段拥有独立目标、交付物、负责人和验收条件时才拆分。
 
-### 5. Review product boundary
+### 5. 审查产品边界
 
-Evaluate independent installation, evolution, permissions, consumers, and maintenance ownership. Distinguish a plugin split from a workflow split. A component count is never a sufficient reason to split.
+评估独立安装、演进、权限、使用者和维护归属。区分插件拆分与工作流拆分。组件数量永远不是充分理由。
 
-### 6. Load specialist methods
+### 6. 加载专家方法
 
-Invoke the relevant specialist Skill before making detailed component-level judgments. Do not duplicate its methodology here. The parent Harness skill owns whole-plugin synthesis; specialist Skills own their component criteria.
+做详细组件判断前，先调用相应专家 Skill。不要在本 Skill 中复制其方法论。父级 Harness Skill 负责整体综合；专家 Skills 负责组件标准。
 
-### 7. Verify in layers
+### 7. 分层验证
 
-Apply the six-layer model in `references/runtime-verification.md`. Keep static checks, host discovery, runtime loading, invocation, and outcome evidence separate. Record UNKNOWN when evidence is unavailable.
+应用 `references/runtime-verification.md` 中的六层模型。将静态检查、宿主发现、运行时加载、调用和结果证据分开记录。证据不可用时标记 UNKNOWN。
 
-### 8. Remediate and re-audit
+### 8. 整改并重新审计
 
-Every old component must have a disposition: keep, revise, merge, split, migrate, replace, or remove. Before removal, inspect consumers and dependencies. Prioritize root causes:
-1. capability ownership and safety;
-2. broken invocation or loading wiring;
-3. single-source-of-truth violations;
-4. unsuitable component shape;
-5. packaging and configuration;
-6. expression and formatting.
+每个旧组件都必须有处置结论：保留、修订、合并、拆分、迁移、替换或移除。移除前检查使用者和依赖。按根因优先级整改：
+1. 能力归属与安全；
+2. 调用或加载链路损坏；
+3. 单一事实源被破坏；
+4. 组件形态不合适；
+5. 打包和配置；
+6. 表达和格式。
 
-Do not rewrite healthy files merely to normalize style.
+不要仅为统一风格而重写健康文件。
 
-## Machine-check boundary
+## 机器检查边界
 
-Scripts may establish file existence, JSON validity, frontmatter shape, path references, duplicate literal content, declared registrations, and inventory. They cannot decide semantic responsibility overlap, whether a component is valuable, whether a workflow is well designed, or whether wording is professionally correct. Similarity scores are leads, never deletion decisions.
+脚本可以确认文件存在、JSON 有效、frontmatter 结构、路径引用、重复字面内容、声明的注册项和资产清单。脚本不能判断语义职责是否重叠、组件是否有价值、工作流设计是否合理或措辞是否专业。相似度分数只能提供线索，不能作为删除决定。
 
-Read only the references needed for the current task:
-- Audit sequence and relationship model: `references/plugin-audit-method.md`.
-- Workflow contracts and stage handoffs: `references/composition-contracts.md`.
-- Report structure: `references/report-format.md`.
-- Runtime evidence: `references/runtime-verification.md`.
+只阅读当前任务所需的参考资料：
+- 审计顺序和关系模型：`references/plugin-audit-method.md`。
+- 工作流契约与阶段交接：`references/composition-contracts.md`。
+- 报告结构：`references/report-format.md`。
+- 运行时证据：`references/runtime-verification.md`。
 
-## Deliverables
+## 交付物
 
-For a design task: product positioning, capability map, ownership matrix, dependency/composition graph, target directory structure, complete component contents, packaging details, and verification plan.
+设计任务应交付：产品定位、能力地图、归属矩阵、依赖/组合关系图、目标目录结构、完整组件内容、打包细节和验证计划。
 
-For an audit: executive conclusion, scope and evidence, inventory, architecture analysis, prioritized findings, root causes, target design, remediation order, validation results, and unverified risks.
+审计任务应交付：执行摘要、范围与证据、资产清单、架构分析、按优先级排序的问题、根因、目标设计、整改顺序、验证结果和未验证风险。
 
-Never deliver empty placeholders as if they were implementation. Never claim a runtime behavior is verified based only on static files.
+不得把空占位文件当成实现交付。不得仅凭静态文件就声称运行时行为已验证。
