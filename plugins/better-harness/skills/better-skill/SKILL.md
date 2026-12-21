@@ -45,6 +45,8 @@ Use a Skill when Claude needs reusable domain knowledge, decision criteria, a re
 8. Review cross-Skill overlap, circular references, dependencies, and actual loading.
 9. Validate frontmatter, paths, examples, and representative trigger cases.
 
+For full authoring, rewriting, and read-only audit procedures, read `references/authoring-workflow.md`.
+
 ## Method and content quality
 
 A useful instruction states its scenario, target, action, and completion condition. Explain why where it changes decisions in uncovered cases. Pair important rules with positive and negative examples. Specify what to do when inputs are incomplete, evidence conflicts, validation fails, or the task is blocked.
@@ -55,9 +57,9 @@ Do not fill the Skill with general knowledge, slogans, duplicated context, or a 
 
 - **Description:** task match and activation boundary.
 - **Main Skill:** essential method and routing for the task.
-- **References/resources:** detailed criteria, platform fields, cases, or long examples loaded only when needed.
+- **References/resources:** detailed criteria, platform fields, cases, long examples, and authoring workflow loaded only when needed.
 
-The exact host loading behavior and supported frontmatter fields are version-sensitive. Read `references/platform.md` before relying on advanced fields or paths. Read `references/loading-and-patterns.md` for loading patterns, `references/design-criteria.md` for admission and structure, `references/review-cases.md` for common failures, and `references/writing-style.md` for model-facing writing.
+The exact host loading behavior and supported frontmatter fields are version-sensitive. Read `references/platform.md` before relying on advanced fields or paths. Read `references/loading-and-patterns.md` for loading patterns, `references/design-criteria.md` for admission and structure, `references/review-cases.md` for common failures, and `references/writing-style.md` for model-facing writing guidance.
 
 ## Review-only mode
 

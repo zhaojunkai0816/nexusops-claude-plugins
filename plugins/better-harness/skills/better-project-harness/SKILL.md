@@ -9,11 +9,11 @@ Own the architecture and quality of a software project's **local AI harness**. R
 
 ## Scope
 
-This skill absorbs the former `better-agent-md` and `better-rule` responsibilities. Their detailed placement, optimization, and anti-pattern guidance remains in dedicated references below; do not recreate them as separate entry skills.
+This skill absorbs the former `better-agent-md` and `better-rule` responsibilities. Their detailed placement, optimization, and anti-pattern guidance remains in dedicated references; do not recreate them as separate entry skills.
 
 Own:
 - Root and directory-scoped project context such as `CLAUDE.md` and `AGENTS.md`.
-- Rule admission, scope, precedence, ownership, conflicts, and loading.
+- Rule admission, global/project scope, precedence, ownership, conflicts, and loading.
 - Project Skills, Agents, Hooks, and Scripts as one composed system.
 - Automation-first decisions and alignment with actual build, test, lint, format, and CI tooling.
 - Whole-project audit, remediation, and acceptance verification.
@@ -59,9 +59,17 @@ Read `references/context-placement.md` and `references/context-optimization.md` 
 
 ## Rules
 
-Rules are for durable constraints: required file properties, migration safety, module-specific invariants, security, and compliance. State applicability, strength, exceptions, and rationale. Do not turn suggestions into MUST statements. Do not place general methods, project maps, or executable workflows in rules.
+Rules own constraints that must remain active across applicable tasks. Before adding one, ask:
+1. Is it genuinely a constraint rather than knowledge or a procedure?
+2. Must it remain active across multiple tasks?
+3. Does it have a stable applicability scope?
+4. Does it encode a team/project decision or information the model cannot safely infer?
 
-Read `references/rule-antipatterns.md` before restructuring a large rule set.
+Global rules must apply across projects and must not depend on one repository's paths, stack, or tooling. Project rules may legitimately define local build gates, module boundaries, migration constraints, and team conventions. Do not use global admission standards to reject project-specific rules.
+
+Write each constraint with scenario, object, action, completion state, and nearby exceptions. Distinguish MUST/MUST NOT from SHOULD and MAY. One constraint has one authoritative owner; consumers may point to it but should not independently maintain a copy.
+
+Read `references/rule-design-and-governance.md` for admission, global/project scope, writing, and collection governance. Read `references/rule-antipatterns.md` before restructuring a large rule set.
 
 ## Automation first
 

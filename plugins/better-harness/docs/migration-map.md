@@ -15,7 +15,7 @@ This map records how the original 31-file export is represented in the redesigne
 | `better-hook/references/optimization.md` | `skills/better-hook/references/optimization.md` | Retained |
 | `better-hook/references/review.md` | `skills/better-hook/references/review.md` | Retained |
 | `better-hook/references/verification.md` | `skills/better-hook/references/verification.md` | Four-level verification retained |
-| `better-skill/SKILL.md` | `skills/better-skill/SKILL.md` | Expanded and retained |
+| `better-skill/SKILL.md` | `skills/better-skill/SKILL.md` | Expanded and retained; detailed authoring sequence moved to a dedicated reference |
 | `better-skill/references/design-criteria.md` | `skills/better-skill/references/design-criteria.md` | Retained |
 | `better-skill/references/loading-and-patterns.md` | `skills/better-skill/references/loading-and-patterns.md` | Retained |
 | `better-skill/references/platform.md` | `skills/better-skill/references/platform.md` | Retained as version-sensitive guidance |
@@ -29,7 +29,7 @@ This map records how the original 31-file export is represented in the redesigne
 | `better-agent-md/SKILL.md` | `better-project-harness` | Context ownership, scope, and optimization integrated |
 | `better-agent-md/references/content-placement.md` | `better-project-harness/references/context-placement.md` | Retained |
 | `better-agent-md/references/optimization-method.md` | `better-project-harness/references/context-optimization.md` | Retained |
-| `better-rule/SKILL.md` | `better-project-harness` | Rule admission and ownership integrated |
+| `better-rule/SKILL.md` | `better-project-harness` | Rule admission, scope, writing, ownership, and collection governance integrated |
 | `better-rule/references/rule-antipatterns.md` | `better-project-harness/references/rule-antipatterns.md` | Fourteen anti-patterns retained |
 | `better-harness/SKILL.md` | `better-harness` | Expanded as plugin-level architecture entry |
 | `better-harness/references/report-format.md` | `better-harness/references/report-format.md` | Eleven-section report retained |
@@ -40,7 +40,16 @@ This map records how the original 31-file export is represented in the redesigne
 
 ## Retired Command material
 
-The former `better-command` Skill and its three references are not restored as a current component or entry point. Their reusable principles are incorporated where applicable: task entry value, argument-to-decision mapping, explicit authorization, failure-stop behavior, handoff completeness, and avoiding empty forwarding layers. Command-specific file locations, frontmatter, visibility, and invocation claims are intentionally not carried forward as current platform guidance.
+The former `better-command` Skill and its three references are not restored as a current component or entry point. Their disposition is explicit:
+
+| Legacy source | Disposition |
+| --- | --- |
+| `better-command/SKILL.md` | Retired; its reusable task-entry, orchestration, authorization, and failure principles are distributed to current Harness methods |
+| `better-command/references/command-configuration.md` | Not retained as current guidance because command-specific paths and fields are obsolete for this architecture |
+| `better-command/references/invocation-and-arguments.md` | Reusable parameter-to-decision and incomplete-input principles summarized in `docs/retired-command-lessons.md` |
+| `better-command/references/review-cases.md` | Reusable failure-stop, no-empty-forwarder, and no-fake-parameter lessons summarized in `docs/retired-command-lessons.md` |
+
+Command-specific file locations, frontmatter, visibility, and invocation claims are intentionally not carried forward as current platform guidance.
 
 ## New material
 
