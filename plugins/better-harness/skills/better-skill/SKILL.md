@@ -59,7 +59,7 @@ Do not fill the Skill with general knowledge, slogans, duplicated context, or a 
 - **Main Skill:** essential method and routing for the task.
 - **References/resources:** detailed criteria, platform fields, cases, long examples, and authoring workflow loaded only when needed.
 
-The exact host loading behavior and supported frontmatter fields are version-sensitive. Read `references/platform.md` before relying on advanced fields or paths. Read `references/loading-and-patterns.md` for loading patterns, `references/design-criteria.md` for admission and structure, `references/review-cases.md` for common failures, and `references/writing-style.md` for model-facing writing guidance.
+The exact host loading behavior and supported frontmatter fields are version-sensitive. Read `references/platform.md` before relying on advanced fields or paths. Read `references/loading-and-patterns.md` for loading patterns, `references/design-criteria.md` for admission and structure, `references/review-cases.md` for common failures, and use the `better-writing` Skill for cross-component writing style.
 
 ## Review-only mode
 
