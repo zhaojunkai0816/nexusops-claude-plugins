@@ -40,7 +40,7 @@ class AgentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"agent.md"
             path.write_text("---\nname: x\ndescription: x\ntools: Read, Edit\n---\nread-only reviewer",encoding="utf-8")
-            self.assertTrue(any("conflicts" in item for item in module.check(path)))
+            self.assertTrue(any("冲突" in item for item in module.check(path)))
 
 class HookConfigTests(unittest.TestCase):
     def test_accepts_structural_config(self):
@@ -83,7 +83,7 @@ class PluginValidationTests(unittest.TestCase):
             repo=Path(tmp)
             plugin=self._fixture(repo)
             (plugin/"skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: test\n---\nRead [missing](references/missing.md).",encoding="utf-8")
-            self.assertTrue(any("missing local reference references/missing.md" in x for x in module.validate(plugin,repo)))
+            self.assertTrue(any("本地引用不存在：references/missing.md" in x for x in module.validate(plugin,repo)))
 
     def test_rejects_missing_bare_script_path_in_code_block(self):
         module=load("validate")
@@ -93,7 +93,7 @@ class PluginValidationTests(unittest.TestCase):
             fence=chr(96)*3
             body=f"---\nname: demo\ndescription: test\n---\n{fence}bash\npython3 scripts/missing.py\n{fence}\n"
             (plugin/"skills/demo/SKILL.md").write_text(body,encoding="utf-8")
-            self.assertTrue(any("missing local reference scripts/missing.py" in x for x in module.validate(plugin,repo)))
+            self.assertTrue(any("本地引用不存在：scripts/missing.py" in x for x in module.validate(plugin,repo)))
 
     def test_rejects_reference_escape(self):
         module=load("validate")
@@ -101,7 +101,7 @@ class PluginValidationTests(unittest.TestCase):
             repo=Path(tmp)
             plugin=self._fixture(repo)
             (plugin/"skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: test\n---\n[escape](../../../../outside.md)",encoding="utf-8")
-            self.assertTrue(any("escapes plugin root" in x for x in module.validate(plugin,repo)))
+            self.assertTrue(any("超出插件根目录" in x for x in module.validate(plugin,repo)))
 
     def test_rejects_non_object_manifest(self):
         module=load("validate")
@@ -109,7 +109,7 @@ class PluginValidationTests(unittest.TestCase):
             repo=Path(tmp); plugin=repo/"plugin"; (plugin/".claude-plugin").mkdir(parents=True); (repo/".claude-plugin").mkdir()
             (plugin/".claude-plugin/plugin.json").write_text("[]",encoding="utf-8")
             (repo/".claude-plugin/marketplace.json").write_text("{}",encoding="utf-8")
-            self.assertTrue(any("top-level value must be an object" in x for x in module.validate(plugin,repo)))
+            self.assertTrue(any("顶层值必须是对象" in x for x in module.validate(plugin,repo)))
 
 if __name__=="__main__":
     unittest.main()
