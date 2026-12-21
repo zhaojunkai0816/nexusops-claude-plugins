@@ -11,6 +11,17 @@ def load(name):
     spec.loader.exec_module(module)
     return module
 
+
+class CommandPolicyTests(unittest.TestCase):
+    def test_workflow_commands_are_user_invoked_only(self):
+        import re
+        for name in ("harness-audit.md", "harness-optimize.md"):
+            path=ROOT/"commands"/name
+            raw=path.read_text(encoding="utf-8")
+            match=re.match(r"\\A---\\s*\\n(.*?)\\n---",raw,re.S)
+            self.assertIsNotNone(match, name)
+            self.assertRegex(match.group(1),r"(?m)^disable-model-invocation:\\s*true\\s*$",name)
+
 class InventoryTests(unittest.TestCase):
     def test_discovers_assets(self):
         with tempfile.TemporaryDirectory() as tmp:
