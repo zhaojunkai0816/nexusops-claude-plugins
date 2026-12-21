@@ -1,79 +1,79 @@
 ---
 name: better-skill
-description: Use when deciding whether a Claude Code Skill is needed, or designing, authoring, reviewing, refactoring, or validating its description, method, frontmatter, activation, loading, references, scripts, and platform compatibility.
+description: 当需要判断是否需要 Claude Code Skill，或设计、编写、审查、重构、验证其描述、方法、frontmatter、激活、加载、参考资料、脚本和平台兼容性时使用。
 user-invocable: false
 ---
 
-# Better Skill
+# Better Skill（Skill 设计）
 
-Design, review, and improve Claude Code Skills as reusable task methods or reference knowledge. A Skill is not merely a Markdown document: it has an activation boundary, an information architecture, a loading model, resources, and a relationship to other components.
+将 Claude Code Skills 设计、审查并改进为可复用的任务方法或参考知识。Skill 不只是 Markdown 文档：它具有激活边界、信息架构、加载模型、资源，以及与其他组件的关系。
 
-## Highest principles
+## 首要原则
 
-1. **Simplicity:** include non-obvious procedural knowledge, internal decisions, team constraints, real failure lessons, and necessary boundaries. Remove generic knowledge the model can reliably infer.
-2. **Match freedom to risk:** high-risk operations need precise, bounded procedures and deterministic safeguards; heuristic tasks need criteria and examples that preserve model judgment.
-3. **Single responsibility:** one Skill should answer one coherent class of task. If a third Skill must route between two Skills, reconsider the split.
-4. A Skill must have a real user or model task and a distinct method or knowledge contribution.
-5. Description defines what task is relevant; body defines how to perform it.
-6. Keep the smallest sufficient content in the main file; move substantial, infrequently needed material to references.
-7. Scripts own deterministic checks; Skills own semantic judgment and task method.
-8. A Skill mention is not a reliable dependency. Use supported loading and explicit assembly.
-9. Validate platform behavior against current documentation and the target host version.
+1. **简洁：**纳入不易推断的流程知识、内部决策、团队约束、真实失败经验和必要边界；删除模型通常能可靠推断的通用知识。
+2. **风险匹配自由度：**高风险操作需要精确、受限的步骤和确定性保护；启发式任务需要标准与示例，同时保留模型判断空间。
+3. **单一职责：**一个 Skill 应解决一类连贯任务。如果第三个 Skill 必须在两个 Skill 之间路由，应重新考虑拆分方式。
+4. Skill 必须对应真实用户或模型任务，并提供独特方法或知识贡献。
+5. 描述定义何时任务相关；正文定义如何执行。
+6. 主文件只保留足够完成任务的最小内容；篇幅较大且并非每次都需要的材料移入 references。
+7. 确定性检查由脚本负责；语义判断和任务方法由 Skills 负责。
+8. 仅在文字中提及 Skill 不能构成可靠依赖；应使用受支持的加载机制并显式装配。
+9. 平台行为必须依据当前文档和目标宿主版本验证。
 
-## Fit and non-fit
+## 适用与不适用场景
 
-Use a Skill when Claude needs reusable domain knowledge, decision criteria, a repeatable method, or an invocable workflow. Prefer a script for deterministic work. Prefer project context for persistent project facts. Prefer an Agent only when isolation, permissions, or parallelism add material value. Prefer a Hook only for lifecycle-bound automation.
+当 Claude 需要可复用领域知识、决策标准、重复执行的方法或可调用工作流时，使用 Skill。确定性工作优先使用脚本；持久项目事实放入项目上下文；只有隔离、权限或并行能带来实质价值时才使用 Agent；只有生命周期绑定的自动化才使用 Hook。
 
-## Required design decisions
+## 必须明确的设计决策
 
-- Intended task, reader, and expected outcome.
-- Whether it is user-invocable, model-invocable, or reference-oriented.
-- Activation description and overlap with neighboring Skills.
-- Scope, exclusions, inputs, outputs, decision criteria, and failure handling.
-- Main body versus references and resource-loading conditions.
-- Script/tool dependencies and side effects.
-- Composition with Agents, Hooks, and other Skills.
-- Platform and version assumptions.
+- 目标任务、读者和预期结果。
+- 是否允许用户调用、仅由模型调用，或仅作为参考。
+- 激活描述及与相邻 Skills 的重叠情况。
+- 范围、排除项、输入、输出、决策标准和失败处理。
+- 主体内容与 references 的划分，以及资源加载条件。
+- 脚本/工具依赖和副作用。
+- 与 Agents、Hooks 和其他 Skills 的组合关系。
+- 平台和版本假设。
 
-## Workflow
+## 设计流程
 
-1. Identify the recurring task and expected outcome.
-2. Test necessity: what is lost if this Skill is removed?
-3. Define a precise activation description; avoid vague or competing triggers.
-4. Choose the method shape: decision tree, sequence, checklist, reference guide, or hybrid.
-5. Write scope and exclusions before detailed method.
-6. Add references only for substantial knowledge not needed every invocation; state exactly when to read each.
-7. Add scripts only for deterministic checks or transformations.
-8. Review cross-Skill overlap, circular references, dependencies, and actual loading.
-9. Validate frontmatter, paths, examples, and representative trigger cases.
+1. 识别重复出现的任务及其预期结果。
+2. 检验必要性：移除该 Skill 会失去什么？
+3. 编写精确的激活描述，避免含糊或相互竞争的触发条件。
+4. 选择方法形态：决策树、步骤序列、检查清单、参考指南或混合形式。
+5. 在详细方法之前先写清范围和排除项。
+6. 仅将非每次调用都需要的大块知识放入 references，并明确何时阅读。
+7. 只有确定性检查或转换才添加脚本。
+8. 检查 Skills 之间的职责重叠、循环引用、依赖关系和实际加载行为。
+9. 验证 frontmatter、路径、示例及代表性触发案例。
 
-For full authoring, rewriting, and read-only audit procedures, read `references/authoring-workflow.md`.
+完整的编写、重写和只读审计流程见 `references/authoring-workflow.md`。
 
-## Method and content quality
+## 方法与内容质量
 
-A useful instruction states its scenario, target, action, and completion condition. Explain why where it changes decisions in uncovered cases. Pair important rules with positive and negative examples. Specify what to do when inputs are incomplete, evidence conflicts, validation fails, or the task is blocked.
+有用的指令应说明适用场景、目标对象、执行动作和完成条件。只有在影响未覆盖情形的决策时才解释原因。重要规则应配有正例与反例。必须说明输入不完整、证据冲突、验证失败或任务受阻时应如何处理。
 
-Do not fill the Skill with general knowledge, slogans, duplicated context, or a second copy of another component's methodology. Do not optimize by line count alone.
+不要用通用知识、口号、重复上下文或另一组件方法论的副本填充 Skill。优化不能只看行数。
 
-## Three-level loading
+## 三层加载模型
 
-- **Description:** task match and activation boundary.
-- **Main Skill:** essential method and routing for the task.
-- **References/resources:** detailed criteria, platform fields, cases, long examples, and authoring workflow loaded only when needed.
+- **描述：**任务匹配与激活边界。
+- **Skill 主文件：**任务必需的方法和路由。
+- **References/资源：**详细标准、平台字段、案例、长示例和编写流程，仅在需要时加载。
 
-The exact host loading behavior and supported frontmatter fields are version-sensitive. Read `references/platform.md` before relying on advanced fields or paths. Read `references/loading-and-patterns.md` for loading patterns, `references/design-criteria.md` for admission and structure, `references/review-cases.md` for common failures, and use the `better-harness:better-writing` Skill for cross-component writing style.
+宿主的具体加载行为和支持的 frontmatter 字段可能随版本变化。依赖高级字段或路径前先阅读 `references/platform.md`；加载模式见 `references/loading-and-patterns.md`，准入和结构标准见 `references/design-criteria.md`，常见失败见 `references/review-cases.md`。跨组件写作风格使用 `better-harness:better-writing` Skill。
 
-## Review-only mode
+## 仅审查模式
 
-When asked to audit without editing, do not modify files. Report findings with path, excerpt, impact, evidence, severity, and recommendation. Distinguish verified platform facts from design opinions and unknown behavior.
+用户要求只审查、不编辑时，不得修改文件。报告路径、摘录、影响、证据、严重程度和建议。区分已验证的平台事实、设计意见和未知行为。
 
-## Quality gate
+## 质量门禁
 
-- [ ] Real task and distinct consumer.
-- [ ] Description is precise and does not encode the full workflow.
-- [ ] Body has scope, method, decision criteria, boundaries, and failure paths.
-- [ ] References have explicit loading conditions and resolve.
-- [ ] No circular dependency or duplicate method owner.
-- [ ] Scripts are deterministic and do not replace semantic judgment.
-- [ ] Frontmatter and platform assumptions are verified.
-- [ ] Representative positive, negative, and competing trigger cases are considered.
+- [ ] 存在真实任务和明确的使用者。
+- [ ] 描述精确，不把完整工作流塞进描述字段。
+- [ ] 正文包含范围、方法、决策标准、边界和失败路径。
+- [ ] References 有明确加载条件且路径可解析。
+- [ ] 没有循环依赖或重复的方法所有者。
+- [ ] 脚本是确定性的，不取代语义判断。
+- [ ] Frontmatter 和平台假设已经核实。
+- [ ] 考虑了正向、反向和竞争触发案例。

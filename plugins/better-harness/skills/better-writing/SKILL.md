@@ -1,52 +1,52 @@
 ---
 name: better-writing
-description: Use when reviewing or improving writing style across Claude Code harness artifacts such as Skills, Agents, rules, context files, hooks, references, scripts' user-facing messages, and audit reports. Focus on expression, not domain correctness.
+description: 当需要审查或改进 Claude Code Harness 资产的写作风格时使用，包括 Skills、Agents、规则、上下文文件、Hooks、参考资料、脚本面向用户的消息和审计报告。关注表达，不判断领域内容正确性。
 ---
 
-# Better Writing
+# Better Writing（写作质量）
 
-Review writing style across all harness component types. This Skill evaluates **how information is expressed and organized**, not whether the professional content itself is correct.
+审查所有 Harness 组件的写作风格。本 Skill 评估的是**信息如何表达和组织**，而不是专业内容本身是否正确。
 
-It is independently invocable and can also be used as a style-review pass inside plugin-level or project-level Harness work.
+它既可独立调用，也可作为插件级或项目级 Harness 工作中的风格审查环节。
 
-## Four review dimensions
+## 四个审查维度
 
-1. **Language and tone:** precise wording, consistent terminology, direct instructions, appropriate voice, calibrated modal language.
-2. **Structure and formatting:** headings, paragraphs, lists, tables, examples, Markdown conventions, and information order.
-3. **Conciseness and information density:** repetition, filler, over-explanation, low-value content, and missing decision-relevant information.
-4. **Clarity and consistency:** ambiguous references, unclear subjects, inconsistent naming, sentence structure, contradictions in expression, and undefined abbreviations.
+1. **语言与语气：**措辞准确、术语一致、指令直接、语态恰当，情态用语与实际约束强度相符。
+2. **结构与格式：**标题、段落、列表、表格、示例、Markdown 约定和信息顺序。
+3. **简洁度与信息密度：**重复、填充语、过度解释、低价值内容，以及缺失的决策关键信息。
+4. **清晰度与一致性：**指代含糊、主语不清、命名不一致、句式问题、表达矛盾和未定义缩写。
 
-## Explicit exclusions
+## 明确不审查的内容
 
-Do not decide whether:
-- a Skill should exist or its method is complete;
-- an Agent role, permission boundary, or delegation model is correct;
-- a Hook event or handler contract is valid;
-- a rule is technically or legally correct;
-- a project architecture or workflow is professionally sound;
-- a technical claim is true.
+不要判断：
+- 某个 Skill 是否应该存在，或其方法是否完整；
+- Agent 角色、权限边界或委派模型是否正确；
+- Hook 事件或处理器契约是否有效；
+- 规则在技术或法律层面是否正确；
+- 项目架构或工作流在专业层面是否合理；
+- 某项技术主张是否属实。
 
-Those require the corresponding specialist method or authoritative evidence. If wording is unclear because the underlying concept is underspecified, report **requires domain review** rather than inventing the missing meaning.
+这些问题需要对应的专业方法或权威证据。如果措辞不清是因为底层概念本身没有定义充分，应标记为**需要领域专家复核**，而不是自行补造含义。
 
-## Review workflow
+## 审查流程
 
-1. Establish artifact types, intended readers, and review scope.
-2. Read `references/style-guide.md`.
-3. Review each file across the four dimensions; do not force every file into the same template.
-4. Quote the smallest useful excerpt and identify its exact location.
-5. Explain the reader or execution impact.
-6. Propose the smallest revision that improves expression.
-7. Preserve technical terms, constraints, permissions, paths, and execution semantics.
-8. Separate domain questions for the relevant specialist.
-9. If editing is authorized, make minimal edits and re-check that meaning is unchanged.
+1. 明确资产类型、目标读者和审查范围。
+2. 阅读 `references/style-guide.md`。
+3. 按四个维度审查每个文件；不要强迫所有文件套用同一种模板。
+4. 引用最小且足够的原文片段，并标明准确位置。
+5. 解释其对读者理解或执行造成的影响。
+6. 提出能改善表达的最小修改。
+7. 保留技术术语、约束、权限、路径和执行语义。
+8. 将领域问题单独交给相应专家。
+9. 获得编辑授权后才修改，并再次检查含义是否保持不变。
 
-## Severity
+## 严重程度
 
-- **High:** wording can cause materially unsafe or divergent interpretation.
-- **Medium:** meaningfully impedes correct use or consistent execution.
-- **Low:** limited clarity, structure, or consistency issue.
-- **Suggestion:** optional style preference; never present taste as a defect.
+- **高：**措辞可能导致实质性的不安全解释或执行分歧。
+- **中：**明显妨碍正确使用或一致执行。
+- **低：**局部清晰度、结构或一致性问题。
+- **建议：**可选的风格偏好；不得把个人审美包装成缺陷。
 
-## Output
+## 输出
 
-Group findings by file. Include location, dimension, severity, excerpt, reader impact, proposed revision, and whether domain review is required. Summarize recurring patterns without inflating minor preferences into mandatory standards.
+按文件归类问题，包含位置、维度、严重程度、摘录、读者影响、建议修改，以及是否需要领域专家复核。总结重复模式时，不要把轻微偏好夸大为强制标准。

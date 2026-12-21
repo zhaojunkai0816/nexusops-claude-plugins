@@ -1,75 +1,75 @@
 ---
 name: better-agent
-description: Use when deciding whether a Claude Code subagent is needed, or designing, reviewing, or improving its role contract, skill preloading, tool permissions, context, isolation, collaboration, and handoff.
+description: 当需要判断是否需要 Claude Code 子 Agent，或设计、审查、改进其角色契约、Skill 预加载、工具权限、上下文、隔离、协作和交接时使用。
 user-invocable: false
 ---
 
-# Better Agent
+# Better Agent（子 Agent 设计）
 
-Design and audit Claude Code subagents. An Agent is a **role contract plus method assembly**. It is not a second copy of a Skill's methodology or a full workflow document. General methods belong to Skills; project constraints belong to project context; an Agent owns its delegated responsibility, tools, context, inputs, outputs, and failure behavior.
+设计并审查 Claude Code 子 Agent。Agent 是**角色契约加方法装配**，不是 Skill 方法论的第二份副本，也不是完整工作流文档。通用方法属于 Skills；项目约束属于项目上下文；Agent 负责自己的委派职责、工具、上下文、输入、输出和失败行为。
 
-## Decide whether an Agent is necessary
+## 判断是否需要 Agent
 
-Ask whether it provides material value through:
-- independent responsibility and a distinct deliverable;
-- context isolation for large intermediate work;
-- a genuinely different tool or permission boundary;
-- true parallel execution of independent, verifiable tasks.
+判断它能否通过以下方面带来实质价值：
+- 独立职责和独立交付物；
+- 隔离大型中间工作的上下文；
+- 确实不同的工具或权限边界；
+- 真正并行执行彼此独立且可验证的任务。
 
-If all are no, use the main session plus a Skill. Do not create an Agent merely to name a step, split a sequential task, or create parallel workers that need another Agent to recombine the same work.
+如果以上均不成立，应使用主会话加 Skill。不要仅为了给某个步骤命名、拆分顺序任务，或创建还需要另一个 Agent 重新合并同一工作的并行执行者而创建 Agent。
 
-## Role contract
+## 角色契约
 
-Define:
-- **Role:** one sentence describing the delegated outcome, not its tool list or step sequence.
-- **Responsibilities:** what it owns, what it excludes, and how out-of-scope findings are returned.
-- **Inputs:** objective, scope, context, resources, constraints, deliverable, and acceptance criteria as needed. Do not force a fixed template.
-- **Outputs:** result, artifact path, decisions, validation evidence, incomplete work, blockers, and caller decisions as needed.
-- **Failure:** missing input, insufficient permission, failed validation, scope expansion, or unavailable dependency. Never report incomplete work as success.
+明确以下内容：
+- **角色：**用一句话描述委派结果，而不是工具列表或步骤顺序。
+- **职责：**它负责什么、不负责什么，以及如何返回范围外发现。
+- **输入：**按需提供目标、范围、上下文、资源、约束、交付物和验收标准。不要强制套用固定模板。
+- **输出：**按需提供结果、产物路径、决策、验证证据、未完成工作、阻塞项和调用方待决事项。
+- **失败：**输入缺失、权限不足、验证失败、范围扩张或依赖不可用时如何处理。不得把未完成工作报告为成功。
 
-Only include role-specific content in the Agent body. Do not copy testing methodology, code standards, general workflow rules, or report formats from Skills.
+Agent 正文只放角色专属内容。不要复制 Skills 中的测试方法、代码标准、通用工作流规则或报告格式。
 
-## Method assembly
+## 方法装配
 
-Preload a Skill through the supported Agent `skills` frontmatter when its method is required on every invocation. Use the smallest sufficient set. Do not put a runtime "search for and load these Skills" checklist in the Agent body when the same methods are always required. Do not preload unrelated methods for completeness.
+如果每次调用都需要某个 Skill 的方法，应通过 Agent 的 `skills` frontmatter 使用受支持的机制预加载。只选择足够完成角色任务的最小集合。不要在 Agent 正文中加入与固定预加载重复的“运行时搜索并加载这些 Skills”清单，也不要为了看起来完整而预加载无关方法。
 
-A Skill name mentioned in prose does not establish preloading. Check the actual frontmatter and verify host behavior where needed.
+正文中提及 Skill 名称不代表已预加载。需要时检查真实 frontmatter 并验证宿主行为。
 
-## Configuration and permission review
+## 配置与权限审查
 
-Review `name`, `description`, `tools`, `disallowedTools`, `permissionMode`, `model`, `maxTurns`, `skills`, `mcpServers`, `hooks`, context inclusion/exclusion, worktree isolation, memory, and background execution only when present and supported by the target version.
+仅在目标版本支持且配置实际存在时，审查 `name`、`description`、`tools`、`disallowedTools`、`permissionMode`、`model`、`maxTurns`、`skills`、`mcpServers`、`hooks`、上下文包含/排除、worktree 隔离、memory 和后台执行。
 
-Key checks:
-- A read-only promise must be backed by a tool boundary. Check indirect write paths such as shell commands; excluding Edit/Write alone may not make an Agent read-only.
-- If project context is excluded, do not require the Agent to obey rules it cannot see unless the caller supplies them.
-- Use worktree isolation only for tasks that need an independent workspace, with a merge and handoff plan.
-- Persistent memory is for reusable role knowledge, not transient task state or unverified conclusions.
-- Tool inheritance and permission behavior must not be inferred from field names. Check current docs and test the target host.
+关键检查：
+- 只读承诺必须有工具边界支撑。检查 Shell 等间接写入路径；仅排除 Edit/Write 未必能保证只读。
+- 如果排除了项目上下文，不要要求 Agent 遵守它无法看到的规则，除非调用方明确提供。
+- 只有任务确实需要独立工作区且具备合并与交接计划时才使用 worktree 隔离。
+- 持久记忆用于可复用角色知识，不用于临时任务状态或未经验证的结论。
+- 不得根据字段名称推断工具继承和权限行为。应查阅当前文档并在目标宿主中测试。
 
-Read `references/agent-configuration.md` for the field-by-field review. Read `references/review-cases.md` for ten recurring failure patterns.
+逐字段审查见 `references/agent-configuration.md`；十种常见失败模式见 `references/review-cases.md`。
 
-## Multi-Agent collaboration
+## 多 Agent 协作
 
-Every shared artifact has one final write owner. Other Agents may review, advise, or provide evidence without silently acquiring modification authority.
+每份共享产物都必须有唯一的最终写入负责人。其他 Agent 可以审查、建议或提供证据，但不能悄然取得修改权限。
 
-For each handoff, answer: who delegates, who executes, what is delivered, who decides, who validates, and who recovers on failure. Avoid nested delegation, cycles, mutual waiting, agents without consumers, and duplicate ownership of a requirements baseline, test ledger, or architecture decision.
+每次交接都要明确：谁委派、谁执行、交付什么、谁决策、谁验证，以及失败后谁恢复。避免嵌套委派、循环依赖、相互等待、没有使用者的 Agent，以及需求基线、测试台账或架构决策的多头维护。
 
-## Optimization
+## 优化方式
 
-| Action | Use when |
+| 操作 | 适用情况 |
 | --- | --- |
-| Migrate | General methodology is duplicated in Agent body; move it to a Skill |
-| Tighten | Tools or context exceed role needs |
-| Merge | Responsibilities and consumers overlap with no distinct value |
-| Split | Different task goals, permissions, method assembly, or deliverables justify separation |
-| Remove | No real consumer or independent value |
+| 迁移 | Agent 正文重复通用方法论时，将方法移入 Skill |
+| 收紧 | 工具或上下文超出角色实际需要 |
+| 合并 | 职责与使用者重叠，且没有独立价值 |
+| 拆分 | 不同任务目标、权限、方法装配或交付物确实需要分离 |
+| 移除 | 没有真实使用者或独立价值 |
 
-## Self-check
+## 自检
 
-- [ ] The role and delegated outcome are clear.
-- [ ] At least one necessity criterion is materially satisfied.
-- [ ] Core Skills are preloaded; no runtime discovery checklist duplicates assembly.
-- [ ] Tool permissions match the role's promises, including indirect execution paths.
-- [ ] Context visibility matches the instructions.
-- [ ] Inputs, outputs, handoff, and failure paths are sufficient.
-- [ ] No competing owner, unnecessary nesting, or unsupported host assumption exists.
+- [ ] 角色和委派结果清晰。
+- [ ] 至少一项必要性标准得到实质满足。
+- [ ] 核心 Skills 已预加载；没有重复装配的运行时发现清单。
+- [ ] 工具权限与角色承诺一致，包括间接执行路径。
+- [ ] 上下文可见范围与指令要求一致。
+- [ ] 输入、输出、交接和失败路径足够明确。
+- [ ] 没有职责竞争、不必要嵌套或未经验证的宿主假设。
