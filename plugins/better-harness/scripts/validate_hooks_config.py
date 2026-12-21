@@ -38,7 +38,7 @@ def validate(path: Path) -> list[str]:
                     errors.append(f"{path}: {hlabel}: handler must be an object"); continue
                 if handler.get("type") not in {"command","prompt","agent","http","mcp_tool"}:
                     errors.append(f"{path}: {hlabel}: unsupported or missing handler type")
-                if "timeout" in handler and (not isinstance(handler["timeout"],int) or handler["timeout"]<=0):
+                if "timeout" in handler and (type(handler["timeout"]) is not int or handler["timeout"]<=0):
                     errors.append(f"{path}: {hlabel}: timeout must be a positive integer")
                 for field in ("command","prompt","url","tool_name"):
                     if field in handler and not isinstance(handler[field],str):

@@ -70,6 +70,13 @@ class HookConfigTests(unittest.TestCase):
             path.write_text('{"hooks":{"PostToolUse":[{"hooks":[{"type":"command","command":"x","timeout":0}]}]}}',encoding="utf-8")
             self.assertTrue(any("timeout" in item for item in module.validate(path)))
 
+    def test_rejects_boolean_timeout(self):
+        module=load("validate_hooks_config")
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"hooks.json"
+            path.write_text('{"hooks":{"PostToolUse":[{"hooks":[{"type":"command","command":"x","timeout":true}]}]}}',encoding="utf-8")
+            self.assertTrue(any("timeout" in item for item in module.validate(path)))
+
 class PluginValidationTests(unittest.TestCase):
     def _fixture(self, repo):
         plugin=repo/"plugins/better-harness"
