@@ -14,7 +14,7 @@ RESOURCE = re.compile(r"`((?:\.\.?/)?(?:references|scripts|assets)/[A-Za-z0-9_./
 # 避免从更长的相对链接路径中截取 references/ 或 scripts/ 的尾部。
 BARE_RESOURCE = re.compile(r"(?<![A-Za-z0-9_./-])((?:references|scripts|assets)/[A-Za-z0-9_./%-]+)")
 INLINE_LINK = re.compile(r"!?\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))")
-REFERENCE_LINK = re.compile(r"(?m)^\s*\[[^]]+\]:\s*<?([^\s>]+)>?")
+REFERENCE_LINK = re.compile(r"(?m)^\s*\[[^\]]+\]:\s*<?([^\s>]+)>?")
 FENCED_BLOCK = re.compile(r"(?ms)^ {0,3}(`{3}|~~~).*?^ {0,3}\1[ \t]*$")
 
 
