@@ -35,4 +35,11 @@ Use locks only when necessary. Define owner, bounded wait, stale-lock handling, 
 
 Before deduplication, establish that repeats occur, are harmful, are not naturally idempotent, are not already handled by the host, and have a stable key/lifetime. Do not create state files for harmless duplicate work.
 
+### Cache admission and invalidation
+Cache only when measurement shows repeated computation or I/O is material. Define the source of truth, cache key, scope, lifetime, freshness requirement, invalidation conditions, maximum size, concurrency behavior, corruption recovery, and observability. If invalidation cannot be made reliable, prefer recomputation. Do not cache secrets or mutable authorization decisions without a security review.
+
 For worktrees and multiple sessions, verify project-root resolution, shared user settings, temporary storage isolation, and concurrent writes.
+
+## 3. Optimization acceptance
+
+An optimization succeeds only when the target metric improves under comparable conditions and the Hook's behavior contract remains intact. Re-check event coverage, matcher, exit semantics, permissions, side effects, failure handling, and output contract after each change. Performance gains do not justify silently weakening correctness or safety.

@@ -10,13 +10,15 @@ Design, review, and improve Claude Code Skills as reusable task methods or refer
 
 ## Highest principles
 
-1. A Skill must have a real user or model task and a distinct method or knowledge contribution.
-2. Design from the task and decision flow, not from desired file count or template.
-3. Description defines what task is relevant; body defines how to perform it.
-4. Keep the smallest sufficient content in the main file; move substantial, infrequently needed material to references.
-5. Scripts own deterministic checks; Skills own semantic judgment and task method.
-6. A Skill mention is not a reliable dependency. Use supported loading and explicit assembly.
-7. Validate platform behavior against current documentation and the target host version.
+1. **Simplicity:** include non-obvious procedural knowledge, internal decisions, team constraints, real failure lessons, and necessary boundaries. Remove generic knowledge the model can reliably infer.
+2. **Match freedom to risk:** high-risk operations need precise, bounded procedures and deterministic safeguards; heuristic tasks need criteria and examples that preserve model judgment.
+3. **Single responsibility:** one Skill should answer one coherent class of task. If a third Skill must route between two Skills, reconsider the split.
+4. A Skill must have a real user or model task and a distinct method or knowledge contribution.
+5. Description defines what task is relevant; body defines how to perform it.
+6. Keep the smallest sufficient content in the main file; move substantial, infrequently needed material to references.
+7. Scripts own deterministic checks; Skills own semantic judgment and task method.
+8. A Skill mention is not a reliable dependency. Use supported loading and explicit assembly.
+9. Validate platform behavior against current documentation and the target host version.
 
 ## Fit and non-fit
 
@@ -59,7 +61,7 @@ Do not fill the Skill with general knowledge, slogans, duplicated context, or a 
 - **Main Skill:** essential method and routing for the task.
 - **References/resources:** detailed criteria, platform fields, cases, long examples, and authoring workflow loaded only when needed.
 
-The exact host loading behavior and supported frontmatter fields are version-sensitive. Read `references/platform.md` before relying on advanced fields or paths. Read `references/loading-and-patterns.md` for loading patterns, `references/design-criteria.md` for admission and structure, `references/review-cases.md` for common failures, and use the `better-writing` Skill for cross-component writing style.
+The exact host loading behavior and supported frontmatter fields are version-sensitive. Read `references/platform.md` before relying on advanced fields or paths. Read `references/loading-and-patterns.md` for loading patterns, `references/design-criteria.md` for admission and structure, `references/review-cases.md` for common failures, and use the `better-harness:better-writing` Skill for cross-component writing style.
 
 ## Review-only mode
 

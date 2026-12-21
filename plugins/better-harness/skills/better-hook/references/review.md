@@ -37,42 +37,43 @@ Trace registration → event → matcher → handler → host interpretation →
 
 Treat a Hook as executable code running with host-process privileges.
 
-Threat model:
-- who can modify configuration and handler;
-- which identity executes it;
-- what files and external systems it can access;
-- which inputs are controlled by the user, model, repository, or external services.
+### Threat model
+Identify who can modify the configuration and handler, which identity executes them, what files and external systems they can access, and which inputs are controlled by the user, model, repository, or external services.
 
-Treat event payloads, paths, tool arguments, environment variables, and repository content as untrusted until validated. Check schema, type, length, path normalization, malformed JSON, shell metacharacters, encoding, and unexpected values.
+### Input trust
+Treat event payloads, paths, tool arguments, environment variables, and repository content as untrusted until validated. Check schema, type, length, path normalization, malformed JSON, shell metacharacters, encoding, and unexpected values. Never interpolate untrusted input into shell code.
 
-Inspect process execution, argument quoting, executable resolution, working directory, environment inheritance, timeouts, child processes, path traversal, symlinks, sensitive files, temporary-file permissions, and races.
+### Process and file operations
+Review process invocation, argument quoting, executable resolution, working directory, environment inheritance, timeouts, child processes, path traversal, symlinks, sensitive files, temporary-file permissions, races, and recursive deletion. A path beginning with a familiar directory is not automatically safe.
 
-Review credentials, environment leakage, logs, network endpoints, authentication, TLS, data exfiltration, and retry behavior. Do not pass the full environment to external services.
+### Credentials and network
+Check environment leakage, secrets in logs, credential-file access, unnecessary network calls, endpoint authentication, TLS validation, data exfiltration, and retry behavior. Do not pass the full environment to an external service.
 
-Keep matcher, input validation, business policy, host permission decisions, and OS access control distinct. A matcher is not authorization.
+### Authorization and destructive actions
+Keep matcher filtering, input validation, business policy, host permission decisions, and OS access control distinct. A matcher is not authorization.
 
-For destructive changes (modify, delete, publish, deploy, migrate, transmit), define allowed scope, target validation, ambiguity handling, explicit approval where required, recovery options, and audit evidence.
+For modification, deletion, publication, deployment, migration, or transmission, define allowed scope, target validation, ambiguity handling, explicit approval where required, recovery options, and audit evidence.
 
+### Untrusted repositories and findings
 Inspect repository-provided Hook configuration and executable scripts before running them in an untrusted repository. Non-interactive trust behavior may differ.
 
 Classify findings as confirmed vulnerability, unsafe design, missing protection, unverified security assumption, or informational. Severity reflects exploitability, impact, and exposure.
 
 ## 6. Common anti-pattern prompts
 
-- broad matcher plus expensive handler filtering;
-- using a conditional as an authorization boundary;
-- multiple overlapping handlers for one invariant;
-- full repository scan on a high-frequency event;
-- synchronous maintenance on unrelated events;
-- unnecessary network calls;
-- async execution without completion/error strategy;
-- assuming stdin is always valid or complete;
-- debug output mixed into structured stdout;
-- treating successful file write as proof the host consumed it;
-- process memory used as cross-process state;
-- unbounded lock waits or undocumented ordering assumptions;
-- untrusted input interpolated into shell;
-- logging credentials;
-- assuming event fields are stable across versions;
-- Hook performing a Skill's reasoning or a workflow's orchestration;
-- retaining dead Hooks indefinitely.
+- Broad matcher plus expensive handler filtering.
+- A conditional used as an authorization boundary.
+- Multiple overlapping handlers for one invariant.
+- Full-repository scan on a high-frequency event.
+- Synchronous maintenance on unrelated events.
+- Unnecessary network calls or async execution without a completion/error strategy.
+- Assuming stdin is always valid or complete.
+- Debug output mixed into structured stdout.
+- Treating a successful file write as proof the host consumed it.
+- Process memory used as cross-process state.
+- Unbounded lock waits or undocumented ordering assumptions.
+- Untrusted input interpolated into shell.
+- Credentials written to logs.
+- Event fields assumed stable across versions.
+- Hook performing a Skill's reasoning or a workflow's orchestration.
+- Dead Hooks retained indefinitely.

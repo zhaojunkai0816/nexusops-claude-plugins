@@ -18,7 +18,7 @@ Own:
 - Automation-first decisions and alignment with actual build, test, lint, format, and CI tooling.
 - Whole-project audit, remediation, and acceptance verification.
 
-Use `better-skill`, `better-agent`, and `better-hook` for detailed component methods. Use `better-writing` for writing-style findings. Use `better-harness` for a distributable plugin's architecture.
+When component-specific judgment is required, explicitly invoke `better-harness:better-skill`, `better-harness:better-agent`, or `better-harness:better-hook`. Invoke `better-harness:better-writing` for expression-only review. A textual mention is not proof that the specialist method was loaded. Use `better-harness:better-harness` for a distributable plugin's architecture.
 
 ## Core ownership model
 

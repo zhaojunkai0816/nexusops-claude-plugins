@@ -2,19 +2,21 @@
 
 This map records how the original 31-file export is represented in the redesigned plugin. The export contained legacy component-specific methods; the new architecture changes ownership without treating consolidation as permission to discard knowledge.
 
+**Migration approach:** content was reviewed and re-authored into the new owners, not copied byte-for-byte. The goal is to preserve decision criteria, failure lessons, examples, and verification boundaries while removing obsolete component assumptions and clarifying the new plugin/project split. Treat this as a semantic migration map, not a checksum-level archival copy.
+
 ## Retained specialist methods
 
 | Legacy source | Current owner | Treatment |
 | --- | --- | --- |
-| `better-agent/SKILL.md` | `skills/better-agent/SKILL.md` | Expanded and retained as specialist method |
-| `better-agent/references/agent-configuration.md` | `skills/better-agent/references/agent-configuration.md` | Retained and expanded |
+| `better-agent/SKILL.md` | `skills/better-agent/SKILL.md` | Role contract, necessity test, Skill preload, permission/context checks, collaboration, and optimization retained and reorganized |
+| `better-agent/references/agent-configuration.md` | `skills/better-agent/references/agent-configuration.md` | Field-by-field configuration and host verification guidance retained and expanded |
 | `better-agent/references/review-cases.md` | `skills/better-agent/references/review-cases.md` | Ten review cases retained |
-| `better-hook/SKILL.md` | `skills/better-hook/SKILL.md` | Five work modes retained |
-| `better-hook/references/design.md` | `skills/better-hook/references/design.md` | Retained |
-| `better-hook/references/implementation.md` | `skills/better-hook/references/implementation.md` | Retained |
-| `better-hook/references/optimization.md` | `skills/better-hook/references/optimization.md` | Retained |
-| `better-hook/references/review.md` | `skills/better-hook/references/review.md` | Retained |
-| `better-hook/references/verification.md` | `skills/better-hook/references/verification.md` | Four-level verification retained |
+| `better-hook/SKILL.md` | `skills/better-hook/SKILL.md` | Five work modes and cross-mode engineering principles retained and reorganized |
+| `better-hook/references/design.md` | `skills/better-hook/references/design.md` | Mechanism selection, event semantics, matcher and lifecycle criteria retained |
+| `better-hook/references/implementation.md` | `skills/better-hook/references/implementation.md` | Execution contract, registration, script engineering, and red lines retained |
+| `better-hook/references/optimization.md` | `skills/better-hook/references/optimization.md` | Performance, state, locking, deduplication, and cache admission retained and expanded |
+| `better-hook/references/review.md` | `skills/better-hook/references/review.md` | Lifecycle, contract, security threat model, and anti-pattern review retained |
+| `better-hook/references/verification.md` | `skills/better-hook/references/verification.md` | Four-level verification, failure cases, compatibility, and verdicts retained |
 | `better-skill/SKILL.md` | `skills/better-skill/SKILL.md` | Expanded and retained; detailed authoring sequence moved to a dedicated reference |
 | `better-skill/references/design-criteria.md` | `skills/better-skill/references/design-criteria.md` | Retained |
 | `better-skill/references/loading-and-patterns.md` | `skills/better-skill/references/loading-and-patterns.md` | Retained |
@@ -31,10 +33,10 @@ This map records how the original 31-file export is represented in the redesigne
 | `better-agent-md/references/optimization-method.md` | `better-project-harness/references/context-optimization.md` | Retained |
 | `better-rule/SKILL.md` | `better-project-harness` | Rule admission, scope, writing, ownership, and collection governance integrated |
 | `better-rule/references/rule-antipatterns.md` | `better-project-harness/references/rule-antipatterns.md` | Fourteen anti-patterns retained |
-| `better-harness/SKILL.md` | `better-harness` | Expanded as plugin-level architecture entry |
-| `better-harness/references/report-format.md` | `better-harness/references/report-format.md` | Eleven-section report retained |
+| `better-harness/SKILL.md` | `better-harness` | Plugin-level architecture entry; project-wide audit remains with `better-project-harness` |
+| `better-harness/references/report-format.md` | `better-harness/references/report-format.md` | Eleven-section report and P0–P3 priority guidance retained |
 | `better-harness/references/runtime-verification.md` | `better-harness/references/runtime-verification.md` | Six-layer model retained |
-| `better-plugin/SKILL.md` | `better-harness` | Product boundary and composition ownership integrated |
+| `better-plugin/SKILL.md` | `better-harness` | Product boundary, capability map, component selection, ownership, composition, and dependency wiring integrated |
 | `better-plugin/references/audit-method.md` | `better-harness/references/plugin-audit-method.md` | Twelve-part audit method retained |
 | `better-plugin/references/contract-design.md` | `better-harness/references/composition-contracts.md` | Stage and handoff contract retained |
 

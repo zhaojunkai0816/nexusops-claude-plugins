@@ -50,7 +50,15 @@ Describe layers, responsibilities, owners, loading and invocation relationships,
 | ID | Finding | Affected paths | Priority | Evidence | Impact | Recommendation |
 | --- | --- | --- | --- | --- | --- | --- |
 
-Every finding has reproducible evidence or is explicitly marked as an inference/unknown.
+Priority guidance:
+- **P0:** unsafe operation possible, critical security gate ineffective, critical capability unusable, or workflow advances without required verification.
+- **P1:** core responsibility duplicated, critical component unwired, dependency cycle, incomplete handoff, competing entry paths, or core method without a unique owner.
+- **P2:** maintainability, information architecture, avoidable complexity, unclear descriptions, or meaningful workflow friction.
+- **P3:** local expression, formatting, or low-impact consistency improvement.
+
+Prioritize by actual impact; do not distribute findings evenly across levels.
+
+Every finding needs reproducible evidence or must be explicitly marked as an inference/unknown.
 
 ## 6. Duplication and ownership conflicts
 

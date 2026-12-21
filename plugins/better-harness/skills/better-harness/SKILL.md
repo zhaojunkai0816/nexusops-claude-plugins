@@ -18,7 +18,14 @@ Own:
 - Whole-plugin audit, architecture review, restructuring, packaging, manifest, and marketplace integration.
 - Cross-component duplication, discoverability, loading, and runtime effectiveness.
 
-Delegate specialist judgments to `better-skill`, `better-agent`, and `better-hook`. Use `better-writing` for expression-only review. Use `better-project-harness` when the target is a software project's local harness rather than a distributable plugin.
+Delegate specialist judgments by explicitly invoking the relevant plugin Skill through the supported Skill mechanism:
+- `better-harness:better-skill` for Skill design, activation, loading, and references.
+- `better-harness:better-agent` for Agent role contracts, permissions, context, and delegation.
+- `better-harness:better-hook` for lifecycle and handler design.
+- `better-harness:better-writing` for expression-only review.
+- `better-harness:better-project-harness` when the target is a software project's local harness rather than a distributable plugin.
+
+A textual mention is not proof that a Skill was loaded. Do not claim specialist review unless it was actually invoked or its method was explicitly read.
 
 ## Non-negotiable distinctions
 
@@ -28,6 +35,19 @@ Delegate specialist judgments to `better-skill`, `better-agent`, and `better-hoo
 4. **Projection is not duplication.** Different consumers may need different-sized views of one owned fact. It becomes a defect when copies are independently maintained or drift.
 5. **One responsibility, one owner.** Consumers can point to the owner; they should not reproduce the complete method or contract.
 6. **Do not add components for symmetry.** A plugin may correctly have no hooks, no agents, or no scripts.
+
+## Product boundary
+
+A plugin is a distribution and capability-organization boundary; a workflow is a task-execution boundary. One plugin may contain several independent capabilities or one complex workflow. Do not force them to coincide.
+
+Split a plugin only when there is a concrete gain in at least one of these areas:
+- independent installation;
+- independent evolution and release cadence;
+- different permission or runtime dependencies;
+- materially different consumers;
+- clearer maintenance ownership.
+
+Before splitting, account for the coordination cost of installation, configuration, version compatibility, and cross-plugin dependencies. Merge plugins when independent distribution adds no value and creates avoidable coordination. Delete empty shells that only forward calls.
 
 ## Component selection
 
@@ -40,7 +60,21 @@ Delegate specialist judgments to `better-skill`, `better-agent`, and `better-hoo
 | External service capability | MCP | Is a real external system or tool required? |
 | Persistent project facts and conventions | Project context / rules | Must the information persist or constrain work in a project? |
 
-Use the simplest sufficient mechanism. Do not restore retired slash-command design as a current component model. Reuse only its still-valid general lessons about user intent, input contracts, explicit invocation, and failure handling.
+Use the simplest sufficient mechanism. Do not restore retired slash-command design as a current component model. Reuse only its still-valid general lessons about user intent, input contracts, explicit authorization, and failure handling.
+
+## Capability map and ownership
+
+Start from what the plugin promises users. For every capability record the user task, expected outcome, maintenance owner, component that carries it, user entry point, dependencies, and whether another component already implements it. Do not infer responsibility from directory names or README counts.
+
+When two components appear similar, compare:
+- same problem;
+- same consumer;
+- same execution timing;
+- same decision criteria;
+- same deliverable;
+- whether removing one leaves the other fully able to satisfy the task.
+
+Several aligned answers suggest responsibility duplication. Shared format, protocol, or reusable facts alone do not prove duplicate responsibility.
 
 ## Whole-plugin workflow
 
@@ -82,11 +116,11 @@ For a composed workflow, create a stage table with Purpose, Executor, Method, In
 
 ### 5. Review product boundary
 
-Split plugins only when there is a concrete gain in independent installation, evolution, permissions, consumers, or maintenance ownership. Merge when independent distribution adds no value and creates coordination overhead. Plugin boundary and workflow boundary are different: one plugin can contain multiple capabilities or one composed workflow.
+Evaluate independent installation, evolution, permissions, consumers, and maintenance ownership. Distinguish a plugin split from a workflow split. A component count is never a sufficient reason to split.
 
 ### 6. Load specialist methods
 
-Use `better-skill` for Skill design, activation, loading, and references; `better-agent` for role contracts, permissions, context, and delegation; `better-hook` for lifecycle, handler contracts, performance, security, and verification. Do not duplicate those methods here.
+Invoke the relevant specialist Skill before making detailed component-level judgments. Do not duplicate its methodology here. The parent Harness skill owns whole-plugin synthesis; specialist Skills own their component criteria.
 
 ### 7. Verify in layers
 
