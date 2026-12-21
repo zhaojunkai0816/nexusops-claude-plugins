@@ -9,13 +9,22 @@
 /plugin install better-harness@nexusops
 ~~~
 
+## 核心任务入口
+
+| Command | 用途 | 变更边界 |
+| --- | --- | --- |
+| `/harness-audit` | 对插件或项目 Harness 执行完整只读审计 | 不修改被审计资产；审计报告为 Markdown |
+| `/harness-optimize` | 基于审计设计并实施分批优化 | 写入前确认目标分支、范围和授权 |
+
+简单的组件设计、写作、Skill、Agent 或 Hook 问题仍可直接调用对应 Skill，不需要进入完整编排流程。
+
 ## 能力体系
 
 Better Harness 采用编排式架构：Command 面向用户提供复杂任务入口并组织执行流程；Skill 维护专业知识和方法；Agent 只承担确有隔离、权限或并行价值的专业执行；Script 负责确定性检查；Hook 处理必须绑定生命周期的自动行为。
 
 | 组件 / Skill | 主要职责 |
 | --- | --- |
-| Command | 用户主动发起复杂任务的入口，组织阶段、专业能力装配、必要委派和结果验收；按真实需求创建，不按组件数量扩张 |
+| Command | 用户主动发起复杂任务的入口，组织阶段、专业能力装配、必要委派和结果验收 |
 | better-harness | 插件产品边界、组件架构、Command 编排、组合关系、审计、打包与运行时效果 |
 | better-project-harness | 项目上下文、规则、Skills、Agents、Hooks、脚本、自动化与项目级治理 |
 | better-writing | 跨组件写作风格审查；不判断专业内容正确性 |
@@ -25,16 +34,34 @@ Better Harness 采用编排式架构：Command 面向用户提供复杂任务入
 
 ## Agent
 
-writing-reviewer 是用于大范围风格审查的只读专家。它预加载 better-writing，但不拥有也不复制写作方法论。当前不为每个 Skill 配置 Agent；只有真实任务证明独立上下文、权限边界或并行执行有收益时才新增。
+- `plugin-architecture-reviewer`：大范围插件审计或高风险跨组件重构的独立只读复核者。
+- `writing-reviewer`：大范围风格审查的只读专家，预加载 better-writing。
 
-## 架构决策
+主会话承担整体编排和最终验收。不为每个 Skill 配置 Agent；不为每个阶段创建 Agent。
 
-- Command 是正式架构组件和用户任务入口；它负责工作流编排，不替代 Skill 的专业知识。
-- 不为每个 Skill 或流程阶段创建 Command / Agent。新增组件必须有独立用户价值、唯一职责、真实消费者和验收方式。
-- 首期不提供 Hook：目前没有证明任何行为必须由生命周期自动触发。
-- 脚本只提供确定性证据；语义设计与风格判断由 Skills 负责。
-- 原 better-agent-md 与 better-rule 的知识归属到 better-project-harness。
-- 原 better-plugin 的知识归属到 better-harness。
-- 旧版 better-command 专项材料已退役；这不构成对当前 Command 机制的否定。当前 Command 的架构职责和准入规则见编排式 Harness 架构设计方案。
+## 架构原则
 
-原始导出包的处理方式见迁移映射（docs/migration-map.md）。
+- Command 负责工作流编排，Skill 负责专业知识；二者不是互相替代关系。
+- Agent 只有在独立上下文、权限差异、真实并行或独立交付带来收益时才创建。
+- Script 负责可重复、可确定的操作；语义判断由专业 Skill 负责。
+- Hook 只用于必须绑定宿主生命周期的自动行为；没有真实需求就不创建。
+- 专业知识只有一个权威 Owner；使用者引用 Owner，不复制整套方法。
+- 审查报告统一使用 Markdown，归档在目标项目 `.claude/reports/`；不创建 JSON 报告或状态数据库。
+- 静态定义、宿主发现、加载、调用和结果有效性分别验证，未知行为明确标记 UNKNOWN。
+
+Command / Agent 的职责、门禁与官方样本对照见 [Command 与 Agent 编排设计](docs/command-agent-architecture.md)。完整架构基线见 [编排式 Harness 架构设计方案](docs/orchestration-architecture.md)。
+
+## 确定性检查
+
+从仓库根目录执行：
+
+~~~bash
+python3 plugins/better-harness/scripts/validate.py
+python3 -m unittest discover -s plugins/better-harness/tests -v
+~~~
+
+脚本输出只证明其覆盖的静态检查；不代表 Claude Code 已发现、加载或执行 Command / Agent。
+
+## 已知验证边界
+
+当前仓库实现了 Command 和架构复核 Agent 的静态定义。实际插件安装、命令发现、Skill 装配、Task 委派和 Agent 工具权限仍需在目标 Claude Code 版本完成宿主验证。
