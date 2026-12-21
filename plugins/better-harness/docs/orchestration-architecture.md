@@ -205,7 +205,7 @@ stateDiagram-v2
     FAILED --> [*]
 ~~~
 
-**阶段状态与最终结论分离。** BASELINE 至 SYNTHESIS 是执行阶段；ACCEPTED、PARTIAL、FAILED 是本次执行的终态结论；BLOCKED 是可恢复的暂停状态。
+**工作流阶段、工作单元状态和证据结论是三个不同维度。** BASELINE 至 SYNTHESIS 是工作流阶段；ACCEPTED、PARTIAL、FAILED 是本次执行的终态结论；BLOCKED 是可恢复的暂停状态。单个工作单元的 PENDING / IN_PROGRESS / PASS / FAIL / SKIPPED 由 `composition-contracts.md` 定义，不得与工作流终态混用。VERIFIED / UNKNOWN 等只表示证据强度，不代表阶段或任务状态。
 
 状态语义：
 - BASELINE：确认任务目标、对象、仓库、分支、提交、范围、授权和完成标准。
@@ -373,25 +373,7 @@ Script 由 Command/主会话在确定性检查阶段调用；不通过 Agent 的
 
 ## 9. 运行时验证与证据等级
 
-采用六层验证模型：
-
-| 层级 | 问题 | 证据示例 |
-| --- | --- | --- |
-| L1 存在 | 组件文件是否存在？ | 仓库树、文件路径 |
-| L2 解析 | Frontmatter、JSON、脚本是否可解析？ | Parser、schema、compile |
-| L3 发现 | 宿主是否注册并展示组件？ | 插件安装信息、命令列表、Agent/Skill 列表 |
-| L4 加载 | 专业 Skill / Reference 是否进入执行上下文？ | 工具事件、加载日志或可复现行为 |
-| L5 执行 | Command、Agent、Hook、Script 是否按预期执行？ | 工具调用、进程日志、事件记录、退出码 |
-| L6 有效 | 最终结果是否满足用户目标和专业标准？ | 独立验收、测试、产物质量和范围对照 |
-
-结论等级：
-- **VERIFIED：**直接证据证明目标行为在指定版本和环境有效。
-- **FAILED：**直接证据表明行为失败或与契约冲突。
-- **PARTIAL：**部分有效，但覆盖、条件或执行结果不完整。
-- **UNKNOWN：**没有足够证据。
-- **NOT_APPLICABLE：**该任务或组件不适用。
-
-静态校验通过不能升级为运行时 VERIFIED；Agent 未声明写入工具不能证明其绝对只读；Skill 被引用不能证明其已加载；脚本文件存在不能证明它已被 Command 调用。
+详细六层验证模型、证据等级和宿主测试步骤由 `skills/better-harness/references/runtime-verification.md` 唯一维护；项目级验证复用该模型，并在 `better-project-harness/references/project-runtime-verification.md` 中定义项目上下文、规则继承和工程工具的专项测试。架构层只规定证据边界：静态校验通过不能升级为运行时 VERIFIED；Agent 未声明写入工具不能证明其绝对只读；Skill 被引用不能证明其已加载；脚本文件存在不能证明它已被 Command 调用。
 
 ## 10. 首期实现范围与验收标准
 

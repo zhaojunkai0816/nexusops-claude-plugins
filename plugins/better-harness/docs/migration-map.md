@@ -40,8 +40,8 @@
 | better-rule/SKILL.md | better-project-harness | 整合规则准入、作用域、写作、所有权和集合治理 |
 | better-rule/references/rule-antipatterns.md | better-project-harness/references/rule-antipatterns.md | 保留十四种反模式 |
 | better-harness/SKILL.md | better-project-harness 与 better-harness | 项目级盘点、所有者、组合、审计和验收职责迁入 better-project-harness；插件产品边界、能力地图、包架构和分发职责归 better-harness |
-| better-harness/references/report-format.md | better-harness/references/report-format.md 与 better-project-harness/references/project-report-format.md | 原十一节报告模型保留用于插件审计，并调整为可独立执行的项目级审计报告 |
-| better-harness/references/runtime-verification.md | better-harness/references/runtime-verification.md 与 better-project-harness/references/project-runtime-verification.md | 原六层验证模型保留用于插件审计，并增加项目上下文、规则、脚本、测试和 CI 证据 |
+| better-harness/references/report-format.md | better-harness/references/report-format.md；better-project-harness/references/project-report-format.md | 两份报告模板分别保留插件/项目专属章节；严重程度与证据结论遵循系统级架构和通用运行时验证 Owner，不重复定义等级词汇 |
+| better-harness/references/runtime-verification.md | better-harness/references/runtime-verification.md；better-project-harness/references/project-runtime-verification.md | 六层验证模型与证据结论由通用 Reference 唯一维护；项目级 Reference 只保留项目上下文、规则继承、脚本、测试和 CI 的专项验证方法 |
 | better-plugin/SKILL.md | better-harness | 整合产品边界、能力地图、组件选择、所有权、组合和依赖接线 |
 | better-plugin/references/audit-method.md | better-harness/references/plugin-audit-method.md | 保留十二部分审计方法 |
 | better-plugin/references/contract-design.md | better-harness/references/composition-contracts.md | 保留阶段和交接契约 |

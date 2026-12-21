@@ -91,4 +91,4 @@ Rules 负责在适用任务中持续生效的约束。新增前先问：
 
 每项发现都必须标明路径和证据：源码/配置、命令输出、测试结果、宿主追踪或可复现行为。区分观察事实与推断。静态结构通过不能证明运行时加载。只有目标归属清晰、引用可解析、确定性检查通过，并且在宿主可用时代表性任务展示预期行为，迁移才算完成。
 
-完整审计与验收协议见 `references/project-review.md`；项目审计报告结构见 `references/project-report-format.md`；六层宿主/运行时验证方法见 `references/project-runtime-verification.md`。
+完整审计与验收协议见 `references/project-review.md`；项目审计报告结构见 `references/project-report-format.md`；项目专项宿主/运行时验证方法见 `references/project-runtime-verification.md`；统一六层验证模型与证据结论由 `better-harness/references/runtime-verification.md` 维护。
