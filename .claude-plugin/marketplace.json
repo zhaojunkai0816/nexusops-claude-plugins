@@ -1,7 +1,25 @@
 {
-  "$schema":"https://json.schemastore.org/claude-code-marketplace.json",
-  "name":"nexusops",
-  "description":"NexusOps Claude Code plugins for harness engineering.",
-  "owner":{"name":"NexusOps","url":"https://github.com/zhaojunkai0816"},
-  "plugins":[{"name":"better-harness","source":"./plugins/better-harness","description":"Design, audit, and improve Claude Code plugin and project harnesses, with specialist skills for writing, skills, agents, and hooks.","category":"development","tags":["harness","skills","agents","hooks","writing","architecture"]}]
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "nexusops",
+  "description": "NexusOps Claude Code Harness 工程插件市场。",
+  "owner": {
+    "name": "NexusOps",
+    "url": "https://github.com/zhaojunkai0816"
+  },
+  "plugins": [
+    {
+      "name": "better-harness",
+      "source": "./plugins/better-harness",
+      "description": "设计、审查和改进 Claude Code 插件级与项目级 Harness，提供写作、Skills、Agents 和 Hooks 专项方法。",
+      "category": "development",
+      "tags": [
+        "harness",
+        "skills",
+        "agents",
+        "hooks",
+        "writing",
+        "architecture"
+      ]
+    }
+  ]
 }

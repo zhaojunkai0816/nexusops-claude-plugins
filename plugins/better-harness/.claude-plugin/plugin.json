@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "better-harness",
   "version": "0.3.0",
-  "description": "Engineering methods for designing, auditing, and improving complete Claude Code plugin and project harnesses.",
+  "description": "用于设计、审查和改进完整 Claude Code 插件级与项目级 Harness 的工程方法。",
   "author": {
     "name": "NexusOps",
     "url": "https://github.com/zhaojunkai0816"

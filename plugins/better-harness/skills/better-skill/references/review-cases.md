@@ -1,36 +1,36 @@
-# Skill Review Cases
+# Skill 审查案例
 
-## 1. Skills reference each other in a cycle
-**Problem:** Each Skill expects the other to load it, so no clear owner or entry path exists.
+## 1. Skills 互相引用形成循环
+**问题：**每个 Skill 都期待另一个 Skill 加载自己，因此没有清晰的所有者或入口路径。
 
-**Better:** Choose a primary entry and explicit one-way dependencies, or combine the methods when they form one inseparable task.
+**改进：**选择一个主入口并建立明确的单向依赖；如果两种方法构成不可分割的任务，则合并它们。
 
-## 2. General methodology copied into stack-specific plugins
-**Problem:** The same method is independently maintained across several technology plugins and drifts.
+## 2. 在技术栈专属插件中复制通用方法论
+**问题：**同一方法在多个技术插件中独立维护，逐渐发生漂移。
 
-**Better:** Keep generic method in one shared Skill; stack-specific Skills own only actual technology differences. Avoid a shared dependency if the host cannot load it reliably.
+**改进：**将通用方法放在一个共享 Skill 中；技术栈专属 Skills 只维护真实的技术差异。如果宿主无法可靠加载共享依赖，则不要强行建立共享依赖。
 
-## 3. Split by line count
-**Problem:** A Skill is broken into many small files solely to reduce the main file length.
+## 3. 按行数拆分
+**问题：**仅为了缩短主文件，就把一个 Skill 拆成许多小文件。
 
-**Better:** Split by task-specific loading need and maintenance ownership, not line count.
+**改进：**根据任务所需的加载粒度和维护归属拆分，而不是按行数拆分。
 
-## 4. Description written as a workflow
-**Problem:** Description contains the full step-by-step procedure.
+## 4. 将描述写成工作流
+**问题：**描述字段包含完整的逐步执行流程。
 
-**Better:** Description identifies the task; body owns the method.
+**改进：**描述说明任务；正文负责方法。
 
-## 5. Agent and Skill both own methodology
-**Problem:** Agent body duplicates the method of a preloaded Skill.
+## 5. Agent 和 Skill 同时拥有方法论
+**问题：**Agent 正文重复预加载 Skill 的方法。
 
-**Better:** Agent owns role and execution contract; Skill owns methodology; assemble through supported Agent preload.
+**改进：**Agent 负责角色和执行契约；Skill 负责方法论；通过受支持的 Agent 预加载机制装配。
 
-## 6. Script replaces semantic judgment
-**Problem:** A similarity score or regex automatically declares two Skills duplicates and deletes one.
+## 6. 脚本取代语义判断
+**问题：**相似度分数或正则表达式自动判定两个 Skills 重复并删除其中一个。
 
-**Better:** Script locates candidates; the model judges responsibility, consumers, and meaning. Deletion requires evidence.
+**改进：**脚本只定位候选项；模型判断职责、使用者和含义。删除必须有证据支持。
 
-## 7. Body improved but wiring ignored
-**Problem:** A new Skill exists but no Agent preloads it, no entry exposes it, or its description cannot be selected.
+## 7. 只改进正文，忽略接线
+**问题：**新 Skill 已存在，但没有 Agent 预加载、没有入口暴露，或描述无法被正确选择。
 
-**Better:** Review consumers and assembly. Distinguish explicit invocation, Agent preload, host registration, and actual runtime behavior.
+**改进：**审查使用者和装配关系。区分显式调用、Agent 预加载、宿主注册和真实运行时行为。
