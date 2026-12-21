@@ -54,7 +54,7 @@
 | ID | 问题 | 受影响路径 | 优先级 | 证据 | 影响 | 建议 |
 | --- | --- | --- | --- | --- | --- | --- |
 
-严重程度统一使用 `docs/orchestration-architecture.md` 第 17.1 节定义的 BLOCKER / HIGH / MEDIUM / LOW。不要在报告模板中另设 P0–P3 映射；按实际影响、可达性和证据置信度分开判断。
+严重程度统一使用 `../../../docs/orchestration-architecture.md` 第 17.1 节定义的 BLOCKER / HIGH / MEDIUM / LOW。不要在报告模板中另设 P0–P3 映射；按实际影响、可达性和证据置信度分开判断。
 
 每项发现必须有可复现证据；否则必须明确标记为推断或未知。
 

@@ -40,7 +40,7 @@
 
 ## 6. 状态语义
 
-本节状态只用于单个工作单元或交付物，不定义整个审计/优化工作流的阶段与终态。工作流阶段和 ACCEPTED / PARTIAL / FAILED / BLOCKED 由 `docs/orchestration-architecture.md` 唯一维护；VERIFIED / UNKNOWN 等证据结论由 `runtime-verification.md` 维护。不得跨维度替换这些状态。
+本节状态只用于单个工作单元或交付物，不定义整个审计/优化工作流的阶段与终态。工作流阶段和 ACCEPTED / PARTIAL / FAILED / BLOCKED 由 `../../../docs/orchestration-architecture.md` 唯一维护；VERIFIED / UNKNOWN 等证据结论由 `runtime-verification.md` 维护。不得跨维度替换这些状态。
 
 状态应当互斥且容易理解。工作单元可采用以下词汇：
 - PENDING：尚未开始；
