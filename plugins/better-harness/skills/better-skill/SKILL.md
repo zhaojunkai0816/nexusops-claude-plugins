@@ -17,7 +17,7 @@ user-invocable: false
 - Hook 的生命周期和处理器设计：交由 `better-hook`。
 - 插件整体产品边界与多组件架构：交由 `better-harness`。
 - 项目常驻上下文和规则归属：交由 `better-project-harness`。
-- 跨组件语言、语气和格式审查：可使用 `better-writing`。
+- 跨组件语言、语气和格式审查：交由 `better-writing`。
 
 审查中发现越界问题时，只说明它对当前 Skill 的影响和需要转交的事项，不在本 Skill 中复制其他组件的方法论。
 
@@ -76,7 +76,7 @@ user-invocable: false
 10. **验证代表性场景：**覆盖正向触发、改写表达、隐含需求、反向场景和相邻 Skill 竞争；运行可执行的静态与运行时检查。
 11. **复核知识完整性：**改写存量 Skill 时逐项核对保留清单，确认没有静默丢失阈值、例外、命令、状态、路径、输出契约或失败处理。
 
-创建和大幅重写时，读取 `references/authoring-workflow.md`。判断职责和内容去留时读取 `references/design-criteria.md`。选择内部结构时读取 `references/loading-and-patterns.md`。核对 Claude Code 字段和加载行为时读取 `references/platform.md`。校准语言与规则表达时读取 `references/writing-style.md`；判断典型设计错误时读取 `references/review-cases.md`。
+创建和大幅重写时，读取 `references/authoring-workflow.md`。判断职责和内容去留时读取 `references/design-criteria.md`。选择内部结构时读取 `references/loading-and-patterns.md`。核对 Claude Code 字段和加载行为时读取 `references/platform.md`。跨组件写作风格审查交由 `better-writing`；不要在本 Skill 中维护重复的写作规范。判断典型设计错误时读取 `references/review-cases.md`。
 
 ## 核心设计判据
 

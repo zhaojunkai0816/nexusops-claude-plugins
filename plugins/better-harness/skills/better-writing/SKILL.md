@@ -20,10 +20,9 @@ description: 当用户要求审查、润色、改写或统一 Claude Code 插件
 | 资产 / 任务 | 必读规范 |
 | --- | --- |
 | 所有 Harness 资产的总体质量标准、规范效力和证据等级 | references/writing-standard.md |
+| 跨组件简明表达校准 | references/style-guide.md |
 | 所有中文技术资产 | references/chinese-technical-writing.md |
-| Skill / SKILL.md | references/component-writing.md 的 Skill 部分 |
-| Agent 定义与提示词 | references/component-writing.md 的 Agent 部分 |
-| Hook 说明与处理器文档 | references/component-writing.md 的 Hook 部分 |
+| Skill / SKILL.md、Command 工作流文本、Agent 与 Hook 文档表达 | references/component-writing.md 对应部分 |
 | Marketplace README、Plugin README、迁移文档、审计报告 | references/readme-and-report-writing.md |
 | CLAUDE.md、项目规则与上下文 | references/project-context-writing.md |
 | 校准判断尺度、正反案例或输出审查结论 | references/review-examples.md |
@@ -55,7 +54,7 @@ description: 当用户要求审查、润色、改写或统一 Claude Code 插件
 - **高：**表达可能导致危险执行、权限误解、不可逆操作或重大决策偏差。
 - **中：**读者可能无法正确理解、触发、配置或完成任务。
 - **低：**局部表达、结构或术语问题，存在可观察的理解成本。
-- **建议：**可选优化或风格偏好；不得将偏好描述成硬性缺陷。
+- **建议：**可选优化或风格偏好；不得将偏好描述成缺陷。
 
 严重程度描述表达问题造成的影响，不替代专业风险分级。
 
