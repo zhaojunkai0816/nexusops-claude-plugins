@@ -1,31 +1,31 @@
-# Skill Design Criteria
+# Skill 设计标准
 
-## Responsibility and necessity
+## 职责与必要性
 
-A Skill needs a real task, consumer, and distinct method or knowledge contribution. Ask what capability disappears if it is removed. Do not create a Skill only to make a directory or name a step.
+Skill 必须有真实任务、使用者和独特的方法或知识贡献。询问移除它会失去什么能力。不要只为创建目录或给步骤命名而创建 Skill。
 
-A Skill may be reference-oriented or action-oriented. Its shape follows the task, not a universal template.
+Skill 可以是参考型，也可以是行动型。形态应由任务决定，而不是套用通用模板。
 
-## Content compression
+## 内容压缩
 
-Remove generic knowledge, slogans, history, repeated conclusions, and material that does not change action or decisions. Keep rationale, exceptions, safety constraints, and failure handling when they affect behavior. Do not use line count as a quality metric.
+删除通用知识、口号、历史、重复结论，以及不会改变行动或决策的内容。当理由、例外、安全约束和失败处理会影响行为时，应予以保留。不要用行数衡量质量。
 
-## Dependency direction
+## 依赖方向
 
-Prefer one-way ownership. Avoid Skills that mutually reference one another as a substitute for orchestration. Distinguish explicit loading, Agent preloading, runtime resource reads, and ordinary mentions.
+优先单向所有权。避免 Skills 互相引用来替代工作流编排。区分显式加载、Agent 预加载、运行时资源读取和普通文字提及。
 
-## References admission
+## References 准入
 
-A reference is justified when the information is substantial and not required on every invocation. The main Skill must state exactly when to read it. Avoid tiny references that only add navigation overhead.
+当信息量较大且不是每次调用都需要时，才使用参考资料。主 Skill 必须明确说明何时阅读。避免只增加导航成本的微小 reference。
 
-## Scripts admission
+## Scripts 准入
 
-Use scripts for deterministic checks and transformations. Keep semantic decisions in the Skill. Scripts should have clear arguments, outputs, exit behavior, dependencies, and safe failure handling.
+使用脚本执行确定性检查和转换。语义决策保留在 Skill 中。脚本应明确参数、输出、退出行为、依赖和安全失败处理。
 
-## Trigger design
+## 触发设计
 
-Description should identify task and activation boundary, not contain the full workflow. Avoid broad terms that overlap with neighboring Skills. Consider clear positive, paraphrased, implicit, negative, and competing trigger cases.
+描述应指出任务和激活边界，不应包含完整工作流。避免与相邻 Skills 重叠的宽泛词语。考虑明确正向、改写、隐含、反向和竞争触发案例。
 
-## Acceptance
+## 验收
 
-A Skill is useful when its intended reader can identify when to use it, apply the method, handle missing inputs and failure, reach its references, and produce an observable outcome.
+当目标读者能识别何时使用 Skill、应用其方法、处理输入缺失和失败、访问 references，并产出可观察结果时，Skill 才有用。

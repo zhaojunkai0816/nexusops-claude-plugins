@@ -1,119 +1,119 @@
-# Skill Authoring and Review Workflow
+# Skill 编写与审查流程
 
-Load this reference when creating or substantially rewriting a Skill. The main `better-skill` file owns the high-level method; this reference contains the detailed authoring sequence and review contract.
+创建 Skill 或进行大幅重写时阅读本参考。主文件 `better-skill` 负责高层方法；本参考提供详细编写顺序和审查契约。
 
-## 1. Input contract
+## 1. 输入契约
 
-| Mode | Useful input |
+| 模式 | 有用输入 |
 | --- | --- |
-| New Skill | Task goal, typical trigger wording, expected output, and boundaries |
-| Rewrite | Target `SKILL.md` path or full content |
-| Description review | Existing description and intended activation scenarios |
-| Audit | Target Skill directory; optionally neighboring Skills and invocation observations |
+| 新建 Skill | 任务目标、典型触发措辞、预期输出和边界 |
+| 重写 | 目标 `SKILL.md` 路径或完整内容 |
+| 描述审查 | 现有描述和预期激活场景 |
+| 审计 | 目标 Skill 目录；可选提供相邻 Skills 和调用观察 |
 
-If essential information is missing, ask for it. Infer only what the existing artifact or repository can verify, and label assumptions. Do not silently invent a task outcome.
+缺少必要信息时应询问。只推断现有产物或仓库能够验证的内容，并标记假设。不要悄悄臆造任务结果。
 
-## 2. Classify the Skill and match freedom to risk
+## 2. Skill 分类与风险自由度匹配
 
-| Type | Meaning | Appropriate freedom | Writing focus |
+| 类型 | 含义 | 适当自由度 | 写作重点 |
 | --- | --- | --- | --- |
-| Discipline | Enforces a durable constraint | Low | Real failure, minimal rule, rationale, allowed/denied cases |
-| Technical guidance | Gives a concrete method | Medium | Steps, decisions, completion criteria, exceptions |
-| Thinking method | Provides a mental model | High | Applicability, non-applicability, judgment order |
-| Reference | Field map, command reference, domain facts | Medium | Index, discoverability, common use, examples |
+| 纪律约束 | 强制持久约束 | 低 | 真实失败、最小规则、理由、允许/禁止情形 |
+| 技术指导 | 提供具体方法 | 中 | 步骤、决策、完成标准、例外 |
+| 思考方法 | 提供思维模型 | 高 | 适用/不适用情形、判断顺序 |
+| 参考资料 | 字段地图、命令参考、领域事实 | 中 | 索引、可发现性、常见用途、示例 |
 
-For high-risk and error-prone operations (migration, release, credentials, concurrency, destructive data changes), use precise scripts and narrow parameters where possible. For heuristic tasks (review, design, analysis), provide criteria and examples without scripting every reasoning step. Mixing incompatible freedom levels is a common source of brittle Skills.
+对迁移、发布、凭据、并发和破坏性数据变更等高风险且易出错的操作，尽可能使用精确脚本和窄参数。对审查、设计和分析等启发式任务，提供标准和示例，不要把每一步推理都脚本化。混合不兼容的自由度是 Skill 变得脆弱的常见原因。
 
-## 3. Write the description
+## 3. 编写描述
 
-- State **what task** and **when it applies**.
-- Put primary use cases and likely user wording first.
-- Include important boundaries when they prevent neighboring Skills from competing.
-- Do not put the full execution workflow in the description.
-- Read `platform.md` before relying on host-specific length limits or supplementary trigger fields.
-- Static test: with only name and description visible, can a reader decide what the Skill does and when it should activate?
+- 说明**是什么任务**以及**何时适用**。
+- 将主要用例和用户可能使用的措辞放在前面。
+- 为避免与相邻 Skills 竞争，可加入重要边界。
+- 不要在描述中写入完整执行工作流。
+- 依赖宿主特定长度限制或补充触发字段前，先阅读 `platform.md`。
+- 静态测试：只看到名称和描述时，读者能否判断 Skill 做什么、何时应激活？
 
-## 4. Write the body
+## 4. 编写正文
 
-Choose a structure that matches the task. A useful optional outline is:
+选择与任务匹配的结构。以下是可选大纲：
 
 ```markdown
-# Topic
+# 主题
 
-What problem this solves, when to use it, and expected output.
+解决什么问题、何时使用、预期输出。
 
-## Core criteria
-Decision table, thresholds, or branches.
+## 核心标准
+决策表、阈值或分支。
 
-## Workflow
-1. Action and observable completion condition.
-2. Action and observable completion condition.
+## 工作流程
+1. 动作及可观察的完成条件。
+2. 动作及可观察的完成条件。
 
-## Examples
-Positive/negative examples or input/output.
+## 示例
+正例/反例或输入/输出。
 
-## Errors and boundaries
-Missing input, ambiguity, unsafe operations, and stop conditions.
+## 错误与边界
+输入缺失、歧义、不安全操作和停止条件。
 
-## Self-check
-Observable acceptance checklist.
+## 自检
+可观察的验收清单。
 ```
 
-Do not force this outline onto reference Skills or simple methods.
+不要强迫参考型 Skill 或简单方法使用此大纲。
 
-### Body writing criteria
+### 正文写作标准
 
-- The opening paragraph states applicability and output, not history or background.
-- Each important criterion identifies scenario, target, action, and completion state.
-- Every step has an observable completion condition.
-- Explain why when the reason helps generalize beyond the listed cases.
-- Use direct verbs and complete sentence roles.
-- Define a coined abbreviation at first use.
-- Place examples next to the rule they illustrate.
-- Specify missing-input paths: retrieve verified facts, use a low-risk stated default, ask the user, or stop.
-- Put the most important method near the top.
-- Avoid general knowledge, slogans, duplicated summaries, and unnecessary templates.
+- 开篇说明适用场景和输出，不写历史或背景介绍。
+- 每项重要标准都要说明场景、对象、动作和完成状态。
+- 每个步骤都要有可观察的完成条件。
+- 理由有助于推广到列举案例之外时，解释原因。
+- 使用直接动词和完整句子结构。
+- 新造缩写首次出现时定义。
+- 示例放在所说明规则附近。
+- 明确输入缺失时的路径：检索已验证事实、使用已说明的低风险默认值、询问用户或停止。
+- 最重要的方法放在靠前位置。
+- 避免通用知识、口号、重复总结和不必要模板。
 
-## 5. Layer resources
+## 5. 分层放置资源
 
-- Main body: method required on every invocation, core criteria, completion states, stop conditions, and minimal task skeleton.
-- `references/`: detailed field tables, long templates, full examples, and scenario-specific detail. Each reference must have an explicit loading condition and useful output.
-- `scripts/`: deterministic validation, generation, or transformation. The Skill documents arguments and exit behavior; it does not duplicate implementation.
-- `assets/`: templates and files intended as outputs or resources, not context to preload wholesale.
+- 主体：每次调用都需要的方法、核心标准、完成状态、停止条件和最小任务骨架。
+- `references/`：详细字段表、长模板、完整示例和场景细节。每份参考资料必须有明确加载条件和实际用途。
+- `scripts/`：确定性验证、生成或转换。Skill 说明参数和退出行为，不复制实现。
+- `assets/`：作为输出或资源使用的模板和文件，而不是整体预加载的上下文。
 
-The core task must remain executable when optional references are not loaded. References deepen the method; they must not contain an undiscoverable prerequisite.
+即使可选 references 未加载，核心任务也必须可执行。References 用于深化方法，不能包含模型无法发现的前置条件。
 
-## 6. Decide whether to split
+## 6. 判断是否拆分
 
-- Same problem with different views or output formats: one Skill with references.
-- Different user problems with different activation and method: separate Skills.
-- Shared foundational method: give it one owner and ensure consumers can load it through a supported mechanism.
-- If a third party must route between two Skills, their boundaries may be wrong.
-- If descriptions overlap heavily or users express the same trigger for both, review whether to merge.
-- Split by task and loading frequency, not line count.
+- 同一问题的不同视图或输出格式：一个 Skill 配合 references。
+- 不同用户问题，且激活条件和方法不同：拆成多个 Skills。
+- 共享基础方法：指定唯一所有者，并确保使用者能通过受支持机制加载。
+- 如果第三方必须在两个 Skills 之间路由，它们的边界可能设计错误。
+- 如果描述高度重叠，或用户对二者使用相同触发语，应检查是否应该合并。
+- 按任务和加载频率拆分，不按行数拆分。
 
-## 7. Read-only audit mode
+## 7. 只读审计模式
 
-When asked to review rather than rewrite, do not modify files. Review seven dimensions:
+用户要求审查而不是重写时，不要修改文件。审查七个维度：
 
-1. **Responsibility:** can the core responsibility be stated in one sentence; does it contain another component's work?
-2. **Trigger:** does the description match the body and distinguish neighboring Skills? Without invocation data, do not claim hit/miss rates.
-3. **Self-containment:** can the Skill complete its core task without relying on hidden project rules or unrelated Skills?
-4. **Content value:** classify material as keep, compress, remove, or move; do not use line count or similarity as a deletion rule.
-5. **References/loading:** does each resource have independent value, an explicit load condition, and a valid path?
-6. **Script boundary:** do scripts report deterministic facts without pretending to judge semantics?
-7. **Writing quality:** are instructions actionable, scoped, and free of empty slogans or ambiguous walls of text?
+1. **职责：**核心职责能否用一句话说明；是否包含其他组件的工作？
+2. **触发：**描述是否匹配正文并区分相邻 Skills？没有调用数据时，不得声称命中率/漏触发率。
+3. **自包含：**Skill 能否完成核心任务，而不依赖隐藏项目规则或无关 Skills？
+4. **内容价值：**将材料分类为保留、压缩、移除或迁移；不要用行数或相似度作为删除规则。
+5. **References/加载：**每项资源是否有独立价值、明确加载条件和有效路径？
+6. **脚本边界：**脚本是否只报告确定性事实，而不假装能够判断语义？
+7. **写作质量：**指令是否可执行、作用域明确，且没有空洞口号或含糊的大段文字？
 
-Output a 3–5 line conclusion, then findings with ID, severity, location, evidence, root cause, impact, and recommendation. End with keep/remove/merge/split/migrate/add actions and separate verified from unverified conclusions.
+先输出 3–5 行结论，再列出包含 ID、严重程度、位置、证据、根因、影响和建议的问题。最后给出保留/移除/合并/拆分/迁移/新增行动，并区分已验证和未验证结论。
 
-## 8. Final quality gate
+## 8. 最终质量门禁
 
-- No generic filler or duplicate method owner.
-- Description states task and activation boundary.
-- Body remains useful without optional references.
-- Every reference has a load condition, purpose, and expected output.
-- Important rules have rationale where it changes decisions.
-- Every step has an observable completion criterion.
-- Deterministic operations belong in scripts.
-- Same fact has one authoritative owner.
-- No unsupported host assumptions are presented as guarantees.
+- 没有通用填充内容或重复的方法所有者。
+- 描述说明任务和激活边界。
+- 即使没有可选 references，正文仍有用。
+- 每份参考资料都有加载条件、用途和预期输出。
+- 重要规则在影响决策时包含理由。
+- 每个步骤都有可观察的完成标准。
+- 确定性操作归脚本负责。
+- 同一事实只有一个权威所有者。
+- 不把未经支持的宿主假设写成保证。

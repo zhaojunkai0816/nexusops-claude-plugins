@@ -1,58 +1,58 @@
-# Claude Code Skill Platform Notes
+# Claude Code Skill 平台说明
 
-This reference contains platform-oriented review prompts. Claude Code fields and loading behavior evolve; verify the current official documentation and target version before treating any item as guaranteed.
+本参考提供平台相关审查提示。Claude Code 字段和加载行为会演进；在将任何内容视为保证前，必须核对当前官方文档和目标版本。
 
-## Frontmatter baseline
+## Frontmatter 基线
 
-Review the fields supported by the target version, including:
-- `name`: stable Skill identifier and plugin namespace behavior;
-- `description`: activation summary and task boundary;
-- `argument-hint`: only where supported and meaningful;
-- `user-invocable` / `disable-model-invocation`: do not confuse menu visibility with model invocation;
-- `allowed-tools`: do not treat it as a complete security boundary;
-- `model`, `context`, `agent`, `hooks`, `effort`, and other extensions only when documented for the target version.
+审查目标版本支持的字段，包括：
+- `name`：稳定的 Skill 标识符和插件命名空间行为；
+- `description`：激活摘要和任务边界；
+- `argument-hint`：仅在受支持且有意义时使用；
+- `user-invocable` / `disable-model-invocation`：不要混淆菜单可见性与模型调用；
+- `allowed-tools`：不要将其视为完整安全边界；
+- `model`、`context`、`agent`、`hooks`、`effort` 等扩展字段，仅在目标版本文档明确支持时使用。
 
-Do not copy an old field list as a permanent schema. Parse the frontmatter and compare it with current documentation.
+不要把旧字段清单当作永久 schema。解析 frontmatter，并与当前文档比较。
 
-## Description length and budget
+## 描述长度与预算
 
-Description should be concise enough to distinguish the task, but long enough to establish activation scope. Avoid stuffing the whole workflow or every related keyword into it. If multiple Skills use near-identical descriptions, routing competition is likely.
+描述应足够简洁以区分任务，同时足以建立激活范围。避免塞入整个工作流或所有相关关键词。多个 Skills 使用近乎相同的描述时，很可能发生路由竞争。
 
-## Invocation controls
+## 调用控制
 
-Distinguish whether a Skill is user-invocable, model-invocable, auto-discovered, or loaded by an Agent. Verify the exact behavior of visibility and invocation controls in the target version. A hidden slash entry is not necessarily a non-loadable Skill, and a mention in prose is not invocation.
+区分 Skill 是允许用户调用、允许模型调用、自动发现，还是由 Agent 加载。验证目标版本中可见性和调用控制的准确行为。隐藏的斜杠入口不一定意味着 Skill 不可加载；正文提及也不等于调用。
 
-## Platform extensions
+## 平台扩展
 
-Advanced fields and execution modes may be version-specific. For every field, record:
-- documented meaning;
-- supported host/version;
-- whether it affects discovery, context, execution, permissions, or presentation;
-- whether parent session settings override it;
-- how it was tested.
+高级字段和执行模式可能依赖版本。对每个字段记录：
+- 文档定义的含义；
+- 支持的宿主/版本；
+- 它影响发现、上下文、执行、权限还是呈现；
+- 父会话设置是否会覆盖它；
+- 实际如何测试。
 
-## Paths and resources
+## 路径与资源
 
-Use paths relative to the Skill directory for bundled resources where supported. Explicitly state when a reference should be read. Avoid absolute author-machine paths and assumptions about current working directory. Scripts should locate resources robustly.
+在支持时，使用相对于 Skill 目录的内置资源路径。明确说明何时应阅读 reference。避免绝对作者机器路径和当前工作目录假设。脚本应稳健地定位资源。
 
-## Loading behavior
+## 加载行为
 
-Descriptions may be available before full Skill content is loaded; full content loads when invoked or selected according to host behavior. Agent `skills` preloading loads listed Skills into the Agent context at launch, as documented for current Claude Code versions. Do not assume all Skills are preloaded or that unlisted Skills are unavailable.
+根据宿主行为，描述可能在完整 Skill 内容加载前就可用于发现；完整内容会在调用或选择后加载。当前 Claude Code 版本的文档说明，Agent 的 `skills` 预加载会在启动时将列出的 Skills 加载到 Agent 上下文。不要假设所有 Skills 都预加载，也不要假设未列出的 Skills 不可访问。
 
-## Common pitfalls
+## 常见陷阱
 
-- unsupported or stale frontmatter fields;
-- description and body disagree;
-- overlapping descriptions;
-- critical method hidden in an unreferenced resource;
-- circular Skill dependencies;
-- Skill body repeats project context or Agent role;
-- references use invalid paths;
-- runtime search is mistaken for preloading;
-- static parsing is reported as runtime loading;
-- model-invocation controls are confused with user menu visibility.
+- 使用不受支持或已过期的 frontmatter 字段；
+- 描述与正文不一致；
+- 描述相互重叠；
+- 关键方法隐藏在未引用的资源中；
+- Skill 依赖循环；
+- Skill 正文重复项目上下文或 Agent 角色；
+- reference 路径无效；
+- 将运行时搜索误认为预加载；
+- 将静态解析报告为运行时加载；
+- 混淆模型调用控制与用户菜单可见性。
 
-## Official documentation
+## 官方文档
 
 - https://code.claude.com/docs/en/skills
 - https://code.claude.com/docs/en/sub-agents

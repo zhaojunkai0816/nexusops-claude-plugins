@@ -1,71 +1,71 @@
-# Migration Map: Legacy Better Harness to the Current Architecture
+# 迁移映射：旧版 Better Harness 到当前架构
 
-This map records how the original 31-file export is represented in the redesigned plugin. The export contained legacy component-specific methods; the new architecture changes ownership without treating consolidation as permission to discard knowledge.
+本映射记录原始 31 文件导出包如何体现在重新设计后的插件中。原导出包含组件专项方法；新架构调整知识归属，但不会把合并当成丢弃知识的许可。
 
-**Migration approach:** content was reviewed and re-authored into the new owners, not copied byte-for-byte. The goal is to preserve decision criteria, failure lessons, examples, and verification boundaries while removing obsolete component assumptions and clarifying the new plugin/project split. Treat this as a semantic migration map, not a checksum-level archival copy.
+**迁移方式：**内容经过审阅并在新的所有者位置重新编写，而不是逐字节复制。目标是在移除过时组件假设、明确插件/项目边界的同时，保留决策标准、失败经验、示例和验证边界。本文件是语义迁移映射，不是校验和级别的归档副本。
 
-## Package metadata
+## 包元数据
 
-| Legacy source | Current owner | Treatment |
+| 旧来源 | 当前归属 | 处理方式 |
 | --- | --- | --- |
-| .claude-plugin/plugin.json | plugins/better-harness/.claude-plugin/plugin.json | Manifest identity, version, description, and author metadata carried into the marketplace plugin manifest; current package metadata follows the current plugin schema. |
+| .claude-plugin/plugin.json | plugins/better-harness/.claude-plugin/plugin.json | 将 manifest 身份、版本、描述和作者元数据带入 Marketplace 插件清单；当前包元数据遵循当前插件 schema。 |
 
-## Retained specialist methods
+## 保留的专项方法
 
-| Legacy source | Current owner | Treatment |
+| 旧来源 | 当前归属 | 处理方式 |
 | --- | --- | --- |
-| better-agent/SKILL.md | skills/better-agent/SKILL.md | Role contract, necessity test, Skill preload, permission/context checks, collaboration, and optimization retained and reorganized |
-| better-agent/references/agent-configuration.md | skills/better-agent/references/agent-configuration.md | Field-by-field configuration and host verification guidance retained and expanded; current plugin-agent field restrictions added |
-| better-agent/references/review-cases.md | skills/better-agent/references/review-cases.md | Ten review cases retained |
-| better-hook/SKILL.md | skills/better-hook/SKILL.md | Five work modes and cross-mode engineering principles retained and reorganized |
-| better-hook/references/design.md | skills/better-hook/references/design.md | Mechanism selection, event semantics, matcher and lifecycle criteria retained |
-| better-hook/references/implementation.md | skills/better-hook/references/implementation.md | Execution contract, registration, script engineering, and red lines retained |
-| better-hook/references/optimization.md | skills/better-hook/references/optimization.md | Performance, state, locking, deduplication, and cache admission retained and expanded |
-| better-hook/references/review.md | skills/better-hook/references/review.md | Lifecycle, contract, security threat model, and anti-pattern review retained |
-| better-hook/references/verification.md | skills/better-hook/references/verification.md | Four-level verification, failure cases, compatibility, and verdicts retained |
-| better-skill/SKILL.md | skills/better-skill/SKILL.md | Expanded and retained; detailed authoring sequence moved to a dedicated reference |
-| better-skill/references/design-criteria.md | skills/better-skill/references/design-criteria.md | Retained |
-| better-skill/references/loading-and-patterns.md | skills/better-skill/references/loading-and-patterns.md | Retained |
-| better-skill/references/platform.md | skills/better-skill/references/platform.md | Retained as version-sensitive guidance |
-| better-skill/references/review-cases.md | skills/better-skill/references/review-cases.md | Seven review cases retained |
-| better-skill/references/writing-style.md | skills/better-writing/references/style-guide.md | Generalized from Skill writing to cross-component style |
+| better-agent/SKILL.md | skills/better-agent/SKILL.md | 保留并重组角色契约、必要性测试、Skill 预加载、权限/上下文检查、协作和优化 |
+| better-agent/references/agent-configuration.md | skills/better-agent/references/agent-configuration.md | 保留并扩展逐字段配置和宿主验证指导；增加当前插件 Agent 字段限制 |
+| better-agent/references/review-cases.md | skills/better-agent/references/review-cases.md | 保留十个审查案例 |
+| better-hook/SKILL.md | skills/better-hook/SKILL.md | 保留并重组五种工作模式和跨模式工程原则 |
+| better-hook/references/design.md | skills/better-hook/references/design.md | 保留机制选择、事件语义、matcher 和生命周期标准 |
+| better-hook/references/implementation.md | skills/better-hook/references/implementation.md | 保留执行契约、注册、脚本工程和红线 |
+| better-hook/references/optimization.md | skills/better-hook/references/optimization.md | 保留并扩展性能、状态、锁、去重和缓存准入 |
+| better-hook/references/review.md | skills/better-hook/references/review.md | 保留生命周期、契约、安全威胁模型和反模式审查 |
+| better-hook/references/verification.md | skills/better-hook/references/verification.md | 保留四级验证、失败案例、兼容性和结论等级 |
+| better-skill/SKILL.md | skills/better-skill/SKILL.md | 扩展并保留；详细编写步骤移入独立 reference |
+| better-skill/references/design-criteria.md | skills/better-skill/references/design-criteria.md | 保留 |
+| better-skill/references/loading-and-patterns.md | skills/better-skill/references/loading-and-patterns.md | 保留 |
+| better-skill/references/platform.md | skills/better-skill/references/platform.md | 作为版本敏感指导保留 |
+| better-skill/references/review-cases.md | skills/better-skill/references/review-cases.md | 保留七个审查案例 |
+| better-skill/references/writing-style.md | skills/better-writing/references/style-guide.md | 从 Skill 写作风格泛化为跨组件风格 |
 
-## Consolidated project-level methods
+## 合并后的项目级方法
 
-| Legacy source | Current owner | Treatment |
+| 旧来源 | 当前归属 | 处理方式 |
 | --- | --- | --- |
-| better-agent-md/SKILL.md | better-project-harness | Context ownership, scope, and optimization integrated |
-| better-agent-md/references/content-placement.md | better-project-harness/references/context-placement.md | Retained |
-| better-agent-md/references/optimization-method.md | better-project-harness/references/context-optimization.md | Retained |
-| better-rule/SKILL.md | better-project-harness | Rule admission, scope, writing, ownership, and collection governance integrated |
-| better-rule/references/rule-antipatterns.md | better-project-harness/references/rule-antipatterns.md | Fourteen anti-patterns retained |
-| better-harness/SKILL.md | better-project-harness and better-harness | Project-wide inventory, owner, composition, audit, and acceptance responsibilities moved to better-project-harness; plugin product boundary, capability map, package architecture, and distribution responsibilities live in better-harness |
-| better-harness/references/report-format.md | better-harness/references/report-format.md and better-project-harness/references/project-report-format.md | Original eleven-section report model retained for plugin audits and adapted for independent project-level audits |
-| better-harness/references/runtime-verification.md | better-harness/references/runtime-verification.md and better-project-harness/references/project-runtime-verification.md | Original six-layer verification model retained for plugin audits and adapted with project context, rules, scripts, tests, and CI evidence |
-| better-plugin/SKILL.md | better-harness | Product boundary, capability map, component selection, ownership, composition, and dependency wiring integrated |
-| better-plugin/references/audit-method.md | better-harness/references/plugin-audit-method.md | Twelve-part audit method retained |
-| better-plugin/references/contract-design.md | better-harness/references/composition-contracts.md | Stage and handoff contract retained |
+| better-agent-md/SKILL.md | better-project-harness | 整合上下文所有权、作用域和优化 |
+| better-agent-md/references/content-placement.md | better-project-harness/references/context-placement.md | 保留 |
+| better-agent-md/references/optimization-method.md | better-project-harness/references/context-optimization.md | 保留 |
+| better-rule/SKILL.md | better-project-harness | 整合规则准入、作用域、写作、所有权和集合治理 |
+| better-rule/references/rule-antipatterns.md | better-project-harness/references/rule-antipatterns.md | 保留十四种反模式 |
+| better-harness/SKILL.md | better-project-harness 与 better-harness | 项目级盘点、所有者、组合、审计和验收职责迁入 better-project-harness；插件产品边界、能力地图、包架构和分发职责归 better-harness |
+| better-harness/references/report-format.md | better-harness/references/report-format.md 与 better-project-harness/references/project-report-format.md | 原十一节报告模型保留用于插件审计，并调整为可独立执行的项目级审计报告 |
+| better-harness/references/runtime-verification.md | better-harness/references/runtime-verification.md 与 better-project-harness/references/project-runtime-verification.md | 原六层验证模型保留用于插件审计，并增加项目上下文、规则、脚本、测试和 CI 证据 |
+| better-plugin/SKILL.md | better-harness | 整合产品边界、能力地图、组件选择、所有权、组合和依赖接线 |
+| better-plugin/references/audit-method.md | better-harness/references/plugin-audit-method.md | 保留十二部分审计方法 |
+| better-plugin/references/contract-design.md | better-harness/references/composition-contracts.md | 保留阶段和交接契约 |
 
-## Retired Command material
+## 已退役的 Command 材料
 
-The former better-command Skill and its three references are not restored as a current component or entry point. Their disposition is explicit:
+原 `better-command` Skill 和其三个参考文件不会恢复为当前组件或入口。处置方式如下：
 
-| Legacy source | Disposition |
+| 旧来源 | 处置 |
 | --- | --- |
-| better-command/SKILL.md | Retired; its reusable task-entry, orchestration, authorization, and failure principles are distributed to current Harness methods |
-| better-command/references/command-configuration.md | Not retained as current guidance because command-specific paths and fields are obsolete for this architecture |
-| better-command/references/invocation-and-arguments.md | Reusable parameter-to-decision, parameter minimization, parsing, path, and incomplete-input principles preserved in docs/retired-command-lessons.md |
-| better-command/references/review-cases.md | Reusable failure-stop, no-empty-forwarder, no-fake-parameter, no-blind-retry, and no-rigid-ceremony lessons preserved in docs/retired-command-lessons.md |
+| better-command/SKILL.md | 退役；可复用的任务入口、编排、授权和失败原则分散到当前 Harness 方法中 |
+| better-command/references/command-configuration.md | 不作为当前指导保留，因为命令专属路径和字段已不适用于当前架构 |
+| better-command/references/invocation-and-arguments.md | 可复用的参数到决策映射、参数最小化、解析、路径和输入不完整原则保留在 docs/retired-command-lessons.md |
+| better-command/references/review-cases.md | 可复用的失败即停止、无空转发层、无虚假参数、禁止盲目重试和避免僵化仪式等经验保留在 docs/retired-command-lessons.md |
 
-Command-specific file locations, frontmatter, visibility, and invocation claims are intentionally not carried forward as current platform guidance.
+Command 专属文件位置、frontmatter、可见性和调用方式主张，刻意不作为当前平台指导保留。
 
-## New material
+## 新增材料
 
-- better-project-harness: unified project-level governance entry, including independent audit reporting and runtime verification.
-- better-writing: cross-component writing-style review, separate from domain correctness.
-- agents/writing-reviewer.md: isolated read-only execution role for large style reviews.
-- Deterministic scripts and tests: inventory, Agent inspection, whole-plugin inspection, Hook-config structural checks, and frontmatter/reference validation.
+- better-project-harness：统一项目级治理入口，包含独立审计报告和运行时验证。
+- better-writing：跨组件写作风格审查，与领域正确性分离。
+- agents/writing-reviewer.md：用于大范围风格审查的隔离只读执行角色。
+- 确定性脚本和测试：资产盘点、Agent 检查、插件整体检查、Hook 配置结构检查，以及 frontmatter/引用验证。
 
-## Known source limitation
+## 已知源材料限制
 
-The original export included documentation references to helper scripts, but did not include the actual scripts/ directory contents. This implementation therefore provides new deterministic scripts; it does not claim to have migrated unavailable legacy script implementations.
+原始导出文档提到了辅助脚本，但没有包含实际 `scripts/` 目录内容。因此本实现提供的是新编写的确定性脚本，不声称迁移了无法取得的旧脚本实现。

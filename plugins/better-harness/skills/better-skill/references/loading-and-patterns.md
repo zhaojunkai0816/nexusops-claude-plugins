@@ -1,40 +1,40 @@
-# Skill Loading and Design Patterns
+# Skill 加载与设计模式
 
-## Three levels of loading
+## 三层加载
 
-1. **Description:** short task-matching signal available for discovery.
-2. **Main Skill:** essential scope, method, boundaries, and reference routing.
-3. **References/resources:** detailed field criteria, cases, long examples, and platform notes loaded only when needed.
+1. **描述：**用于发现和任务匹配的简短信号。
+2. **Skill 主文件：**核心范围、方法、边界和 reference 路由。
+3. **References/资源：**仅在需要时加载的详细字段标准、案例、长示例和平台说明。
 
-Do not push essential decision criteria into a reference that the main Skill never tells the model to read.
+不要把核心决策标准放进主 Skill 从未要求模型阅读的 reference 中。
 
-## Directory and responsibility
+## 目录与职责
 
-A typical Skill directory contains `SKILL.md`, optional references, scripts, and examples. Add a file only when it has a clear consumer and loading reason. A folder tree is not an architecture by itself.
+典型 Skill 目录包含 `SKILL.md`，以及可选的 references、scripts 和 examples。只有文件有明确使用者和加载理由时才添加。目录树本身不等于架构。
 
-## Learn from real failures
+## 从真实失败中学习
 
-Write a rule after identifying a repeatable failure mode. Record the counterexample, why it fails, and the corrected behavior. Do not invent elaborate rules to cover hypothetical edge cases without a meaningful risk.
+识别可重复的失败模式后再编写规则。记录反例、失败原因和正确行为。没有实质风险时，不要为假设性的边缘情况臆造复杂规则。
 
-## Common Skill types
+## 常见 Skill 类型
 
-- **Reference Skill:** provides stable domain knowledge and constraints; it need not force a workflow.
-- **Task Skill:** gives a repeatable procedure and acceptance criteria.
-- **Review Skill:** applies criteria and produces evidence-backed findings.
-- **Composition Skill:** coordinates multiple methods and handoffs without duplicating them.
+- **参考型 Skill：**提供稳定领域知识和约束，不一定强制工作流。
+- **任务型 Skill：**提供可重复流程和验收标准。
+- **审查型 Skill：**应用标准并产出有证据支持的问题发现。
+- **组合型 Skill：**协调多种方法和交接，但不复制它们。
 
-A Skill can combine these, but its primary task and owner must remain clear.
+Skill 可以组合多种类型，但主要任务和所有者必须清晰。
 
-## Internal logic patterns
+## 内部逻辑模式
 
-Choose the smallest pattern that fits:
-- sequence for ordered operations;
-- decision tree for branching criteria;
-- checklist for bounded verification;
-- reference tables for field mappings;
-- examples for recurring interpretation problems;
-- hybrid when a task genuinely needs several forms.
+选择足以满足任务的最小模式：
+- 顺序步骤：适用于有序操作；
+- 决策树：适用于分支标准；
+- 检查清单：适用于范围明确的验证；
+- 参考表：适用于字段映射；
+- 示例：适用于重复出现的解释问题；
+- 混合形式：仅在任务确实需要多种形式时使用。
 
-## Freedom and constraints
+## 自由度与约束
 
-Specify non-negotiable boundaries precisely. Leave implementation freedom where multiple approaches can meet the same acceptance criteria. Do not prescribe every token or step when the outcome is what matters.
+精确说明不可妥协的边界。只要多种方法都能满足相同验收标准，就保留实现自由度。结果才是关键时，不要规定每个 Token 或每个步骤。

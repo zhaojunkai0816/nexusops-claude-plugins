@@ -1,89 +1,89 @@
-# Retired Command Material: Reusable Lessons Only
+# 已退役 Command 材料：仅保留可复用经验
 
-The former `better-command` Skill and its command-specific references are retired. This document preserves the general engineering lessons that remain useful without restoring the old command component as a current design entry point.
+原 `better-command` Skill 及其命令专属参考资料已退役。本文件保留仍然有用的通用工程经验，但不会把旧 Command 组件恢复为当前设计入口。
 
-Do not use this file as a specification for current Claude Code command paths, frontmatter, argument expansion, visibility, or invocation. Claude Code's extension model evolves; verify current official documentation before migrating any legacy command artifact.
+不要将本文件用作当前 Claude Code 命令路径、frontmatter、参数展开、可见性或调用方式的规范。Claude Code 扩展模型持续演进；迁移任何旧命令资产前，应核对当前官方文档。
 
-## 1. Entry points must earn their existence
+## 1. 入口必须证明自身价值
 
-A user-facing entry is justified only when it gives users a distinct, understandable way to start a task. Do not create multiple names for the same work, empty forwarding layers, or an entry that merely renames a step the main session can already perform.
+只有当面向用户的入口提供了独特且易理解的任务启动方式时，它才有存在价值。不要为同一工作创建多个名称、空转发层，或仅仅给主会话本来就能执行的步骤重新命名。
 
-For any current Skill or workflow entry, ask:
-- What task does the user believe they are starting?
-- What result will they receive?
-- Is this distinct from an existing entry?
-- Does the entry add useful orchestration, or only forward the request?
-- If removed, can the user still complete the task without friction?
+对任何当前 Skill 或工作流入口，提问：
+- 用户认为自己要开始什么任务？
+- 用户会得到什么结果？
+- 它是否区别于现有入口？
+- 它是否增加了有用编排，还是只转发请求？
+- 如果移除它，用户能否仍然顺畅完成任务？
 
-Do not split a workflow merely because it has many stages. Split only when the parts have distinct user goals, inputs, outputs, ownership, or acceptance conditions.
+不要仅因工作流阶段多就拆分。只有各部分具有不同用户目标、输入、输出、所有权或验收条件时才拆分。
 
-## 2. Inputs need a real execution contract
+## 2. 输入需要真实执行契约
 
-Classify inputs by effect:
-- **Required:** without them the task cannot be performed reliably, such as a target module, pull-request identifier, file, or task identity.
-- **Optional:** changes scope or emphasis but does not prevent the default task from completing.
-- **Defaulted:** omitted safely only when a stable, low-risk default exists and the behavior is stated.
+按影响分类输入：
+- **必需：**缺少它就无法可靠执行任务，例如目标模块、PR 标识、文件或任务身份。
+- **可选：**改变范围或侧重点，但不妨碍默认任务完成。
+- **有默认值：**只有存在稳定、低风险且已说明的默认行为时，才允许省略。
 
-Every input must change a decision, scope, or result. Decorative parameters and options that are accepted but never used are false interfaces.
+每个输入都必须改变决策、范围或结果。被接受却从未使用的装饰性参数和选项属于虚假接口。
 
-Do not ask users to provide facts that can be obtained reliably from the current repository or context. Conversely, do not guess high-impact missing values.
+不要要求用户提供能从当前仓库或上下文可靠取得的事实。反过来，也不要猜测影响重大的缺失值。
 
-## 3. Parse inputs as data, not shell fragments
+## 3. 将输入作为数据解析，而不是 Shell 片段
 
-Distinguish original user text, positional values, named options, paths, multiple values, empty values, and omitted values. String concatenation is not a reliable parser.
+区分原始用户文本、位置参数、命名选项、路径、多值、空值和省略值。字符串拼接不是可靠的解析器。
 
-When a value reaches a script or process:
-- preserve argument boundaries rather than interpolating untrusted text into shell code;
-- account for spaces, special characters, empty values, and path separators;
-- resolve paths against an explicitly chosen project root rather than assuming the current working directory is the root;
-- validate the accepted shape and range before performing side effects.
+当值传入脚本或进程时：
+- 保留参数边界，不要把不可信文本插入 Shell 代码；
+- 考虑空格、特殊字符、空值和路径分隔符；
+- 相对于显式选择的项目根目录解析路径，不要假设当前工作目录就是根目录；
+- 执行副作用前验证允许的形态和范围。
 
-These principles apply to Skills, Agents, scripts, and workflow handoffs; they do not prescribe a retired command syntax.
+这些原则适用于 Skills、Agents、脚本和工作流交接，不规定已退役的 Command 语法。
 
-## 4. Incomplete input and authorization
+## 4. 输入不完整与授权
 
-Handle missing information according to impact:
-1. Retrieve facts that can be verified from the repository or trusted context.
-2. Use a low-risk default only when its behavior is stable and disclosed.
-3. Ask the user when a required decision cannot be inferred.
-4. Stop when the missing item is authorization for a side effect.
+根据影响处理缺失信息：
+1. 从仓库或可信上下文中检索可验证事实。
+2. 仅在行为稳定且已披露时使用低风险默认值。
+3. 无法推断必需决策时询问用户。
+4. 缺少副作用授权时停止。
 
-Do not present an assumption as if the user supplied it. High-impact external actions—deletion, publication, deployment, credential changes, database changes, or external writes—need the appropriate explicit authorization. Routine internal steps do not need needless confirmation.
+不要把假设描述成用户提供的事实。删除、发布、部署、凭据变更、数据库变更或外部写入等高影响外部操作，需要适当的明确授权。常规内部步骤不需要无意义地反复确认。
 
-## 5. Orchestration, handoff, and ownership
+## 5. 编排、交接与所有权
 
-A delegated task needs enough objective, scope, verified context, input resources, expected artifact, and acceptance criteria for the executor to work independently. Do not copy the entire parent workflow into the delegated role.
+委派任务必须提供足够的目标、范围、已验证上下文、输入资源、预期产物和验收标准，使执行者能够独立工作。不要把父工作流完整复制到委派角色中。
 
-For each important artifact, assign one final owner. Other participants may review or provide evidence, but multiple writers without a decision owner create state and overwrite conflicts.
+每份重要产物指定一个最终所有者。其他参与者可以审查或提供证据，但没有决策负责人的多写入者模式会造成状态和覆盖冲突。
 
-A stage is not complete because an executor returned a message. Check the expected artifact, evidence, and acceptance condition before advancing.
+执行者返回消息不代表阶段完成。推进前检查预期产物、证据和验收条件。
 
-## 6. Failure, retry, and partial completion
+## 6. 失败、重试与部分完成
 
-- A failed prerequisite must stop dependent modification.
-- Report exactly what completed, what did not, and what remains unknown.
-- Do not retry a side-effecting operation blindly; inspect current state and establish idempotency first.
-- Define whether retry is safe, whether inputs must be refreshed, and whether a human decision is required.
-- Do not let a failure silently become success or allow later stages to consume an unverified result.
+- 前置条件失败时，停止依赖它的修改。
+- 准确报告已完成、未完成和仍未知的内容。
+- 不要盲目重试有副作用的操作；先检查当前状态并确认幂等性。
+- 定义重试是否安全、是否必须刷新输入，以及是否需要人工决策。
+- 不要让失败悄悄变成成功，也不要让后续阶段消费未经验证的结果。
 
-## 7. Dynamic context and environment assumptions
+## 7. 动态上下文与环境假设
 
-Dynamically retrieved context should supply only the facts needed for the task; it is not a second place to maintain the method. Handle failed retrieval, stale data, oversized output, and untrusted content explicitly.
+动态检索的上下文只应提供任务所需事实，不是维护方法论的第二个地方。明确处理检索失败、数据过期、输出过大和不可信内容。
 
-Never assume the current working directory is the repository root. Resolve the root from a reliable repository signal or require an explicit path, then verify it before reading or modifying project files.
+绝不要假设当前工作目录就是仓库根目录。通过可靠的仓库信号解析根目录，或要求显式路径，并在读取/修改项目文件前验证。
 
-## 8. Historical review lessons
+## 8. 历史审查经验
 
-The retired review cases remain useful as general warning signs:
-- duplicating a Skill's method in an entry point;
-- duplicating an Agent's role contract in its caller;
-- combining unrelated user tasks into one oversized entry;
-- creating several aliases for identical work;
-- accepting parameters that do not affect execution;
-- assuming a fixed working directory;
-- continuing after a failed prerequisite;
-- building multi-hop forwarding chains with no independent value;
-- inferring host visibility or invocation behavior from field names;
-- imposing the same rigid ceremony on every task regardless of risk.
+退役审查案例仍然是有用的通用警示：
+- 在入口中重复 Skill 方法；
+- 在调用方重复 Agent 角色契约；
+- 将无关用户任务合并成一个过大的入口；
+- 为相同工作创建多个别名；
+- 接受不会影响执行的参数；
+- 假设工作目录固定；
+- 前置条件失败后仍继续；
+- 创建没有独立价值的多跳转发链；
+- 根据字段名称推断宿主可见性或调用行为；
+- 不区分风险，为所有任务强加同样僵化的仪式。
 
-Use these as review prompts, not automatic findings. Confirm the current component type, evidence, consumer, and actual host behavior before reporting a defect.
+将这些内容作为审查提示，而不是自动发现的问题。报告缺陷前，确认当前组件类型、证据、使用者和真实宿主行为。
