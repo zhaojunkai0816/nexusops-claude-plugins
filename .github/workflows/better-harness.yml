@@ -13,6 +13,9 @@ on:
       - ".claude-plugin/marketplace.json"
       - ".github/workflows/better-harness.yml"
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -23,8 +26,8 @@ jobs:
         run: |
           mkdir -p source
           REPOSITORY="${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name || github.repository }}"
-          REF="${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref_name }}"
-          curl --fail --location --retry 3 "https://codeload.github.com/$REPOSITORY/tar.gz/refs/heads/$REF" | tar -xz --strip-components=1 -C source
+          REF="${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}"
+          curl --fail --location --retry 3 "https://codeload.github.com/$REPOSITORY/tar.gz/$REF" | tar -xz --strip-components=1 -C source
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -40,6 +43,12 @@ jobs:
       - name: 检查 Agent 配置特征
         working-directory: source
         run: python plugins/better-harness/scripts/check_agent.py plugins/better-harness/agents
+      - name: 检查 Hooks 配置（如存在）
+        working-directory: source
+        run: |
+          while IFS= read -r -d '' config; do
+            python plugins/better-harness/scripts/validate_hooks_config.py "$config"
+          done < <(find plugins/better-harness -type f -name hooks.json -print0)
       - name: 运行脚本测试
         working-directory: source
         run: python -m unittest discover -s plugins/better-harness/tests -v
