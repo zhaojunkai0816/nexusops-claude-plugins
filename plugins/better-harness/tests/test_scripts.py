@@ -139,7 +139,7 @@ class PluginValidationTests(unittest.TestCase):
             repo=Path(tmp)
             plugin=self._fixture(repo)
             (plugin/"skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: test\n---\n[escape](../../../../outside.md)",encoding="utf-8")
-            self.assertTrue(any("超出仓库根目录" in x for x in module.validate(plugin,repo)))
+            self.assertTrue(any("超出允许的根目录" in x for x in module.validate(plugin,repo)))
 
     def test_rejects_non_object_manifest(self):
         module=load("validate")

@@ -59,7 +59,7 @@ def _validate_local_target(
         return
     candidate = (source.parent / path_part).resolve()
     if not any(_is_relative_to(candidate, allowed) for allowed in allowed_roots):
-        errors.append(f"{rel}：本地引用超出仓库根目录：{raw_target}")
+        errors.append(f"{rel}：本地引用超出允许的根目录：{raw_target}")
         return
     if not (candidate.is_file() or candidate.is_dir()):
         errors.append(f"{rel}：本地引用不存在：{raw_target}")
@@ -136,12 +136,13 @@ def validate(root: Path, market: Path) -> list[str]:
             errors.append(f"{rel}：frontmatter 字段重复：{key}")
 
     # References、docs、README 同样属于插件交付内容，不能只检查入口文件。
-    allowed_roots = (root, market)
     for path in sorted(root.rglob("*.md")):
         if not path.is_file():
             continue
         raw = path.read_text(encoding="utf-8")
         rel = path.relative_to(root)
+        # 只有插件 README 需要链接仓库根目录的 .claude/reports；其他资产不得逃逸插件边界。
+        allowed_roots = (root, market) if path == root / "README.md" else (root,)
         for target in set(_local_targets(raw)):
             _validate_local_target(target, path, allowed_roots, rel, errors)
 
