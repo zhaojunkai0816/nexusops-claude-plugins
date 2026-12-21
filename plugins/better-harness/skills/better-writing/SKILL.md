@@ -17,29 +17,31 @@ description: 当用户要求审查、润色、改写或统一 Claude Code 插件
 
 ## 规范路由
 
-| 资产 | 必读规范 |
+| 资产 / 任务 | 必读规范 |
 | --- | --- |
+| 所有 Harness 资产的总体质量标准、规范效力和证据等级 | references/writing-standard.md |
 | 所有中文技术资产 | references/chinese-technical-writing.md |
 | Skill / SKILL.md | references/component-writing.md 的 Skill 部分 |
 | Agent 定义与提示词 | references/component-writing.md 的 Agent 部分 |
 | Hook 说明与处理器文档 | references/component-writing.md 的 Hook 部分 |
+| Marketplace README、Plugin README、迁移文档、审计报告 | references/readme-and-report-writing.md |
 | CLAUDE.md、项目规则与上下文 | references/project-context-writing.md |
-| README、迁移文档、审计报告 | references/readme-and-report-writing.md |
-| 校准判断尺度或输出审查结论 | references/review-examples.md |
+| 校准判断尺度、正反案例或输出审查结论 | references/review-examples.md |
 
-先读本 Skill，再按需读取专项规范。不要无差别加载全部 references；跨类型文档只读取实际涉及的部分。
+每次审查先读取本 Skill 和 `references/writing-standard.md`，再按资产类型读取专项规范。需要理解官方样本与 NexusOps 实践的差异时，读取 `.claude/reports/2026-12-21-official-marketplace-writing-practice-comparison.md`。不要无差别加载全部 references；跨类型文档只读取实际涉及的部分。
 
 ## 审查流程
 
 1. 界定资产类型、目标读者、使用场景、审查范围和用户要求的修改深度。
 2. 识别表达契约：文本是给模型执行、给用户理解、给维护者操作，还是记录审计证据。
-3. 读取中文技术写作规范和对应组件规范。
-4. 检查准确性、结构、信息密度、清晰度和组件适配性。
-5. 引用最小且足够的原文，给出文件路径、标题或行号。
-6. 解释读者可能误解什么、无法执行什么，或需要额外推断什么。
-7. 提出最小修改，给出可直接替换的建议文本，保留专业语义和边界。
-8. 将专业正确性、平台机制或安全性疑点单独标为领域复核项。
-9. 未获编辑授权时只提供建议；获得授权后修改，并复查语义、条件、例外、术语和组件格式。
+3. 读取 `references/writing-standard.md`，再读取中文技术写作规范和对应资产专项规范。
+4. 判断相关要求属于平台契约、官方推荐实践、NexusOps 工程标准还是表达建议；核对证据等级，不将样本观察写成平台要求。
+5. 检查准确性、结构、信息密度、清晰度和资产类型适配性。
+6. 引用最小且足够的原文，给出文件路径、标题或行号。
+7. 解释读者可能误解什么、无法执行什么，或需要额外推断什么。
+8. 提出最小修改，给出可直接替换的建议文本，保留专业语义和边界。
+9. 将专业正确性、平台机制或安全性疑点单独标为领域复核项。
+10. 未获编辑授权时只提供建议；获得授权后修改，并复查语义、条件、例外、术语和组件格式。
 
 ## 四个审查维度
 
