@@ -1,4 +1,4 @@
-name: Better Harness validation
+name: Better Harness 自动验证
 
 on:
   push:
@@ -17,9 +17,9 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      # The repository uses Git's SHA-256 object format. Download an archive
-      # instead of using git checkout, which currently initializes SHA-1.
-      - name: Download repository snapshot
+      # 仓库使用 Git SHA-256 对象格式。下载归档文件
+      # 而不是使用当前会初始化 SHA-1 的 git checkout。
+      - name: 下载仓库快照
         run: |
           mkdir -p source
           REPOSITORY="${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name || github.repository }}"
@@ -28,18 +28,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Compile Python scripts
+      - name: 编译 Python 脚本
         working-directory: source
         run: python -m compileall -q plugins/better-harness/scripts
-      - name: Validate plugin structure and references
+      - name: 验证插件结构与引用
         working-directory: source
         run: python plugins/better-harness/scripts/validate.py
-      - name: Inspect plugin inventory
+      - name: 检查插件资产清单
         working-directory: source
         run: python plugins/better-harness/scripts/inspect_harness.py plugins/better-harness
-      - name: Check Agent configuration signals
+      - name: 检查 Agent 配置特征
         working-directory: source
         run: python plugins/better-harness/scripts/check_agent.py plugins/better-harness/agents
-      - name: Run script tests
+      - name: 运行脚本测试
         working-directory: source
         run: python -m unittest discover -s plugins/better-harness/tests -v
