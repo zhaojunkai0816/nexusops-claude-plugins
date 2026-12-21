@@ -54,10 +54,10 @@ def _validate_local_target(raw_target: str, source: Path, root: Path, rel: Path,
     try:
         candidate.relative_to(root)
     except ValueError:
-        errors.append(f"{rel}: local reference escapes plugin root: {raw_target}")
+        errors.append(f"{rel}：本地引用超出插件根目录：{raw_target}")
         return
     if not candidate.is_file():
-        errors.append(f"{rel}: missing local reference {raw_target}")
+        errors.append(f"{rel}：本地引用不存在：{raw_target}")
 
 
 def validate(root: Path, market: Path) -> list[str]:
@@ -105,15 +105,15 @@ def validate(root: Path, market: Path) -> list[str]:
         rel = path.relative_to(root)
         match = FM.match(raw)
         if not match:
-            errors.append(f"{rel}: missing YAML frontmatter")
+            errors.append(f"{rel}：缺少 YAML frontmatter")
             continue
         keys = re.findall(r"^([A-Za-z][A-Za-z0-9_-]*):", match.group(1), re.M)
         for key in ("name", "description"):
             if key not in keys:
-                errors.append(f"{rel}: missing frontmatter key {key}")
+                errors.append(f"{rel}：frontmatter 缺少字段 {key}")
         duplicates = sorted({key for key in keys if keys.count(key) > 1})
         for key in duplicates:
-            errors.append(f"{rel}: duplicate frontmatter key {key}")
+            errors.append(f"{rel}：frontmatter 字段重复：{key}")
 
         for target in set(_local_targets(raw)):
             _validate_local_target(target, path, resolved_root, rel, errors)
