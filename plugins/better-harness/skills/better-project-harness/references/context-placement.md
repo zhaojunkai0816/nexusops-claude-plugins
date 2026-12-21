@@ -1,54 +1,54 @@
-# Project Context Placement Criteria
+# 项目上下文放置标准
 
-## 1. Root context files
+## 1. 根上下文文件
 
-Root `CLAUDE.md` / `AGENTS.md` should answer:
-- what the project is;
-- where its major modules live;
-- important architecture facts;
-- how to start, build, test, and validate;
-- which project conventions must be known on most tasks;
-- where more detailed information is maintained.
+根目录的 `CLAUDE.md` / `AGENTS.md` 应回答：
+- 项目是什么；
+- 主要模块在哪里；
+- 重要架构事实是什么；
+- 如何启动、构建、测试和验证；
+- 大多数任务都必须了解哪些项目约定；
+- 更详细的信息维护在哪里。
 
-They should not become a full development handbook, technology encyclopedia, complete team-standard collection, Skill usage manual, workflow runbook, or history of discussions and remediation. Keep the root file a concise, accurate entry point.
+它们不应变成完整开发手册、技术百科、全部团队标准合集、Skill 使用手册、工作流操作手册，或讨论和整改历史。根文件应保持为简洁且准确的入口。
 
-## 2. Directory-scoped context
+## 2. 目录作用域上下文
 
-A directory context file owns facts unique to that subtree: internal module structure, local architecture, special build/test entry points, interfaces, or constraints not applicable elsewhere.
+目录上下文文件负责该子树独有的事实：内部模块结构、局部架构、特殊构建/测试入口、接口，或不适用于其他位置的约束。
 
-Do not repeat root project overview. If one rule applies to several non-contiguous paths, prefer a path-scoped rule rather than copies in several directory context files.
+不要重复根项目概览。如果一条规则适用于多个不连续路径，应优先使用路径作用域规则，而不是在多个目录上下文文件中复制。
 
 ## 3. Rules
 
-Rules own durable constraints: requirements for a class of files, migration safety, module-specific coding invariants, security, and compliance. Root context may point to important rules but should not duplicate their body.
+Rules 负责持久约束：某类文件的要求、迁移安全、模块级编码不变量、安全和合规。根上下文可以指向重要规则，但不应复制规则正文。
 
 ## 4. Skills
 
-Skills own reusable professional knowledge and task methods: API design, testing methods, code review, database migration, or release checks. Project context may record the actual stack, project-specific limits, and relevant entry points; it should not reproduce the entire methodology.
+Skills 负责可复用的专业知识和任务方法：API 设计、测试方法、代码审查、数据库迁移或发布检查。项目上下文可以记录实际技术栈、项目专属限制和相关入口，但不应复制完整方法论。
 
-A project-specific Skill is not automatically reusable as a general plugin Skill. Separate project facts from transferable methods.
+项目专属 Skill 不会自动成为可复用的通用插件 Skill。应将项目事实与可迁移方法分开。
 
 ## 5. Agents
 
-Root context should not duplicate Agent role definitions, execution methods, or output contracts. Put only globally relevant project facts in context.
+根上下文不应复制 Agent 角色定义、执行方法或输出契约。上下文中只保留全局相关的项目事实。
 
 ## 6. Scripts
 
-Scripts own deterministic operations: build, test, code generation, environment checks, and data validation. Context can explain purpose, invocation, and critical constraints, but should not reproduce the script implementation as long prose.
+Scripts 负责确定性操作：构建、测试、代码生成、环境检查和数据验证。上下文可以解释其用途、调用方式和关键约束，但不应以长篇文字复述脚本实现。
 
-## 7. Placement decision sequence
+## 7. 放置决策顺序
 
-For each piece of content ask:
-1. Is it a verified project fact?
-2. Must every session know it?
-3. Is it unique to one directory?
-4. Is it a constraint, method, role, or deterministic operation?
-5. Is there already a canonical owner?
-6. If this copy is removed, can the consumer still reach the information through the right entry point?
-7. Does splitting improve loading and maintenance, or only create more files?
+对每段内容依次提问：
+1. 它是已验证的项目事实吗？
+2. 每个会话都必须知道它吗？
+3. 它是否只对某个目录独有？
+4. 它属于约束、方法、角色，还是确定性操作？
+5. 是否已有权威所有者？
+6. 删除当前副本后，使用者是否仍能通过正确入口访问该信息？
+7. 拆分是否改善加载和维护，还是只增加文件数量？
 
-Placement depends on consumers and loading time, not topic keywords alone.
+放置取决于使用者和加载时机，而不仅是主题关键词。
 
-## 8. Necessary projections
+## 8. 必要投影
 
-Different consumers may need different levels of detail. Root context can point to test entry points, a test-directory file can explain test organization, and a Skill can explain general test design. This is not duplication if each has a distinct purpose and no independently maintained copy of the same fact.
+不同使用者可能需要不同详细程度。根上下文可以指向测试入口，测试目录文件可以解释测试组织方式，Skill 可以解释通用测试设计。这不构成重复，前提是每处有不同目的，且同一事实没有被独立维护。

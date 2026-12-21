@@ -1,79 +1,79 @@
-# Project Harness Audit and Acceptance
+# 项目级 Harness 审计与验收
 
-## Inventory scope
+## 盘点范围
 
-Inspect root and nested context files; scoped rules; Skills; Agents; Hooks; scripts; package/build configuration; formatters; linters; type checkers; tests; CI; generators; and automation relevant to AI work.
+检查根目录和嵌套上下文文件、作用域规则、Skills、Agents、Hooks、脚本、包/构建配置、格式化器、lint、类型检查器、测试、CI、生成器，以及与 AI 工作相关的自动化。
 
-For each asset record path, type, scope, owner, consumers, loading/trigger mechanism, dependencies, and evidence of use.
+对每项资产记录路径、类型、作用域、所有者、使用者、加载/触发机制、依赖和使用证据。
 
-## Current-state model
+## 现状模型
 
-Do not rewrite before understanding:
-- project architecture and actual paths;
-- active commands and executable scripts;
-- build, test, lint, formatting, and CI configuration;
-- host/version and context-loading behavior;
-- references and dependency relationships;
-- duplicated facts and stale instructions;
-- intended AI tasks and their failure modes.
+理解以下内容前不要重写：
+- 项目架构和真实路径；
+- 当前有效命令和可执行脚本；
+- 构建、测试、lint、格式化和 CI 配置；
+- 宿主/版本和上下文加载行为；
+- 引用和依赖关系；
+- 重复事实和过期指令；
+- 目标 AI 任务及其失败模式。
 
-## Audit dimensions
+## 审计维度
 
-1. Accuracy: instructions match current code and configuration.
-2. Placement: each fact or constraint is in the right carrier and scope.
-3. Ownership: every maintained fact has one canonical owner.
-4. Discoverability: consumers can reach relevant context, methods, and tools.
-5. Composition: Skills, Agents, Hooks, and scripts have explicit and acyclic relationships.
-6. Automation: objective checks are enforced by deterministic tools where practical.
-7. Safety: tool permissions, destructive operations, and untrusted inputs are bounded.
-8. Maintainability: no stale copies, dead assets, or needless abstraction.
-9. Runtime effectiveness: representative workflows behave as intended.
+1. 准确性：指令是否匹配当前代码和配置。
+2. 放置：每项事实或约束是否位于正确载体和作用域。
+3. 所有权：每项维护中的事实是否有唯一权威所有者。
+4. 可发现性：使用者能否访问相关上下文、方法和工具。
+5. 组合：Skills、Agents、Hooks 和脚本是否具有明确且无环的关系。
+6. 自动化：客观检查是否在可行时由确定性工具强制执行。
+7. 安全：工具权限、破坏性操作和不可信输入是否有边界。
+8. 可维护性：是否存在过期副本、无效资产或不必要抽象。
+9. 运行时效果：代表性工作流是否按预期运行。
 
-## Relationship graph
+## 关系图
 
-Build a graph with nodes for context files, rules, Skills, Agents, Hooks, scripts, tests, CI jobs, and relevant project tools. Label each edge precisely:
-- loads: content enters a context;
-- preloads: Agent startup assembly injects a Skill;
-- triggers: a user task or lifecycle event activates an asset;
-- delegates: an executor hands work to an Agent;
-- executes: a script or tool is run;
-- produces / consumes: an artifact moves between owners;
-- validates: a test or check evaluates an output;
-- documents: a human-readable pointer describes an asset.
+建立关系图，节点包括上下文文件、规则、Skills、Agents、Hooks、脚本、测试、CI 任务和相关项目工具。每条边必须准确标记：
+- loads：内容进入上下文；
+- preloads：Agent 启动装配注入 Skill；
+- triggers：用户任务或生命周期事件激活资产；
+- delegates：执行者将工作委派给 Agent；
+- executes：运行脚本或工具；
+- produces / consumes：产物在所有者之间传递；
+- validates：测试或检查评估输出；
+- documents：人类可读指针描述资产。
 
-Do not infer an execution edge from a Markdown link, a filename, a name mention, or a component being present. For every important edge, record evidence and whether it is static, host-discovered, or runtime-observed.
+不要从 Markdown 链接、文件名、名称提及或组件存在推断执行关系。每条重要边都要记录证据，并说明它是静态、宿主已发现还是运行时观察到的。
 
-Check for missing edges, cycles, reverse dependencies, isolated assets, unreachable entries, multiple execution owners, and handoffs without an artifact or acceptance condition.
+检查缺失边、循环、反向依赖、孤立资产、不可达入口、多个执行所有者，以及没有产物或验收条件的交接。
 
-## Automation-first review
+## 自动化优先审查
 
-For each written requirement ask whether an existing formatter, linter, type checker, test, schema, generator, or CI job already enforces it. If so, document the tool, configuration path, invocation, and guarantee. Do not duplicate the entire enforcement policy in instructions.
+对每项文字要求，检查现有 formatter、linter、类型检查器、测试、schema、生成器或 CI 任务是否已强制执行。如果是，记录工具、配置路径、调用方式和保证范围。不要在指令中重复完整强制执行策略。
 
-For requirements not enforceable mechanically, retain clear prose with scope, rationale, and examples.
+无法机械执行的要求，应保留清晰文字，并说明作用域、理由和示例。
 
-## Finding format
+## 问题格式
 
-Each finding should include:
-- ID and priority;
-- affected path(s);
-- direct evidence;
-- observation versus inference;
-- impact and likely root cause;
-- recommended change;
-- acceptance condition;
-- validation status and unknowns.
+每项发现应包含：
+- ID 和优先级；
+- 受影响路径；
+- 直接证据；
+- 观察事实与推断的区分；
+- 影响和可能根因；
+- 建议变更；
+- 验收条件；
+- 验证状态和未知项。
 
-## Acceptance
+## 验收
 
-A project harness change is accepted only when:
-- ownership and placement are clear;
-- no necessary information became unreachable;
-- references resolve and cycles are addressed;
-- structural and deterministic checks pass;
-- project facts are verified against the repository;
-- representative AI workflows are tested where possible;
-- static, semantic, and runtime evidence are reported separately.
+只有满足以下条件，项目 Harness 变更才算验收：
+- 所有权和放置清晰；
+- 没有必要信息变得不可达；
+- 引用可解析，依赖循环已处理；
+- 结构与确定性检查通过；
+- 项目事实已对照仓库验证；
+- 在可能时测试代表性 AI 工作流；
+- 静态、语义和运行时证据分别报告。
 
-Do not claim runtime effectiveness if Claude Code is not available. Mark host-only checks UNKNOWN and provide a reproducible validation plan.
+Claude Code 不可用时，不得声称运行时效果已验证。将仅能在宿主中完成的检查标记为 UNKNOWN，并提供可复现的验证计划。
 
-Read project-report-format.md when a complete audit report is required. Read project-runtime-verification.md when establishing or recording host/runtime evidence.
+需要完整审计报告时阅读 `project-report-format.md`；建立或记录宿主/运行时证据时阅读 `project-runtime-verification.md`。

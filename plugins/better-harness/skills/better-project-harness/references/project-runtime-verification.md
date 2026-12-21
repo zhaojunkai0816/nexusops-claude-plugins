@@ -1,117 +1,117 @@
-# Project Harness Runtime Verification
+# 项目级 Harness 运行时验证
 
-A project harness is effective only when its components are discovered, loaded, triggered, and produce the intended result in the actual host and repository. File existence and valid syntax are necessary but insufficient.
+只有当项目 Harness 的组件在实际宿主和仓库中被发现、加载、触发，并产生预期结果时，它才真正有效。文件存在和语法有效是必要条件，但远远不够。
 
-For each important behavior, record: target, host/version, project snapshot, test method, fixture or task input, expected behavior, observed evidence, verdict, and limitations. Do not turn an assumption into a verified result.
+对每项重要行为记录：目标、宿主/版本、项目快照、测试方法、fixture 或任务输入、预期行为、观察证据、结论和限制。不要把假设写成已验证结果。
 
-## 1. Six-layer verification model
+## 1. 六层验证模型
 
-| Layer | Question | Typical evidence |
+| 层级 | 问题 | 典型证据 |
 | --- | --- | --- |
-| Existence | Does the intended file/configuration exist at the expected path? | Repository tree, file inventory, configuration |
-| Parsing | Does the host or parser accept its syntax and structure? | YAML/JSON parser, frontmatter parser, script syntax check |
-| Registration and discovery | Is the asset in a host-recognized location and available to the session? | Host status, plugin list, skills/agents/hooks commands, settings |
-| Loading | Does the intended content enter the correct context at the correct time? | Debug logs, context inspection, preload configuration, loaded file evidence |
-| Trigger and execution | Does the intended task/event actually activate the component and execute its behavior? | Positive, negative, boundary, and competing-trigger tests |
-| Outcome validity | Did the behavior achieve its intended project result without unacceptable side effects? | Tests, artifact inspection, independent verification, task result |
+| 存在 | 预期文件/配置是否位于预期路径？ | 仓库树、文件清单、配置 |
+| 解析 | 宿主或解析器是否接受语法和结构？ | YAML/JSON 解析器、frontmatter 解析器、脚本语法检查 |
+| 注册与发现 | 资产是否位于宿主认可的位置，并对会话可用？ | 宿主状态、插件列表、skills/agents/hooks 命令、settings |
+| 加载 | 预期内容是否在正确时机进入正确上下文？ | 调试日志、上下文检查、预加载配置、已加载文件证据 |
+| 触发与执行 | 目标任务/事件是否真正激活组件并执行行为？ | 正向、反向、边界和竞争触发测试 |
+| 结果有效性 | 行为是否达成项目目标，且没有不可接受的副作用？ | 测试、产物检查、独立验证、任务结果 |
 
-Keep the layers separate. A Markdown link is not a load event. A plugin manifest is not proof that a plugin installed. A Skill description being visible is not proof that the Skill body loaded.
+保持各层独立。Markdown 链接不是加载事件。插件 manifest 不能证明插件已安装。能看到 Skill 描述不能证明 Skill 正文已加载。
 
-## 2. Project context and rules
+## 2. 项目上下文与规则
 
-For CLAUDE.md, AGENTS.md, and directory context:
-- Verify which files the target host discovers from the actual working directory.
-- Check parent/child inheritance and nested-directory behavior.
-- Confirm whether AGENTS.md is consumed by the host or only by another coding tool.
-- Check whether context exclusions on an Agent alter what it receives.
-- Verify path-scoped rule matching against files inside and outside the intended scope.
-- Inspect effective settings precedence where project, local, user, and managed settings overlap.
+对于 CLAUDE.md、AGENTS.md 和目录上下文：
+- 验证目标宿主从实际工作目录会发现哪些文件。
+- 检查父子继承和嵌套目录行为。
+- 确认 AGENTS.md 是被目标宿主消费，还是只被另一个编码工具消费。
+- 检查 Agent 上下文排除选项是否改变其接收内容。
+- 验证路径作用域规则对目标范围内外文件的匹配。
+- 当项目、本地、用户和托管设置重叠时，检查有效设置优先级。
 
-Do not infer loading from filenames or from behavior observed in a different host/version.
+不要根据文件名，或在不同宿主/版本中观察到的行为推断加载。
 
-For rules, separate three conclusions:
-1. Content correctness: the constraint is accurate, actionable, and correctly scoped.
-2. Loading correctness: the host loads it for the intended tasks/files.
-3. Behavioral effectiveness: the model follows it in representative situations.
+对规则分别给出三个结论：
+1. 内容正确性：约束准确、可执行且作用域正确。
+2. 加载正确性：宿主是否为预期任务/文件加载规则。
+3. 行为有效性：模型是否在代表性情境中遵循规则。
 
-A rule may pass one dimension and fail another.
+规则可能在一个维度通过、在另一个维度失败。
 
-## 3. Skill verification
+## 3. Skill 验证
 
-For important Skills, test:
-- positive requests using expected wording;
-- paraphrases and implicit intent;
-- adjacent requests that should not activate it;
-- overlap with neighboring Skills;
-- manual invocation where enabled;
-- reference paths and conditional resource loading;
-- any script or external dependency used by the method.
+对重要 Skills 测试：
+- 使用预期措辞的正向请求；
+- 同义改写和隐含意图；
+- 不应激活该 Skill 的相邻请求；
+- 与相邻 Skills 的重叠；
+- 启用时的手动调用；
+- reference 路径和条件资源加载；
+- 方法使用的脚本或外部依赖。
 
-Record expected Skill, actual Skill, whether its body loaded, and the observed result. Without invocation telemetry or a reproducible session, mark activation UNKNOWN rather than claiming hit rates.
+记录预期 Skill、实际 Skill、正文是否加载和观察结果。没有调用遥测或可复现会话时，应将激活情况标记 UNKNOWN，而不是声称命中率。
 
-## 4. Agent verification
+## 4. Agent 验证
 
-Check:
-- whether the Agent is discovered at the intended scope;
-- whether the description routes appropriate tasks;
-- whether required Skills are actually preloaded;
-- whether tools and disallowed tools create the intended capability boundary;
-- whether project context is present or deliberately passed;
-- whether worktree, background execution, and memory behave as expected;
-- whether the Agent returns the required artifact and evidence;
-- whether read-only promises hold against indirect execution paths.
+检查：
+- Agent 是否在预期作用域被发现；
+- 描述是否将适当任务路由给它；
+- 必需 Skills 是否真正预加载；
+- tools 和 disallowedTools 是否形成预期能力边界；
+- 项目上下文是否存在或被有意传入；
+- worktree、后台执行和 memory 是否按预期工作；
+- Agent 是否返回要求的产物和证据；
+- 只读承诺是否能抵御间接执行路径。
 
-Agent prose does not enforce tool permissions. A frontmatter field being present does not prove the host honors it, especially for plugin-provided Agents with scope-specific field restrictions.
+Agent 正文不会强制工具权限。frontmatter 字段存在不代表宿主会遵守，尤其是具有作用域专属字段限制的插件 Agent。
 
-## 5. Hook verification
+## 5. Hook 验证
 
-Trace the full path: registration → event → matcher → handler → input delivery → output interpretation → original operation/result.
+追踪完整路径：注册 → 事件 → matcher → 处理器 → 输入投递 → 输出解释 → 原始操作/结果。
 
-Test the actual host event, not only a synthetic script invocation. Include relevant failure cases: malformed input, missing dependency, non-zero exit, timeout, repeated event, concurrent event, and output rejected by the host. Confirm whether the original operation continues or is blocked as designed.
+测试真实宿主事件，而不只是合成脚本调用。包含相关失败案例：输入格式错误、依赖缺失、非零退出、超时、重复事件、并发事件和宿主拒绝输出。确认原操作是否按设计继续或被阻止。
 
-## 6. Scripts, tests, and CI
+## 6. 脚本、测试与 CI
 
-For deterministic tooling:
-- run the exact documented command from the supported working directory;
-- verify exit status and inspect output, not just process completion;
-- test both valid and invalid fixtures;
-- confirm paths and dependencies work in clean CI environments;
-- check generated artifacts for freshness where applicable;
-- distinguish a script test from the host actually invoking that script.
+对于确定性工具：
+- 从支持的工作目录执行文档记录的准确命令；
+- 验证退出状态并检查输出，而不只是进程结束；
+- 同时测试有效和无效 fixture；
+- 确认路径和依赖在干净 CI 环境中可用；
+- 适用时检查生成产物是否最新；
+- 区分脚本测试与宿主实际调用脚本。
 
-A passing unit test proves the tested code path under its fixture. It does not prove the project harness registered or called the script.
+单元测试通过，只能证明该测试 fixture 下的代码路径。它不能证明项目 Harness 已注册或调用该脚本。
 
-## 7. Context cost and observability
+## 7. 上下文成本与可观测性
 
-Do not infer token cost from file size or line count. Separate:
-- always-loaded context;
-- Skill and Agent descriptions visible for discovery;
-- full Skill content loaded on activation;
-- Agent-specific context and preloaded Skills;
-- hook output returned to the model;
-- runtime tool results and duplicated context.
+不要根据文件大小或行数推断 Token 成本。区分：
+- 始终加载的上下文；
+- 用于发现的 Skill/Agent 描述；
+- 激活时加载的完整 Skill 内容；
+- Agent 专属上下文和预加载 Skills；
+- 返回给模型的 Hook 输出；
+- 运行时工具结果和重复上下文。
 
-Use host-provided context inspection, debug logs, or telemetry when available. If reliable token data is absent, report the cost qualitatively and do not invent numbers.
+可用时使用宿主上下文检查、调试日志或遥测。如果没有可靠 Token 数据，应定性报告成本，不要编造数字。
 
-When reviewing historical usage, check observation coverage, task-type distribution, Skill activations, Agent delegations, failures, human corrections, repeated loading, context overflow, and tool errors. Zero observed activations do not prove a component has no value if observation coverage or task exposure is incomplete.
+审查历史使用情况时，检查观察覆盖率、任务类型分布、Skill 激活、Agent 委派、失败、人工修正、重复加载、上下文溢出和工具错误。若观察覆盖或任务暴露不完整，零次激活不能证明组件没有价值。
 
-## 8. Verdicts
+## 8. 结论等级
 
-- VERIFIED: direct evidence shows the expected behavior.
-- FAILED: direct evidence shows behavior does not meet the expectation.
-- PARTIAL: some required behavior works and some does not.
-- UNKNOWN: evidence is insufficient.
-- NOT_APPLICABLE: the behavior does not apply to this project or component.
+- VERIFIED：直接证据表明行为符合预期。
+- FAILED：直接证据表明行为不符合预期。
+- PARTIAL：部分必需行为有效，部分无效。
+- UNKNOWN：证据不足。
+- NOT_APPLICABLE：该行为不适用于此项目或组件。
 
-Never promote UNKNOWN to VERIFIED. State which layer is verified; do not use one successful layer as proof of all later layers.
+绝不能将 UNKNOWN 升级为 VERIFIED。说明具体验证通过的是哪一层；不要用某一层的成功证明后续所有层都成功。
 
-## 9. Documentation and runtime conflict
+## 9. 文档与运行时冲突
 
-When current documentation, project instructions, and observed behavior disagree:
-1. Record the host and version.
-2. Confirm the effective configuration and settings source.
-3. Create the smallest safe reproduction.
-4. Test in an isolated project or fixture.
-5. Preserve command output or debug evidence.
-6. Correct stale project assumptions and assess affected consumers.
-7. Avoid generalizing one version's result to every host or release.
+当当前文档、项目指令和观察行为不一致时：
+1. 记录宿主和版本。
+2. 确认有效配置和设置来源。
+3. 创建最小且安全的复现。
+4. 在隔离项目或 fixture 中测试。
+5. 保留命令输出或调试证据。
+6. 修正过期项目假设，并评估受影响使用者。
+7. 不要将一个版本的结果泛化到所有宿主或发行版。

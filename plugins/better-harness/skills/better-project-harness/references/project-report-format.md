@@ -1,133 +1,133 @@
-# Project Harness Audit Report Format
+# 项目级 Harness 审计报告格式
 
-The report should let a project owner understand the system, identify the root causes, prioritize remediation, and see which claims are verified. Do not use component counts, line counts, or deletion volume as substitutes for a conclusion.
+报告应帮助项目负责人理解系统、识别根因、安排整改优先级，并判断哪些主张已得到验证。不要用组件数量、行数或删除量代替结论。
 
-## 1. Executive conclusion
+## 1. 执行结论
 
-In 3–5 lines state:
-- whether the project harness is coherent and usable;
-- the most serious ownership, loading, or safety issue;
-- the largest source of stale or duplicated project knowledge;
-- the main runtime uncertainty;
-- the first remediation action and why it has priority.
+用 3–5 行说明：
+- 项目 Harness 是否连贯且可用；
+- 最严重的所有权、加载或安全问题；
+- 过期或重复项目知识的最大来源；
+- 主要运行时不确定性；
+- 第一项整改行动及其优先原因。
 
-## 2. Scope and evidence
+## 2. 范围与证据
 
-| Field | Record |
+| 字段 | 记录内容 |
 | --- | --- |
-| Project | Repository and project identity |
-| Snapshot | Branch and commit or working-tree state |
-| Host | AI coding tool and exact version, if known |
-| Scope | Files, directories, configurations, and workflows inspected |
-| Methods | Static checks, semantic review, host tests, CI/tests |
-| Constraints | Explicit exclusions and authorization boundaries |
-| Limitations | Missing telemetry, inaccessible runtime, uninspected paths, or unknowns |
+| Project | 仓库和项目身份 |
+| Snapshot | 分支和提交，或工作区状态 |
+| Host | AI 编码工具及准确版本（如已知） |
+| Scope | 已检查的文件、目录、配置和工作流 |
+| Methods | 静态检查、语义审查、宿主测试、CI/测试 |
+| Constraints | 明确排除项和授权边界 |
+| Limitations | 缺少遥测、运行时不可访问、未检查路径或未知项 |
 
-State the counting rules and evidence sources for all statistics.
+所有统计都应说明计数规则和证据来源。
 
-## 3. Project harness inventory
+## 3. 项目 Harness 资产清单
 
-| Asset type | Count | Verified active | Needs investigation |
+| 资产类型 | 数量 | 已验证有效 | 需调查 |
 | --- | ---: | ---: | ---: |
-| Root and directory context | | | |
+| 根目录与目录上下文 | | | |
 | Rules | | | |
 | Skills | | | |
 | Agents | | | |
 | Hooks | | | |
-| Scripts and generators | | | |
-| MCP / external tools | | | |
-| Tests and CI / automation | | | |
+| Scripts 与生成器 | | | |
+| MCP / 外部工具 | | | |
+| 测试与 CI / 自动化 | | | |
 
-Use N/A for assets that do not apply. Leave unknown counts as unknown rather than reporting zero. Do not treat an absent component as a defect without a capability requirement.
+不适用的资产使用 N/A。未知数量应保持未知，不要报告为零。没有能力需求时，不要仅因组件缺失就判定为缺陷。
 
-## 4. Architecture and ownership
+## 4. 架构与所有权
 
-Describe:
-- root and directory context boundaries;
-- rule scope, loading, and precedence;
-- Skill responsibilities and activation;
-- Agent roles, method assembly, and permissions;
-- Hook lifecycle behavior;
-- deterministic script and CI enforcement;
-- dependencies, handoffs, and artifact ownership.
+描述：
+- 根上下文和目录上下文边界；
+- 规则作用域、加载和优先级；
+- Skill 职责和激活方式；
+- Agent 角色、方法装配和权限；
+- Hook 生命周期行为；
+- 确定性脚本和 CI 强制执行；
+- 依赖、交接和产物所有权。
 
-Include an ownership matrix and a relationship graph where they clarify the design. Label edges as invokes, preloads, loads, delegates, triggers, executes, produces, consumes, validates, or documents. A document link is not an execution dependency.
+必要时附上所有权矩阵和关系图。边应标记为 invokes、preloads、loads、delegates、triggers、executes、produces、consumes、validates 或 documents。文档链接不是执行依赖。
 
-## 5. Findings
+## 5. 发现的问题
 
-| ID | Finding | Priority | Affected paths | Evidence | Impact |
+| ID | 问题 | 优先级 | 受影响路径 | 证据 | 影响 |
 | --- | --- | --- | --- | --- | --- |
 
-Priority:
-- P0: fundamental architecture error, serious permission/safety risk, or critical capability failure.
-- P1: important ownership conflict, broken loading/wiring, or systemic duplication.
-- P2: maintainability, content quality, engineering efficiency, or weak discoverability.
-- P3: local expression and low-impact refinement.
+优先级：
+- P0：根本性架构错误、严重权限/安全风险或关键能力失效。
+- P1：重要所有权冲突、加载/接线损坏或系统性重复。
+- P2：可维护性、内容质量、工程效率或可发现性不足。
+- P3：局部表达和低影响优化。
 
-Set priority from actual impact and likelihood, not from the number of files involved.
+优先级根据真实影响和发生可能性确定，而不是受影响文件数量。
 
-## 6. Duplication and ownership conflicts
+## 6. 重复与所有权冲突
 
-Report separately:
-- literal duplication;
-- structural/template duplication;
-- semantic duplication;
-- stale or contradictory project facts;
-- multiple owners for one responsibility or artifact;
-- dependency cycles;
-- necessary projections that have begun to drift.
+分别报告：
+- 字面重复；
+- 结构/模板重复；
+- 语义重复；
+- 过期或矛盾的项目事实；
+- 同一职责或产物存在多个所有者；
+- 依赖循环；
+- 已经发生漂移的必要投影。
 
-For each group state the affected files, shared fact/responsibility, current owner, proposed owner, consumer impact, and why the content should be merged, retained, or removed.
+对每组问题说明受影响文件、共享事实/职责、当前所有者、建议所有者、对使用者的影响，以及合并、保留或移除的理由。
 
-## 7. Runtime effectiveness
+## 7. 运行时效果
 
-| Component or workflow | Expected behavior | Evidence observed | Verdict | Limitation |
+| 组件或工作流 | 预期行为 | 观察证据 | 结论 | 限制 |
 | --- | --- | --- | --- | --- |
 
-Use the verification layers and verdicts from project-runtime-verification.md. Static validity, host discovery, loading, triggering, and outcome are distinct claims. Mark missing evidence UNKNOWN.
+使用 `project-runtime-verification.md` 中的验证层级和结论等级。静态有效、宿主发现、加载、触发和结果是不同主张。缺少证据时标记 UNKNOWN。
 
-## 8. Root-cause analysis
+## 8. 根因分析
 
-Group file-level findings under architectural causes such as:
-- no unique owner for important facts or methods;
-- incorrect boundaries between context, rules, Skills, Agents, Hooks, and scripts;
-- unsupported or incomplete loading/trigger wiring;
-- copied instructions that drift independently;
-- project documentation that no longer matches source/configuration;
-- deterministic checks left to model memory;
-- missing tests, observability, or maintenance ownership.
+将文件级问题归并到架构原因，例如：
+- 重要事实或方法没有唯一所有者；
+- 上下文、规则、Skills、Agents、Hooks 和脚本之间边界错误；
+- 加载/触发接线不受支持或不完整；
+- 复制的指令被独立维护并发生漂移；
+- 项目文档不再匹配源码/配置；
+- 将确定性检查留给模型记忆；
+- 缺少测试、可观测性或维护责任。
 
-Do not stop at symptom lists.
+不要停留在症状列表。
 
-## 9. Remediation plan
+## 9. 整改计划
 
-| Field | Required content |
+| 字段 | 必需内容 |
 | --- | --- |
-| Objective | Root cause and finding IDs addressed |
-| Action | Keep, revise, merge, split, migrate, replace, or remove |
-| Owner | Final maintenance location |
-| Files | Exact change scope |
-| Consumers | Skills, Agents, scripts, CI, people, or workflows affected |
-| Risk | Compatibility, loading, data, or behavior risks |
-| Acceptance | Observable completion and verification criteria |
-| Status | Planned, implemented, verified, partial, blocked, or unknown |
+| Objective | 要解决的根因和问题 ID |
+| Action | 保留、修订、合并、拆分、迁移、替换或移除 |
+| Owner | 最终维护位置 |
+| Files | 准确修改范围 |
+| Consumers | 受影响的 Skills、Agents、脚本、CI、人员或工作流 |
+| Risk | 兼容性、加载、数据或行为风险 |
+| Acceptance | 可观察的完成和验证标准 |
+| Status | 计划中、已实现、已验证、部分完成、受阻或未知 |
 
-Order changes by dependency: fix ownership and safety first, then loading and wiring, then duplication and content, then presentation. Re-audit affected consumers after each migration batch.
+按依赖排序：先解决所有权和安全，再解决加载与接线，然后处理重复和内容，最后处理呈现。每批迁移后重新审查受影响使用者。
 
-## 10. Acceptance results
+## 10. 验收结果
 
-Record:
-- findings resolved and their evidence;
-- findings still open;
-- newly discovered issues;
-- structural validation and test results;
-- host loading/trigger evidence;
-- behavior and outcome evidence;
-- changes not tested and why;
-- rollback or follow-up needs.
+记录：
+- 已解决问题及其证据；
+- 仍未解决的问题；
+- 新发现的问题；
+- 结构验证和测试结果；
+- 宿主加载/触发证据；
+- 行为和结果证据；
+- 未测试的变更及原因；
+- 回滚或后续工作需求。
 
-Do not mark a finding resolved solely because the corresponding file was edited.
+不能仅因为对应文件已编辑就将问题标记为已解决。
 
-## 11. Final recommendation
+## 11. 最终建议
 
-Choose one: retain current structure, perform targeted fixes, restructure in phases, or redesign the harness. Explain why. Do not recommend a redesign merely to make the audit appear substantial.
+选择一种：保留当前结构、执行定向修复、分阶段重构或重新设计 Harness。说明理由。不要为了让审计显得重大而建议重新设计。

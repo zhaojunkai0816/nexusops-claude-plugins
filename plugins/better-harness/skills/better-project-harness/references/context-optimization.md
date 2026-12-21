@@ -1,65 +1,65 @@
-# Context Optimization Method
+# 上下文优化方法
 
-Do not rewrite a context system before establishing its current shape.
+在了解当前上下文系统的实际形态之前，不要开始重写。
 
-## 1. Build the current-state model
+## 1. 建立现状模型
 
-Collect context files, file sizes and line counts, links, duplicate-content candidates, directory structure, build/test entry points, key configuration, and actual host loading scope. Separate facts from assumptions.
+收集上下文文件、文件大小和行数、链接、疑似重复内容、目录结构、构建/测试入口、关键配置，以及宿主实际加载范围。将事实与假设分开。
 
-## 2. Create an ownership table
+## 2. 建立所有权表
 
-| Field | Meaning |
+| 字段 | 含义 |
 | --- | --- |
-| Path | File location |
-| Purpose | What it is for |
-| Consumer | Who or what reads it |
-| Loading | When and how it is loaded |
-| Owner | Who maintains the content |
-| Unique facts | Information not owned elsewhere |
-| Dependencies | Related files and references |
-| Decision | Keep, split, merge, remove, or migrate |
+| Path | 文件位置 |
+| Purpose | 文件用途 |
+| Consumer | 谁或什么会读取它 |
+| Loading | 何时以及如何加载 |
+| Owner | 谁维护其内容 |
+| Unique facts | 不由其他位置维护的信息 |
+| Dependencies | 相关文件和引用 |
+| Decision | 保留、拆分、合并、移除或迁移 |
 
-## 3. Identify duplication
+## 3. 识别重复
 
-**Literal duplication** can be detected by scripts: identical paragraphs, repeated lines, near-identical text, repeated commands, and repeated configuration snippets.
+**字面重复**可以由脚本检测：相同段落、重复行、近似相同文本、重复命令和重复配置片段。
 
-**Semantic duplication** needs contextual review: the same fact restated differently, the same responsibility in multiple files, multiple procedures for one workflow, or contradictory conclusions.
+**语义重复**需要结合上下文审查：同一事实用不同方式重述、多个文件维护同一职责、一个工作流存在多套流程，或结论互相矛盾。
 
-Text similarity is a lead, not proof that content should be removed.
+文本相似度只能提供线索，不能证明内容应该删除。
 
-## 4. Confirm one owner
+## 4. 确认唯一所有者
 
-For each suspected duplicate:
-- identify the authoritative source of the fact;
-- choose the most appropriate maintenance location;
-- verify that consumers can still access it;
-- retain a short pointer or a justified projection where needed;
-- check that migration does not create a dependency cycle.
+对每个疑似重复项：
+- 找出该事实的权威来源；
+- 选择最合适的维护位置；
+- 验证使用者仍能访问该信息；
+- 必要时保留简短指针或合理投影；
+- 检查迁移是否造成依赖循环。
 
-Do not delete duplicate text without fixing information reachability.
+删除重复文本前，必须先修复信息可达性。
 
-## 5. Design target structure
+## 5. 设计目标结构
 
-Choose a structure based on project loading and maintenance boundaries. A possible shape is root context for project map and global essentials, directory context for local facts, and path-scoped rules for cross-directory constraints. This is an example, not a mandatory template.
+根据项目加载方式和维护边界选择结构。一种可能形态是：根上下文承载项目地图和全局必需信息；目录上下文承载局部事实；跨目录约束使用路径作用域规则。这只是示例，不是强制模板。
 
-## 6. Migrate in batches
+## 6. 分批迁移
 
-Recommended order:
-1. Correct false or stale facts.
-2. Remove generic knowledge.
-3. Consolidate independently maintained duplicates.
-4. Clarify root context responsibilities.
-5. Optimize directory-scoped context.
-6. Adjust the boundary between rules and context.
-7. Add missing project map and entry points.
-8. Update links and indexes.
+建议顺序：
+1. 修正错误或过期事实。
+2. 删除通用知识。
+3. 合并被独立维护的重复内容。
+4. 明确根上下文职责。
+5. 优化目录级上下文。
+6. 调整规则与上下文之间的边界。
+7. 补充缺失的项目地图和入口。
+8. 更新链接和索引。
 
-After each batch check information loss, broken references, new duplication, changed loading scope, and discoverability.
+每批之后检查信息丢失、引用损坏、新增重复、加载范围变化和可发现性。
 
-## 7. Re-verify
+## 7. 重新验证
 
-Check file structure, Markdown/frontmatter parsing, relative links, duplicate-content changes, key project facts, build/test commands, actual loading scope, and writing quality. Structural success does not prove semantic quality.
+检查文件结构、Markdown/frontmatter 解析、相对链接、重复内容变化、关键项目事实、构建/测试命令、实际加载范围和写作质量。结构检查成功不能证明语义质量。
 
-## 8. Deliver
+## 8. 交付
 
-Report before/after structure, keep/remove/merge/migrate decisions, ownership changes, important fact changes, checks performed, and unverified behavior. Do not use lines deleted as the success metric.
+报告迁移前后的结构、保留/移除/合并/迁移决定、所有权变化、重要事实变化、已执行检查和未验证行为。不要用删除了多少行作为成功指标。

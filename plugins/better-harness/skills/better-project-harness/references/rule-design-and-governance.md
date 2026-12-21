@@ -1,87 +1,87 @@
-# Rule Design and Governance
+# Rule 设计与治理
 
-Load this reference when creating or restructuring Claude Code rules, especially when deciding global versus project scope, writing constraints, or governing a large rule collection.
+创建或重构 Claude Code Rules 时阅读本参考，尤其是决定全局/项目作用域、编写约束或治理大型规则集合时。
 
-## 1. Rule responsibility
+## 1. Rule 职责
 
-Rules own **constraints that must remain active across applicable tasks**. They are not a second knowledge base.
+Rules 负责**必须在适用任务中持续生效的约束**，不是第二套知识库。
 
-### Admit
+### 应纳入
 
-- Team decisions and project conventions.
-- Internal process constraints.
-- Prohibitions derived from real failures.
-- Safety and migration constraints.
-- Necessary exceptions and boundary conditions.
+- 团队决策和项目约定；
+- 内部流程约束；
+- 从真实失败经验中得出的禁令；
+- 安全和迁移约束；
+- 必要例外和边界条件。
 
-### Do not admit
+### 不应纳入
 
-- General knowledge or textbook explanations.
-- Complete workflows and operating manuals (Skill).
-- Project structure and navigation (context).
-- Exact deterministic execution steps (script or CI).
-- Task-specific professional knowledge (Skill).
-- Lifecycle automation (Hook).
+- 通用知识或教科书式解释；
+- 完整工作流和操作手册（应属于 Skill）；
+- 项目结构和导航（应属于上下文）；
+- 精确的确定性执行步骤（应属于脚本或 CI）；
+- 任务专属专业知识（应属于 Skill）；
+- 生命周期自动化（应属于 Hook）。
 
-Use four admission questions:
-1. Is this genuinely a constraint?
-2. Must it remain active across multiple tasks?
-3. Does it have a stable applicability scope?
-4. Does it contain team- or project-specific information that the model cannot safely infer?
+使用四个准入问题：
+1. 这确实是一条约束吗？
+2. 它必须跨多个任务持续生效吗？
+3. 它有稳定的适用范围吗？
+4. 它包含模型无法安全推断的团队/项目专属信息吗？
 
-If these are not all satisfied, challenge the placement before adding a rule.
+如果并非全部满足，新增规则前应质疑其放置位置。
 
-## 2. Global versus project scope
+## 2. 全局与项目作用域
 
-| Scope | Admission | Typical content |
+| 作用域 | 准入标准 | 典型内容 |
 | --- | --- | --- |
-| Global | Applies across projects and does not depend on one project's paths, stack, or tooling | Cross-project collaboration constraints, durable user preferences, cross-project safety practices |
-| Project | Depends on this repository's stack, paths, architecture, or team decisions | Build/test gates, module boundaries, team coding decisions, project-specific anti-patterns |
+| 全局 | 适用于多个项目，不依赖某个项目的路径、技术栈或工具 | 跨项目协作约束、持久用户偏好、跨项目安全实践 |
+| 项目 | 依赖当前仓库的技术栈、路径、架构或团队决策 | 构建/测试门禁、模块边界、团队编码决策、项目专属反模式 |
 
-Do not use the global admission standard to reject a legitimate project rule. A migration constraint or directory restriction can be correct at project scope. Conversely, a project-specific build command in a global rule is a placement error.
+不要用全局准入标准否决合理的项目规则。迁移约束或目录限制可以正确地属于项目作用域。反过来，将项目专属构建命令放入全局规则则属于放置错误。
 
-## 3. Write actionable constraints
+## 3. 编写可执行约束
 
-A rule should identify scenario, object, action, and completion state. Put conditions before the constraint and keep exceptions close to the rule.
+规则应明确场景、对象、动作和完成状态。将条件写在约束之前，并让例外紧邻规则。
 
-Calibrate strength:
-- **MUST / MUST NOT:** genuinely non-negotiable.
-- **SHOULD:** default recommendation; deviation is possible with a reason.
-- **MAY:** optional behavior.
+校准约束强度：
+- **MUST / MUST NOT：**真正不可妥协。
+- **SHOULD：**默认建议；有理由时允许偏离。
+- **MAY：**可选行为。
 
-Do not label every preference MUST; the model then loses the ability to distinguish hard gates from ordinary recommendations.
+不要把每个偏好都标成 MUST，否则模型无法区分硬性门禁和普通建议。
 
-Vague words such as "carefully", "appropriately", or "as much as possible" are not automatically forbidden, but they are not actionable without enough decision context.
+“仔细地”“适当地”“尽可能”等模糊词并非绝对禁止，但如果缺少足够决策上下文，它们就不可执行。
 
-Use one file per coherent constraint topic when scope and ownership justify it. Do not split by line count. Avoid hard-coding environment-specific pipeline details into generic rule text.
+当作用域和所有权支持时，每个连贯约束主题使用一个文件。不要按行数拆分。避免在通用规则文本中硬编码环境专属流水线细节。
 
-## 4. Single source of truth
+## 4. 单一事实来源
 
-One constraint has one authoritative body. Check whether the same fact is independently defined in multiple rules, project context, Skills, Agent bodies, templates, or reports.
+每条约束只能有一个权威正文。检查同一事实是否在多个 Rules、项目上下文、Skills、Agent 正文、模板或报告中被独立定义。
 
-Consolidate to one owner. Consumers may keep a pointer or a necessary projection, but not a separately maintained copy. Do not fragment one rule across files so readers must follow several links to understand it.
+合并到一个所有者。使用者可以保留指针或必要投影，但不能独立维护副本。不要把一条规则拆散到多个文件，迫使读者追踪多个链接才能理解。
 
-## 5. Collection governance
+## 5. 集合治理
 
-- Always-loaded context has a real cost; global scope deserves particular restraint.
-- Rule count is not a quality metric.
-- Change sequence: edit canonical definition → update consumers → remove stale copies → check links and loading scope → review the whole set.
-- Verify content correctness, loading correctness, and behavioral correctness separately.
-- A correct rule that does not load is ineffective; a loaded rule that is ignored or misapplied still needs behavior review.
-- Test path matching and precedence in the target host/version.
-- Migrate or remove rules with no consumer or valid applicability.
+- 始终加载的上下文有真实成本；全局作用域尤其需要克制。
+- Rule 数量不是质量指标。
+- 变更顺序：修改权威定义 → 更新使用者 → 删除过期副本 → 检查链接和加载作用域 → 审查完整集合。
+- 分别验证内容正确性、加载正确性和行为正确性。
+- 正确但不加载的规则没有效果；加载后仍被忽略或误用的规则仍需行为审查。
+- 在目标宿主/版本中测试路径匹配和优先级。
+- 迁移或移除没有使用者或有效适用范围的规则。
 
-## 6. Static checks and scripts
+## 6. 静态检查与脚本
 
-A structural checker may inspect frontmatter shape, duplicate top-level fields, path-pattern syntax candidates, empty files, and trailing newline. It cannot judge whether the constraint is valid, scoped correctly, or professionally sound. Host syntax and path matching need current documentation and runtime tests.
+结构检查器可以检查 frontmatter 形态、顶层字段重复、路径模式语法候选、空文件和末尾换行。它不能判断约束是否有效、作用域是否正确或专业上是否合理。宿主语法和路径匹配需要当前文档和运行时测试。
 
-## 7. Self-check
+## 7. 自检
 
-- [ ] Every rule passes the admission questions.
-- [ ] Global rules contain no project-specific paths or commands.
-- [ ] Project rules are not incorrectly rejected for being project-specific.
-- [ ] Scenario, object, action, completion state, and exceptions are clear.
-- [ ] Constraint strength distinguishes mandatory gates from recommendations.
-- [ ] One authoritative owner exists for each constraint.
-- [ ] Collection size matches actual scope and consumer needs.
-- [ ] Content, loading, and behavior are validated separately.
+- [ ] 每条规则都通过准入问题。
+- [ ] 全局规则不包含项目专属路径或命令。
+- [ ] 不会因项目专属而错误拒绝项目规则。
+- [ ] 场景、对象、动作、完成状态和例外清晰。
+- [ ] 约束强度区分强制门禁和建议。
+- [ ] 每条约束都有唯一权威所有者。
+- [ ] 集合规模符合真实作用域和使用者需求。
+- [ ] 内容、加载和行为分别验证。

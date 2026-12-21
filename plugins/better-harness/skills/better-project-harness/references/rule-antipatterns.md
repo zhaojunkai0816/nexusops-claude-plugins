@@ -1,18 +1,18 @@
-# Rule Anti-Patterns
+# Rule 反模式
 
-Treat these as review prompts. Confirm scope, consumers, host behavior, and actual enforcement before classifying a finding.
+将这些内容作为审查提示。分类问题前，确认作用域、使用者、宿主行为和实际强制执行方式。
 
-1. **Put every standard in rules.** Rules become a permanent knowledge base. Keep only durable constraints; move reusable methods to Skills and project maps to context.
-2. **Put project conventions in global rules.** Global rules affect unrelated repositories. Keep project-specific constraints project-scoped.
-3. **One file owns unrelated topics.** Split only when scope, consumer, loading, or ownership materially differs.
-4. **Over-splitting.** Many tiny files increase discovery and maintenance cost. Consolidate when they share a consumer and lifecycle.
-5. **Define one rule in several places.** Choose a canonical owner; retain pointers or necessary projections only.
-6. **Turn recommendations into mandates.** Distinguish MUST, SHOULD, and MAY; state exceptions and applicability.
-7. **Omit applicability.** A rule without a clear target path, component, or scenario forces the model to guess.
-8. **Use static checks as semantic review.** A regex can detect syntax or literal duplication, not whether a rule is correct or useful.
-9. **Check file existence but not loading.** Confirm host discovery, path scope, and precedence for the target version.
-10. **Judge quality by word count.** Length alone says nothing about necessity, precision, or context cost.
-11. **Create dependency cycles.** Rules that recursively require each other create ambiguous precedence and hard-to-follow obligations.
-12. **Infer host behavior from prose.** Verify path matching, inheritance, precedence, and supported frontmatter against current documentation and host tests.
-13. **Copy script instructions into multiple rules.** Give the script one owner; explain its invocation and guarantee where needed.
-14. **Keep rules with no consumer.** Every rule needs a real scope and task path. Remove stale or unreachable constraints after checking dependencies.
+1. **把所有标准都放进 Rules。**Rules 会变成永久知识库。只保留持久约束；可复用方法放入 Skills，项目地图放入上下文。
+2. **把项目约定放进全局规则。**全局规则会影响无关仓库。项目专属约束应保持项目作用域。
+3. **一个文件维护互不相关的主题。**只有作用域、使用者、加载或所有权存在实质差异时才拆分。
+4. **过度拆分。**大量微小文件会增加发现和维护成本。若使用者和生命周期相同，应考虑合并。
+5. **在多个位置定义同一条规则。**选择权威所有者；只保留指针或必要投影。
+6. **把建议写成强制要求。**区分 MUST、SHOULD 和 MAY；说明例外和适用范围。
+7. **省略适用范围。**没有明确目标路径、组件或场景的规则会迫使模型猜测。
+8. **用静态检查代替语义审查。**正则表达式可以检测语法或字面重复，不能判断规则是否正确或有用。
+9. **只检查文件存在，不检查加载。**针对目标版本确认宿主发现、路径作用域和优先级。
+10. **用字数判断质量。**长度本身无法说明必要性、准确性或上下文成本。
+11. **创建依赖循环。**规则递归要求彼此遵循，会造成优先级含糊且难以执行。
+12. **根据文字推断宿主行为。**路径匹配、继承、优先级和 frontmatter 支持情况必须对照当前文档并通过宿主测试验证。
+13. **在多条规则中复制脚本说明。**脚本只有一个所有者；必要时在各处说明调用方式和保证范围。
+14. **保留没有使用者的规则。**每条规则都需要真实作用域和任务路径。检查依赖后移除过期或不可达约束。
