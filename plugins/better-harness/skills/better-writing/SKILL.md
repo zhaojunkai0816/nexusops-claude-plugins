@@ -22,7 +22,7 @@ description: 当用户要求审查、润色、改写或统一 Claude Code 插件
 | 所有 Harness 资产的总体质量标准、规范效力和证据等级 | references/writing-standard.md |
 | 跨组件简明表达校准 | references/style-guide.md |
 | 所有中文技术资产 | references/chinese-technical-writing.md |
-| Skill / SKILL.md、Command 工作流文本、Agent 与 Hook 文档表达 | references/component-writing.md 对应部分 |
+| Skill / SKILL.md、Command 工作流文本、Agent、Hook 与 Script 使用说明 | references/component-writing.md 对应部分 |
 | Marketplace README、Plugin README、迁移文档、审计报告 | references/readme-and-report-writing.md |
 | CLAUDE.md、项目规则与上下文 | references/project-context-writing.md |
 | 校准判断尺度、正反案例或输出审查结论 | references/review-examples.md |
