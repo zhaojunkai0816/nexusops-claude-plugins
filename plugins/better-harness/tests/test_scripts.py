@@ -38,24 +38,45 @@ class AgentTests(unittest.TestCase):
     def test_detects_readonly_write_conflict(self):
         module=load("check_agent")
         with tempfile.TemporaryDirectory() as tmp:
-            p=Path(tmp)/"agent.md"
-            p.write_text("---\nname: x\ndescription: x\ntools: Read, Edit\n---\nread-only reviewer",encoding="utf-8")
-            self.assertTrue(any("conflicts" in x for x in module.check(p)))
+            path=Path(tmp)/"agent.md"
+            path.write_text("---\nname: x\ndescription: x\ntools: Read, Edit\n---\nread-only reviewer",encoding="utf-8")
+            self.assertTrue(any("conflicts" in item for item in module.check(path)))
 
 class HookConfigTests(unittest.TestCase):
     def test_accepts_structural_config(self):
         module=load("validate_hooks_config")
         with tempfile.TemporaryDirectory() as tmp:
-            p=Path(tmp)/"hooks.json"
-            p.write_text('{"hooks":{"PostToolUse":[{"matcher":"Write","hooks":[{"type":"command","command":"python check.py","timeout":10}]}]}}',encoding="utf-8")
-            self.assertEqual(module.validate(p),[])
+            path=Path(tmp)/"hooks.json"
+            path.write_text('{"hooks":{"PostToolUse":[{"matcher":"Write","hooks":[{"type":"command","command":"python check.py","timeout":10}]}]}}',encoding="utf-8")
+            self.assertEqual(module.validate(path),[])
 
     def test_rejects_bad_timeout(self):
         module=load("validate_hooks_config")
         with tempfile.TemporaryDirectory() as tmp:
-            p=Path(tmp)/"hooks.json"
-            p.write_text('{"hooks":{"PostToolUse":[{"hooks":[{"type":"command","command":"x","timeout":0}]}]}}',encoding="utf-8")
-            self.assertTrue(any("timeout" in x for x in module.validate(p)))
+            path=Path(tmp)/"hooks.json"
+            path.write_text('{"hooks":{"PostToolUse":[{"hooks":[{"type":"command","command":"x","timeout":0}]}]}}',encoding="utf-8")
+            self.assertTrue(any("timeout" in item for item in module.validate(path)))
+
+class PluginValidationTests(unittest.TestCase):
+    def test_accepts_valid_manifest_marketplace_and_references(self):
+        module=load("validate")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo=Path(tmp); plugin=repo/"plugins/better-harness"; (plugin/".claude-plugin").mkdir(parents=True)
+            (repo/".claude-plugin").mkdir()
+            (plugin/"skills/demo/references").mkdir(parents=True)
+            (plugin/"skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: test\n---\nRead `references/guide.md`.",encoding="utf-8")
+            (plugin/"skills/demo/references/guide.md").write_text("# Guide",encoding="utf-8")
+            (plugin/".claude-plugin/plugin.json").write_text('{"name":"better-harness","version":"1","description":"test"}',encoding="utf-8")
+            (repo/".claude-plugin/marketplace.json").write_text('{"owner":{"name":"test"},"plugins":[{"name":"better-harness","source":"./plugins/better-harness"}]}',encoding="utf-8")
+            self.assertEqual(module.validate(plugin,repo),[])
+
+    def test_rejects_non_object_manifest(self):
+        module=load("validate")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo=Path(tmp); plugin=repo/"plugin"; (plugin/".claude-plugin").mkdir(parents=True); (repo/".claude-plugin").mkdir()
+            (plugin/".claude-plugin/plugin.json").write_text("[]",encoding="utf-8")
+            (repo/".claude-plugin/marketplace.json").write_text("{}",encoding="utf-8")
+            self.assertTrue(any("top-level value must be an object" in x for x in module.validate(plugin,repo)))
 
 if __name__=="__main__":
     unittest.main()
