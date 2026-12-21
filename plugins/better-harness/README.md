@@ -63,6 +63,13 @@ Command / Agent 的职责、门禁与官方样本对照见 [Command 与 Agent �
 - [整体端到端语义审查与第一批架构重构](../../.claude/reports/2026-12-21-better-harness-end-to-end-semantic-audit-and-refactor-round-6.md)
 - [知识 Owner 清理与验证/报告契约统一](../../.claude/reports/2026-12-21-better-harness-knowledge-owner-cleanup-round-7.md)
 
+## Claude Code 宿主验证
+
+- [M0 平台兼容性验证计划](docs/m0-platform-compatibility-spike.md)
+- [M0 可丢弃宿主探针 Fixture 与执行手册](tests/fixtures/m0-probe/README.md)
+
+以上是待执行的验证材料，不代表宿主验证已经通过。实际验证需在安装了目标 Claude Code 版本的本机环境中执行。
+
 ## 确定性检查
 
 从仓库根目录执行：
