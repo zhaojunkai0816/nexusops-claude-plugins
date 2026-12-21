@@ -39,6 +39,36 @@ class InventoryTests(unittest.TestCase):
             self.assertEqual(result["commands"],["commands/review.md"])
             self.assertEqual(result["counts"]["commands"],1)
 
+    def test_project_inventory_discovers_claude_scoped_assets_and_excludes_generated_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/".claude/skills/demo").mkdir(parents=True)
+            (root/".claude/skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: test\n---\n",encoding="utf-8")
+            (root/".claude/agents").mkdir(parents=True)
+            (root/".claude/agents/reviewer.md").write_text("---\nname: reviewer\ndescription: test\n---\n",encoding="utf-8")
+            (root/".claude/commands").mkdir(parents=True)
+            (root/".claude/commands/review.md").write_text("---\ndescription: review\n---\n",encoding="utf-8")
+            (root/".claude/rules").mkdir(parents=True)
+            (root/".claude/rules/safety.md").write_text("# Safety",encoding="utf-8")
+            (root/".claude/settings.json").write_text('{"hooks":{}}',encoding="utf-8")
+            (root/".claude/scripts").mkdir(parents=True)
+            (root/".claude/scripts/check.sh").write_text("exit 0",encoding="utf-8")
+            (root/"CLAUDE.md").write_text("# Project",encoding="utf-8")
+            (root/"scripts/__pycache__").mkdir(parents=True)
+            (root/"scripts/__pycache__/ignored.pyc").write_bytes(b"")
+            (root/".git/commands").mkdir(parents=True)
+            (root/".git/commands/ignored.md").write_text("# ignored",encoding="utf-8")
+            result=load("inventory").inventory(root)
+            self.assertEqual(result["counts"]["skills"],1)
+            self.assertEqual(result["counts"]["agents"],1)
+            self.assertEqual(result["counts"]["commands"],1)
+            self.assertEqual(result["counts"]["hook_configs"],1)
+            self.assertEqual(result["counts"]["rules"],1)
+            self.assertEqual(result["counts"]["context_files"],1)
+            self.assertIn(".claude/scripts/check.sh",result["scripts"])
+            self.assertNotIn("scripts/__pycache__/ignored.pyc",result["scripts"])
+            self.assertNotIn(".git/commands/ignored.md",result["commands"])
+
 class AgentTests(unittest.TestCase):
     def test_parses_frontmatter_lists(self):
         module=load("inspect_agent")
