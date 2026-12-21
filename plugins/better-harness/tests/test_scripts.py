@@ -199,6 +199,15 @@ class PluginValidationTests(unittest.TestCase):
             (docs/"guide.md").write_text("[missing](missing.md)",encoding="utf-8")
             self.assertTrue(any("docs/guide.md：本地引用不存在：missing.md" in x for x in module.validate(plugin,repo)))
 
+    def test_rejects_missing_reference_style_markdown_link(self):
+        module=load("validate")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo=Path(tmp)
+            plugin=self._fixture(repo)
+            (plugin/"docs").mkdir()
+            (plugin/"docs/guide.md").write_text("[missing]: references/not-found.md\n\n[missing]",encoding="utf-8")
+            self.assertTrue(any("references/not-found.md" in x for x in module.validate(plugin,repo)))
+
     def test_checks_links_inside_skill_references(self):
         module=load("validate")
         with tempfile.TemporaryDirectory() as tmp:
