@@ -1,87 +1,87 @@
-# Cross-Component Writing Style Guide
+# 跨组件写作风格指南
 
-This guide applies to Skills, Agents, rules, project context, Hooks, scripts' user-facing messages, references, and audit reports. It governs expression, not professional correctness.
+本指南适用于 Skills、Agents、规则、项目上下文、Hooks、脚本面向用户的消息、references 和审计报告。它约束表达方式，不判断专业内容正确性。
 
-## Principles
+## 原则
 
-- Be precise before being elegant.
-- Prefer concrete verbs and explicit subjects.
-- State conditions and exceptions beside the instruction they qualify.
-- Distinguish requirements, recommendations, examples, and observations.
-- Use one term consistently for one concept.
-- Give each paragraph or list item one main purpose.
-- Put decision criteria before background in operational guidance.
-- Explain why when the reason changes how a rule should be applied.
-- Remove slogans, filler, repeated summaries, and empty transitions.
-- Preserve necessary nuance; brevity must not erase a boundary.
+- 准确优先于华丽。
+- 使用具体动词和明确主语。
+- 将条件和例外写在其所修饰的指令附近。
+- 区分要求、建议、示例和观察结果。
+- 同一个概念始终使用同一个术语。
+- 每个段落或列表项只承担一个主要目的。
+- 操作指南先写决策标准，再写背景。
+- 原因会改变规则应用方式时，解释原因。
+- 删除口号、填充语、重复总结和空洞过渡句。
+- 保留必要细节；简洁不能抹掉边界。
 
-## Write for the component's reader
+## 面向组件读者写作
 
-A Skill is an instruction for model behavior, not an introductory essay. An Agent body is a role contract, not a second methodology. A rule needs a clear scope and enforceable constraint. A Hook reference needs an event and execution contract. Project context is a map of current facts. A report separates evidence, interpretation, recommendation, and unknowns.
+Skill 是模型行为指令，不是介绍性文章。Agent 正文是角色契约，不是第二份方法论。Rule 需要清晰作用域和可执行约束。Hook 参考资料需要事件与执行契约。项目上下文是当前事实地图。报告要区分证据、解释、建议和未知项。
 
-Do not force all components into one template.
+不要强迫所有组件使用同一个模板。
 
-## Tone and modal language
+## 语气与情态用语
 
-Use a calm, direct, professional tone. Avoid theatrical certainty, sales language, and conversational filler.
+使用冷静、直接、专业的语气。避免戏剧化确定语气、营销措辞和对话填充语。
 
-- **MUST / must:** mandatory constraint; reserve for actual non-negotiable requirements.
-- **SHOULD / should:** strong recommendation with possible exceptions.
-- **MAY / may:** permitted option.
-- **Can:** capability or possibility, not a requirement.
+- **MUST / must：**强制约束；只用于真正不可妥协的要求。
+- **SHOULD / should：**强烈建议，但允许存在例外。
+- **MAY / may：**允许的选项。
+- **Can：**表示能力或可能性，不表示要求。
 
-Prefer explicit criteria over vague terms such as "properly", "as appropriate", or "make suitable changes". Keep technical names, identifiers, and field names exact.
+用明确标准替代“正确地”“酌情”“做适当修改”等模糊表达。技术名称、标识符和字段名必须准确。
 
-## Actionable instruction structure
+## 可执行指令结构
 
-A strong rule identifies:
-- scenario or condition;
-- target or object;
-- required action;
-- completion state or observable result.
+一条强规则应明确：
+- 场景或条件；
+- 目标或对象；
+- 必须执行的动作；
+- 完成状态或可观察结果。
 
-For example, replace "handle external failures" with a concrete instruction that names the operation, error record, required diagnostic, and next action.
+例如，不要只写“处理外部失败”，而应明确操作、错误记录、所需诊断和下一步动作。
 
-Specify what to do with missing input: retrieve verifiable facts, use a low-risk stated default, ask for a decision, or stop when authorization is missing. Do not guess through a high-impact ambiguity.
+明确输入缺失时的处理方式：检索可验证事实、使用已说明的低风险默认值、询问用户决策，或在缺少授权时停止。不要在高影响歧义下猜测。
 
-## Why and consequences
+## 原因与后果
 
-Include a short rationale when it helps the model generalize to cases not explicitly listed. If hiding the rationale would not change the model's decision or action, remove it.
+当简短理由有助于模型推广到未明确列出的情形时，补充理由。如果隐藏理由不会改变模型的决策或动作，就删除它。
 
-Prefer action plus reason over abstract explanation alone. Explain consequences near the rule they justify.
+优先采用“动作 + 原因”，不要只给抽象解释。将后果写在它所支持的规则附近。
 
-## Examples and templates
+## 示例与模板
 
-- Pair important positive and negative examples near the rule they illustrate.
-- Explain why the counterexample fails.
-- Use concrete input/output examples where they make a contract reproducible.
-- Define a coined abbreviation on first use.
-- Keep examples consistent with current implementation and platform behavior.
+- 在重要规则附近配套正例和反例。
+- 说明反例为什么失败。
+- 契约需要可复现时，使用具体输入/输出示例。
+- 新造缩写首次出现时给出定义。
+- 示例必须与当前实现和平台行为一致。
 
-## Structure and formatting
+## 结构与格式
 
-- Use numbered steps for sequential tasks with completion criteria.
-- Use tables for multidimensional comparisons and field mappings.
-- Use short lists for compact principles or checks.
-- Use noun phrases for headings; keep one topic per section.
-- Make list items independently actionable where practical.
-- Bold only key criteria or prohibitions; do not bold entire paragraphs.
-- Put commands, JSON, and configuration in code blocks.
-- Use inline code for paths and identifiers.
-- For model-facing references, state when to read a path; do not rely only on a bare link.
+- 有完成标准的顺序任务使用编号步骤。
+- 多维比较和字段映射使用表格。
+- 简短原则或检查项使用短列表。
+- 标题使用名词短语；每节只讨论一个主题。
+- 尽可能让列表项可以独立执行。
+- 只加粗关键标准或禁令，不要整段加粗。
+- 命令、JSON 和配置放入代码块。
+- 路径和标识符使用行内代码。
+- 面向模型的参考资料应说明何时阅读某路径，不要只放一个裸链接。
 
-## Density without semantic loss
+## 不损失语义的信息密度
 
-Remove general knowledge the target model already has unless it encodes a team decision or a real failure lesson. Remove repeated summaries and slogans. Keep rationale, exceptions, safety boundaries, and failure paths when they change behavior.
+删除目标模型已经掌握的通用知识，除非它表达团队决策或真实失败经验。删除重复总结和口号。当理由、例外、安全边界和失败路径会改变行为时，必须保留。
 
-A useful deletion test: if removing a sentence changes neither the next action nor the decision at a boundary, the sentence may be unnecessary. Do not use this test to delete context required to interpret a rule.
+一个有用的删减测试：删除某句话后，如果下一步动作和边界决策都不改变，这句话可能是不必要的。但不要用此测试删除理解规则所需的上下文。
 
-## Final review
+## 最终审查
 
-- Each important instruction is actionable and scoped.
-- Key rules include rationale where it changes decisions.
-- Missing inputs, failures, and boundary cases have explicit paths.
-- Examples are correct and adjacent to the rule they teach.
-- No slogan, generic filler, or duplicated conclusion remains.
-- Terminology, modal strength, paths, and identifiers are consistent.
-- Style edits have not changed professional meaning, permissions, or execution semantics.
+- 每条重要指令都可执行且范围明确。
+- 关键规则在会影响决策时包含理由。
+- 输入缺失、失败和边界案例有明确处理路径。
+- 示例正确，并紧邻其解释的规则。
+- 不存在口号、通用填充内容或重复结论。
+- 术语、情态强度、路径和标识符一致。
+- 风格修改没有改变专业含义、权限或执行语义。

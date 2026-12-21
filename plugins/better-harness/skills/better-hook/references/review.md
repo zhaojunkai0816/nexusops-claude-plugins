@@ -1,79 +1,79 @@
-# Hook Review Criteria
+# Hook 审查标准
 
-Use the checklist selectively according to the Hook's risk and contract. Do not treat every prompt as an automatic defect.
+根据 Hook 的风险和契约选择性使用清单。不要把每条提示都当成自动缺陷。
 
-## 1. Reconstruct behavior
+## 1. 还原行为
 
-Trace registration → event → matcher → handler → host interpretation → final effect. Record the actual configuration source, script path, environment, and version.
+追踪注册 → 事件 → matcher → 处理器 → 宿主解释 → 最终效果。记录真实配置来源、脚本路径、环境和版本。
 
-## 2. Necessity and architecture
+## 2. 必要性与架构
 
-- Does removing the Hook lose a required automatic behavior?
-- Could a Skill, script, CI job, or existing host feature do the work more simply?
-- Does each handler have one coherent responsibility?
-- Are multiple handlers coordinated without undocumented ordering?
-- Is state necessary and correctly owned?
-- Is a project-specific Hook incorrectly shipped in a reusable plugin?
+- 移除 Hook 是否会失去必需的自动行为？
+- Skill、脚本、CI 任务或现有宿主功能能否更简单地完成工作？
+- 每个处理器是否只有一项连贯职责？
+- 多个处理器是否在没有依赖未文档化顺序的情况下得到协调？
+- 状态是否确有必要且归属正确？
+- 项目专属 Hook 是否被错误地打包进可复用插件？
 
-## 3. Lifecycle and trigger
+## 3. 生命周期与触发
 
-- Is the event supported by the target version?
-- Does the event timing match the invariant?
-- Is matcher behavior documented?
-- Are positive and negative cases covered?
-- Are there overlapping matchers or repeated work?
-- Is the trigger frequency compatible with handler cost?
+- 目标版本是否支持该事件？
+- 事件时机是否符合不变量要求？
+- matcher 行为是否有文档依据？
+- 是否覆盖正向和反向案例？
+- 是否存在 matcher 重叠或重复工作？
+- 触发频率是否与处理器成本匹配？
 
-## 4. Execution contract
+## 4. 执行契约
 
-- Is stdin fully read and validated?
-- Are event-specific schemas respected?
-- Are stdout, stderr, and exit status used correctly?
-- Are timeouts and resource limits explicit?
-- Are child processes and external dependencies handled?
-- Are failure paths observable and correctly fail-open/fail-closed according to the event contract?
+- stdin 是否被完整读取并验证？
+- 是否遵守事件专属 schema？
+- stdout、stderr 和退出状态是否正确使用？
+- 是否明确超时和资源限制？
+- 子进程与外部依赖是否妥善处理？
+- 失败路径是否可观察，并依据事件契约正确选择 fail-open/fail-closed？
 
-## 5. Security review
+## 5. 安全审查
 
-Treat a Hook as executable code running with host-process privileges.
+将 Hook 视为以宿主进程权限运行的可执行代码。
 
-### Threat model
-Identify who can modify the configuration and handler, which identity executes them, what files and external systems they can access, and which inputs are controlled by the user, model, repository, or external services.
+### 威胁模型
+识别谁可以修改配置和处理器、以何种身份执行、能够访问哪些文件和外部系统，以及哪些输入由用户、模型、仓库或外部服务控制。
 
-### Input trust
-Treat event payloads, paths, tool arguments, environment variables, and repository content as untrusted until validated. Check schema, type, length, path normalization, malformed JSON, shell metacharacters, encoding, and unexpected values. Never interpolate untrusted input into shell code.
+### 输入信任
+事件载荷、路径、工具参数、环境变量和仓库内容在验证前都视为不可信。检查 schema、类型、长度、路径规范化、JSON 格式错误、Shell 元字符、编码和意外值。绝不将不可信输入插入 Shell 代码。
 
-### Process and file operations
-Review process invocation, argument quoting, executable resolution, working directory, environment inheritance, timeouts, child processes, path traversal, symlinks, sensitive files, temporary-file permissions, races, and recursive deletion. A path beginning with a familiar directory is not automatically safe.
+### 进程与文件操作
+审查进程调用、参数引用、可执行文件解析、工作目录、环境继承、超时、子进程、路径穿越、符号链接、敏感文件、临时文件权限、竞态和递归删除。路径以熟悉目录开头，不代表它自动安全。
 
-### Credentials and network
-Check environment leakage, secrets in logs, credential-file access, unnecessary network calls, endpoint authentication, TLS validation, data exfiltration, and retry behavior. Do not pass the full environment to an external service.
+### 凭据与网络
+检查环境泄露、日志中的秘密、凭据文件访问、不必要网络调用、端点认证、TLS 验证、数据外传和重试行为。不要把完整环境传给外部服务。
 
-### Authorization and destructive actions
-Keep matcher filtering, input validation, business policy, host permission decisions, and OS access control distinct. A matcher is not authorization.
+### 授权与破坏性操作
+区分 matcher 筛选、输入验证、业务策略、宿主权限决策和操作系统访问控制。Matcher 不是授权机制。
 
-For modification, deletion, publication, deployment, migration, or transmission, define allowed scope, target validation, ambiguity handling, explicit approval where required, recovery options, and audit evidence.
+对于修改、删除、发布、部署、迁移或传输，定义允许范围、目标验证、歧义处理、必要的显式批准、恢复选项和审计证据。
 
-### Untrusted repositories and findings
-Inspect repository-provided Hook configuration and executable scripts before running them in an untrusted repository. Non-interactive trust behavior may differ.
+### 不可信仓库与发现项
+在不可信仓库中运行前，检查仓库提供的 Hook 配置和可执行脚本。非交互式信任行为可能不同。
 
-Classify findings as confirmed vulnerability, unsafe design, missing protection, unverified security assumption, or informational. Severity reflects exploitability, impact, and exposure.
+将发现分类为已确认漏洞、不安全设计、保护缺失、未经验证的安全假设或信息项。严重程度应反映可利用性、影响和暴露面。
 
-## 6. Common anti-pattern prompts
+## 6. 常见反模式提示
 
-- Broad matcher plus expensive handler filtering.
-- A conditional used as an authorization boundary.
-- Multiple overlapping handlers for one invariant.
-- Full-repository scan on a high-frequency event.
-- Synchronous maintenance on unrelated events.
-- Unnecessary network calls or async execution without a completion/error strategy.
-- Assuming stdin is always valid or complete.
-- Debug output mixed into structured stdout.
-- Treating a successful file write as proof the host consumed it.
-- Process memory used as cross-process state.
-- Unbounded lock waits or undocumented ordering assumptions.
-- Untrusted input interpolated into shell.
-- Credentials written to logs.
-- Event fields assumed stable across versions.
-- Hook performing a Skill's reasoning or a workflow's orchestration.
-- Dead Hooks retained indefinitely.
+- 宽泛 matcher 加昂贵处理器筛选。
+- 将条件判断用作授权边界。
+- 多个重叠处理器维护同一不变量。
+- 高频事件触发全仓库扫描。
+- 在无关事件中同步执行维护任务。
+- 不必要的网络调用，或没有完成/错误策略的异步执行。
+- 假设 stdin 始终有效或完整。
+- 将调试输出混入结构化 stdout。
+- 把文件写入成功当作宿主已读取它的证明。
+- 用进程内存充当跨进程状态。
+- 无界锁等待或依赖未文档化的顺序。
+- 将不可信输入插入 Shell。
+- 将凭据写入日志。
+- 假设事件字段跨版本稳定。
+- Hook 执行本应由 Skill 负责的推理或本应由工作流负责的编排。
+- 长期保留已经失效的 Hook。

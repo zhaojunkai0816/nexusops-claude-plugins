@@ -1,74 +1,74 @@
-# Hook Design Criteria
+# Hook 设计标准
 
-Load this reference when selecting lifecycle automation, events, handlers, or matchers.
+选择生命周期自动化、事件、处理器或 matcher 时阅读本参考。
 
-## 1. Choose the mechanism
+## 1. 选择机制
 
-| Need | Prefer |
+| 需求 | 优先机制 |
 | --- | --- |
-| Persistent instruction | Project context or rules |
-| Reusable task method | Skill |
-| Independent delegated role | Agent |
-| Explicit deterministic operation | Script |
-| Automatic lifecycle behavior | Hook |
-| External service | MCP |
-| Authorization boundary | Host permission system or another supported enforcement mechanism |
+| 持久指令 | 项目上下文或规则 |
+| 可复用任务方法 | Skill |
+| 独立委派角色 | Agent |
+| 显式确定性操作 | Script |
+| 自动生命周期行为 | Hook |
+| 外部服务 | MCP |
+| 授权边界 | 宿主权限系统或其他受支持的强制机制 |
 
-A Hook may invoke a script, but a script does not become a Hook merely because it is executable. Use Hook only when lifecycle attachment has a concrete benefit: the behavior must happen automatically, every relevant event must be covered, or a deterministic gate must not rely on model initiative.
+Hook 可以调用脚本，但脚本不会仅仅因为可执行就变成 Hook。只有生命周期挂接带来明确收益时才使用 Hook：行为必须自动发生、必须覆盖每个相关事件，或确定性门禁不能依赖模型主动发起。
 
-When rejecting Hook, identify the simpler alternative.
+拒绝使用 Hook 时，说明更简单的替代方案。
 
-## 2. Minimum architecture
+## 2. 最小架构
 
-Include only what the behavior needs: event selection, applicability filtering, handler execution, input/output handling, failure behavior, and side-effect control.
+只包含行为真正需要的部分：事件选择、适用性筛选、处理器执行、输入/输出处理、失败行为和副作用控制。
 
-### Single responsibility
-One handler should perform one coherent operation. Split only when trigger, permissions, failure behavior, side effects, ownership, or tests materially differ. Do not split tiny operations into processes for directory aesthetics.
+### 单一职责
+一个处理器执行一项连贯操作。只有触发条件、权限、失败行为、副作用、所有权或测试存在实质差异时才拆分。不要为了目录美观把微小操作拆成多个进程。
 
-### Composition
-For multiple handlers on one event, determine concurrency/order guarantees, shared mutable state, assumptions that one handler ran first, and failure interactions. Do not rely on undocumented ordering. If ordering matters, orchestrate explicitly inside a handler.
+### 组合
+同一事件存在多个处理器时，确认并发/顺序保证、共享可变状态、某处理器先运行的假设，以及失败交互。不要依赖未文档化的执行顺序。如果顺序重要，应在处理器内部显式编排。
 
-### State ownership
-Prefer stateless execution. If state across invocations is required, define owner, storage, lifecycle, atomicity, concurrency, cleanup, and interruption recovery. Do not recreate state the host already guarantees.
+### 状态归属
+优先无状态执行。如果需要跨调用状态，定义负责人、存储、生命周期、原子性、并发、清理和中断恢复。不要重复创建宿主已经保证的状态。
 
-### Plugin boundary
-Reusable plugin Hooks may reference plugin-owned scripts. Hooks depending on project-specific facts belong in project configuration. Do not duplicate the same implementation in plugin and project without an explicit ownership and override strategy.
+### 插件边界
+可复用插件 Hook 可以引用插件自带脚本。依赖项目专属事实的 Hook 应属于项目配置。不要在插件和项目中复制相同实现，除非明确规定所有权和覆盖策略。
 
-## 3. Event and lifecycle selection
+## 3. 事件与生命周期选择
 
-Confirm host product, version, execution environment, configuration source, and scope. Same-named events in different coding tools may have different contracts.
+确认宿主产品、版本、执行环境、配置来源和作用域。不同编码工具中同名事件可能具有不同契约。
 
-Select an event based on when an invariant must hold:
-- pre-operation validation: relevant pre-tool event;
-- post-operation observation: relevant post-tool event;
-- session initialization: session-start event;
-- preserve context before compaction: pre-compaction event;
-- cleanup at session end: session-end event.
+根据不变量必须成立的时点选择事件：
+- 操作前验证：相关的工具调用前事件；
+- 操作后观察：相关的工具调用后事件；
+- 会话初始化：会话开始事件；
+- 压缩前保留上下文：压缩前事件；
+- 会话结束清理：会话结束事件。
 
-These are design examples, not a substitute for checking the current event contract.
+这些只是设计示例，不能替代对当前事件契约的核实。
 
-For each event verify: can it block, return a decision, modify the operation, expose output, fire repeatedly or concurrently, and exist in the target version?
+对每个事件确认：能否阻止操作、返回决策、修改操作、暴露输出、重复或并发触发，以及目标版本是否支持。
 
-Record minimum host version, documentation source, tested version, environment, and known differences for version-sensitive behavior.
+对版本敏感行为记录最低宿主版本、文档来源、测试版本、环境和已知差异。
 
-## 4. Matcher and trigger design
+## 4. Matcher 与触发设计
 
-Keep four concepts separate:
-- event: lifecycle point;
-- matcher: host-supported event filter;
-- handler filter: application-level condition;
-- authorization: whether the operation is permitted.
+区分四个概念：
+- event：生命周期发生点；
+- matcher：宿主支持的事件筛选器；
+- handler filter：应用层条件；
+- authorization：操作是否被允许。
 
-Matcher and handler filtering are not authorization.
+Matcher 和处理器筛选都不是授权机制。
 
-Prefer positive selection. State what must match and must not match, case sensitivity, exact/pattern/host-defined semantics, and missing-value behavior. Do not assume regex behavior unless documented.
+优先使用正向选择。说明必须匹配和不得匹配的内容、大小写敏感性、精确/模式/宿主定义的匹配语义，以及字段缺失时的行为。除非有文档支持，否则不要假设使用正则表达式。
 
-Review trigger competition: overlapping matchers, duplicated work, multiple owners for one invariant, conflicting decisions, repeated context injection, and multiplied performance cost.
+审查触发竞争：matcher 重叠、重复工作、同一不变量有多个所有者、决策冲突、上下文重复注入和性能成本叠加。
 
-Estimate event frequency (per session, prompt, tool, file, or stream). Put expensive work behind the narrowest valid trigger. Do not call an event "rare" without evidence.
+估算事件频率（每会话、提示、工具、文件或数据流）。将高成本工作放在范围最窄的有效触发条件之后。没有证据时不要把事件称为“低频”。
 
-Test expected positive and negative cases, near-match cases, case/format variations, missing fields, unexpected tool names, repeated events, and concurrency.
+测试预期正反案例、近似匹配、大小写/格式变化、字段缺失、意外工具名称、重复事件和并发。
 
-## 5. Design acceptance
+## 5. 设计验收
 
-Necessity is justified; event contract is sourced; handler responsibilities and dependencies are explicit; side effects are bounded; failure behavior is understood; and a feasible runtime test exists. Do not implement before the execution contract is clear.
+已证明 Hook 的必要性；事件契约有来源；处理器职责和依赖明确；副作用有边界；失败行为已理解；并且存在可执行的运行时测试方案。执行契约明确前不要开始实现。

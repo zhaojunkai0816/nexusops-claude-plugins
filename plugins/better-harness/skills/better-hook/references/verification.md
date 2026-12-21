@@ -1,54 +1,54 @@
-# Hook Verification Criteria
+# Hook 验证标准
 
-## 1. Four test levels
+## 1. 四级测试
 
-| Level | What it tests | Evidence | Limitation |
+| 级别 | 测试内容 | 证据 | 局限 |
 | --- | --- | --- | --- |
-| 1. Static | JSON, config structure, script syntax, required files, dependencies | Parser and check output | Structure only |
-| 2. Handler unit | Representative payload without starting host | Fixture based on docs or real host logs | Synthetic fixture is not proof of real payload |
-| 3. Integration | Registration, script resolution, process, environment, working directory, dependencies, output interpretation | Isolated project | Does not prove host event delivery |
-| 4. Host runtime | Real event: registration → delivery → matcher → handler → host interpretation → effect | Host debug facilities and observed result | Must test contract, not only process exit |
+| 1. 静态 | JSON、配置结构、脚本语法、必需文件和依赖 | 解析器与检查输出 | 只能证明结构 |
+| 2. 处理器单元 | 不启动宿主，使用代表性载荷测试 | 基于文档或真实宿主日志的 fixture | 合成 fixture 不能证明真实载荷 |
+| 3. 集成 | 注册、脚本解析、进程、环境、工作目录、依赖和输出解释 | 隔离项目 | 不能证明宿主事件确实投递 |
+| 4. 宿主运行时 | 真实事件：注册 → 投递 → matcher → 处理器 → 宿主解释 → 效果 | 宿主调试设施和观察结果 | 必须验证契约，不能只看进程退出 |
 
-Record evidence for each level separately. Static checks cannot prove registration or runtime behavior.
+分别记录每一级的证据。静态检查不能证明注册或运行时行为。
 
-## 2. Test matrix
+## 2. 测试矩阵
 
-Select cases according to the actual Hook contract and risk:
+根据真实 Hook 契约和风险选择案例：
 
-| Category | Example |
+| 类别 | 示例 |
 | --- | --- |
-| Positive / negative | Intended event matches; unrelated event does not |
-| Boundary / invalid | Missing or unusual field; malformed input |
-| Failure / resources | Process or service unavailable; timeout; oversized input |
-| Repeat / concurrency | Event occurs repeatedly or simultaneously |
-| Recovery / security | Interrupted retry; unexpected path or untrusted value |
+| 正向/反向 | 目标事件匹配；无关事件不匹配 |
+| 边界/无效输入 | 字段缺失或异常；输入格式错误 |
+| 失败/资源 | 进程或服务不可用；超时；输入过大 |
+| 重复/并发 | 事件重复或同时发生 |
+| 恢复/安全 | 中断后重试；意外路径或不可信值 |
 
-Not every Hook requires every category.
+并非每个 Hook 都需要覆盖所有类别。
 
-Use temporary directories and controlled fixtures. Protect real project files, Git history, user settings, credentials, and production services. Clean up after testing.
+使用临时目录和受控 fixture。保护真实项目文件、Git 历史、用户设置、凭据和生产服务。测试后清理。
 
-Assert observable behavior: matching event invokes handler; unrelated event does not; invalid input produces documented failure; blocking decision blocks only intended operation; non-blocking observation does not interfere; repeated invocation has no unexpected side effects.
+断言可观察行为：匹配事件会调用处理器；无关事件不会调用；无效输入产生文档定义的失败；阻止决策只阻止目标操作；非阻塞观察不会干扰操作；重复调用不会产生意外副作用。
 
-Regression discipline: reproduce defect, add a test, fix, run regression and related tests, then re-test host integration. Preserve regression tests.
+回归纪律：复现缺陷、添加测试、修复、运行回归及相关测试，然后重新测试宿主集成。保留回归测试。
 
-Retain command, environment, fixture, expected/actual output, exit status, and host logs without secrets or sensitive payloads.
+保留命令、环境、fixture、预期/实际输出、退出状态和宿主日志；不得包含秘密或敏感载荷。
 
-## 3. Failure paths
+## 3. 失败路径
 
-Test process failure, invalid output, unavailable external service, timeout, interruption, concurrent calls, and missing dependency. Confirm whether the original operation continues or is blocked as designed.
+测试进程失败、输出无效、外部服务不可用、超时、中断、并发调用和依赖缺失。确认原操作是否按设计继续或被阻止。
 
-## 4. Compatibility
+## 4. 兼容性
 
-Check host version, OS, shell, runtime availability, configuration scope, and execution surface (interactive CLI, IDE, desktop, cloud, non-interactive CLI, worktree).
+检查宿主版本、操作系统、Shell、运行时可用性、配置作用域和执行界面（交互式 CLI、IDE、桌面端、云端、非交互 CLI、worktree）。
 
-OS differences include path separators, executable discovery, shell behavior, environment variables, permissions, encoding, line endings, signals, and process termination.
+操作系统差异包括路径分隔符、可执行文件发现、Shell 行为、环境变量、权限、编码、换行符、信号和进程终止。
 
-Test worktree behavior separately: project root, script paths, temporary storage, shared user config, concurrency, and modification boundaries.
+单独测试 worktree 行为：项目根目录、脚本路径、临时存储、共享用户配置、并发和修改边界。
 
-Record minimum supported version, tested versions, feature introduction points, and known differences. Do not claim untested combinations as compatible.
+记录最低支持版本、已测试版本、功能引入版本和已知差异。不得声称未经测试的组合兼容。
 
-## 5. Verdicts
+## 5. 结论等级
 
-VERIFIED means direct evidence matches expectation; FAILED means direct evidence contradicts it; PARTIAL means mixed results; UNKNOWN means evidence is missing; NOT_APPLICABLE means the behavior does not apply.
+VERIFIED 表示直接证据符合预期；FAILED 表示直接证据与预期矛盾；PARTIAL 表示结果不一致；UNKNOWN 表示缺少证据；NOT_APPLICABLE 表示行为不适用。
 
-UNKNOWN is never VERIFIED. Running a test is not the same as production readiness.
+UNKNOWN 永远不等于 VERIFIED。运行过测试不等于已达到生产就绪状态。

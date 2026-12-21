@@ -1,70 +1,70 @@
-# Hook Implementation Criteria
+# Hook 实现标准
 
-Load this reference when writing Hook configuration or handler scripts.
+编写 Hook 配置或处理器脚本时阅读本参考。
 
-## 1. Execution contract
+## 1. 执行契约
 
-Every handler needs a contract: event, input source/format, required and optional fields, output, exit meaning, timeout, permissions, side effects, and failure behavior. The exact contract depends on host and event.
+每个处理器都需要契约：事件、输入来源/格式、必需和可选字段、输出、退出含义、超时、权限、副作用和失败行为。具体契约取决于宿主和事件。
 
-### Input
-Command Hooks commonly receive event data on stdin as JSON. Read the complete input. Handle empty input, malformed JSON, missing fields, unexpected types, oversized values, and untrusted content. Do not assume all events share one schema.
+### 输入
+Command Hook 通常从 stdin 接收 JSON 事件数据。必须完整读取输入，并处理空输入、JSON 格式错误、字段缺失、类型意外、值过大和不可信内容。不要假设所有事件共用同一个 schema。
 
-### Output channels
-For the chosen event, confirm whether stdout is structured output, stderr is user-visible or diagnostic, JSON decisions are supported, exit status changes the operation, and output enters model context. Keep debug text off stdout when the host expects structured data.
+### 输出通道
+针对所选事件，确认 stdout 是否为结构化输出、stderr 是面向用户还是诊断信息、是否支持 JSON 决策、退出状态是否改变操作，以及输出是否进入模型上下文。宿主期待结构化数据时，不要把调试文本写入 stdout。
 
-### Exit status and failure
-There is no universal exit-code policy. Check the event contract before using a status to block, continue, or report failure.
+### 退出状态与失败
+不存在通用退出码策略。使用状态码阻止、继续或报告失败前，先检查事件契约。
 
-Classify malformed input, missing dependency, permission denial, external process failure, network failure, timeout, internal exception, invalid output, and host rejection. For each decide whether to continue, return a documented decision, report actionable diagnostics, or block. Never silently turn unknown failure into success.
+对输入格式错误、依赖缺失、权限拒绝、外部进程失败、网络失败、超时、内部异常、输出无效和宿主拒绝进行分类。逐项决定是继续、返回文档定义的决策、输出可操作诊断，还是阻止操作。绝不能悄悄把未知失败当成成功。
 
-### Time and resources
-Bound host timeout, handler timeout, child-process timeout, network timeout, input/output size, CPU, and memory as appropriate. Do not leave runaway child processes.
+### 时间与资源
+按需限制宿主超时、处理器超时、子进程超时、网络超时、输入/输出大小、CPU 和内存。不要遗留失控的子进程。
 
-### Idempotency
-Events may repeat. If repetition is unsafe, define detection, idempotency key, state lifecycle, concurrency, and cleanup. Do not add deduplication state when the operation is naturally repeatable.
+### 幂等性
+事件可能重复。若重复执行不安全，应定义检测方式、幂等键、状态生命周期、并发和清理。操作天然可重复时，不要额外添加去重状态。
 
-## 2. Registration and configuration
+## 2. 注册与配置
 
-Potential registration locations include user/project settings and plugin `hooks/hooks.json`; scope and supported frontmatter vary by host/version. Confirm the current Claude Code documentation before relying on any location.
+潜在注册位置包括用户/项目 settings 和插件的 `hooks/hooks.json`；具体作用域和支持的 frontmatter 随宿主/版本变化。依赖任何位置前，都应核对当前 Claude Code 文档。
 
-The common configuration shape is event → matcher group → handler list, but field names and semantics must be checked against the target version. A minimal example should be treated as illustrative until validated.
+常见配置形态为 event → matcher group → handler list，但字段名称和语义必须对照目标版本确认。最小示例在验证前只能视为说明性示例。
 
-When merging settings:
-- read the existing file first;
-- preserve unrelated entries;
-- check duplicate handlers and overlapping matchers;
-- validate the merged result;
-- never replace an entire settings file merely to add one Hook.
+合并设置时：
+- 先读取现有文件；
+- 保留无关条目；
+- 检查重复处理器和重叠 matcher；
+- 验证合并结果；
+- 绝不要仅为添加一个 Hook 而替换整个设置文件。
 
-Use `${CLAUDE_PLUGIN_ROOT}` for plugin-owned paths where supported. Do not assume shell starts in repository root, a fixed home directory, or a developer-specific path. Test worktree path behavior.
+支持时使用 `${CLAUDE_PLUGIN_ROOT}` 定位插件自带路径。不要假设 Shell 从仓库根目录、固定 home 目录或开发者专属路径启动。测试 worktree 路径行为。
 
-## 3. Script engineering
+## 3. 脚本工程
 
-One script should own one bounded operation. Separate event interpretation, business validation, external calls, and result formatting when responsibilities genuinely differ.
+一个脚本负责一项边界清晰的操作。只有职责确实不同，才分离事件解释、业务验证、外部调用和结果格式化。
 
-Validate at the boundary: JSON parsing, field presence/types, string length, numeric range, enum values, normalized paths, and unexpected inputs.
+在边界处验证：JSON 解析、字段存在性/类型、字符串长度、数值范围、枚举值、规范化路径和意外输入。
 
-For process execution:
-- prefer argument arrays over shell strings;
-- never interpolate external input into shell code;
-- avoid `eval`;
-- use explicit working directory and executable path;
-- check child exit status and enforce timeout.
+进程执行要求：
+- 优先使用参数数组，而不是 Shell 字符串；
+- 绝不将外部输入插入 Shell 代码；
+- 避免 `eval`；
+- 显式指定工作目录和可执行文件路径；
+- 检查子进程退出状态并设置超时。
 
-For file operations:
-- validate the target;
-- create only required parent directories;
-- do not overwrite unrelated content;
-- use atomic replacement when partial writes would be harmful;
-- handle interruption and symlinks deliberately;
-- bound scans and exclude secrets/unrelated paths.
+文件操作要求：
+- 验证目标；
+- 只创建必需的父目录；
+- 不覆盖无关内容；
+- 部分写入可能造成损害时使用原子替换；
+- 明确处理中断和符号链接；
+- 限制扫描范围，并排除秘密及无关路径。
 
-Logs should state the failed operation, stage, and corrective action. Never log credentials or entire sensitive payloads.
+日志应说明失败操作、阶段和纠正动作。绝不要记录凭据或完整敏感载荷。
 
-Prefer standard libraries. If external dependencies are required, declare and pin them, verify availability, and define missing-dependency behavior. Do not auto-download code without explicit security design.
+优先使用标准库。需要外部依赖时，声明并锁定版本，验证可用性，并定义依赖缺失时的行为。没有明确安全设计时，不要自动下载代码。
 
-Keep a script inside its owning Skill when only that Skill uses it. Put shared scripts in a shared location only when a real shared owner exists.
+仅由某个 Skill 使用的脚本应放在该 Skill 内。只有存在真实共享所有者时，才将共享脚本放在共享位置。
 
-## Red lines
+## 红线
 
-Do not invent event fields or response properties. Do not embed complex scripts inside JSON. Do not add state without a requirement. Do not auto-install dependencies without authorization. Do not perform destructive demonstrations. Do not claim runtime success without runtime evidence.
+不要臆造事件字段或响应属性。不要把复杂脚本嵌入 JSON。没有需求就不要增加状态。未经授权不要自动安装依赖。不要进行破坏性演示。没有运行时证据时不要声称运行成功。

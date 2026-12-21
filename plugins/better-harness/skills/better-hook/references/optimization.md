@@ -1,45 +1,45 @@
-# Hook Optimization Criteria
+# Hook 优化标准
 
-Load this reference when a measured Hook cost, concurrency issue, or state problem needs improvement.
+当需要改进已测量的 Hook 成本、并发问题或状态问题时阅读本参考。
 
-## 1. Performance model
+## 1. 性能模型
 
-Analyze the full path: event → matcher → process start → input parsing → operation → external dependency → output handling. Optimize the measured bottleneck, not a presumed one.
+分析完整路径：事件 → matcher → 进程启动 → 输入解析 → 操作 → 外部依赖 → 输出处理。优化已测量的瓶颈，而不是想象中的瓶颈。
 
-### Trigger frequency
-Measure event count, match rate, handler calls, repeated calls, and per-call cost. A broad trigger can multiply small costs.
+### 触发频率
+测量事件数量、匹配率、处理器调用次数、重复调用和单次成本。宽泛触发器会放大小成本。
 
-### Process and I/O
-Measure shell/runtime startup, child-process count, repeated discovery, full-repository scans, repeated reads, large JSON parsing, unnecessary writes, and temporary-file churn. Prefer bounded/incremental work when correctness is preserved.
+### 进程与 I/O
+测量 Shell/运行时启动、子进程数量、重复发现、全仓库扫描、重复读取、大型 JSON 解析、不必要写入和临时文件 churn。在保持正确性的前提下，优先使用有界或增量工作。
 
-### Network and blocking
-Measure request count, connection setup, timeouts, retries, response size, and dependency availability. Avoid synchronous network calls on frequent blocking events unless the decision truly requires them.
+### 网络与阻塞
+测量请求数量、连接建立、超时、重试、响应大小和依赖可用性。除非决策确实需要，否则不要在高频阻塞事件中执行同步网络调用。
 
-Move optional observation or maintenance out of a blocking path only when the host's async behavior preserves the required result and error reporting. Async introduces lifecycle and completion tradeoffs.
+只有宿主的异步行为能保留所需结果和错误报告时，才将可选观察或维护工作移出阻塞路径。异步会带来生命周期和完成状态方面的权衡。
 
-### Context cost
-Execution cost and model-context cost differ. A Hook may be expensive without returning context, or cheap but inject excessive output. Measure output size, frequency, whether it enters context, and duplicate injection.
+### 上下文成本
+执行成本与模型上下文成本不同。Hook 可能不返回上下文却很昂贵，也可能执行很快却注入过多输出。测量输出大小、频率、是否进入上下文和重复注入情况。
 
-### Baseline
-Record host version, OS, workload, sample count, method, median and tail latency, and failure rate. Do not infer a performance trend from one run.
+### 基线
+记录宿主版本、操作系统、工作负载、样本数、测量方法、中位数和尾部延迟，以及失败率。不要从一次运行推断性能趋势。
 
-## 2. State management
+## 2. 状态管理
 
-Default to stateless. First check whether host lifecycle context already provides what is needed.
+默认无状态。先检查宿主生命周期上下文是否已经提供所需信息。
 
-Choose state lifetime explicitly: invocation, session, project, cross-session, cross-process, or external service. Select the simplest storage that satisfies lifetime, isolation, atomicity, concurrency, recovery, and cleanup. Do not persist values that can be derived reliably.
+明确选择状态生命周期：单次调用、会话、项目、跨会话、跨进程或外部服务。选择满足生命周期、隔离、原子性、并发、恢复和清理要求的最简单存储。不要持久化可可靠推导的值。
 
-For concurrency, verify simultaneous handlers, shared files, atomic read-modify-write, repeat safety, and ordering. Do not assume serialized execution without a documented guarantee.
+并发方面，验证处理器是否同时运行、是否共享文件、读改写是否原子、重复执行是否安全，以及是否存在顺序保证。没有文档保证时，不要假设执行会串行化。
 
-Use locks only when necessary. Define owner, bounded wait, stale-lock handling, reliable release, deadlock avoidance, and process-interruption tests. A lock without recovery can cause permanent unavailability.
+仅在必要时使用锁。定义负责人、有界等待、过期锁处理、可靠释放、死锁规避和进程中断测试。缺少恢复机制的锁可能造成永久不可用。
 
-Before deduplication, establish that repeats occur, are harmful, are not naturally idempotent, are not already handled by the host, and have a stable key/lifetime. Do not create state files for harmless duplicate work.
+去重前，先确认重复确实发生、确实有害、操作本身不具备幂等性、宿主尚未处理该问题，并且存在稳定键和生命周期。无害的重复工作不需要状态文件。
 
-### Cache admission and invalidation
-Cache only when measurement shows repeated computation or I/O is material. Define the source of truth, cache key, scope, lifetime, freshness requirement, invalidation conditions, maximum size, concurrency behavior, corruption recovery, and observability. If invalidation cannot be made reliable, prefer recomputation. Do not cache secrets or mutable authorization decisions without a security review.
+### 缓存准入与失效
+只有测量证明重复计算或 I/O 影响显著时才缓存。定义事实来源、缓存键、作用域、生命周期、新鲜度要求、失效条件、最大容量、并发行为、损坏恢复和可观测性。无法可靠失效时，优先重新计算。未经安全审查，不要缓存秘密或可变授权决策。
 
-For worktrees and multiple sessions, verify project-root resolution, shared user settings, temporary storage isolation, and concurrent writes.
+对于 worktree 和多会话，验证项目根目录解析、共享用户设置、临时存储隔离和并发写入。
 
-## 3. Optimization acceptance
+## 3. 优化验收
 
-An optimization succeeds only when the target metric improves under comparable conditions and the Hook's behavior contract remains intact. Re-check event coverage, matcher, exit semantics, permissions, side effects, failure handling, and output contract after each change. Performance gains do not justify silently weakening correctness or safety.
+只有在可比条件下目标指标确实改善，且 Hook 行为契约保持完整，优化才算成功。每次变更后重新检查事件覆盖、matcher、退出语义、权限、副作用、失败处理和输出契约。性能收益不能成为悄悄削弱正确性或安全性的理由。
