@@ -63,12 +63,63 @@ flowchart TD
 - **验证门禁：**静态、测试、宿主运行时证据分层记录；UNKNOWN 不得升级为 VERIFIED。
 - **交付门禁：**主会话按用户目标验收；报告 Markdown 归档到目标项目 `.claude/reports/`，不覆盖已有文件。
 
-## 6. 官方实践对照与适用边界
+## 6. 官方实践对照与架构决策
 
-本设计参考 Anthropic 官方 `claude-plugins-official` 仓库的真实实现样本：
-- `plugins/code-review/commands/code-review.md`：多阶段 Command、早停、并行审查、候选问题二次验证、误报过滤和外部评论授权。
-- `plugins/plugin-dev/agents/skill-reviewer.md`：Agent 触发场景、职责、审查步骤、正向发现和结构化交付。
-- `plugins/plugin-dev/skills/plugin-structure/SKILL.md`：插件根目录组件组织和可选目录原则。
+官方插件不是同一种模板。应比较其任务形态、知识复用、执行单元、状态与交付方式，而不是复制组件数量。
+
+### 6.1 代表性样本
+
+| 官方插件 | 静态结构 | 任务形态 | 主要设计取舍 |
+| --- | --- | --- | --- |
+| `feature-dev` | 1 Command、3 Agents、无 Skill | 一次完整的交互式功能开发 | 一个入口控制七阶段；探索、架构设计、代码审查是三种可复用的独立角色；阶段本身不各自成为 Command 或 Agent |
+| `code-modernization` | 13 Commands、8 Agents、无 Skill，另有 Workflows、Scripts、Hooks、References | 长周期、跨会话、可分批、需审批和证明的遗留系统现代化 | Command 同时承担前门和可恢复的阶段入口；Agent 执行领域工作；Workflow 编排大规模并行/验证；产物文件承载跨会话状态；Hooks 提供进度和交互界面 |
+| Better Harness（当前） | 2 Commands、6 Skills、2 Agents、6 Scripts；当前无 Hook/MCP 配置 | 插件级/项目级 Harness 的审计与受控优化，以及可独立调用的组件专业任务 | Command 控制风险不同的完整任务；Skill 持有可复用的专业方法；Agent 只提供可隔离的独立复核；Script 执行确定性检查 |
+
+样本结构依据官方仓库当前文件树和 README；它们是实现观察，不是 Claude Code 平台强制配额。
+
+### 6.2 Feature Dev 的可迁移经验
+
+- 一个主 Command 可以完整承载多阶段任务，不必把阶段数映射为 Command 数。
+- Agent 数量由独立工作视角决定：探索现有实现、提出架构、质量复核；而不是按七个阶段各建一个 Agent。
+- 主会话先读取 Agent 指出的关键文件，再形成自己的理解；不能将 Agent 摘要当作完整代码库事实。
+- 先澄清需求、再设计、获得批准后实施、最后独立复核，阶段门禁服务于用户决策而非形式化。
+- 不配置 Skill 并不代表缺少架构：当专业方法只服务于这一个工作流时，Command 和 Agents 可以直接承载它。
+
+### 6.3 Code Modernization 的可迁移经验
+
+- 没有 Skill 是合理选择：现代化领域的任务方法可以由 Commands、Agents、Workflows 和 References 共同承载；Skill 不是插件结构的必选项。
+- 多个 Command 并非单纯“入口过多”。该插件的阶段可独立启动、暂停、复核、恢复，并产生可由下一阶段消费的持久化产物；因此阶段级入口具有用户价值。
+- Agent 扇出应由可分片的工作单元、明确预算、确定性交接、结果合并和独立复核支撑。不能只写“并行分析”就认为有编排能力。
+- Workflow 负责确定的并行顺序、批次屏障、失败恢复和日志；Agent 负责单个专业判断；Script 负责分片、合并、比较等确定性工作。三者不是互相替代。
+- 关键状态保存在文件产物中，使新会话和其他维护者可以继续；报告与证明基于当前证据重新计算，不盲目沿用历史 PASS。
+- 人工审批放在高影响决策点，尤其是范围、规则确认、计划批准、差异接受和安全补丁应用。
+
+### 6.4 对 Better Harness 当前数量的判断
+
+**当前决策：保留 2 个 Command、6 个 Skill、2 个 Agent；本轮不增加、不删除组件。**
+
+- **2 个 Command 合理。**`harness-audit` 是只读、可单独交付的完整审计；`harness-optimize` 有写入副作用，需要独立授权、分批实施和回退门禁。二者不是把同一工作流按阶段拆分，而是不同风险等级和完成标准的用户任务。简单专业任务仍可直接调用 Skill。
+- **6 个 Skill 有职责依据。**`better-harness` 与 `better-project-harness` 对应不同审查对象；`better-skill`、`better-agent`、`better-hook` 是组件专业方法；`better-writing` 是跨资产且可独立使用的表达质量方法。后三类按需加载，不应每次全量装配。没有必要为了模仿 code-modernization 而移除 Skills。
+- **2 个 Agent 目前够用。**`plugin-architecture-reviewer` 提供高风险架构的独立只读第二视角；`writing-reviewer` 在大规模文档审查时提供隔离执行。它们是可选复核角色，不是每个任务的固定步骤。当前没有证据证明需要额外的探索、实现或领域 Agent。
+- **当前没有 Hook 是合理的。**插件的核心行为由用户主动发起，不需要为了组件对称而增加生命周期自动化。
+- **6 个 Script 有确定性消费者。**它们不应该被改造成 Agent 或 Skill；语义决策也不能下沉成脚本启发式。
+
+### 6.5 已识别的架构改进点
+
+1. `harness-optimize` 的基线阶段原文要求“优先运行另一个 slash Command”。这会让跨 Command 的实际调用能力成为隐式前提。优化流程应复用同快照、同范围的有效审计报告；若没有，则在当前优化工作流内使用相同的审计方法完成基线，而不是假定可以嵌套调用另一个 Command。
+2. 审计流程同时出现在 Command、整体 Skill 和审计 Reference 中，存在流程描述重复。后续应进一步明确：Command 只拥有阶段顺序、授权/停止门禁和交付控制；Skill 拥有架构判断标准；Reference 只深化专项方法。相同流程规则应只有一个权威定义。
+3. 当前两个 Agent 都是复核角色，主会话承担探索、修改和综合。这是合理的单一结果负责人设计，但大规模任务的并行分析能力尚未通过宿主实测。只有出现真实的上下文瓶颈或独立工作域吞吐需求，才增加窄职责 Agent，并要求每个 Agent 有独立产物和验收标准。
+
+### 6.6 组件准入规则
+
+不设置“最佳 Command/Agent/Skill 数量”。每次新增或移除都回答：
+- 删除它会使哪项真实用户能力或隔离边界消失？
+- 它是否有独立用户入口、方法 Owner、执行目标或交付物？
+- 是否已有更简单的机制能完成同一任务？
+- 是否带来新的依赖、触发竞争、上下文成本、维护成本或恢复负担？
+- 它的消费者、调用路径和验收证据是什么？
+
+如果只能用“官方插件也有很多/没有这个组件”解释，则不足以通过准入。
 
 官方样本提供工程实践证据，不自动构成平台契约。平台字段、工具权限、命令发现和 Agent 行为仍需以当前 Claude Code 官方文档及目标宿主实测为准。特别是只读 Agent 的工具声明不等于经过宿主验证的安全边界。
 
