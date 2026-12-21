@@ -25,7 +25,7 @@ Better Harness 是面向插件工程和项目工程的 Harness 设计、审查�
 | Script | 作为确定性执行层 | 输入、输出、退出码、错误语义和测试必须明确 |
 | Hook | 只用于生命周期自动化 | 没有必须自动发生的事件需求就不创建 |
 | Harness | 定义上述组件的组合、状态、上下文、权限、交接、恢复和验收协议 | Harness 不是额外的运行时组件，也不是 Agent 的别名 |
-| 首期工作流 | 先建立只读审计和受控优化两个任务入口 | 分离审计与写入风险；以完整工作流验证协作机制 |
+| 当前工作流 | 保留只读审计与受控优化两个用户任务入口 | 分离审计与写入风险；以完整工作流验证协作机制 |
 
 ### 1.2 Command 格式与平台兼容决策
 
@@ -34,7 +34,7 @@ Better Harness 是面向插件工程和项目工程的 Harness 设计、审查�
 因此作出以下决策：
 
 1. **保留 Command 作为架构层的一等工作流机制**，不把它降格为 Skill 的别名，也不取消 Command 的独立职责。
-2. 首期实现优先采用插件 `commands/` 目录中的独立工作流文件，以满足明确的 Command 入口要求；其发现和调用必须在目标 Claude Code 版本做真实测试。
+2. 当前实现采用插件 `commands/` 目录中的独立工作流文件，以满足明确的 Command 入口要求；其发现和调用必须在目标 Claude Code 版本做真实测试。
 3. Command 文件格式属于平台适配层，不是架构本身。如果未来宿主不再支持旧格式，迁移到可调用 Skill 的文件布局时，必须保留原 Command 的任务契约、状态机和验收协议，不得丢失编排职责。
 4. 不同时创建同名 Command 和 Skill 入口，避免 slash command 冲突、入口重复和行为分叉。
 5. 在宿主兼容测试完成前，Command 发现、参数传递和 Skill 工具调用均标记为 **UNKNOWN**，不得因静态文件存在而宣称可运行。
@@ -115,7 +115,7 @@ flowchart TD
 ### 3.3 写作知识治理
 
 - `better-writing` 是表达风格和中文技术写作的唯一 Owner。
-- `better-skill/references/writing-style.md` 与 `better-writing/references/style-guide.md` 的重叠内容应归并到 better-writing；迁移完成并确认消费者后，移除重复定义。
+- 旧 `better-skill/references/writing-style.md` 已按迁移映射退役；跨组件表达基准由 `better-writing/references/style-guide.md` 唯一维护。不得继续将旧文件描述为待迁移资产。
 - `better-writing/references/component-writing.md` 只保留表达结构、指令清晰度和文档呈现要求；Skill / Agent / Hook 的字段语义、权限和运行机制分别归回专业 Owner。
 - 领域专家对专业正确性负责，better-writing 对表达清晰度负责；二者可以协作，但不能争夺知识所有权。
 
@@ -480,7 +480,7 @@ Script 由 Command/主会话在确定性检查阶段调用；不通过 Agent 的
 
 ## 13. 当前状态与待验证事项
 
-本文是架构设计基线 v1.1，确定了架构决策、职责边界、工作流协议、安全约束、审查记录要求和首期范围。它是后续实施的权威设计依据，但**不代表 Harness 产品实现 v1.0 已经完成或通过运行时验收**。设计版本与实现版本独立管理。
+本文是架构设计基线 v1.2，确定了架构决策、职责边界、工作流协议、安全约束、审查记录要求和首期范围。它是后续实施的权威设计依据，但**不代表 Harness 产品实现 v1.0 已经完成或通过运行时验收**。设计版本与实现版本独立管理。
 
 截至本次架构基线复核（2026-12-21）：
 - 当前插件包含 6 个 Skills、2 个 Agents、2 个 Commands、6 个 Scripts；当前插件没有 Hook 配置，也没有声明 MCP/LSP 集成配置。目录/文件存在只证明静态资产，不证明宿主加载。

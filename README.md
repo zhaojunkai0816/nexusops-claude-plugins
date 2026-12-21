@@ -18,6 +18,11 @@
 
 - [官方插件市场设计模式研究与 Better Harness 架构再评估](.claude/reports/2026-12-21-official-marketplace-plugin-pattern-study.md)
 
+## 设计研究与架构审查
+
+- [官方插件市场设计模式研究](.claude/reports/2026-12-21-official-marketplace-plugin-pattern-study.md)
+- [Better Harness 端到端语义审查与第一批重构](.claude/reports/2026-12-21-better-harness-end-to-end-semantic-audit-and-refactor-round-6.md)
+
 ## 可用插件
 
 | 插件 | 用途 |

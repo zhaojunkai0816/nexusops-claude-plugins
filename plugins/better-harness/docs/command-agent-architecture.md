@@ -4,8 +4,9 @@
 - 适用范围：Better Harness 插件级工作流
 - 当前实现基线：`dev` 分支；详见本轮架构审计报告
 - 权威架构：`orchestration-architecture.md`
-- 专业执行契约：`skills/better-harness/references/composition-contracts.md`
-- 官方样本依据：`.claude/reports/2026-12-21-official-marketplace-plugin-pattern-study.md`
+- 专业执行契约：`../skills/better-harness/references/composition-contracts.md`
+- 官方样本依据：`../../../.claude/reports/2026-12-21-official-marketplace-plugin-pattern-study.md`
+- 本轮整体审计：`../../../.claude/reports/2026-12-21-better-harness-end-to-end-semantic-audit-and-refactor-round-6.md`
 
 ## 1. 核心决策
 

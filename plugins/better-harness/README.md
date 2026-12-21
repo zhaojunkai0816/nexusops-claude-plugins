@@ -13,8 +13,8 @@
 
 | Command | 用途 | 变更边界 |
 | --- | --- | --- |
-| `/better-harness:harness-audit` | 对插件或项目 Harness 执行完整只读审计 | 不修改被审计资产；审计报告为 Markdown |
-| `/better-harness:harness-optimize` | 基于审计设计并实施分批优化 | 写入前确认目标分支、范围和授权 |
+| `/better-harness:harness-audit` | 用户主动启动，对插件或项目 Harness 执行完整只读审计 | 不修改被审计资产；仅新建 Markdown 报告 |
+| `/better-harness:harness-optimize` | 用户主动启动，基于审计设计并实施分批优化 | 每批写入前确认目标分支、范围和授权 |
 
 简单的组件设计、写作、Skill、Agent 或 Hook 问题可直接提出，由模型按需加载对应专业 Skill，不需要进入完整编排流程。
 
@@ -60,6 +60,7 @@ Command / Agent 的职责、门禁与官方样本对照见 [Command 与 Agent �
 - [Skill 规范归属与脚本检查优化报告](../../.claude/reports/2026-12-21-better-harness-skill-script-optimization.md)
 
 以上前三份是历史基线报告，需结合各自记录的分支和提交快照阅读；当前实现状态以最新 dev 和实施报告为准。
+- [整体端到端语义审查与第一批架构重构](../../.claude/reports/2026-12-21-better-harness-end-to-end-semantic-audit-and-refactor-round-6.md)
 
 ## 确定性检查
 
