@@ -142,5 +142,34 @@ class PluginValidationTests(unittest.TestCase):
             (repo/".claude-plugin/marketplace.json").write_text("{}",encoding="utf-8")
             self.assertTrue(any("顶层值必须是对象" in x for x in module.validate(plugin,repo)))
 
+    def test_checks_markdown_links_in_reference_and_docs_files(self):
+        module=load("validate")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo=Path(tmp)
+            plugin=self._fixture(repo)
+            docs=plugin/"docs"
+            docs.mkdir()
+            (docs/"guide.md").write_text("[missing](missing.md)",encoding="utf-8")
+            self.assertTrue(any("docs/guide.md：本地引用不存在：missing.md" in x for x in module.validate(plugin,repo)))
+
+    def test_checks_links_inside_skill_references(self):
+        module=load("validate")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo=Path(tmp)
+            plugin=self._fixture(repo)
+            (plugin/"skills/demo/references/guide.md").write_text("[missing](missing.md)",encoding="utf-8")
+            self.assertTrue(any("skills/demo/references/guide.md：本地引用不存在：missing.md" in x for x in module.validate(plugin,repo)))
+
+    def test_allows_repo_level_report_links_from_plugin_readme(self):
+        module=load("validate")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo=Path(tmp)
+            plugin=self._fixture(repo)
+            reports=repo/".claude/reports"
+            reports.mkdir(parents=True)
+            (reports/"report.md").write_text("# Report",encoding="utf-8")
+            (plugin/"README.md").write_text("[report](../../.claude/reports/report.md)",encoding="utf-8")
+            self.assertEqual(module.validate(plugin,repo),[])
+
 if __name__=="__main__":
     unittest.main()

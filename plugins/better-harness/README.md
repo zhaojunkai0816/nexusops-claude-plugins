@@ -16,7 +16,7 @@
 | `/better-harness:harness-audit` | 对插件或项目 Harness 执行完整只读审计 | 不修改被审计资产；审计报告为 Markdown |
 | `/better-harness:harness-optimize` | 基于审计设计并实施分批优化 | 写入前确认目标分支、范围和授权 |
 
-简单的组件设计、写作、Skill、Agent 或 Hook 问题仍可直接调用对应 Skill，不需要进入完整编排流程。
+简单的组件设计、写作、Skill、Agent 或 Hook 问题可直接提出，由模型按需加载对应专业 Skill，不需要进入完整编排流程。
 
 ## 能力体系
 

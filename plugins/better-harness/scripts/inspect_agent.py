@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""检查 Agent Markdown frontmatter，并以 JSON 报告配置特征。"""
+"""检查 Agent Markdown frontmatter，并输出结构化配置特征。"""
 from __future__ import annotations
 import argparse
 import json

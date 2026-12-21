@@ -355,6 +355,6 @@ Hook 说明应使维护者能理解它何时被触发、处理什么输入、产
 - 分支：`dev`
 - 审计基线：`4b7a26e40164948155073e857922965f9e1f42ebe41b213375d3ffc0c70100c9`
 - 对照报告：`.claude/reports/2026-12-21-official-marketplace-writing-practice-comparison.md`
-- 既有规范：`style-guide.md`、`chinese-technical-writing.md`、`component-writing.md`、`readme-and-report-writing.md`、`review-examples.md` 和 `better-skill/references/writing-style.md`
+- 现行规范：`plugins/better-harness/skills/better-writing/SKILL.md`、`plugins/better-harness/skills/better-writing/references/style-guide.md`、`plugins/better-harness/skills/better-writing/references/chinese-technical-writing.md`、`plugins/better-harness/skills/better-writing/references/component-writing.md`、`plugins/better-harness/skills/better-writing/references/readme-and-report-writing.md`、`plugins/better-harness/skills/better-writing/references/review-examples.md`；本文件为通用写作标准的权威 Owner。旧的 `better-skill/references/writing-style.md` 已迁移并退役，不再作为依据。
 
 本标准中的官方实践结论应与对照报告和具体仓库样本一起阅读。官方仓库实现观察不等同于平台文档确认。

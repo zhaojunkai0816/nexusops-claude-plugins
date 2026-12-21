@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""验证插件清单、组件 frontmatter 和本地引用。"""
+"""验证插件清单、组件 frontmatter 和插件内 Markdown 本地引用。"""
 from __future__ import annotations
 
 import argparse
@@ -11,11 +11,12 @@ from urllib.parse import unquote, urlsplit
 
 FM = re.compile(r"\A---\s*\n(.*?)\n---\s*(?:\n|$)", re.S)
 RESOURCE = re.compile(r"`((?:\.\.?/)?(?:references|scripts|assets)/[A-Za-z0-9_./% -]+)`")
-# 不要从更长的相对链接路径中截取 references/ 或 scripts/ 的尾部再次校验。
+# 避免从更长的相对链接路径中截取 references/ 或 scripts/ 的尾部。
 BARE_RESOURCE = re.compile(r"(?<![A-Za-z0-9_./-])((?:references|scripts|assets)/[A-Za-z0-9_./%-]+)")
-INLINE_LINK = re.compile(r"!?\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))")
-REFERENCE_LINK = re.compile(r"(?m)^\s*\[[^\]]+\]:\s*<?([^\s>]+)>?")
+INLINE_LINK = re.compile(r"!?[[^]]*](\s*(?:<([^>]+)>|([^\s)]+))")
+REFERENCE_LINK = re.compile(r"(?m)^\s*\[[^]]+\]:\s*<?([^\s>]+)>?")
 FENCED_BLOCK = re.compile(r"(?ms)^ {0,3}(`{3}|~~~).*?^ {0,3}\1[ \t]*$")
+
 
 def read_json(path: Path, errors: list[str]):
     try:
@@ -26,8 +27,9 @@ def read_json(path: Path, errors: list[str]):
         errors.append(f"{path}：JSON 无效，位于第 {exc.lineno} 行：{exc.msg}")
     return {}
 
+
 def _local_targets(markdown: str):
-    """Yield local resource paths from code, inline code, and Markdown links."""
+    """提取 Markdown 链接和明确声明的本地资源路径。"""
     for match in RESOURCE.findall(markdown):
         yield match.strip()
     for match in BARE_RESOURCE.findall(markdown):
@@ -38,7 +40,14 @@ def _local_targets(markdown: str):
     for match in REFERENCE_LINK.finditer(prose):
         yield match.group(1).strip()
 
-def _validate_local_target(raw_target: str, source: Path, root: Path, rel: Path, errors: list[str]):
+
+def _validate_local_target(
+    raw_target: str,
+    source: Path,
+    allowed_roots: tuple[Path, ...],
+    rel: Path,
+    errors: list[str],
+):
     target = raw_target.strip().strip("<>")
     if not target or target.startswith("#"):
         return
@@ -49,16 +58,25 @@ def _validate_local_target(raw_target: str, source: Path, root: Path, rel: Path,
     if not path_part:
         return
     candidate = (source.parent / path_part).resolve()
-    try:
-        candidate.relative_to(root)
-    except ValueError:
-        errors.append(f"{rel}：本地引用超出插件根目录：{raw_target}")
+    if not any(_is_relative_to(candidate, allowed) for allowed in allowed_roots):
+        errors.append(f"{rel}：本地引用超出仓库根目录：{raw_target}")
         return
-    if not candidate.is_file():
+    if not (candidate.is_file() or candidate.is_dir()):
         errors.append(f"{rel}：本地引用不存在：{raw_target}")
+
+
+def _is_relative_to(path: Path, parent: Path) -> bool:
+    try:
+        path.relative_to(parent)
+        return True
+    except ValueError:
+        return False
+
 
 def validate(root: Path, market: Path) -> list[str]:
     errors = []
+    root = root.resolve()
+    market = market.resolve()
     manifest = read_json(root / ".claude-plugin/plugin.json", errors)
     catalog = read_json(market / ".claude-plugin/marketplace.json", errors)
     if not isinstance(manifest, dict):
@@ -101,7 +119,6 @@ def validate(root: Path, market: Path) -> list[str]:
         else:
             components.extend((p, "command") for p in sorted(base.rglob("*.md")))
 
-    resolved_root = root.resolve()
     for path, kind in components:
         raw = path.read_text(encoding="utf-8")
         rel = path.relative_to(root)
@@ -118,22 +135,31 @@ def validate(root: Path, market: Path) -> list[str]:
         for key in duplicates:
             errors.append(f"{rel}：frontmatter 字段重复：{key}")
 
+    # References、docs、README 同样属于插件交付内容，不能只检查入口文件。
+    allowed_roots = (root, market)
+    for path in sorted(root.rglob("*.md")):
+        if not path.is_file():
+            continue
+        raw = path.read_text(encoding="utf-8")
+        rel = path.relative_to(root)
         for target in set(_local_targets(raw)):
-            _validate_local_target(target, path, resolved_root, rel, errors)
+            _validate_local_target(target, path, allowed_roots, rel, errors)
 
     return errors
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--marketplace-root", type=Path, default=Path(__file__).resolve().parents[3])
     args = parser.parse_args()
-    errors = validate(args.root.resolve(), args.marketplace_root.resolve())
+    errors = validate(args.root, args.marketplace_root)
     if errors:
         print("\n".join("错误： " + error for error in errors), file=sys.stderr)
         return 1
-    print("通过：插件清单、Marketplace 条目、组件 frontmatter 和本地引用均通过检查")
+    print("通过：插件清单、Marketplace 条目、组件 frontmatter 和全部 Markdown 本地引用均通过检查")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
