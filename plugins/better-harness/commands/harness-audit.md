@@ -84,14 +84,33 @@ description: 对 Claude Code 插件或项目 Harness 执行完整只读审计，
 
 ## 阶段 5：验证
 
-按适用性和授权执行静态检查、格式解析、引用检查、单元测试、集成测试和宿主验证。每项记录：
+先识别目标自身已有的验证工具和 CI，再选择检查。**不要因为 Better Harness 自带某个脚本，就把它当成所有插件/项目的通用验证器。**
+
+### 插件级目标
+
+1. 对任意插件，优先使用目标仓库提供的 manifest、结构、frontmatter、引用、脚本和测试检查；没有专用工具时，明确列出本次手工检查范围。
+2. 审计 Better Harness 自身时，可使用本插件的工具：
+   - 通用资产盘点：`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/inspect_harness.py" "<plugin-root>"`
+   - Agent 静态特征检查：`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check_agent.py" "<plugin-root>/agents"`
+   - Hooks 配置：逐个将实际存在的 `hooks.json` 传给 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/validate_hooks_config.py" "<hooks-json-path>"`；没有配置文件则标记 NOT_APPLICABLE。
+   - 插件自检：仅当目标确实是本仓库的 `plugins/better-harness`，且提供正确的仓库根目录时，才运行 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/validate.py" --root "<plugin-root>" --marketplace-root "<repository-root>"`。该脚本将 Marketplace source 固定校验为 `./plugins/better-harness`，**不得用于声称任意第三方插件通过验证**。
+3. 若获得测试执行授权，运行目标仓库声明的单元/集成测试；否则读取与当前提交匹配的 CI 结果，并记录 CI 实际覆盖的步骤。
+4. 审查 CI 触发条件、路径过滤、权限、执行命令和失败传播；不能只看工作流文件存在。
+
+### 项目级目标
+
+优先运行项目自己的格式化、lint、类型检查、构建、测试和 CI。Better Harness 的 `inventory.py` 只提供项目资产盘点线索，不替代项目测试或工程质量工具。
+
+### 验证记录
+
+每项记录：
 - 检查目标与命令/方法；
 - 预期结果与实际结果；
 - 退出码或可复核证据；
-- 验证层级和宿主版本；
+- 验证层级、提交快照和宿主版本；
 - 未执行原因及影响。
 
-使用 VERIFIED、FAILED、PARTIAL、UNKNOWN、NOT_APPLICABLE。静态通过不能证明注册、加载、触发或结果有效性。脚本失败不得被忽略。
+使用 VERIFIED、FAILED、PARTIAL、UNKNOWN、NOT_APPLICABLE。静态通过不能证明注册、加载、触发或结果有效性。脚本失败不得被忽略；没有执行授权时不得擅自运行测试或 CI。
 
 ## 阶段 6：综合与交付
 
