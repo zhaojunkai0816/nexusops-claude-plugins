@@ -1,0 +1,19 @@
+{
+  "description": "M0-only probe that verifies plugin-root path substitution and script execution.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/probe.py"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
