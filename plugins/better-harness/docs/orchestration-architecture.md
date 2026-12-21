@@ -158,7 +158,7 @@ Agent 数量按不可合并的执行边界决定。不得为每个 Skill 配 Age
 
 建议入口标识：`harness-review`。在 Command 兼容测试通过后，以插件命名空间形式提供用户调用入口。它负责审查插件级或项目级 Harness，但必须先判定审查对象，不能将两种审查混成一套检查清单。
 
-入口接受可选的范围/路径/目标说明。未指定时，从当前工作区识别仓库和目标；无法确定目标时只询问一个最关键的澄清问题。默认只读，不修改被审查资产。报告默认在会话中交付；保存报告到仓库属于写入操作，应由用户明确授权。
+入口接受可选的范围/路径/目标说明。未指定时，从当前工作区识别仓库和目标；无法确定目标时只询问一个最关键的澄清问题。审查对象默认只读，不修改被审查资产。正式审查报告统一使用 Markdown，默认归档到目标项目的 `.claude/reports/`；写入前检查目录和同名文件，禁止静默覆盖已有报告。
 
 ### 5.2 工作流状态机
 
@@ -246,7 +246,7 @@ Command 的任务是选择何时调用哪个专家并检查交付，不复制专
 - 明确只读边界；
 - 不在职责范围内的问题如何标记。
 
-主会话必须检查 Agent 实际输出是否覆盖指定文件、引用是否存在、问题是否有原文证据、是否越过专业边界。Agent 自报完成不构成验收。当前 Agent 的工具声明不含写入工具，但在目标宿主中验证前不能宣称绝对只读。Agent 默认返回结构化结果，由主会话作为最终报告的唯一写入者；Agent 不直接修改共享报告或全局状态。多 Agent 并行协调机制不属于首期范围，只有出现真实并行需求后再定义共享产物和冲突合并协议。
+主会话必须检查 Agent 实际输出是否覆盖指定文件、引用是否存在、问题是否有原文证据、是否越过专业边界。Agent 自报完成不构成验收。当前 Agent 的工具声明不含写入工具，但在目标宿主中验证前不能宣称绝对只读。Agent 将审查发现和依据交接给主会话；交接内容保持简洁、可读且便于核对，不要求 JSON。主会话负责整合并写入最终 Markdown 报告；Agent 不直接修改共享报告或全局状态。多 Agent 并行协调机制不属于首期范围，只有出现真实并行需求后再定义共享产物和冲突合并协议。
 
 ### 5.6 Script 调用与结果协议
 
@@ -254,10 +254,10 @@ Script 由 Command/主会话在确定性检查阶段调用；不通过 Agent 的
 - 脚本路径、版本/提交、命令参数和工作目录；
 - 输入对象与扫描范围；
 - 退出码、stdout、stderr；
-- 产物路径或结构化结果；
+- 产物路径或可读结果摘要；
 - 是否有跳过项、警告和未覆盖范围。
 
-脚本退出码必须稳定表达成功、发现问题、输入错误和执行故障；统一数值必须在盘点六个现有脚本的实际退出码、输出格式、调用方和测试依赖后冻结，不得先改协议再猜测兼容性。面向编排的输出优先使用 JSON，诊断信息写入 stderr 或结构化的 diagnostics 字段。不能把错误 JSON、空结果或脚本崩溃当作“没有发现问题”。
+脚本退出码必须能够区分成功、发现问题、输入错误和执行故障；是否统一数值，必须先盘点六个现有脚本的实际退出码、输出格式、调用方和测试依赖，不得先改协议再猜测兼容性。保留各脚本当前可用的 stdout / stderr 约定；只有确有程序消费者时，才为对应脚本增加机器可解析输出。不能把脚本崩溃、输出缺失或执行异常当作“没有发现问题”。
 
 ### 5.7 失败、重试和恢复
 
@@ -287,7 +287,7 @@ Script 由 Command/主会话在确定性检查阶段调用；不通过 Agent 的
 
 ### 6.3 产物与状态分离
 
-工作流状态（当前阶段、是否阻塞、下一步）与业务产物（清单、审计报告、测试结果）分离。默认会话内交付；保存到仓库需明确授权。产物应包含审查对象、提交基线、范围、工具/脚本、执行结果、问题证据、未知项和结论等级。阶段不强制生成独立文件；只有跨阶段消费、恢复、独立验证或审计需要时才持久化。
+工作流状态（当前阶段、是否阻塞、下一步）与业务产物（清单、审计报告、测试结果）分离。正式审查报告统一以 Markdown 保存到目标项目的 `.claude/reports/`，文件名应能区分审查对象和执行批次；不得覆盖已有报告。报告至少说明审查对象、提交基线、范围、执行检查、问题及其证据、未知项、限制和结论等级。阶段不强制生成独立文件；只有跨阶段消费、恢复、独立验证或审计确有需要时才保存额外产物。
 
 ### 6.4 不可信仓库与安全边界
 
@@ -314,15 +314,15 @@ Script 由 Command/主会话在确定性检查阶段调用；不通过 Agent 的
 
 关系台账按关键性分层：门禁关键关系记录源、目标、类型、输入输出、Owner、消费者、失败行为、证据等级和核验日期；普通文档关系记录源、目标、类型和证据等级；计划态或 UNKNOWN 关系记录预期源、目标、关系类型和未验证原因。没有证据的关系不得画成已建立的运行链。
 
-## 7.1 最小机器可读证据与问题契约
+## 7.1 审查发现与证据记录要求
 
-证据记录至少包含 evidence_id、level、status、source（文件和适用行范围）、verification_method、result；运行证据还记录宿主版本、执行时间和原始记录位置。证据 ID 在单次审查范围内唯一、稳定且可引用，不强制嵌入日期。
+每项重要发现都应给出可核对的证据来源：文件路径及适用行范围、实际执行的命令和退出码、日志或运行记录位置。区分静态事实、运行验证、推断和 UNKNOWN；运行证据应说明宿主版本及执行条件。使用 Markdown 标题、列表或表格即可表达，不要求独立证据对象或全局唯一 ID。
 
-问题记录至少包含 issue_id、severity、status、evidence_ids、source_file、line_range（适用时）、confidence、owner、recommended_action。evidence_ids 必须指向实际存在的证据；无原始证据的判断须标记为推断或 UNKNOWN。
+每项问题至少说明严重程度、问题描述、影响范围、位置、证据、建议动作和验证状态。证据应能从报告中的路径、行号或执行记录直接定位；无直接证据的判断须明确标记为推断或 UNKNOWN。
 
 严重程度：BLOCKER 表示不能安全继续或可信交付；HIGH 表示重大架构、安全或正确性缺陷；MEDIUM 表示真实质量、维护或兼容风险；LOW 表示不影响主要目标的局部改进。
 
-关键入口发现、权限边界、核心调用链或关键结果有效性未知时不得 ACCEPTED；非关键且不影响本次范围的 UNKNOWN 可以保留在 ACCEPTED 报告中，但必须披露。报告 JSON Schema 在真实工作流确定字段消费者后固化，避免过早设计空泛的大 Schema。
+关键入口发现、权限边界、核心调用链或关键结果有效性未知时不得 ACCEPTED；非关键且不影响本次范围的 UNKNOWN 可以保留在 ACCEPTED 报告中，但必须披露。报告采用 Markdown，不定义 JSON Schema、报告对象模型或额外序列化协议。
 
 ## 8. Scripts 与测试架构
 
@@ -466,7 +466,7 @@ Script 由 Command/主会话在确定性检查阶段调用；不通过 Agent 的
 
 ## 13. 当前状态与待验证事项
 
-本文是架构设计基线 v1.1，确定了架构决策、职责边界、工作流协议、安全约束、机器可读契约和首期范围。它是后续实施的权威设计依据，但**不代表 Harness 产品实现 v1.0 已经完成或通过运行时验收**。设计版本与实现版本独立管理。
+本文是架构设计基线 v1.1，确定了架构决策、职责边界、工作流协议、安全约束、审查记录要求和首期范围。它是后续实施的权威设计依据，但**不代表 Harness 产品实现 v1.0 已经完成或通过运行时验收**。设计版本与实现版本独立管理。
 
 截至本方案定稿时：
 - 仓库现有 6 个 Skills、1 个 Agent、6 个 Scripts；尚无独立 Command 文件和 Hook 配置。
@@ -587,362 +587,55 @@ Script 由 Command/主会话在确定性检查阶段调用；不通过 Agent 的
 
 ---
 
-## 16. 机器可读报告与证据协议
+## 16. Markdown 审查报告与归档约定
 
-本节把第 7.1 节的最小字段要求固化为首期数据契约。它是架构层规范；后续实现可将 Schema 拆分为独立文件，但不得在不同组件中维护互相冲突的字段定义。
+本项目不建立独立的 JSON 报告协议、JSON Schema 或通用报告对象模型。正式审查报告使用 Markdown，统一归档到目标项目的 `.claude/reports/` 目录。目录约定解决报告集中管理和查找问题；报告内容保持面向人阅读、便于代码评审和版本管理。
 
-### 16.1 契约原则
+### 16.1 报告存放与命名
 
-1. 报告、问题和证据使用稳定字段名，字段语义不得由消费者自行解释。
-2. ID 在单次审查内唯一；跨执行引用必须同时带上 `run_id`。
-3. 引用源文件时使用相对于审查根目录的规范化路径，不使用机器绝对路径。
-4. 行号从 1 开始；无法确定行号时使用 null，并说明原因。
-5. 所有时间使用 ISO 8601 时间戳并包含时区。
-6. 结构化输出与人类可读报告表达同一组结论；Markdown 不得额外创造 JSON 中不存在的严重问题。
-7. Schema 变更必须有版本号、兼容策略和消费者更新记录。
+- 默认目录：目标项目根目录下的 `.claude/reports/`。
+- 报告格式：Markdown（`.md`）。
+- 文件名应包含审查主题或目标标识，以及可区分的日期/批次；不得使用容易覆盖的固定文件名。
+- 写入前检查目录和目标文件；若同名文件已存在，使用新的批次名称，不得静默覆盖。
+- 不在报告目录中额外生成 JSON 镜像、Schema 文件、证据数据库或状态数据库。
+- 临时日志和大型原始输出不必全部复制进报告；报告引用其可访问路径，并摘录足以理解结论的关键信息。
+- 被审查仓库默认只读；创建报告属于独立产物写入，应遵守任务授权和目标目录边界。
 
-### 16.2 证据对象
+### 16.2 报告内容
 
-证据对象的规范字段：
+根据审查任务裁剪内容，不要求每份报告机械包含所有章节。正式审查报告通常包含：
 
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `evidence_id` | string | 单次执行内唯一标识 |
-| `level` | enum | L1 至 L6 |
-| `status` | enum | VERIFIED / FAILED / PARTIAL / UNKNOWN / NOT_APPLICABLE |
-| `source` | object | 文件、行范围、工具或运行记录来源 |
-| `verification_method` | string | 实际采用的验证方法 |
-| `result` | string | 简明结果，不代替原始证据 |
-| `host_version` | string/null | 运行时证据的宿主版本 |
-| `observed_at` | date-time | 证据观察时间 |
-| `limitations` | string[] | 证据适用范围和限制 |
+1. **审查结论**：ACCEPTED / PARTIAL / FAILED，以及简要摘要。
+2. **审查基线**：目标、仓库/项目、分支或提交、宿主版本（适用时）。
+3. **审查范围**：检查了什么、排除了什么、未能覆盖什么。
+4. **问题清单**：严重程度、问题描述、影响、文件位置、证据和建议动作。
+5. **验证记录**：执行过的检查、命令、退出码和关键结果；未执行的验证明确说明。
+6. **未知项与限制**：尚未证实的假设、环境限制和后续验证条件。
 
-静态文件证据和运行时证据必须区分。截图、日志和工具事件应有可定位的证据引用；不应将模型生成的总结当成原始运行记录。
+简单任务可以使用更短的报告，不需要为了满足固定字段而填充空章节。
 
-### 16.3 问题对象
+### 16.3 证据表达
 
-问题对象的规范字段：
+- 文件证据使用相对路径和适用行号，确保读者能回到原文核对。
+- 命令或脚本证据记录实际执行的命令、工作目录、退出码和关键输出；保留原始日志的位置。
+- 宿主运行证据注明实际宿主及版本、触发方式和观察结果。
+- 区分已观察事实、基于证据的判断、推断和 UNKNOWN。
+- 严重程度与置信度分开判断；不能因语气确定就把推断写成事实。
+- 证据冲突时同时披露，不得只保留支持预设结论的一方。
 
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `issue_id` | string | 单次执行内唯一标识 |
-| `title` | string | 可独立理解的问题标题 |
-| `severity` | enum | BLOCKER / HIGH / MEDIUM / LOW |
-| `status` | enum | OPEN / CONFIRMED / MITIGATED / ACCEPTED_RISK / RESOLVED / UNVERIFIED |
-| `evidence_ids` | string[] | 支持该问题的证据 ID |
-| `source_file` | string/null | 相对路径 |
-| `line_range` | object/null | 起止行号 |
-| `confidence` | enum | HIGH / MEDIUM / LOW |
-| `owner` | string | 负责领域或组件 Owner |
-| `impact` | string | 实际影响 |
-| `recommended_action` | string | 建议处理动作 |
-| `verification_required` | boolean | 修复后是否必须复验 |
+### 16.4 报告验收
 
-问题的 `status` 与工作流终态不同。问题可以在报告交付时仍为 OPEN；报告终态表示本次审查是否形成可信交付，不代表所有问题都已修复。
+报告交付前由主会话检查：
 
-### 16.4 报告对象
+- 审查对象、提交基线和范围是否明确；
+- 重要问题是否有可定位的证据；
+- 严重程度和最终结论是否符合第 17 章门禁；
+- 未执行、失败、跳过和 UNKNOWN 项是否如实披露；
+- 路径是否位于授权项目范围内；
+- 报告是否保存到 `.claude/reports/`，且没有覆盖已有文件。
 
-报告顶层至少包含：
-
-- `schema_version`；
-- `run_id`；
-- `target`；
-- `baseline`；
-- `scope`；
-- `workflow_status`；
-- `summary`；
-- `issues`；
-- `evidence`；
-- `coverage`；
-- `limitations`；
-- `expert_reviews`；
-- `validation_results`。
-
-`workflow_status` 只允许 ACCEPTED、PARTIAL、FAILED；BLOCKED 是执行期间状态，若用户选择结束阻塞中的执行，应在摘要中说明阻塞，并以 PARTIAL 或 FAILED 作为交付结论，不能伪装为已完成。
-
-### 16.5 规范示例
-
-以下示例展示字段关系，不代表真实审查结果：
-
-~~~json
-{
-  "schema_version": "1.0",
-  "run_id": "hr-20261221-001",
-  "target": {
-    "type": "plugin",
-    "name": "example-plugin",
-    "root": ".",
-    "revision": "0123456789abcdef"
-  },
-  "baseline": {
-    "host": "Claude Code",
-    "host_version": null,
-    "started_at": "2026-12-21T10:00:00Z"
-  },
-  "scope": {
-    "requested": ["commands", "skills", "agents", "scripts"],
-    "included": ["commands", "skills", "agents", "scripts"],
-    "excluded": [".git", "node_modules"],
-    "limitations": []
-  },
-  "workflow_status": "PARTIAL",
-  "summary": {
-    "accepted": false,
-    "issue_counts": {
-      "BLOCKER": 0,
-      "HIGH": 1,
-      "MEDIUM": 1,
-      "LOW": 0
-    },
-    "unknown_critical": true
-  },
-  "issues": [
-    {
-      "issue_id": "ISS-001",
-      "title": "关键调用链缺少运行时证据",
-      "severity": "HIGH",
-      "status": "UNVERIFIED",
-      "evidence_ids": ["EV-001"],
-      "source_file": "commands/review.md",
-      "line_range": {"start": 12, "end": 18},
-      "confidence": "HIGH",
-      "owner": "better-harness",
-      "impact": "无法证明入口实际调用了声明的专业能力",
-      "recommended_action": "在目标宿主中执行并记录调用证据",
-      "verification_required": true
-    }
-  ],
-  "evidence": [
-    {
-      "evidence_id": "EV-001",
-      "level": "L1",
-      "status": "VERIFIED",
-      "source": {
-        "kind": "file",
-        "path": "commands/review.md",
-        "line_range": {"start": 12, "end": 18}
-      },
-      "verification_method": "静态读取",
-      "result": "文件中存在 Skill 调用声明",
-      "host_version": null,
-      "observed_at": "2026-12-21T10:05:00Z",
-      "limitations": ["不能证明宿主实际执行该调用"]
-    }
-  ],
-  "coverage": {
-    "discovered": 4,
-    "inspected": 4,
-    "skipped": 0,
-    "unreadable": 0
-  },
-  "limitations": ["未执行宿主端到端测试"],
-  "expert_reviews": [],
-  "validation_results": []
-}
-~~~
-
-### 16.6 证据引用规则
-
-- 一个问题可以引用多条证据；一条证据也可以支持多个问题。
-- 问题引用的每个 `evidence_id` 必须存在于同一报告的证据集合中。
-- 只有文档声明时，证据等级最高只能证明文档内容存在，不能证明运行时行为。
-- 证据之间矛盾时必须同时保留，并在分析中解释冲突，不能只选择支持预设结论的证据。
-- 结论引用应能从问题追溯到证据，再追溯到原始文件、日志或工具结果。
-
-### 16.7 JSON Schema 基线
-
-以下 Draft 2020-12 Schema 是报告、问题和证据的首期规范基线。实现可以拆分为独立 Schema 文件，但字段含义和枚举必须保持一致。若实现发现真实消费者需要扩展，应通过契约版本治理增加字段，不得私自改变现有字段语义。
-
-~~~json
-{
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://nexusops.dev/schemas/better-harness/report-1.0.schema.json",
-  "title": "Better Harness Review Report",
-  "type": "object",
-  "required": [
-    "schema_version", "run_id", "target", "baseline", "scope",
-    "workflow_status", "summary", "issues", "evidence", "coverage",
-    "limitations", "expert_reviews", "validation_results"
-  ],
-  "properties": {
-    "schema_version": {"const": "1.0"},
-    "run_id": {"type": "string", "minLength": 1},
-    "target": {
-      "type": "object",
-      "required": ["type", "name", "root", "revision"],
-      "properties": {
-        "type": {"enum": ["plugin", "project", "component", "mixed"]},
-        "name": {"type": "string"},
-        "root": {"type": "string"},
-        "revision": {"type": ["string", "null"]}
-      },
-      "additionalProperties": true
-    },
-    "baseline": {
-      "type": "object",
-      "required": ["host", "host_version", "started_at"],
-      "properties": {
-        "host": {"type": "string"},
-        "host_version": {"type": ["string", "null"]},
-        "started_at": {"type": "string", "format": "date-time"}
-      },
-      "additionalProperties": true
-    },
-    "scope": {
-      "type": "object",
-      "required": ["requested", "included", "excluded", "limitations"],
-      "properties": {
-        "requested": {"type": "array", "items": {"type": "string"}},
-        "included": {"type": "array", "items": {"type": "string"}},
-        "excluded": {"type": "array", "items": {"type": "string"}},
-        "limitations": {"type": "array", "items": {"type": "string"}}
-      },
-      "additionalProperties": true
-    },
-    "workflow_status": {"enum": ["ACCEPTED", "PARTIAL", "FAILED"]},
-    "summary": {
-      "type": "object",
-      "required": ["accepted", "issue_counts", "unknown_critical"],
-      "properties": {
-        "accepted": {"type": "boolean"},
-        "issue_counts": {
-          "type": "object",
-          "required": ["BLOCKER", "HIGH", "MEDIUM", "LOW"],
-          "properties": {
-            "BLOCKER": {"type": "integer", "minimum": 0},
-            "HIGH": {"type": "integer", "minimum": 0},
-            "MEDIUM": {"type": "integer", "minimum": 0},
-            "LOW": {"type": "integer", "minimum": 0}
-          },
-          "additionalProperties": false
-        },
-        "unknown_critical": {"type": "boolean"}
-      },
-      "additionalProperties": true
-    },
-    "issues": {
-      "type": "array",
-      "items": {"$ref": "#/$defs/issue"}
-    },
-    "evidence": {
-      "type": "array",
-      "items": {"$ref": "#/$defs/evidence"}
-    },
-    "coverage": {
-      "type": "object",
-      "required": ["discovered", "inspected", "skipped", "unreadable"],
-      "properties": {
-        "discovered": {"type": "integer", "minimum": 0},
-        "inspected": {"type": "integer", "minimum": 0},
-        "skipped": {"type": "integer", "minimum": 0},
-        "unreadable": {"type": "integer", "minimum": 0}
-      },
-      "additionalProperties": true
-    },
-    "limitations": {"type": "array", "items": {"type": "string"}},
-    "expert_reviews": {"type": "array", "items": {"type": "object"}},
-    "validation_results": {"type": "array", "items": {"type": "object"}}
-  },
-  "$defs": {
-    "line_range": {
-      "type": "object",
-      "required": ["start", "end"],
-      "properties": {
-        "start": {"type": "integer", "minimum": 1},
-        "end": {"type": "integer", "minimum": 1}
-      },
-      "additionalProperties": false
-    },
-    "issue": {
-      "type": "object",
-      "required": [
-        "issue_id", "title", "severity", "status", "evidence_ids",
-        "source_file", "line_range", "confidence", "owner", "impact",
-        "recommended_action", "verification_required"
-      ],
-      "properties": {
-        "issue_id": {"type": "string", "minLength": 1},
-        "title": {"type": "string", "minLength": 1},
-        "severity": {"enum": ["BLOCKER", "HIGH", "MEDIUM", "LOW"]},
-        "status": {
-          "enum": [
-            "OPEN", "CONFIRMED", "MITIGATED",
-            "ACCEPTED_RISK", "RESOLVED", "UNVERIFIED"
-          ]
-        },
-        "evidence_ids": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {"type": "string"}
-        },
-        "source_file": {"type": ["string", "null"]},
-        "line_range": {
-          "anyOf": [{"$ref": "#/$defs/line_range"}, {"type": "null"}]
-        },
-        "confidence": {"enum": ["HIGH", "MEDIUM", "LOW"]},
-        "owner": {"type": "string", "minLength": 1},
-        "impact": {"type": "string"},
-        "recommended_action": {"type": "string"},
-        "verification_required": {"type": "boolean"}
-      },
-      "additionalProperties": true
-    },
-    "evidence": {
-      "type": "object",
-      "required": [
-        "evidence_id", "level", "status", "source",
-        "verification_method", "result", "host_version",
-        "observed_at", "limitations"
-      ],
-      "properties": {
-        "evidence_id": {"type": "string", "minLength": 1},
-        "level": {"enum": ["L1", "L2", "L3", "L4", "L5", "L6"]},
-        "status": {
-          "enum": [
-            "VERIFIED", "FAILED", "PARTIAL",
-            "UNKNOWN", "NOT_APPLICABLE"
-          ]
-        },
-        "source": {
-          "type": "object",
-          "required": ["kind", "path", "line_range"],
-          "properties": {
-            "kind": {
-              "enum": [
-                "file", "command", "tool_event",
-                "runtime_log", "screenshot", "test", "other"
-              ]
-            },
-            "path": {"type": ["string", "null"]},
-            "line_range": {
-              "anyOf": [{"$ref": "#/$defs/line_range"}, {"type": "null"}]
-            }
-          },
-          "additionalProperties": true
-        },
-        "verification_method": {"type": "string", "minLength": 1},
-        "result": {"type": "string"},
-        "host_version": {"type": ["string", "null"]},
-        "observed_at": {"type": "string", "format": "date-time"},
-        "limitations": {"type": "array", "items": {"type": "string"}}
-      },
-      "additionalProperties": true
-    }
-  },
-  "additionalProperties": true
-}
-~~~
-
-Schema 校验只是结构门禁，不能证明事实正确。报告生成后还必须执行跨字段语义校验：
-
-- `summary.issue_counts` 必须与 `issues` 实际数量一致；
-- 每个 `issue.evidence_ids` 必须引用存在的证据；
-- `coverage.inspected + coverage.skipped + coverage.unreadable` 不得在统计口径相同的情况下超过 discovered；
-- `workflow_status = ACCEPTED` 时，`summary.accepted` 必须为 true，且 `unknown_critical` 必须为 false；
-- `workflow_status` 为 PARTIAL 或 FAILED 时，`summary.accepted` 必须为 false；
-- `line_range.start` 不得大于 `line_range.end`；
-- 报告中所有文件路径必须相对于审查根目录，且不得越过授权根目录。
-
+以上是 Markdown 报告的内容与归档约定，不是需要实现的机器接口。只有未来出现明确的外部程序消费者，并且 Markdown 确实无法满足其需求时，才针对该消费者单独设计最小数据输出；不得预先建立通用 JSON 报告协议。
+ 
 ---
 
 ## 17. 风险分级、门禁与终态判定
@@ -1037,35 +730,11 @@ Skill 是专业知识和判断标准的 Owner，不等于每次调用都必须�
 
 Agent 接收任务时必须获得最小充分上下文。委派内容不得包含超出目标的全仓库材料、Secrets 或无关历史。
 
-Agent 返回建议使用以下结构：
+Agent 交接采用简洁的 Markdown 或普通文本，说明完成状态（COMPLETED / PARTIAL / FAILED）、实际审查范围、发现、证据、限制和需要主会话注意的事项。主会话核对覆盖范围、引用、证据和职责边界后，才可采纳其结果。Agent 交接不是最终报告，也不直接改变工作流终态；不要求 JSON 返回对象。
 
-~~~json
-{
-  "task_id": "task-writing-review-001",
-  "status": "COMPLETED",
-  "scope_reviewed": ["docs/architecture.md"],
-  "findings": [],
-  "evidence": [],
-  "limitations": [],
-  "handoff_notes": []
-}
-~~~
+### 18.4 Script 输出与退出码
 
-Agent 状态至少区分 COMPLETED、PARTIAL、FAILED。主会话验证任务 ID、覆盖范围、引用、证据和职责边界后，才可采纳其结果。Agent 返回值不是最终报告，也不直接改变工作流终态。
-
-### 18.4 Script 输出协议
-
-被编排调用的 Script 应优先输出单一 JSON 对象，建议顶层字段：
-
-- `schema_version`；
-- `tool`；
-- `status`；
-- `summary`；
-- `findings`；
-- `diagnostics`；
-- `coverage`。
-
-stdout 用于机器可读结果；stderr 用于执行诊断和非结构化日志。不得混合打印进度条、调试文本和 JSON 主结果，导致消费者无法解析。
+Script 保留与其现有用途相匹配的输出方式：人类可读的 stdout、stderr 诊断或已有的文件产物。不得为了报告统一而强制所有脚本输出 JSON，也不要求所有脚本采用相同字段。若某个脚本已有明确的程序消费者，再针对该脚本定义最小、必要且可测试的机器输出约定。
 
 建议目标退出码（**不是对现有脚本当前行为的描述**）：
 
@@ -1077,7 +746,7 @@ stdout 用于机器可读结果；stderr 用于执行诊断和非结构化日志
 | 3 | 环境、依赖或执行故障 | 记录诊断；允许一次受控重试 |
 | 4 | 部分执行、部分覆盖或存在跳过项 | 保留结果并标记覆盖缺口 |
 
-退出码必须与 JSON `status` 一致；不一致时以执行失败处理并保留原始输出。脚本退出码统一前，先盘点六个现有脚本和全部消费者，建立旧值到目标值的兼容映射。
+退出码与脚本实际输出应相互一致；执行异常时保留原始输出并按失败处理。脚本退出码统一前，先盘点六个现有脚本和全部消费者，建立旧值到目标值的兼容映射。
 
 ### 18.5 Agent 与 Script 的分工
 
@@ -1168,20 +837,19 @@ stdout 用于机器可读结果；stderr 用于执行诊断和非结构化日志
 
 ### 20.2 架构变更原则
 
-- 修改组件 Owner、关系语义、状态机、权限边界和机器契约属于架构变更，必须同步更新本文及消费者。
+- 修改组件 Owner、关系语义、状态机、权限边界和实际存在的接口约定属于架构变更，必须同步更新本文及消费者。
 - 仅调整某个 Skill 的专业知识，不应无必要修改全局架构。
 - 平台升级导致行为变化时，先更新平台适配决策和证据，再修改生产组件。
 - 删除资产前必须检查消费者、引用、加载关系和测试依赖。
 - 迁移时保留知识价值，不要求保留历史文件名或数量。
 - 架构文档、实现、测试和运行证据不一致时，以实际运行证据描述当前行为，同时将偏差登记为待修复项；不得为了让文档看起来一致而抹除失败事实。
 
-### 20.3 契约版本策略
+### 20.3 接口变更策略
 
-- 报告结构使用独立的 `schema_version`。
-- Command 输入/输出契约、Script JSON 契约和 Agent 返回契约分别版本化。
-- 新增可选字段通常可向后兼容；删除字段、改变字段语义、缩窄枚举或改变退出码属于破坏性变更。
-- 破坏性变更必须更新消费者、测试和迁移说明；必要时提供短期兼容读取。
-- 不为尚无消费者的假设提前创建多个抽象层或通用协议框架。
+- 只对真实存在且有消费者的接口维护明确约定；不为报告 Markdown 建立 Schema 版本。
+- Command、Script 或 Agent 的输入输出只有在被其他组件稳定依赖时，才需要记录兼容性要求。
+- 修改现有消费者依赖的字段、参数、退出码或行为时，必须同步更新消费者、测试和迁移说明。
+- 没有实际消费者的格式设想不构成建立协议或版本治理体系的理由。
 
 ### 20.4 当前明确不做的架构扩张
 
