@@ -19,12 +19,25 @@ class InventoryTests(unittest.TestCase):
             (root/"skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: test\n---\n",encoding="utf-8")
             (root/"agents").mkdir()
             (root/"agents/reviewer.md").write_text("---\nname: reviewer\ndescription: test\n---\n",encoding="utf-8")
+            (root/"commands").mkdir()
+            (root/"commands/review.md").write_text("---\ndescription: review\n---\n",encoding="utf-8")
             (root/"hooks").mkdir()
             (root/"hooks/hooks.json").write_text('{"hooks":{}}',encoding="utf-8")
             result=load("inspect_harness").inventory(root)
             self.assertEqual(result["counts"]["skills"],1)
             self.assertEqual(result["counts"]["agents"],1)
+            self.assertEqual(result["counts"]["commands"],1)
+            self.assertEqual(result["commands"][0]["name"],"review")
             self.assertEqual(result["counts"]["hook_configs"],1)
+
+    def test_project_inventory_includes_commands(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/"commands").mkdir()
+            (root/"commands/review.md").write_text("---\ndescription: review\n---\n",encoding="utf-8")
+            result=load("inventory").inventory(root)
+            self.assertEqual(result["commands"],["commands/review.md"])
+            self.assertEqual(result["counts"]["commands"],1)
 
 class AgentTests(unittest.TestCase):
     def test_parses_frontmatter_lists(self):
@@ -76,6 +89,24 @@ class PluginValidationTests(unittest.TestCase):
             plugin=self._fixture(repo)
             (plugin/"skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: test\n---\nRead [the guide](references/guide.md).",encoding="utf-8")
             self.assertEqual(module.validate(plugin,repo),[])
+
+    def test_validates_command_frontmatter_and_local_links(self):
+        module=load("validate")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo=Path(tmp)
+            plugin=self._fixture(repo)
+            (plugin/"commands").mkdir()
+            (plugin/"commands/review.md").write_text("---\ndescription: review command\n---\nRead [guide](../skills/demo/references/guide.md).",encoding="utf-8")
+            self.assertEqual(module.validate(plugin,repo),[])
+
+    def test_rejects_command_without_description(self):
+        module=load("validate")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo=Path(tmp)
+            plugin=self._fixture(repo)
+            (plugin/"commands").mkdir()
+            (plugin/"commands/review.md").write_text("---\nname: review\n---\nbody",encoding="utf-8")
+            self.assertTrue(any("frontmatter 缺少字段 description" in x for x in module.validate(plugin,repo)))
 
     def test_rejects_missing_markdown_link(self):
         module=load("validate")

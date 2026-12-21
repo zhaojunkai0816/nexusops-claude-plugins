@@ -10,12 +10,11 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 FM = re.compile(r"\A---\s*\n(.*?)\n---\s*(?:\n|$)", re.S)
-RESOURCE = re.compile(r"\x60((?:\.\.?/)?(?:references|scripts|assets)/[A-Za-z0-9_./% -]+)\x60")
+RESOURCE = re.compile(r"`((?:\.\.?/)?(?:references|scripts|assets)/[A-Za-z0-9_./% -]+)`")
 BARE_RESOURCE = re.compile(r"(?<![A-Za-z0-9_.-])((?:references|scripts|assets)/[A-Za-z0-9_./%-]+)")
 INLINE_LINK = re.compile(r"!?\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))")
 REFERENCE_LINK = re.compile(r"(?m)^\s*\[[^\]]+\]:\s*<?([^\s>]+)>?")
-FENCED_BLOCK = re.compile(r"(?ms)^ {0,3}(\x60{3}|~~~).*?^ {0,3}\1[ \t]*$")
-
+FENCED_BLOCK = re.compile(r"(?ms)^ {0,3}(`{3}|~~~).*?^ {0,3}\1[ \t]*$")
 
 def read_json(path: Path, errors: list[str]):
     try:
@@ -25,7 +24,6 @@ def read_json(path: Path, errors: list[str]):
     except json.JSONDecodeError as exc:
         errors.append(f"{path}：JSON 无效，位于第 {exc.lineno} 行：{exc.msg}")
     return {}
-
 
 def _local_targets(markdown: str):
     """Yield local resource paths from code, inline code, and Markdown links."""
@@ -38,7 +36,6 @@ def _local_targets(markdown: str):
         yield (match.group(1) or match.group(2) or "").strip()
     for match in REFERENCE_LINK.finditer(prose):
         yield match.group(1).strip()
-
 
 def _validate_local_target(raw_target: str, source: Path, root: Path, rel: Path, errors: list[str]):
     target = raw_target.strip().strip("<>")
@@ -58,7 +55,6 @@ def _validate_local_target(raw_target: str, source: Path, root: Path, rel: Path,
         return
     if not candidate.is_file():
         errors.append(f"{rel}：本地引用不存在：{raw_target}")
-
 
 def validate(root: Path, market: Path) -> list[str]:
     errors = []
@@ -93,14 +89,19 @@ def validate(root: Path, market: Path) -> list[str]:
         elif not (market / source_dir).is_dir():
             errors.append(f"Marketplace source 目录不存在：{source_dir}")
 
-    components = []
-    for base in (root / "skills", root / "agents"):
-        if base.exists():
-            pattern = "SKILL.md" if base.name == "skills" else "*.md"
-            components.extend(sorted(base.rglob(pattern)))
+    components: list[tuple[Path, str]] = []
+    for base in (root / "skills", root / "agents", root / "commands"):
+        if not base.exists():
+            continue
+        if base.name == "skills":
+            components.extend((p, "skill") for p in sorted(base.rglob("SKILL.md")))
+        elif base.name == "agents":
+            components.extend((p, "agent") for p in sorted(base.rglob("*.md")))
+        else:
+            components.extend((p, "command") for p in sorted(base.rglob("*.md")))
 
     resolved_root = root.resolve()
-    for path in components:
+    for path, kind in components:
         raw = path.read_text(encoding="utf-8")
         rel = path.relative_to(root)
         match = FM.match(raw)
@@ -108,7 +109,8 @@ def validate(root: Path, market: Path) -> list[str]:
             errors.append(f"{rel}：缺少 YAML frontmatter")
             continue
         keys = re.findall(r"^([A-Za-z][A-Za-z0-9_-]*):", match.group(1), re.M)
-        for key in ("name", "description"):
+        required = ("description",) if kind == "command" else ("name", "description")
+        for key in required:
             if key not in keys:
                 errors.append(f"{rel}：frontmatter 缺少字段 {key}")
         duplicates = sorted({key for key in keys if keys.count(key) > 1})
@@ -119,7 +121,6 @@ def validate(root: Path, market: Path) -> list[str]:
             _validate_local_target(target, path, resolved_root, rel, errors)
 
     return errors
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -132,7 +133,6 @@ def main() -> int:
         return 1
     print("通过：插件清单、Marketplace 条目、组件 frontmatter 和本地引用均通过检查")
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
