@@ -21,9 +21,9 @@ def read_json(path: Path, errors: list[str]):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
-        errors.append(f"{path}: missing")
+        errors.append(f"{path}：文件不存在")
     except json.JSONDecodeError as exc:
-        errors.append(f"{path}: invalid JSON line {exc.lineno}: {exc.msg}")
+        errors.append(f"{path}：JSON 无效，位于第 {exc.lineno} 行：{exc.msg}")
     return {}
 
 

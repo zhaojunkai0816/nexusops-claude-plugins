@@ -17,7 +17,7 @@ def candidates(target: Path):
 def parse_frontmatter(text: str) -> tuple[dict, list[str]]:
     match = FRONTMATTER.match(text)
     if not match:
-        return {}, ["missing frontmatter"]
+        return {}, ["缺少 frontmatter"]
     fields: dict[str, object] = {}
     errors: list[str] = []
     current_list: str | None = None
@@ -33,13 +33,13 @@ def parse_frontmatter(text: str) -> tuple[dict, list[str]]:
             continue
         current_list = None
         if ":" not in line:
-            errors.append(f"frontmatter line {number}: unsupported syntax")
+            errors.append(f"frontmatter 第 {number} 行：语法不受支持")
             continue
         key, value = line.split(":", 1)
         key = key.strip()
         value = value.strip()
         if key in fields:
-            errors.append(f"frontmatter line {number}: duplicate key {key}")
+            errors.append(f"frontmatter 第 {number} 行：字段重复 {key}")
         if not value:
             fields[key] = []
             current_list = key
