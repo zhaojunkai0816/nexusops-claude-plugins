@@ -51,6 +51,15 @@ Better Harness 采用编排式架构：Command 面向用户提供复杂任务入
 
 Command / Agent 的职责、门禁与官方样本对照见 [Command 与 Agent 编排设计](docs/command-agent-architecture.md)。完整架构基线见 [编排式 Harness 架构设计方案](docs/orchestration-architecture.md)。
 
+## 审计与架构记录
+
+- [初始现状审计](../../.claude/reports/2026-12-21-better-harness-current-state-audit.md)
+- [内容级审计](../../.claude/reports/2026-12-21-better-harness-content-audit.md)
+- [架构就绪度审查](../../.claude/reports/2026-12-21-better-harness-architecture-readiness.md)
+- [编排入口与 Agent 实施报告](../../.claude/reports/2026-12-21-better-harness-orchestration-implementation.md)
+
+以上前三份是历史基线报告，需结合各自记录的分支和提交快照阅读；当前实现状态以最新 dev 和实施报告为准。
+
 ## 确定性检查
 
 从仓库根目录执行：
