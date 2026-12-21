@@ -1,86 +1,86 @@
-# Plugin Audit Method
+# 插件审计方法
 
-## 1. Audit objective
+## 1. 审计目标
 
-Determine whether a multi-component plugin is coherent, discoverable, reachable, executable, safe, and maintainable. Do not use component count, file count, or document length as quality proxies.
+判断多组件插件是否连贯、可发现、可达、可执行、安全且可维护。不要把组件数量、文件数量或文档长度当作质量代理指标。
 
-## 2. Inventory
+## 2. 资产盘点
 
-Find actual Skills, Agents, Hooks, scripts, manifests, MCP/LSP configuration, references, tests, and critical resources. Record path, type, name, activation/entry description, declared responsibility, actual consumer, and related components. Distinguish an existing file from a registered and usable component.
+找出真实存在的 Skills、Agents、Hooks、脚本、manifests、MCP/LSP 配置、references、测试和关键资源。记录路径、类型、名称、激活/入口描述、声明职责、实际使用者和相关组件。区分文件存在与组件已注册且可用。
 
-## 3. Responsibility audit
+## 3. 职责审计
 
-For every component ask:
-- What problem does it solve?
-- What is its unique responsibility?
-- Who consumes it?
-- What does it depend on?
-- What does it produce?
-- What capability is lost if it is removed?
+对每个组件提问：
+- 它解决什么问题？
+- 它的独有职责是什么？
+- 谁使用它？
+- 它依赖什么？
+- 它产出什么？
+- 移除它会失去什么能力？
 
-Look for duplicated responsibility, unrelated responsibilities in one component, pure forwarding layers, no-consumer components, and critical capabilities without reachable entry points.
+寻找职责重复、单个组件承载无关职责、纯转发层、没有使用者的组件，以及没有可达入口的关键能力。
 
-## 4. Entry audit
+## 4. 入口审计
 
-Check whether users can discover the entry, its description matches actual behavior, neighboring entries compete, an entry bypasses a required stage, and a supposedly available entry exists only in documentation. Names alone do not prove usability.
+检查用户能否发现入口、描述是否符合实际行为、相邻入口是否竞争、入口是否绕过必需阶段，以及所谓可用入口是否只存在于文档中。名称本身不能证明可用性。
 
-## 5. Stage audit
+## 5. 阶段审计
 
-For each important workflow, build a table:
+对每个重要工作流建立表格：
 
-| Field | Review question |
+| 字段 | 审查问题 |
 | --- | --- |
-| Stage | What is the stage? |
-| Purpose | What outcome does it own? |
-| Executor | Who actually performs it? |
-| Method | Which Skill or method is applied? |
-| Input | What verified input is required? |
-| Output | What artifact or result is produced? |
-| Gate | What proves the next stage may begin? |
-| Failure | What happens on failure or blockage? |
-| Next | Who consumes the result? |
+| 阶段 | 当前是什么阶段？ |
+| 目的 | 它负责实现什么结果？ |
+| 执行者 | 谁实际执行？ |
+| 方法 | 使用哪个 Skill 或方法？ |
+| 输入 | 需要哪些已验证输入？ |
+| 输出 | 产生什么产物或结果？ |
+| 门禁 | 什么证据证明可以进入下一阶段？ |
+| 失败 | 失败或受阻时如何处理？ |
+| 下一步 | 谁消费结果？ |
 
-Find missing, duplicated, misordered, or unverifiable stages. Split only when the stage has an independent deliverable and acceptance condition.
+找出缺失、重复、顺序错误或无法验证的阶段。只有阶段有独立交付物和验收条件时才拆分。
 
-## 6. Dependency graph
+## 6. 依赖关系图
 
-Nodes include Skills, Agents, Hooks, scripts, and configuration. Edges include invokes, delegates, preloads, loads, triggers, executes, produces, consumes, validates, and documents. A Markdown link is not an invocation.
+节点包括 Skills、Agents、Hooks、脚本和配置。边包括调用、委派、预加载、加载、触发、执行、产出、消费、验证和文档说明。Markdown 链接不是调用。
 
-Check cycles, reverse dependencies, multi-hop forwarding, isolated components, unreachable components, implicit runtime loading, and undeclared dependencies.
+检查循环、反向依赖、多跳转发、孤立组件、不可达组件、隐式运行时加载和未声明依赖。
 
-## 7. Duplication audit
+## 7. 重复审计
 
-Three layers:
-- **Text:** identical paragraphs, repeated lines, near-duplicate files, repeated templates.
-- **Responsibility:** multiple Agents doing the same work, multiple Skills owning one method, multiple entries starting the same workflow, several handlers implementing one invariant.
-- **Facts/contracts:** repeated state definitions, output schemas, config schemas, handoff rules, or gates.
+分三个层面：
+- **文本：**相同段落、重复行、近似重复文件和重复模板。
+- **职责：**多个 Agents 执行同一工作、多个 Skills 维护同一方法、多个入口启动同一工作流、多个处理器实现同一不变量。
+- **事实/契约：**重复的状态定义、输出 schema、配置 schema、交接规则或门禁。
 
-Distinguish justified projections from independently maintained copies.
+区分合理投影和独立维护的副本。
 
-## 8. Wiring audit
+## 8. 接线审计
 
-Check each edge:
-- entry reaches the intended component;
-- required Skills are preloaded or loaded through a supported mechanism;
-- Agent permissions match the role;
-- workflow artifacts are passed to consumers;
-- acceptance checks actually run;
-- Hook registration and event matching are correct;
-- scripts have real callers;
-- configuration and prose do not contradict each other.
+逐条检查关系：
+- 入口是否到达目标组件；
+- 必需 Skills 是否已预加载，或通过受支持机制加载；
+- Agent 权限是否符合角色；
+- 工作流产物是否传递给使用者；
+- 验收检查是否真正执行；
+- Hook 注册和事件匹配是否正确；
+- 脚本是否有真实调用方；
+- 配置与文字说明是否矛盾。
 
-## 9. Runtime audit
+## 9. 运行时审计
 
-For critical flows, test entry invocation, argument propagation, Agent launch, Skill context assembly, failure gates, validation feedback, and repeated invocation safety. Static checks cannot establish runtime behavior.
+对关键流程测试入口调用、参数传递、Agent 启动、Skill 上下文装配、失败门禁、验证反馈和重复调用安全。静态检查不能证明运行时行为。
 
-## 10. Priority
+## 10. 优先级
 
-- **P0:** unsafe operation possible; critical security gate ineffective; workflow advances without required verification; conflicting ownership can corrupt important state/artifacts.
-- **P1:** core responsibility duplicated; critical component unwired; dependency cycle; incomplete handoff; competing entry paths; core method has no unique owner.
-- **P2:** unnecessary forwarding, unclear descriptions, low-value intermediate files, avoidable templates, readability/maintenance problems.
+- **P0：**可能执行不安全操作；关键安全门禁失效；工作流未完成必需验证就继续；所有权冲突可能破坏重要状态或产物。
+- **P1：**核心职责重复；关键组件未接线；依赖循环；交接不完整；入口相互竞争；核心方法没有唯一所有者。
+- **P2：**不必要的转发、描述不清、低价值中间文件、可避免的模板，以及可读性/维护性问题。
 
-## 11. Report and boundaries
+## 11. 报告与边界
 
-Lead with the overall conclusion, then findings with ID, priority, paths, evidence, impact, root cause, and remediation. Include architecture graph, target design, remediation order, and unknowns.
+先给出总体结论，再列出包含 ID、优先级、路径、证据、影响、根因和整改建议的问题。还应包含架构图、目标设计、整改顺序和未知项。
 
-Static analysis proves structure. Semantic review judges responsibility and design. Runtime tests prove observed behavior. Keep these evidence classes separate.
+静态分析证明结构；语义审查判断职责和设计；运行时测试证明观察到的行为。必须区分这些证据类别。

@@ -1,98 +1,98 @@
-# Harness Audit Report Format
+# Harness 审计报告格式
 
-The report should let a reader quickly understand what is wrong, why it matters, and what to do first.
+报告应让读者快速理解哪里有问题、为什么重要，以及应该先处理什么。
 
-## 1. Executive conclusion
+## 1. 执行结论
 
-Use 3–5 concise lines to state:
-- whether the overall architecture is coherent;
-- the most serious structural or safety issue;
-- the most important duplication or ownership conflict;
-- the main loading/runtime risk;
-- the recommended first action.
+用 3–5 行简洁说明：
+- 整体架构是否连贯；
+- 最严重的结构或安全问题；
+- 最重要的重复或归属冲突；
+- 主要加载/运行时风险；
+- 建议的第一项行动。
 
-Do not substitute component counts or line counts for conclusions.
+不要用组件数量或行数代替结论。
 
-## 2. Scope and evidence
+## 2. 范围与证据
 
-| Item | Record |
+| 项目 | 记录内容 |
 | --- | --- |
-| Repository | Project/plugin identity |
-| Branch / snapshot | Actual branch and commit |
-| Host | Product and version |
-| Audit scope | Paths and components actually inspected |
-| Method | Static analysis, semantic review, runtime tests |
-| Limitations | Evidence not available |
+| Repository | 项目/插件身份 |
+| Branch / snapshot | 实际分支和提交 |
+| Host | 产品和版本 |
+| Audit scope | 实际检查的路径与组件 |
+| Method | 静态分析、语义审查、运行时测试 |
+| Limitations | 不可获得的证据 |
 
-State the counting method for every statistic.
+每项统计都要说明计数口径。
 
-## 3. Asset overview
+## 3. 资产概览
 
-| Type | Count | Validated | Needs investigation |
+| 类型 | 数量 | 已验证 | 需调查 |
 | --- | ---: | ---: | ---: |
-| Persistent context | | | |
+| 持久上下文 | | | |
 | Rules | | | |
 | Skills | | | |
 | Agents | | | |
 | Hooks | | | |
 | Scripts | | | |
-| MCP / external integrations | | | |
+| MCP / 外部集成 | | | |
 | Plugins / manifests | | | |
 
-Use N/A when not applicable and unknown when not inspected. Do not silently report unknown as zero.
+不适用时使用 N/A，未检查时使用未知。不得悄悄把未知报告为零。
 
-## 4. Architecture analysis
+## 4. 架构分析
 
-Describe layers, responsibilities, owners, loading and invocation relationships, dependencies, entry points, executors, and major structural issues. Add a graph when it improves understanding.
+描述层次、职责、所有者、加载与调用关系、依赖、入口、执行者和主要结构问题。能够提升理解时附上关系图。
 
-## 5. Findings
+## 5. 发现的问题
 
-| ID | Finding | Affected paths | Priority | Evidence | Impact | Recommendation |
+| ID | 问题 | 受影响路径 | 优先级 | 证据 | 影响 | 建议 |
 | --- | --- | --- | --- | --- | --- | --- |
 
-Priority guidance:
-- **P0:** unsafe operation possible, critical security gate ineffective, critical capability unusable, or workflow advances without required verification.
-- **P1:** core responsibility duplicated, critical component unwired, dependency cycle, incomplete handoff, competing entry paths, or core method without a unique owner.
-- **P2:** maintainability, information architecture, avoidable complexity, unclear descriptions, or meaningful workflow friction.
-- **P3:** local expression, formatting, or low-impact consistency improvement.
+优先级参考：
+- **P0：**可能发生不安全操作、关键安全门禁失效、关键能力不可用，或工作流绕过必需验证继续推进。
+- **P1：**核心职责重复、关键组件未接线、依赖循环、交接不完整、入口相互竞争，或核心方法没有唯一所有者。
+- **P2：**可维护性、信息架构、可避免的复杂度、描述不清或明显工作流阻力。
+- **P3：**局部表达、格式或影响较低的一致性改进。
 
-Prioritize by actual impact; do not distribute findings evenly across levels.
+按真实影响排序，不要为了平均分布而平均分配问题等级。
 
-Every finding needs reproducible evidence or must be explicitly marked as an inference/unknown.
+每项发现必须有可复现证据；否则必须明确标记为推断或未知。
 
-## 6. Duplication and ownership conflicts
+## 6. 重复与归属冲突
 
-Separate literal duplication, responsibility overlap, duplicated facts/contracts, and justified projections. Identify the canonical owner and affected consumers.
+区分字面重复、职责重叠、事实/契约重复和合理投影。指出权威所有者及受影响的使用者。
 
-## 7. Runtime effectiveness
+## 7. 运行时效果
 
-| Component / flow | Expected behavior | Observed evidence | Verdict |
+| 组件/流程 | 预期行为 | 观察证据 | 结论 |
 | --- | --- | --- | --- |
 
-Use VERIFIED, FAILED, PARTIAL, UNKNOWN, or NOT_APPLICABLE.
+使用 VERIFIED、FAILED、PARTIAL、UNKNOWN 或 NOT_APPLICABLE。
 
-## 8. Root cause
+## 8. 根因
 
-Explain why the issue exists: wrong capability placement, missing consumer, broken assembly, unclear ownership, host assumption, or absent validation. Do not stop at symptoms.
+解释问题为何存在，例如能力放置错误、缺少使用者、装配链路损坏、所有权不清、宿主假设错误或缺少验证。不要停留在症状层面。
 
-## 9. Remediation plan
+## 9. 整改计划
 
-| Attribute | Content |
+| 属性 | 内容 |
 | --- | --- |
-| Goal | Root cause to resolve |
-| Action | Create, merge, split, migrate, remove, or keep |
-| Owner | Final maintenance location |
-| Paths | Change scope |
-| Consumers | Affected components |
-| Risk | Possible regression |
-| Acceptance | Verifiable completion condition |
+| 目标 | 要解决的根因 |
+| 行动 | 新建、合并、拆分、迁移、移除或保留 |
+| 负责人 | 最终维护位置 |
+| 路径 | 修改范围 |
+| 使用者 | 受影响组件 |
+| 风险 | 可能回归 |
+| 验收 | 可验证的完成条件 |
 
-Order by dependency: fix root causes before cosmetic issues.
+按依赖关系排序：先修根因，再处理外观问题。
 
-## 10. Acceptance results
+## 10. 验收结果
 
-List resolved, unresolved, and newly discovered findings; static checks; runtime tests; unknowns; and follow-up governance.
+列出已解决、未解决和新发现的问题；静态检查；运行时测试；未知项；后续治理事项。
 
-## 11. Final recommendation
+## 11. 最终建议
 
-Choose among keep, local repair, phased refactor, or full redesign, with reasons. Do not recommend a redesign merely to make the audit appear valuable.
+在保留、局部修复、分阶段重构或完整重新设计中选择，并说明理由。不要为了让审计显得有价值而建议重设计。

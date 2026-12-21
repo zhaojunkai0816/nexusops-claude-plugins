@@ -1,71 +1,71 @@
-# Workflow Composition and Stage Contracts
+# 工作流组合与阶段契约
 
-Handoffs and stage contracts are useful only when multiple executors or components must share state, artifacts, or acceptance decisions. Do not impose a large contract on every simple sequential task.
+只有多个执行者或组件需要共享状态、产物或验收决策时，交接和阶段契约才有价值。不要给每个简单顺序任务都强加庞大契约。
 
-## 1. Contract purpose
+## 1. 契约目的
 
-A contract defines the information that must remain consistent across execution boundaries. It is not a status-report template and should not duplicate the method each Skill owns.
+契约定义跨执行边界必须保持一致的信息。它不是状态报告模板，也不应复制每个 Skill 自己负责的方法。
 
-## 2. Stage input
+## 2. 阶段输入
 
-Record what the upstream stage provides, which fields are required or optional, the source of each input, what must be revalidated, and which assumptions remain unconfirmed. Never promote a model guess to a confirmed input.
+记录上游阶段提供什么、哪些字段必需或可选、每项输入的来源、哪些内容必须重新验证，以及哪些假设仍未确认。绝不能把模型猜测升级为已确认输入。
 
-## 3. Stage output
+## 3. 阶段输出
 
-Define the result, artifact location, producer, acceptance owner, downstream consumer, and failure output. "Analysis complete" or "design complete" is not verifiable unless the expected artifact or evidence is stated.
+定义结果、产物位置、产出者、验收负责人、下游使用者和失败输出。如果没有说明预期产物或证据，“分析完成”或“设计完成”就无法验证。
 
-## 4. Responsibility
+## 4. 职责角色
 
-For each important stage distinguish:
-- executor: who performs the work;
-- method owner: which Skill provides the method;
-- result owner: who is accountable for the artifact;
-- validator: who decides whether acceptance criteria are met.
+对每个重要阶段区分：
+- 执行者：谁实际完成工作；
+- 方法所有者：哪个 Skill 提供方法；
+- 结果所有者：谁对产物负责；
+- 验证者：谁判断是否满足验收标准。
 
-One actor may fill several roles. Do not create extra components merely to fill role labels. Every important artifact still needs one final owner.
+一个参与者可以承担多个角色。不要仅为了填满角色标签而创建额外组件，但每份重要产物仍必须有唯一最终负责人。
 
-## 5. Handoff fields
+## 5. 交接字段
 
-When a handoff is necessary, select only the fields needed:
-- task identifier or goal;
-- current stage;
-- confirmed inputs;
-- completed work;
-- artifact path;
-- unresolved issues;
-- next-stage requirement;
-- blockers.
+确实需要交接时，只选择必要字段：
+- 任务标识或目标；
+- 当前阶段；
+- 已确认输入；
+- 已完成工作；
+- 产物路径；
+- 未解决问题；
+- 下一阶段要求；
+- 阻塞项。
 
-A simple task handled continuously in one session may not need a handoff file or explicit state object.
+在单次会话中连续完成的简单任务，可能不需要交接文件或显式状态对象。
 
-## 6. State semantics
+## 6. 状态语义
 
-States should be mutually understandable and exclusive. A useful vocabulary is:
-- PENDING: not started;
-- IN_PROGRESS: executing;
-- PASS: required validation passed;
-- FAIL: executed but failed validation;
-- BLOCKED: prerequisite missing;
-- SKIPPED: skipped under an explicit condition.
+状态应当互斥且容易理解。可采用以下词汇：
+- PENDING：尚未开始；
+- IN_PROGRESS：正在执行；
+- PASS：所需验证已通过；
+- FAIL：已执行，但验证失败；
+- BLOCKED：缺少前置条件；
+- SKIPPED：根据明确条件跳过。
 
-Do not merge not-started, unverified, not-applicable, and blocked. Maintain the state definition in one canonical place. Reuse a project's existing state model when it is mature.
+不要混淆未开始、未验证、不适用和受阻。状态定义应只维护在一个权威位置。项目已有成熟状态模型时应复用。
 
-## 7. Advancement gate
+## 7. 阶段推进门禁
 
-Before advancing, verify required inputs exist, prior stages reached an accepted state, artifacts are readable, required issues are resolved, and any human approval has been obtained. An Agent returning a message is not proof that its stage passed.
+进入下一阶段前，验证必需输入存在、前序阶段已达到可接受状态、产物可读取、必需问题已解决，并且所需人工批准已经取得。Agent 返回一条消息不代表阶段通过。
 
-## 8. Failure and retry
+## 8. 失败与重试
 
-Define whether retry is allowed, whether inputs must be refreshed, whether execution can return to a prior stage, whether human decision is needed, whether the workflow stops, and which completed artifacts remain valid. Distinguish recoverable and unrecoverable failures; do not impose arbitrary retry ceilings without a reason.
+定义是否允许重试、是否必须刷新输入、是否可以返回前序阶段、是否需要人工决策、工作流是否停止，以及已完成产物哪些仍然有效。区分可恢复和不可恢复失败；没有理由时不要设置任意重试上限。
 
-## 9. Idempotency
+## 9. 幂等性
 
-For repeatable stages ask whether artifacts will be duplicated, manual edits overwritten, external actions repeated, existing results detected, and re-entry conditions defined. Publishing, migration, deletion, and external writes need stronger deterministic safeguards.
+对可重复阶段检查：是否会重复生成产物、覆盖人工修改、重复外部操作、能否识别已有结果，以及是否定义重新进入条件。发布、迁移、删除和外部写入需要更强的确定性保护。
 
-## 10. Separate artifacts from state
+## 10. 区分产物与状态
 
-Artifacts contain business results; state records execution progress. Do not place large business content inside a state file or infer completion solely from artifact existence.
+产物承载业务结果；状态记录执行进度。不要把大量业务内容塞进状态文件，也不要仅凭产物存在就推断任务完成。
 
-## 11. Minimal contract
+## 11. 最小契约
 
-One shared workflow contract has one owner. Consumers use only fields they need. Do not create separate protocols for every Skill and Agent, and do not add state files for steps that are just continuous reasoning in one session.
+共享工作流契约只能有一个所有者。使用者只消费自己需要的字段。不要为每个 Skill 和 Agent 创建单独协议，也不要为单次会话中连续推理的步骤添加状态文件。

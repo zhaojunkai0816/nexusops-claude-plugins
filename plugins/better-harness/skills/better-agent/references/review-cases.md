@@ -1,73 +1,73 @@
-# Agent Review Cases
+# Agent 审查案例
 
-Use these cases as diagnostic prompts, not as automatic findings. Confirm the actual configuration and consumers before deciding.
+将这些案例作为诊断提示，而不是自动判定。做出处置决定前，先确认真实配置和使用者。
 
-## 1. Shared protocol preloaded, core method omitted
-**Anti-pattern:** An Agent preloads a generic collaboration protocol but lists domain Skills in prose for runtime discovery.
+## 1. 预加载共享协议，却遗漏核心方法
+**反模式：**Agent 预加载通用协作协议，却只在正文中列出领域 Skills，要求运行时再发现。
 
-**Why it fails:** Core methodology is not assembled at launch; execution depends on uncertain discovery; the body maintains a second loading list.
+**失败原因：**核心方法没有在启动时装配；执行依赖不确定的发现过程；正文还维护了第二份加载清单。
 
-**Better:** Preload methods required for every invocation. Keep the collaboration protocol focused on shared coordination constraints.
+**改进方式：**预加载每次调用都需要的方法。协作协议只保留共享协调约束。
 
-## 2. Agent body duplicates a Skill
-**Anti-pattern:** The Agent repeats a complete test methodology, coverage policy, and test-design procedure while preloading a testing Skill.
+## 2. Agent 正文复制 Skill
+**反模式：**Agent 预加载测试 Skill，却又重复完整测试方法、覆盖率策略和测试设计流程。
 
-**Why it fails:** One method has two owners and drifts.
+**失败原因：**同一方法有两个所有者，长期会发生漂移。
 
-**Better:** Agent owns role contract; Skill owns method. Add only role-specific constraints.
+**改进方式：**Agent 负责角色契约，Skill 负责方法。只补充角色专属约束。
 
-## 3. Context is excluded but required
-**Anti-pattern:** The Agent excludes project context while being instructed to follow all project rules.
+## 3. 排除了必需上下文
+**反模式：**Agent 排除项目上下文，却被要求遵循全部项目规则。
 
-**Why it fails:** The required context may not be visible.
+**失败原因：**它可能看不到所需上下文。
 
-**Better:** Retain project context, pass the necessary constraints explicitly, or remove the dependency. Verify visibility.
+**改进方式：**保留项目上下文、显式传入必要约束，或移除该依赖。验证实际可见性。
 
-## 4. Read-only role has write capability
-**Anti-pattern:** Body promises read-only review while configuration permits file-edit tools or shell-mediated writes.
+## 4. 只读角色仍有写入能力
+**反模式：**正文承诺只读审查，但配置允许文件编辑工具或通过 Shell 写入。
 
-**Why it fails:** Prose cannot enforce permissions.
+**失败原因：**文字无法强制权限。
 
-**Better:** Restrict tools and inspect indirect execution paths. Test the boundary in a safe fixture.
+**改进方式：**限制工具并检查间接执行路径。在安全测试样例中验证边界。
 
-## 5. Every Agent uses the same giant template
-**Anti-pattern:** Every role repeats generic protocol, gates, performance rules, retry ceilings, and output templates.
+## 5. 所有 Agent 都使用同一份庞大模板
+**反模式：**每个角色都重复通用协议、门禁、性能规则、重试上限和输出模板。
 
-**Why it fails:** Duplication obscures role differences and raises maintenance cost.
+**失败原因：**重复内容掩盖角色差异并提高维护成本。
 
-**Better:** Give shared protocol one owner; include only role-specific content. Add gates according to risk.
+**改进方式：**共享协议只有一个所有者；只保留角色专属内容。根据风险决定是否增加门禁。
 
-## 6. Multiple Agents own the same artifact
-**Anti-pattern:** Two Agents can both modify a requirements baseline, test ledger, or architecture decision with no final owner.
+## 6. 多个 Agent 共同拥有同一产物
+**反模式：**两个 Agent 都能修改需求基线、测试台账或架构决策，却没有最终负责人。
 
-**Why it fails:** Conflicting updates and unclear accountability.
+**失败原因：**更新冲突，责任不清。
 
-**Better:** Assign one write owner. Others may review or supply evidence.
+**改进方式：**指定唯一写入负责人。其他 Agent 可以审查或提供证据。
 
-## 7. Split only to create parallelism
-**Anti-pattern:** A sequential task is split into Agents and then another Agent must recombine the same work.
+## 7. 只为并行而拆分
+**反模式：**将顺序任务拆给多个 Agent，随后又需要另一个 Agent 合并同一份工作。
 
-**Why it fails:** Coordination and context duplication cost more than the parallelism gained.
+**失败原因：**协调和上下文重复成本超过并行收益。
 
-**Better:** Parallelize only independent tasks with bounded deliverables and independent acceptance checks.
+**改进方式：**只并行执行相互独立、交付物有界且可独立验收的任务。
 
-## 8. Description contains the whole workflow
-**Anti-pattern:** Description lists every execution step.
+## 8. Description 写入完整工作流
+**反模式：**描述字段列出每一个执行步骤。
 
-**Why it fails:** Routing metadata becomes a second procedure and trigger semantics become vague.
+**失败原因：**路由元数据变成第二份流程，触发语义反而模糊。
 
-**Better:** Description identifies the delegated task; body owns the method.
+**改进方式：**描述字段说明委派任务；正文负责方法。
 
-## 9. All Agents inherit all tools
-**Anti-pattern:** Auditors, document analysts, and implementation roles receive identical broad tools by default.
+## 9. 所有 Agent 默认继承全部工具
+**反模式：**审计、文档分析和实现角色默认获得完全相同的宽泛工具集。
 
-**Why it fails:** Risk and capability boundaries differ by role.
+**失败原因：**不同角色的风险和能力边界并不相同。
 
-**Better:** Review each role's least-sufficient tool set. Inheritance is a decision, not a template.
+**改进方式：**为每个角色审查满足任务所需的最小工具集。继承是需要做出的决策，不是模板默认值。
 
-## 10. Configuration is declared correct without a runtime test
-**Anti-pattern:** Valid frontmatter is treated as proof that Skills preload, context is isolated, and tools are restricted.
+## 10. 未经运行时测试就宣称配置正确
+**反模式：**把 frontmatter 有效当成 Skills 已预加载、上下文已隔离、工具已受限的证明。
 
-**Why it fails:** Parsing does not establish host behavior.
+**失败原因：**解析成功不能证明宿主行为。
 
-**Better:** Separate static validation, discovery/loading, delegation, permission behavior, and semantic review. Record unknowns as UNKNOWN.
+**改进方式：**分开验证静态结构、发现/加载、委派、权限行为和语义审查。未知项明确标记 UNKNOWN。

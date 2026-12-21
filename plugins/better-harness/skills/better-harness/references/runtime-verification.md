@@ -1,54 +1,54 @@
-# Runtime Verification
+# 运行时验证
 
-Correct design text does not guarantee correct runtime behavior. File existence is not component availability; valid configuration is not proof of host loading; Skill loading is not proof of a useful outcome.
+设计文档正确不保证运行时行为正确。文件存在不等于组件可用；配置有效不证明宿主已加载；Skill 被加载也不证明最终结果有用。
 
-For each test record objective, method, fixture, expected behavior, observed evidence, verdict, host version, and limitations.
+每项测试都应记录目标、方法、测试样例、预期行为、观察证据、结论、宿主版本和限制。
 
-## 1. Six-layer model
+## 1. 六层模型
 
-| Layer | Question | Evidence |
+| 层级 | 要回答的问题 | 证据 |
 | --- | --- | --- |
-| Existence | Do files and configuration exist? | Paths and inventory |
-| Parsing | Does content satisfy the host format? | JSON/YAML/frontmatter and script checks |
-| Registration and discovery | Is the component in a host-recognized scope? | Manifest, install state, host discovery |
-| Loading | Does it enter the expected context? | Debug logs, preload config, load events |
-| Trigger and execution | Does the intended task invoke the correct component? | Positive, negative, boundary, and competition tests |
-| Outcome validity | Did execution solve the intended problem? | Independent artifact and acceptance evidence |
+| 存在 | 文件和配置是否存在？ | 路径与资产清单 |
+| 解析 | 内容是否符合宿主格式？ | JSON/YAML/frontmatter 和脚本检查 |
+| 注册与发现 | 组件是否处于宿主认可的作用域？ | Manifest、安装状态、宿主发现结果 |
+| 加载 | 组件是否进入预期上下文？ | 调试日志、预加载配置、加载事件 |
+| 触发与执行 | 目标任务是否调用了正确组件？ | 正向、反向、边界和竞争测试 |
+| 结果有效性 | 执行是否解决了目标问题？ | 独立产物和验收证据 |
 
-Do not infer registration from a path. Distinguish preload, on-demand load, and runtime resource reads. Do not rely on one happy-path sample.
+不能仅根据路径推断注册。区分预加载、按需加载和运行时资源读取。不要只依赖一个成功样例。
 
-## 2. Skill trigger tests
+## 2. Skill 触发测试
 
-Create samples for clear positive intent, paraphrases, implicit intent, neighboring tasks that should not trigger, and tasks competing with other Skills. Record input, expected Skill, actual Skill, whether content loaded, execution result, and verdict. Keyword overlap alone does not prove correct triggering.
+准备以下样例：明确的正向意图、同义改写、隐含意图、不应触发的相邻任务，以及与其他 Skills 竞争的任务。记录输入、预期 Skill、实际 Skill、内容是否加载、执行结果和结论。关键词重叠不能证明触发正确。
 
-## 3. Agent tests
+## 3. Agent 测试
 
-Check role clarity, required Skill preload, absence of unnecessary runtime discovery, effective tool boundaries, independent completion, no unauthorized modification, and output contract. Agent prose does not prove permission enforcement.
+检查角色是否清晰、必需 Skill 是否预加载、是否存在不必要的运行时发现步骤、工具边界是否有效、能否独立完成、是否发生未授权修改，以及输出契约是否满足。Agent 正文中的承诺不能证明权限已强制执行。
 
-## 4. Hook tests
+## 4. Hook 测试
 
-Check event availability, registration, matcher behavior, input delivery, complete stdin handling, exit semantics, stderr, timeout, synchronous/asynchronous behavior, and platform differences. High-risk Hooks require failure-path tests.
+检查事件是否可用、注册是否生效、matcher 行为、输入投递、stdin 是否完整读取、退出语义、stderr、超时、同步/异步行为和平台差异。高风险 Hook 必须测试失败路径。
 
-## 5. Context-cost analysis
+## 5. 上下文成本分析
 
-Do not infer context cost from total file lines. Distinguish always-loaded context, Skill descriptions, loaded Skill bodies, Agent context, runtime injection, Hook output, and repeated content. Prefer host-provided diagnostics and session data. Do not fabricate token estimates.
+不要根据文件总行数推断上下文成本。区分始终加载的上下文、Skill 描述、已加载 Skill 正文、Agent 上下文、运行时注入、Hook 输出和重复内容。优先使用宿主提供的诊断与会话数据。不要编造 Token 估算。
 
-## 6. Observability
+## 6. 可观测性
 
-When analyzing historical sessions, record coverage, Skill trigger traces, Agent delegation, task distribution, success/failure samples, manual corrections, repeated loads, context overflow, and tool failures.
+分析历史会话时，记录覆盖范围、Skill 触发轨迹、Agent 委派、任务分布、成功/失败样本、人工修正、重复加载、上下文溢出和工具失败。
 
-Zero observed invocations does not automatically mean a component is dead: it may be new, indirectly invoked, preloaded into an Agent, or intended for a rare scenario.
+没有观察到调用，不自动代表组件已失效：它可能是新组件、被间接调用、预加载进 Agent，或只用于罕见场景。
 
-## 7. Verdicts
+## 7. 结论等级
 
-- VERIFIED: direct evidence confirms expected behavior.
-- FAILED: direct evidence contradicts expected behavior.
-- PARTIAL: some expected behavior works and some does not.
-- UNKNOWN: evidence is insufficient.
-- NOT_APPLICABLE: the behavior does not apply.
+- VERIFIED：直接证据确认预期行为。
+- FAILED：直接证据与预期行为相矛盾。
+- PARTIAL：部分预期行为有效，部分无效。
+- UNKNOWN：证据不足。
+- NOT_APPLICABLE：该行为不适用。
 
-Never promote UNKNOWN to VERIFIED.
+绝不能将 UNKNOWN 升级为 VERIFIED。
 
-## 8. Documentation and runtime conflict
+## 8. 文档与运行时冲突
 
-Confirm host version and actual configuration, build a minimal reproduction, test in isolation, preserve results, correct stale assumptions, and assess impact on other components. Do not generalize one version's behavior to all versions.
+确认宿主版本和真实配置，构建最小复现，在隔离环境中测试并保留结果，修正过期假设，再评估对其他组件的影响。不要把某个版本的行为泛化到所有版本。

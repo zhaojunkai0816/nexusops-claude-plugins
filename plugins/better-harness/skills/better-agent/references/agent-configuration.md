@@ -1,100 +1,100 @@
-# Agent Configuration Review
+# Agent 配置审查
 
-Review Claude Code Agent/subagent frontmatter and execution configuration. Supported fields and behavior can change by version; verify uncertain behavior against current official documentation and the target host.
+审查 Claude Code Agent/子 Agent 的 frontmatter 与执行配置。支持字段及行为可能随版本变化；不确定时应对照当前官方文档和目标宿主核实。
 
-## 1. Identity and routing
+## 1. 身份与路由
 
 ### name
-Check presence, host naming constraints, uniqueness, stable identity, and collision with project, user, or plugin agents.
+检查字段是否存在、是否符合宿主命名约束、是否唯一且稳定，以及是否与项目、用户或插件级 Agent 冲突。
 
 ### description
-Describe the delegated task and when it should be selected. It must match the body, distinguish neighboring Agents, and avoid encoding the full methodology or workflow. Overlapping descriptions create routing competition.
+描述委派任务及适用时机。必须与正文一致，能够区分相邻 Agent，不应把完整方法论或工作流塞进描述。描述重叠会造成路由竞争。
 
-## 2. Tool permissions
+## 2. 工具权限
 
 ### tools
-Determine whether the Agent needs every listed tool. Check task coverage, unnecessary capabilities, valid tool names, and whether delegation is restricted appropriately. Omission may inherit the available tool set; do not assume omission means least privilege.
+确认 Agent 是否确实需要列出的每个工具。检查任务覆盖、非必要能力、工具名称有效性，以及委派是否受到适当限制。省略该字段可能继承可用工具集；不要假设省略就代表最小权限。
 
 ### disallowedTools
-Use only for a real exclusion. Check contradictions with tools, whether a denied tool blocks the task, and whether the same boundary is already enforced elsewhere.
+仅在确实需要排除某项工具时使用。检查它是否与 tools 矛盾、是否会阻断任务，以及相同边界是否已在其他位置强制执行。
 
-A read-only promise requires an effective boundary, not prose. Check indirect paths such as shell commands, interpreters, package scripts, and delegated tools. Removing Edit/Write alone may not eliminate write capability.
+只读承诺必须由有效边界保障，不能只写在说明中。检查 Shell 命令、解释器、包脚本和委派工具等间接路径。仅移除 Edit/Write 未必能消除写入能力。
 
 ### permissionMode
-Do not infer effective permissions from the field name. Check parent-session permissions, host behavior, plugin restrictions, and whether the Agent's actual tool calls remain subject to the parent. Verify with a minimal host test.
+不要根据字段名推断实际权限。检查父会话权限、宿主行为、插件限制，以及 Agent 的实际工具调用是否仍受父级约束。使用最小宿主测试验证。
 
-**Plugin-specific restriction:** Claude Code ignores permissionMode in plugin-provided subagents. Do not rely on it to enforce a plugin Agent's permission boundary. Use the supported tools / disallowedTools configuration and the host's permission system; test the effective behavior.
+**插件专属限制：**Claude Code 会忽略插件提供的子 Agent 中的 permissionMode。不要依赖它来强制插件 Agent 的权限边界。应使用受支持的 tools/disallowedTools 配置和宿主权限系统，并测试实际效果。
 
-## 3. Model and execution limits
+## 3. 模型与执行限制
 
 ### model
-Choose based on task complexity, latency, and cost. State a reason when overriding inheritance. Do not assign the same model to every Agent or infer model needs from its name.
+根据任务复杂度、延迟和成本选择模型。覆盖继承值时说明原因。不要给所有 Agent 指定同一个模型，也不要从名称推断模型需求。
 
 ### maxTurns
-Set a limit only after estimating normal task complexity. Do not force termination before required validation. Distinguish complete delivery from partial work.
+只有估算正常任务复杂度后才设置上限。不要在必要验证完成前强制终止。区分完整交付与部分完成。
 
-### background execution
-Use for independent research or long-running work that does not need immediate interaction. Avoid it for high-risk tasks requiring frequent confirmation or tightly synchronized decisions. Check whether background mode changes tool availability and how results are handed back.
+### 后台执行
+适用于独立研究或无需即时交互的长任务。需要频繁确认或紧密同步决策的高风险任务不宜使用。检查后台模式是否改变工具可用性，以及结果如何交还调用方。
 
-## 4. Skill preloading
+## 4. Skill 预加载
 
-The Agent skills field injects the full content of listed Skills into the subagent context at startup. It is an assembly mechanism, not merely a list of Skills the Agent may use.
+Agent 的 skills 字段会在子 Agent 启动时，将列出的 Skill 完整内容注入其上下文。这是方法装配机制，而不只是 Agent 可能使用的 Skill 清单。
 
-Review:
-- whether every core method is preloaded;
-- whether irrelevant Skills are excluded;
-- whether names and plugin namespaces are correct;
-- whether the Agent body repeats a preloaded Skill's full method;
-- whether prose mentions are incorrectly treated as preloading.
+审查：
+- 每次执行都需要的核心方法是否全部预加载；
+- 是否排除了无关 Skills；
+- 名称和插件命名空间是否正确；
+- Agent 正文是否重复预加载 Skill 的完整方法；
+- 是否错误地把正文提及当成预加载。
 
-Current Claude Code documentation states that at most the first 32 distinct Skill names are preloaded. The skills field controls preloading, not access: unlisted Skills may still be discoverable through the Skill tool when that tool is available. A listed Skill that is missing, disabled, or cannot be invoked may be skipped with a debug-log warning. Skills configured with disable-model-invocation: true cannot be preloaded.
+当前 Claude Code 文档说明，最多预加载前 32 个不同的 Skill 名称。skills 字段控制预加载，不控制访问权限：未列出的 Skill 在 Skill 工具可用时仍可能被发现。若列出的 Skill 缺失、禁用或无法调用，可能被跳过并在调试日志中给出警告。设置了 `disable-model-invocation: true` 的 Skill 不能预加载。
 
-A runtime list saying "find and load these Skills" is not equivalent to startup assembly. The target is the smallest sufficient set, not the largest set.
+运行时写一份“查找并加载这些 Skills”的清单，不等于启动时装配。目标是足够完成任务的最小集合，而不是数量最多的集合。
 
-## 5. Plugin subagent restrictions
+## 5. 插件子 Agent 限制
 
-Plugin-provided subagents do not support these frontmatter fields; Claude Code ignores them:
-- permissionMode
-- mcpServers
-- hooks
+插件提供的子 Agent 不支持以下 frontmatter 字段，Claude Code 会忽略它们：
+- `permissionMode`
+- `mcpServers`
+- `hooks`
 
-Do not copy a project/user Agent configuration into a plugin Agent without checking this support boundary. For plugin-wide lifecycle hooks, use the plugin's hooks/hooks.json; for plugin-wide MCP servers, use the plugin's .mcp.json. These are plugin-level capabilities, not per-Agent configuration. If a task genuinely requires per-Agent hooks, inline MCP servers, or a per-Agent permission mode, reconsider whether the Agent belongs in the project or user scope instead of the plugin.
+不要未经核实就把项目级/用户级 Agent 配置复制到插件 Agent。插件级生命周期 Hook 使用插件的 `hooks/hooks.json`；插件级 MCP 服务使用插件的 `.mcp.json`。这些是插件级能力，不是单个 Agent 的配置。如果任务确实需要每 Agent 独立 Hook、内联 MCP 服务或单独权限模式，应重新考虑 Agent 是否应放在项目或用户作用域，而不是插件中。
 
-This restriction does not invalidate plugin Agent tools, disallowedTools, or skills configuration. Confirm each field against the current subagent frontmatter reference.
+此限制不影响插件 Agent 的 tools、disallowedTools 或 skills 配置。每个字段仍应对照当前子 Agent frontmatter 参考文档核实。
 
-## 6. Context and isolation
+## 6. 上下文与隔离
 
-### Project context
-If the Agent excludes project context (for example, with a supported context-omission option), its body must not require rules it cannot see unless the caller explicitly passes those constraints. Choose among retaining context, passing a bounded context packet, or using an Agent that genuinely does not depend on project-specific rules.
+### 项目上下文
+如果 Agent 排除了项目上下文（例如使用宿主支持的上下文省略选项），正文就不能要求它遵守自己看不到的规则，除非调用方显式传入这些约束。可选择保留上下文、传入范围明确的上下文包，或使用确实不依赖项目规则的 Agent。
 
-### Worktree isolation
-Use only when independent workspace changes are necessary. Define how the Agent receives the correct base state, avoids losing uncommitted changes, and returns/merges work. Check concurrent edits to shared files and the actual worktree path.
+### Worktree 隔离
+仅在确实需要独立工作区修改时使用。定义 Agent 如何获得正确基线、避免丢失未提交更改，以及如何返回/合并工作。检查共享文件的并发编辑和实际 worktree 路径。
 
 ### memory
-Persistent memory is for reusable role knowledge. Do not persist transient task status, project-specific secrets, or unverified conclusions. Define what is safe and useful to retain.
+持久记忆用于可复用的角色知识。不要持久化临时任务状态、项目秘密或未经验证的结论。明确哪些内容安全且值得保留。
 
-## 7. MCP servers and lifecycle hooks
+## 7. MCP 服务与生命周期 Hook
 
-For project/user Agents that support these fields, declare only services needed by the delegated task. Define behavior when a service is unavailable; never hard-code credentials. Lifecycle hooks are not a place to store methodology. Add them only when the Agent requires a real lifecycle-bound behavior with a documented contract.
+对于支持这些字段的项目级/用户级 Agent，只声明委派任务需要的服务。定义服务不可用时的行为，绝不硬编码凭据。生命周期 Hook 不是存放方法论的地方；只有 Agent 确实需要有文档契约的生命周期行为时才添加。
 
-For plugin Agents, use only the plugin-level hooks/hooks.json and .mcp.json mechanisms described above; do not place unsupported per-Agent fields in the Agent frontmatter.
+插件 Agent 只能使用前述插件级 `hooks/hooks.json` 和 `.mcp.json` 机制；不要在 Agent frontmatter 中放置不受支持的逐 Agent 字段。
 
-## 8. Version and behavior verification
+## 8. 版本与行为验证
 
-For advanced or consequential fields, test the target host:
-- Skill preloading, the 32-distinct-name limit, and namespace resolution;
-- whether a listed Skill is available and model-invocable;
-- project-context visibility;
-- tool restrictions and indirect shell paths;
-- permission-mode interaction with the parent (where the Agent scope supports it);
-- worktree creation and return behavior;
-- background tool availability;
-- memory persistence;
-- whether plugin-specific unsupported fields are absent or ignored as expected.
+对高级或影响重大的字段，在目标宿主中测试：
+- Skill 预加载、32 个不同名称的上限和命名空间解析；
+- 列出的 Skill 是否可用且允许模型调用；
+- 项目上下文可见性；
+- 工具限制和间接 Shell 路径；
+- 权限模式与父级的交互（仅限该 Agent 作用域支持时）；
+- worktree 创建和结果返回行为；
+- 后台工具可用性；
+- memory 持久化；
+- 插件专属不支持字段是否已移除，或是否按预期被忽略。
 
-Record host version, Agent scope (plugin, project, user, or managed), configuration, fixture, observed behavior, and limitations. A field's presence is not proof that its behavior works.
+记录宿主版本、Agent 作用域（插件、项目、用户或托管）、配置、测试样例、观察到的行为和限制。字段存在不代表行为有效。
 
-## Official references
+## 官方参考
 
 - https://code.claude.com/docs/en/sub-agents
 - https://code.claude.com/docs/en/skills
