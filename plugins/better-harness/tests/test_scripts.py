@@ -58,17 +58,40 @@ class HookConfigTests(unittest.TestCase):
             self.assertTrue(any("timeout" in item for item in module.validate(path)))
 
 class PluginValidationTests(unittest.TestCase):
-    def test_accepts_valid_manifest_marketplace_and_references(self):
+    def _fixture(self, repo):
+        plugin=repo/"plugins/better-harness"
+        (plugin/".claude-plugin").mkdir(parents=True)
+        (repo/".claude-plugin").mkdir()
+        (plugin/"skills/demo/references").mkdir(parents=True)
+        (plugin/"skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: test\n---\nRead references/guide.md.",encoding="utf-8")
+        (plugin/"skills/demo/references/guide.md").write_text("# Guide",encoding="utf-8")
+        (plugin/".claude-plugin/plugin.json").write_text('{"name":"better-harness","version":"1","description":"test"}',encoding="utf-8")
+        (repo/".claude-plugin/marketplace.json").write_text('{"owner":{"name":"test"},"plugins":[{"name":"better-harness","source":"./plugins/better-harness"}]}',encoding="utf-8")
+        return plugin
+
+    def test_accepts_valid_manifest_marketplace_and_markdown_link(self):
         module=load("validate")
         with tempfile.TemporaryDirectory() as tmp:
-            repo=Path(tmp); plugin=repo/"plugins/better-harness"; (plugin/".claude-plugin").mkdir(parents=True)
-            (repo/".claude-plugin").mkdir()
-            (plugin/"skills/demo/references").mkdir(parents=True)
-            (plugin/"skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: test\n---\nRead `references/guide.md`.",encoding="utf-8")
-            (plugin/"skills/demo/references/guide.md").write_text("# Guide",encoding="utf-8")
-            (plugin/".claude-plugin/plugin.json").write_text('{"name":"better-harness","version":"1","description":"test"}',encoding="utf-8")
-            (repo/".claude-plugin/marketplace.json").write_text('{"owner":{"name":"test"},"plugins":[{"name":"better-harness","source":"./plugins/better-harness"}]}',encoding="utf-8")
+            repo=Path(tmp)
+            plugin=self._fixture(repo)
+            (plugin/"skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: test\n---\nRead [the guide](references/guide.md).",encoding="utf-8")
             self.assertEqual(module.validate(plugin,repo),[])
+
+    def test_rejects_missing_markdown_link(self):
+        module=load("validate")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo=Path(tmp)
+            plugin=self._fixture(repo)
+            (plugin/"skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: test\n---\nRead [missing](references/missing.md).",encoding="utf-8")
+            self.assertTrue(any("missing local reference references/missing.md" in x for x in module.validate(plugin,repo)))
+
+    def test_rejects_reference_escape(self):
+        module=load("validate")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo=Path(tmp)
+            plugin=self._fixture(repo)
+            (plugin/"skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: test\n---\n[escape](../../../../outside.md)",encoding="utf-8")
+            self.assertTrue(any("escapes plugin root" in x for x in module.validate(plugin,repo)))
 
     def test_rejects_non_object_manifest(self):
         module=load("validate")
