@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Conservative structural checks for Claude Code hooks JSON; does not validate host semantics."""
+"""对 Claude Code Hooks JSON 执行保守的结构检查；不验证宿主语义。"""
 from __future__ import annotations
 import argparse
 import json
@@ -51,9 +51,9 @@ def main() -> int:
     args=parser.parse_args()
     errors=validate(args.config)
     if errors:
-        print("\n".join("ERROR: "+e for e in errors),file=sys.stderr)
+        print("\n".join("错误： "+e for e in errors),file=sys.stderr)
         return 1
-    print(f"OK: {args.config} has a structurally plausible hooks object; event and runtime semantics remain unverified")
+    print(f"通过：{args.config} 的 hooks 对象结构合理；事件语义和运行时行为仍未验证")
     return 0
 
 if __name__=="__main__":

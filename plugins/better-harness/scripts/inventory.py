@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inventory a project/plugin harness as JSON; inventory is evidence, not an audit conclusion."""
+"""以 JSON 盘点项目/插件 Harness；清单是证据，不是审计结论。"""
 from __future__ import annotations
 import argparse
 import json
@@ -18,8 +18,8 @@ def inventory(root: Path) -> dict:
             "scripts":scripts,"rules":rules,"context_files":sorted(set(context)),
             "counts":{"skills":len(skills),"agents":len(agents),"hook_configs":len(hooks),
                       "scripts":len(scripts),"rules":len(rules),"context_files":len(set(context))},
-            "limitations":["Inventory does not prove host discovery, loading, invocation, or semantic quality.",
-                           "Patterns are scoped to common Claude Code/project locations; extend for repository-specific conventions."]}
+            "limitations":["资产盘点不能证明宿主发现、加载、调用或语义质量。",
+                           "当前模式覆盖常见 Claude Code/项目路径；仓库存在专属约定时应扩展。"]}
 
 def main()->int:
     parser=argparse.ArgumentParser(description=__doc__)

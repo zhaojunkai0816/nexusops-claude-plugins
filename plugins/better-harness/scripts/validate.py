@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate plugin manifests, component frontmatter, and local references."""
+"""验证插件清单、组件 frontmatter 和本地引用。"""
 from __future__ import annotations
 
 import argparse
@@ -65,33 +65,33 @@ def validate(root: Path, market: Path) -> list[str]:
     manifest = read_json(root / ".claude-plugin/plugin.json", errors)
     catalog = read_json(market / ".claude-plugin/marketplace.json", errors)
     if not isinstance(manifest, dict):
-        errors.append("plugin.json: top-level value must be an object")
+        errors.append("plugin.json：顶层值必须是对象")
         manifest = {}
     if not isinstance(catalog, dict):
-        errors.append("marketplace.json: top-level value must be an object")
+        errors.append("marketplace.json：顶层值必须是对象")
         catalog = {}
 
     name = manifest.get("name")
     for key in ("name", "version", "description"):
         if not isinstance(manifest.get(key), str) or not manifest.get(key):
-            errors.append(f"plugin.json: {key} is required")
+            errors.append(f"plugin.json：必须提供 {key}")
 
     owner = catalog.get("owner")
     if not isinstance(owner, dict) or not owner.get("name"):
-        errors.append("marketplace.json: owner.name is required")
+        errors.append("marketplace.json：必须提供 owner.name")
     entries = catalog.get("plugins")
     if not isinstance(entries, list):
-        errors.append("marketplace.json: plugins must be an array")
+        errors.append("marketplace.json：plugins 必须是数组")
         entries = []
     matching = [item for item in entries if isinstance(item, dict) and item.get("name") == name]
     if len(matching) != 1:
-        errors.append(f"marketplace.json: expected exactly one entry for {name!r}")
+        errors.append(f"marketplace.json：应当且只能有一个名称为 {name!r} 的插件条目")
     else:
         source_dir = matching[0].get("source")
         if source_dir != "./plugins/better-harness":
-            errors.append("marketplace source must be ./plugins/better-harness")
+            errors.append("Marketplace source 必须为 ./plugins/better-harness")
         elif not (market / source_dir).is_dir():
-            errors.append(f"marketplace source directory does not exist: {source_dir}")
+            errors.append(f"Marketplace source 目录不存在：{source_dir}")
 
     components = []
     for base in (root / "skills", root / "agents"):
@@ -128,9 +128,9 @@ def main() -> int:
     args = parser.parse_args()
     errors = validate(args.root.resolve(), args.marketplace_root.resolve())
     if errors:
-        print("\n".join("ERROR: " + error for error in errors), file=sys.stderr)
+        print("\n".join("错误： " + error for error in errors), file=sys.stderr)
         return 1
-    print("OK: plugin manifest, marketplace entry, component frontmatter, and local references")
+    print("通过：插件清单、Marketplace 条目、组件 frontmatter 和本地引用均通过检查")
     return 0
 
 
