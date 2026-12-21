@@ -19,15 +19,31 @@ Do not rewrite before understanding:
 
 ## Audit dimensions
 
-1. **Accuracy:** instructions match current code and configuration.
-2. **Placement:** each fact or constraint is in the right carrier and scope.
-3. **Ownership:** every maintained fact has one canonical owner.
-4. **Discoverability:** consumers can reach relevant context, methods, and tools.
-5. **Composition:** Skills, Agents, Hooks, and scripts have explicit and acyclic relationships.
-6. **Automation:** objective checks are enforced by deterministic tools where practical.
-7. **Safety:** tool permissions, destructive operations, and untrusted inputs are bounded.
-8. **Maintainability:** no stale copies, dead assets, or needless abstraction.
-9. **Runtime effectiveness:** representative workflows behave as intended.
+1. Accuracy: instructions match current code and configuration.
+2. Placement: each fact or constraint is in the right carrier and scope.
+3. Ownership: every maintained fact has one canonical owner.
+4. Discoverability: consumers can reach relevant context, methods, and tools.
+5. Composition: Skills, Agents, Hooks, and scripts have explicit and acyclic relationships.
+6. Automation: objective checks are enforced by deterministic tools where practical.
+7. Safety: tool permissions, destructive operations, and untrusted inputs are bounded.
+8. Maintainability: no stale copies, dead assets, or needless abstraction.
+9. Runtime effectiveness: representative workflows behave as intended.
+
+## Relationship graph
+
+Build a graph with nodes for context files, rules, Skills, Agents, Hooks, scripts, tests, CI jobs, and relevant project tools. Label each edge precisely:
+- loads: content enters a context;
+- preloads: Agent startup assembly injects a Skill;
+- triggers: a user task or lifecycle event activates an asset;
+- delegates: an executor hands work to an Agent;
+- executes: a script or tool is run;
+- produces / consumes: an artifact moves between owners;
+- validates: a test or check evaluates an output;
+- documents: a human-readable pointer describes an asset.
+
+Do not infer an execution edge from a Markdown link, a filename, a name mention, or a component being present. For every important edge, record evidence and whether it is static, host-discovered, or runtime-observed.
+
+Check for missing edges, cycles, reverse dependencies, isolated assets, unreachable entries, multiple execution owners, and handoffs without an artifact or acceptance condition.
 
 ## Automation-first review
 
@@ -59,3 +75,5 @@ A project harness change is accepted only when:
 - static, semantic, and runtime evidence are reported separately.
 
 Do not claim runtime effectiveness if Claude Code is not available. Mark host-only checks UNKNOWN and provide a reproducible validation plan.
+
+Read project-report-format.md when a complete audit report is required. Read project-runtime-verification.md when establishing or recording host/runtime evidence.
