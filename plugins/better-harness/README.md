@@ -57,6 +57,7 @@ Command / Agent 的职责、门禁与官方样本对照见 [Command 与 Agent �
 - [内容级审计](../../.claude/reports/2026-12-21-better-harness-content-audit.md)
 - [架构就绪度审查](../../.claude/reports/2026-12-21-better-harness-architecture-readiness.md)
 - [编排入口与 Agent 实施报告](../../.claude/reports/2026-12-21-better-harness-orchestration-implementation.md)
+- [Skill 规范归属与脚本检查优化报告](../../.claude/reports/2026-12-21-better-harness-skill-script-optimization.md)
 
 以上前三份是历史基线报告，需结合各自记录的分支和提交快照阅读；当前实现状态以最新 dev 和实施报告为准。
 
