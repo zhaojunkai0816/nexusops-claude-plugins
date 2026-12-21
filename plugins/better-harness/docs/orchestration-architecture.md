@@ -185,6 +185,7 @@ stateDiagram-v2
     VALIDATION --> BLOCKED: 缺少验证条件或授权
     BLOCKED --> DISCOVERY: 条件满足，从盘点恢复
     BLOCKED --> ANALYSIS: 条件满足，从分析恢复
+    BLOCKED --> EXPERT_REVIEW: 条件满足，恢复专家复核
     BLOCKED --> VALIDATION: 条件满足，从验证恢复
     ACCEPTED --> [*]
     PARTIAL --> [*]
@@ -207,16 +208,6 @@ stateDiagram-v2
 
 恢复规则：BLOCKED 在条件满足后从最后一个有效检查点恢复；PARTIAL 和 FAILED 是本次执行终态，如需继续，创建新的恢复执行并引用上次执行 ID、有效产物和未解决项。阶段回退必须记录触发证据、回退目标和重做范围。
 
-状态语义：
-- `BASELINE`：确认任务目标、对象、仓库、分支、提交、范围、授权和完成标准。
-- `DISCOVERY`：建立真实资产清单、路径、配置、消费者和覆盖边界。
-- `ANALYSIS`：识别职责、关系、重复、缺口、风险和平台假设。
-- `EXPERT_REVIEW`：仅按实际问题加载专业 Skill 或委派必要 Agent。
-- `VALIDATION`：运行适用的确定性检查和测试，记录退出码与原始结果。
-- `SYNTHESIS`：整合证据、分级问题、核对目标并形成结论。
-- `ACCEPTED`：范围内工作完成，证据足以支持结论。
-- `PARTIAL`：部分完成，但存在验证失败、覆盖缺口或未知项。
-- `BLOCKED`：缺少必要输入、权限或外部条件，不能安全推进。
 
 ### 5.3 阶段输入、输出与门禁
 
