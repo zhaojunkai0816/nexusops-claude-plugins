@@ -9,16 +9,16 @@ Own the architecture and quality of a software project's **local AI harness**. R
 
 ## Scope
 
-This skill absorbs the former `better-agent-md` and `better-rule` responsibilities. Their detailed placement, optimization, and anti-pattern guidance remains in dedicated references; do not recreate them as separate entry skills.
+This skill absorbs the former better-agent-md and better-rule responsibilities. Their detailed placement, optimization, and anti-pattern guidance remains in dedicated references; do not recreate them as separate entry skills.
 
 Own:
-- Root and directory-scoped project context such as `CLAUDE.md` and `AGENTS.md`.
+- Root and directory-scoped project context such as CLAUDE.md and AGENTS.md.
 - Rule admission, global/project scope, precedence, ownership, conflicts, and loading.
 - Project Skills, Agents, Hooks, and Scripts as one composed system.
 - Automation-first decisions and alignment with actual build, test, lint, format, and CI tooling.
 - Whole-project audit, remediation, and acceptance verification.
 
-When component-specific judgment is required, explicitly invoke `better-harness:better-skill`, `better-harness:better-agent`, or `better-harness:better-hook`. Invoke `better-harness:better-writing` for expression-only review. A textual mention is not proof that the specialist method was loaded. Use `better-harness:better-harness` for a distributable plugin's architecture.
+When component-specific judgment is required, explicitly invoke better-harness:better-skill, better-harness:better-agent, or better-harness:better-hook. Invoke better-harness:better-writing for expression-only review. A textual mention is not proof that the specialist method was loaded. Use better-harness:better-harness for a distributable plugin's architecture.
 
 ## Core ownership model
 
@@ -53,9 +53,9 @@ Root context should answer: what is this project, where are its main modules, wh
 
 Directory context should contain facts unique to that directory: module structure, local architecture, special build/test entry points, interfaces, or local constraints. If a rule applies to several non-contiguous paths, prefer a path-scoped rule over copies in multiple directory context files.
 
-Do not assume `CLAUDE.md` and `AGENTS.md` have identical discovery or inheritance behavior across hosts. Verify the actual host and version.
+Do not assume CLAUDE.md and AGENTS.md have identical discovery or inheritance behavior across hosts. Verify the actual host and version.
 
-Read `references/context-placement.md` and `references/context-optimization.md` for the complete placement and migration method.
+Read references/context-placement.md and references/context-optimization.md for the complete placement and migration method.
 
 ## Rules
 
@@ -69,7 +69,7 @@ Global rules must apply across projects and must not depend on one repository's 
 
 Write each constraint with scenario, object, action, completion state, and nearby exceptions. Distinguish MUST/MUST NOT from SHOULD and MAY. One constraint has one authoritative owner; consumers may point to it but should not independently maintain a copy.
 
-Read `references/rule-design-and-governance.md` for admission, global/project scope, writing, and collection governance. Read `references/rule-antipatterns.md` before restructuring a large rule set.
+Read references/rule-design-and-governance.md for admission, global/project scope, writing, and collection governance. Read references/rule-antipatterns.md before restructuring a large rule set.
 
 ## Automation first
 
@@ -81,7 +81,7 @@ When tooling already enforces a behavior, document the enforcement mechanism, in
 
 - **Harness architecture:** duplicate ownership, contradictory instructions, missing consumer, broken handoff.
 - **Component design:** a Skill, Agent, or Hook violates its specialist design contract.
-- **Writing style:** unclear, redundant, inconsistent expression; route to `better-writing`.
+- **Writing style:** unclear, redundant, inconsistent expression; route to better-writing.
 - **Engineering quality:** broken tests, CI, build, lint, or runtime behavior owned by project engineering.
 - **Harness/project mismatch:** instructions contradict actual source or tooling.
 
@@ -91,4 +91,4 @@ Report related issues together when useful, but do not misclassify every enginee
 
 Every finding identifies path and evidence: source/config, command output, test result, host trace, or reproducible behavior. Separate observation from inference. Static structure passing does not prove runtime loading. A migration is complete only when target ownership is clear, references resolve, deterministic checks pass, and representative tasks demonstrate intended behavior where the host is available.
 
-Read `references/project-review.md` for the full audit and acceptance protocol.
+Read references/project-review.md for the full audit and acceptance protocol. Read references/project-report-format.md when producing a complete project audit report. Read references/project-runtime-verification.md for the six-layer host/runtime verification method.
