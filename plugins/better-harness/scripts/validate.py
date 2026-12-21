@@ -11,6 +11,7 @@ from urllib.parse import unquote, urlsplit
 
 FM = re.compile(r"\A---\s*\n(.*?)\n---\s*(?:\n|$)", re.S)
 RESOURCE = re.compile(r"\x60((?:\.\.?/)?(?:references|scripts|assets)/[A-Za-z0-9_./% -]+)\x60")
+BARE_RESOURCE = re.compile(r"(?<![A-Za-z0-9_.-])((?:references|scripts|assets)/[A-Za-z0-9_./%-]+)")
 INLINE_LINK = re.compile(r"!?\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))")
 REFERENCE_LINK = re.compile(r"(?m)^\s*\[[^\]]+\]:\s*<?([^\s>]+)>?")
 FENCED_BLOCK = re.compile(r"(?ms)^ {0,3}(\x60{3}|~~~).*?^ {0,3}\1[ \t]*$")
@@ -27,9 +28,11 @@ def read_json(path: Path, errors: list[str]):
 
 
 def _local_targets(markdown: str):
-    """Yield local resource paths from inline code and Markdown link syntax."""
+    """Yield local resource paths from code, inline code, and Markdown links."""
     for match in RESOURCE.findall(markdown):
         yield match.strip()
+    for match in BARE_RESOURCE.findall(markdown):
+        yield match.rstrip(".,;:!?)]}")
     prose = FENCED_BLOCK.sub("", markdown)
     for match in INLINE_LINK.finditer(prose):
         yield (match.group(1) or match.group(2) or "").strip()

@@ -85,6 +85,16 @@ class PluginValidationTests(unittest.TestCase):
             (plugin/"skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: test\n---\nRead [missing](references/missing.md).",encoding="utf-8")
             self.assertTrue(any("missing local reference references/missing.md" in x for x in module.validate(plugin,repo)))
 
+    def test_rejects_missing_bare_script_path_in_code_block(self):
+        module=load("validate")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo=Path(tmp)
+            plugin=self._fixture(repo)
+            fence=chr(96)*3
+            body=f"---\nname: demo\ndescription: test\n---\n{fence}bash\npython3 scripts/missing.py\n{fence}\n"
+            (plugin/"skills/demo/SKILL.md").write_text(body,encoding="utf-8")
+            self.assertTrue(any("missing local reference scripts/missing.py" in x for x in module.validate(plugin,repo)))
+
     def test_rejects_reference_escape(self):
         module=load("validate")
         with tempfile.TemporaryDirectory() as tmp:
