@@ -42,7 +42,7 @@
 - 支持本地文件和目录链接；外部 URL 与纯锚点不作为本地文件处理。
 - 避免将“references / examples / scripts”等普通分类文字误判为资源路径。
 
-测试覆盖了 References 和 docs 内损坏链接、引用式 Markdown 链接、仓库报告链接、插件目录逃逸和普通文字误报。
+测试覆盖了 References 和 docs 内损坏链接、引用式 Markdown 链接、仓库报告链接、插件目录逃逸和普通文字误报。\n\n插件盘点脚本 `inspect_harness.py` 也已补齐 docs、tests、集成配置候选和 scripts 目录下所有脚本文件的清单；排除 `.git`、`node_modules`、`.venv`、`__pycache__` 和 `.pyc`，避免把 CI 编译生成物计入资产。
 
 ## 4. 项目级资产盘点
 
