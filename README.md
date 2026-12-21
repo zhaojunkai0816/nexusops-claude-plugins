@@ -14,6 +14,10 @@
 /plugin install better-harness@nexusops
 ```
 
+## 设计研究
+
+- [官方插件市场设计模式研究与 Better Harness 架构再评估](.claude/reports/2026-12-21-official-marketplace-plugin-pattern-study.md)
+
 ## 可用插件
 
 | 插件 | 用途 |

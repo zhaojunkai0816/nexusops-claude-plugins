@@ -134,3 +134,53 @@ flowchart TD
 - 端到端审计及优化流程的停止、恢复和最终验收。
 
 在上述验证完成前，Command / Agent 的实现状态为“静态定义完成，运行时 UNKNOWN”。
+
+
+## 6.7 官方 Marketplace 全量盘点与多类型样本研究（2026-12-21）
+
+本节把官方 Marketplace 作为样本池，而不是只用单个插件推导通用模板。对官方仓库 `anthropics/claude-plugins-official` 的 `main` 分支执行递归文件树盘点：**43 个插件目录、976 个文件条目**。统计按文件路径识别 Markdown Commands / Agents、`SKILL.md`、Hook 配置、常见脚本和 Workflow JavaScript；它反映静态资产分布，不代表运行时加载或质量评级。完整样本、口径和限制见仓库报告 `.claude/reports/2026-12-21-official-marketplace-plugin-pattern-study.md`。
+
+代表性结构（C=Command，A=Agent，S=Skill，H=Hook 配置，WF=Workflow）：
+
+| 官方插件 | 静态结构 | 代表的设计形态 |
+| --- | --- | --- |
+| `feature-dev` | C1 / A3 / S0 | 单入口、多阶段、角色型 Agent |
+| `plugin-dev` | C1 / A3 / S7 | 端到端创建工作流 + 可独立复用的组件知识 + 验证脚本 |
+| `pr-review-toolkit` | C1 / A6 / S0 | 单一审查入口 + 多个窄职责审查 Agent |
+| `claude-security` | C0 / A17 / S6 / H1 / WF2 | 多种安全任务和流水线，领域执行者、脚本与工作流协作 |
+| `code-modernization` | C13 / A8 / S0 / H1 / WF6 | 长周期阶段入口、批次并行、持久化产物、可恢复和独立证明 |
+| `hookify` | C4 / A1 / S1 / H1 | 用户配置任务、行为分析、规则生成与生命周期执行 |
+| `skill-creator` | C0 / A3 / S1 | Skill 本身是产品对象，Agent 承担分析、比较和评分 |
+| `ralph-loop` | C3 / A0 / S0 / H1 | 极简用户入口 + 脚本初始化 + Hook 驱动循环 |
+| `champion-kit` | C0 / A1 / S7 | 多个可独立使用的领域 Skill + 共享探索 Agent |
+| LSP 类插件 | 多数 C0 / A0 / S0 | 外部工具集成型插件，成熟度来自安装/依赖/配置/故障说明，不依赖提示词组件数量 |
+
+以上结构是文件树盘点结果。对 `feature-dev`、`plugin-dev`、`pr-review-toolkit`、`claude-security`、`hookify`、`skill-creator`、`ralph-loop` 和 `code-modernization` 的 README、入口或代表性组件进行了抽样阅读；不是对 43 个插件每个文件的逐行质量审计。
+
+### 6.7.1 从样本中提炼的架构模式
+
+1. **单工作流编排型：**一个 Command 负责端到端流程，Agent 按独立专业角色拆分。适合流程连续、最终结果需要统一综合、阶段本身不需要独立入口的任务。Feature Dev 是典型样本。
+2. **专业工具箱型：**多个 Skill 提供可独立触发的专业知识，少量 Agent / Script 提供共享执行或验证能力。适合用户会提出多种相邻但独立的问题。Plugin Dev、Champion Kit 体现此类形态。
+3. **多视角审查型：**一个入口委派多个窄职责 Agent，各自交付可比较的审查结果，由主会话合并。PR Review Toolkit 体现了“Agent 是工作角色而不只是最终复核者”的模式。
+4. **长周期阶段型：**多个 Command 对应可独立启动、审批、暂停、恢复和交付的阶段；状态由项目文件保存。仅当阶段具有独立用户价值和稳定产物消费者时才拆 Command。Code Modernization 是典型样本。
+5. **流水线 / 扇出型：**Workflow 负责确定性调度、批次屏障、预算、日志、重试和恢复；Agent 执行专业判断；Script 负责分片、合并、比较和可重复验证。没有这些控制机制的“并行 Agent”只是并行请求，不是可靠流水线。
+6. **事件驱动型：**Hook 只在生命周期事件发生时执行，Command / Skill 仍可负责配置和解释。Ralph Loop、Hookify 说明 Hook 的价值来自事件时机，而不是作为通用流程入口。
+7. **集成适配型：**LSP / MCP 类插件可能没有 Command、Agent 或 Skill；它们的产品能力来自正确的服务配置、依赖、环境检查、安装说明和故障处理。不能用提示词组件数量评估这类插件。
+
+### 6.7.2 官方样本也需要批判性阅读
+
+官方 Marketplace 是高价值实践来源，但不是每份文档都天然一致或适用于所有任务。例如当前 `plugin-dev` 的创建工作流在组件规划阶段将 `commands/` 描述为 legacy，并推荐把用户主动调用的动作优先设计为 Skill；但官方 Marketplace 同时保留 `feature-dev`、`code-modernization`、`pr-review-toolkit` 等 Command 工作流。合理结论不是“Command 已过时”或“Skill 永远优先”，而是必须结合目标宿主支持、入口语义、阶段独立性和风险门禁做选择，并把格式适配与架构职责分开。官方文档中的此类张力应记录为版本化平台实践，不应未经核对直接复制。
+
+### 6.7.3 对 Better Harness 的重新判断
+
+官方样本研究**没有提供理由去机械增加 Command、Skill 或 Agent**，但它暴露了当前设计需要进一步验证的重点：
+
+- **Command 的职责边界需要收敛。**当前 `harness-audit` 不仅编排阶段，还包含大量资产清单、语义审查、验证方法和报告细则；这些内容与 `better-harness` Skill 及其 References 有重复。Command 应保留用户任务契约、阶段顺序、装配路由、授权门禁、失败分支和交付；领域判据与详细审查方法应由 Skill / Reference 持有。
+- **专业 Skill 的加载必须成为可观察的执行行为。**不能只在 Command 中写“加载 Skill”就将装配视为完成。每个阶段需要说明命中条件、实际加载机制、加载失败后的降级边界，以及如何确认专家方法已进入执行上下文。宿主验证前保持 UNKNOWN。
+- **Agent 不能只被定义成“必要时做第二意见”。**官方 Feature Dev、PR Review Toolkit 和 Code Modernization 均存在真正承担探索、分析、迁移或审查工作的 Agent。Better Harness 当前两个 Agent 都偏向只读复核；这不是数量缺陷，但意味着当前架构尚未证明具备可控的并行分析能力。先把审计工作单元、输入输出契约、证据引用、覆盖统计、失败状态和主会话合并规则设计清楚，再通过真实任务测量是否需要一个通用工作单元分析 Agent；不按 Skill 数量创建 Agent。
+- **单一最终负责人必须与分区执行兼容。**主会话应持有全局目标、工作单元分配、冲突裁决和最终验收；子 Agent 只拥有有界分析范围和独立产物。不能让多个 Agent 共同编辑最终报告，也不能把 Agent 自报完成当作工作单元通过。
+- **审计和优化的状态模型要有意区分。**审计通常是单次只读任务，可在内存中完成并生成报告；优化可能跨多个变更批次，必须保存可审查的 Markdown 检查点，明确已完成批次、当前快照、剩余工作和回退点。无需为了形式化而建立 JSON 状态库。
+- **脚本与验证应从“文件存在”升级到“证据闭环”。**每个 Script 必须有明确消费者、参数/退出码契约、失败语义、测试和 CI 映射；验证必须区分静态结构、宿主发现/加载、实际执行和结果有效性。
+
+**当前组件数量决策维持为暂定，不视为架构已证明成熟：**2 Commands、6 Skills、2 Agents 暂不增减。下一轮优先重构知识 Owner 与 Command 的边界，并验证真实 Skill 装配；再以完整审计任务做并行分区试验，记录上下文成本、遗漏率、重复分析、交接损失和综合耗时。只有测量结果证明并行执行带来净收益，才调整 Agent 角色或数量。
+
