@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect Agent markdown frontmatter and report configuration signals as JSON."""
+"""检查 Agent Markdown frontmatter，并以 JSON 报告配置特征。"""
 from __future__ import annotations
 import argparse
 import json
@@ -70,12 +70,12 @@ def inspect(path: Path) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("target", type=Path, help="Agent .md file or directory")
+    parser.add_argument("target", type=Path, help="Agent Markdown 文件或目录")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     paths = list(candidates(args.target))
     result = {"files": [inspect(p) for p in paths], "count": len(paths),
-              "limitations": ["Static inspection only; does not prove host discovery, effective permissions, Skill preload, or runtime behavior."]}
+              "limitations": ["仅进行静态检查；不能证明宿主发现、有效权限、Skill 预加载或运行时行为。"]}
     payload = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     if args.output:
         args.output.write_text(payload, encoding="utf-8")

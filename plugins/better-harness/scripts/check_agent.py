@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check Agent markdown for deterministic frontmatter and obvious contract contradictions."""
+"""检查 Agent Markdown 的 frontmatter 结构及明显的契约矛盾。"""
 from __future__ import annotations
 import argparse
 import importlib.util
@@ -14,14 +14,14 @@ spec.loader.exec_module(inspect_agent)
 def check(path: Path) -> list[str]:
     data = inspect_agent.inspect(path)
     issues = []
-    if not data["name"]: issues.append("missing name")
-    if not data["description"]: issues.append("missing description")
+    if not data["name"]: issues.append("缺少 name 字段")
+    if not data["description"]: issues.append("缺少 description 字段")
     issues.extend(data["frontmatter_errors"])
     signals = data["signals"]
     if signals["claims_read_only"] and signals["declares_write_tools"]:
-        issues.append("read-only claim conflicts with declared write-capable tools")
+        issues.append("只读声明与已声明的可写工具冲突")
     if signals["claims_read_only"] and signals["declares_shell_tool"]:
-        issues.append("read-only claim needs manual review: shell tools may provide indirect write paths")
+        issues.append("只读声明需要人工复核：Shell 工具可能提供间接写入路径")
     return [f"{path}: {issue}" for issue in issues]
 
 def main() -> int:
@@ -31,9 +31,9 @@ def main() -> int:
     paths = list(inspect_agent.candidates(args.target))
     issues = [issue for path in paths for issue in check(path)]
     if issues:
-        print("\n".join("ERROR: " + x for x in issues), file=sys.stderr)
+        print("\n".join("错误： " + x for x in issues), file=sys.stderr)
         return 1
-    print(f"OK: {len(paths)} Agent file(s); static checks only, host behavior not verified")
+    print(f"通过：共检查 {len(paths)} 个 Agent 文件；仅完成静态检查，尚未验证宿主行为")
     return 0
 
 if __name__ == "__main__":

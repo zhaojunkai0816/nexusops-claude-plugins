@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inventory plugin assets and static relationship candidates; never infer runtime wiring."""
+"""盘点插件资产和静态关系线索；绝不据此推断运行时接线。"""
 from __future__ import annotations
 import argparse
 import json
@@ -33,7 +33,7 @@ def inventory(root: Path) -> dict:
             "references": references,
             "counts": {"skills":len(skills),"agents":len(agents),"hook_configs":len(hooks),"scripts":len(scripts),"references":len(references)},
             "relationship_candidates": {"skill_mentions_are_text_only": True,
-              "note":"Mentions and Markdown references are not proof of invocation, preload, registration, or runtime loading."}}
+              "note":"文字提及和 Markdown 引用不能证明调用、预加载、注册或运行时加载。"}}
 
 def main() -> int:
     parser=argparse.ArgumentParser(description=__doc__)
