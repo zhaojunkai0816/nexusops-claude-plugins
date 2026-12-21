@@ -7,7 +7,7 @@
 > **架构核验基线：** 2026-12-21；平台能力以实际安装版本及运行测试为准。
 > **决策原则：** 以真实用户任务组织组件，以可验证的协作链路证明架构有效；不以组件数量、目录对称或文档完整度作为成功标准。
 
-> **实施修订（2026-12-21）：** 本文档原有“首期只建立一个审查入口”“首期不新增 Agent”等规划性表述，已由 [Command 与 Agent 编排设计](command-agent-architecture.md) 和当前实现取代。当前首批入口为 `/harness-audit`（只读审计）与 `/harness-optimize`（受控优化）；新增 `plugin-architecture-reviewer` 作为可选只读独立复核者。两者按风险边界拆分，不按阶段拆分。宿主发现、调用和权限行为仍待目标版本实测。
+> **实施修订（2026-12-21）：** 本文档原有“首期只建立一个审查入口”“首期不新增 Agent”等规划性表述，已由 [Command 与 Agent 编排设计](command-agent-architecture.md) 和当前实现取代。当前首批入口为 `/better-harness:harness-audit`（只读审计）与 `/better-harness:harness-optimize`（受控优化）；新增 `plugin-architecture-reviewer` 作为可选只读独立复核者。两者按风险边界拆分，不按阶段拆分。宿主发现、调用和权限行为仍待目标版本实测。
 
 ---
 

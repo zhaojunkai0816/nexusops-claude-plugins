@@ -33,7 +33,10 @@ description: 对 Claude Code 插件或项目 Harness 执行完整只读审计，
 1. 先读取目标根目录的说明、清单和配置，再检查组件目录。
 2. 插件级至少检查 manifest、Marketplace 条目（适用时）、commands、agents、skills、hooks、scripts、references、MCP/LSP 配置、测试、CI、README 和发布文档。
 3. 项目级至少检查根/目录上下文、Rules、组件、脚本、构建/测试/lint/类型检查配置和 CI。
-4. 使用插件脚本提供确定性盘点线索；脚本路径必须通过 `${CLAUDE_PLUGIN_ROOT}` 定位，目标路径必须显式传入。脚本输出只是资产证据，不是语义结论。
+4. 使用插件脚本提供确定性盘点线索；脚本路径必须通过 `${CLAUDE_PLUGIN_ROOT}` 定位，目标路径必须显式传入：
+   - 插件级：`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/inspect_harness.py" "<plugin-root>"`
+   - 项目级：`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/inventory.py" "<project-root>"`
+   脚本输出只是资产证据，不是语义结论。不要把脚本输出文件当作审计报告；最终报告仍为 Markdown。
 5. 清单必须区分“存在”“不存在”“未检查”“不适用”；不得把未检查写成零。
 
 ## 阶段 3：架构分析
@@ -87,4 +90,4 @@ description: 对 Claude Code 插件或项目 Harness 执行完整只读审计，
 - 盘点或关键脚本失败：保留错误证据；不得依赖失败结果推进相关门禁。
 - 关键证据不可获得：标记 UNKNOWN / PARTIAL，不得编造结论。
 - 审计对象发生变化：刷新分支/提交和受影响资产，再继续。
-- 不得在本命令中实施整改。用户要求实施时，转入 `/harness-optimize`，重新确认写入范围与授权。
+- 不得在本命令中实施整改。用户要求实施时，转入 `/better-harness:harness-optimize`，重新确认写入范围与授权。

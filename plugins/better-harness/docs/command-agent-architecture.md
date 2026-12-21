@@ -15,8 +15,8 @@ Command 是用户主动发起完整任务的入口，不是 Skill 的转发包�
 
 | Command | 用户任务 | 副作用等级 | 交付 |
 | --- | --- | --- | --- |
-| `/harness-audit` | 对插件或项目 Harness 执行只读全面审计 | 只读；允许在目标 `.claude/reports/` 新建 Markdown 报告 | 资产/架构审计报告、证据、风险与整改建议 |
-| `/harness-optimize` | 根据审计结果设计并实施 Harness 优化 | 写入；每次实施必须确认目标分支、范围和授权 | 架构设计、分批变更、验证记录和实施报告 |
+| `/better-harness:harness-audit` | 对插件或项目 Harness 执行只读全面审计 | 只读；允许在目标 `.claude/reports/` 新建 Markdown 报告 | 资产/架构审计报告、证据、风险与整改建议 |
+| `/better-harness:harness-optimize` | 根据审计结果设计并实施 Harness 优化 | 写入；每次实施必须确认目标分支、范围和授权 | 架构设计、分批变更、验证记录和实施报告 |
 
 两者按风险和完成标准分离，而不是按内部阶段拆分。审计不能偷偷实施；优化不能跳过审计基线。简单组件问答和单项 Skill 任务仍直接使用 Skill，不进入重型 Command。
 
@@ -34,8 +34,8 @@ Command 是用户主动发起完整任务的入口，不是 Skill 的转发包�
 ```mermaid
 flowchart TD
   U[用户目标与授权] --> C{任务入口}
-  C --> A[/harness-audit/]
-  C --> O[/harness-optimize/]
+  C --> A[/better-harness:harness-audit/]
+  C --> O[/better-harness:harness-optimize/]
   A --> B[基线与资产盘点]
   B --> D[整体架构分析]
   D --> E[按需加载专业 Skill]
