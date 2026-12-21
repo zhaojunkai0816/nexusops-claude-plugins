@@ -1,11 +1,23 @@
 ---
 name: better-writing
-description: 当用户要求审查、润色、改写或统一 Claude Code 插件与项目 Harness 文档时使用，包括 SKILL.md、Agent 提示词、规则、Hooks、CLAUDE.md、README、参考资料、脚本用户消息和审计报告。检查表达清晰度、指令可执行性、术语一致性、信息结构与中文技术写作质量；不替代领域专业审查。
+description: 当用户的主要目标是审查、润色或统一 Claude Code 插件与项目 Harness 资产的表达质量时使用，涵盖中文技术写作、术语、结构、可读性和一致性。组件的创建、重构及专业方法审查由对应领域 Skill 负责；需要表达质量复核时再组合本 Skill。
 ---
 
 # Better Writing（写作质量）
 
 本 Skill 负责审查和改进 Harness 资产的表达质量。评估对象是信息如何表达、组织和呈现，不是专业设计本身是否正确。适用于独立写作审查，也可作为插件或项目 Harness 工作中的风格审查环节。
+
+## 主任务与专家协作
+
+按用户要解决的主要问题选择主 Skill，不要让写作 Skill 与组件专家争夺同一任务入口：
+
+- 创建、重构或审查 Skill 的必要性、触发、方法和 References：以 `better-skill` 为主；只有表达质量也是明确目标时，再加载本 Skill。
+- 设计或审查 Agent 的角色、权限、上下文和委派：以 `better-agent` 为主；本 Skill 只校准表达。
+- 设计或审查 Hook 的事件、处理器和运行行为：以 `better-hook` 为主；本 Skill 只校准表达。
+- 审查完整插件或项目 Harness 架构：以对应整体 Harness Skill 为主；本 Skill 不裁决架构和专业正确性。
+- 单独审查 README、报告、中文技术文档或跨组件表达一致性：可直接使用本 Skill。
+
+当用户要求的是组件专业内容的创建或重构时，不应仅因目标文件是 Markdown 或 SKILL.md 就把本 Skill 作为主方法。
 
 ## 工作边界
 
