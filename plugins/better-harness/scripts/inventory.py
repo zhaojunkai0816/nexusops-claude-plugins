@@ -28,12 +28,16 @@ def inventory(root: Path) -> dict:
     skills = sorted(str(Path(path).parent) for path in skill_files)
     commands = _files(root, ("commands/**/*.md", ".claude/commands/**/*.md"))
     agents = _files(root, ("agents/**/*.md", ".claude/agents/**/*.md"))
-    hooks = _files(root, (
-        "hooks/**/hooks.json",
-        ".claude/hooks/hooks.json",
-        ".claude/settings.json",
-        ".claude/settings.local.json",
-    ))
+    hook_files = _files(root, ("hooks/**/hooks.json", ".claude/hooks/hooks.json"))
+    settings_files = _files(root, (".claude/settings.json", ".claude/settings.local.json"))
+    for relative in settings_files:
+        try:
+            settings = json.loads((root / relative).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if isinstance(settings, dict) and "hooks" in settings:
+            hook_files.append(relative)
+    hooks = sorted(set(hook_files))
     scripts = _files(root, ("scripts/**/*", ".claude/scripts/**/*"))
     rules = _files(root, (".claude/rules/**/*.md",))
     context = _files(root, ("**/CLAUDE.md", "**/AGENTS.md"))
@@ -43,6 +47,7 @@ def inventory(root: Path) -> dict:
         "skills": skills,
         "agents": agents,
         "hook_configs": hooks,
+        "settings_files": settings_files,
         "scripts": scripts,
         "rules": rules,
         "context_files": context,
@@ -51,6 +56,7 @@ def inventory(root: Path) -> dict:
             "skills": len(skills),
             "agents": len(agents),
             "hook_configs": len(hooks),
+            "settings_files": len(settings_files),
             "scripts": len(scripts),
             "rules": len(rules),
             "context_files": len(context),
@@ -58,7 +64,7 @@ def inventory(root: Path) -> dict:
         "limitations": [
             "资产盘点不能证明宿主发现、加载、调用或语义质量。",
             "同时覆盖 Claude Code 常见的 .claude/ 路径和历史根目录布局；项目存在自定义目录时应显式扩展。",
-            "settings.json 只作为 Hook 配置候选记录；仍需检查其中是否包含 hooks 配置。",
+            "项目 settings.json 仅在实际包含 hooks 字段时计入 Hook 配置；其他设置文件单独列出。",
         ],
     }
 
