@@ -149,6 +149,14 @@ class PluginValidationTests(unittest.TestCase):
             (repo/".claude-plugin/marketplace.json").write_text("{}",encoding="utf-8")
             self.assertTrue(any("顶层值必须是对象" in x for x in module.validate(plugin,repo)))
 
+    def test_ignores_generic_reference_category_prose(self):
+        module=load("validate")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo=Path(tmp)
+            plugin=self._fixture(repo)
+            (plugin/"skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: test\n---\nReferences, examples, and scripts are different resource categories.",encoding="utf-8")
+            self.assertEqual(module.validate(plugin,repo),[])
+
     def test_checks_markdown_links_in_reference_and_docs_files(self):
         module=load("validate")
         with tempfile.TemporaryDirectory() as tmp:
