@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# post-commit —— 链式收尾：① 溯源台账 ② 转发 CRG 图谱更新。
+# ① 提交溯源：一行一 commit 追加进 .claude/logs/provenance/commits.jsonl。工具检测交
+#    plugins/harness/skills/project-harness/references/scripts/provenance.mjs detect（bash 不解析配置，红线）；JSON 拼装交 python 解释器
+#    解析链（Windows 兼容，逐个 --version 探测跳过商店 stub）。配置门槛
+#    （rules.provenance.enabled）在 CLI 侧判定——detect 无输出即未启用，直接跳过。
+# ② CRG 兼容：core.hooksPath=.githooks 时 git 不再读 .git/hooks/，这里显式转发
+#    .git/hooks/post-commit（CRG setup 装的图谱更新实体），装了才跑。
+# 全部 observe 级：任何失败静默 exit 0，不阻塞提交。
+# 装机：git config core.hooksPath .githooks（或跑 scripts/setup.sh）。
+set -uo pipefail
+
+bin="${NEXUSOPS_RULES_BIN:-nexusops-plugins}"
+if command -v "$bin" >/dev/null 2>&1; then
+  detect="$(node plugins/harness/skills/project-harness/references/scripts/provenance.mjs detect 2>/dev/null)" || detect=""
+  if [ -n "$detect" ]; then
+    python_bin=""
+    for candidate in python3 python py; do
+      if command -v "$candidate" >/dev/null 2>&1 && "$candidate" --version >/dev/null 2>&1; then
+        python_bin="$candidate"
+        break
+      fi
+    done
+    if [ -n "$python_bin" ]; then
+      NEXUSOPS_PROVENANCE_DETECT="$detect" "$python_bin" - << 'PYEOF' || true
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+detect = os.environ.get("NEXUSOPS_PROVENANCE_DETECT", "")
+fields = dict(item.split("=", 1) for item in detect.split() if "=" in item)
+
+def run(args: list[str]) -> str:
+    return subprocess.run(args, capture_output=True, text=True).stdout.strip()
+
+top = run(["git", "rev-parse", "--show-toplevel"])
+if not top:
+    sys.exit(0)
+
+log_root = os.environ.get("GUARDIAN_LOG_DIR") or str(Path(top) / ".claude" / "logs")
+target = Path(log_root) / "provenance" / "commits.jsonl"
+target.parent.mkdir(parents=True, exist_ok=True)
+row = {
+    "schema_version": 1,
+    "commit_hash": run(["git", "log", "-1", "--format=%H"]),
+    "commit_time": run(["git", "log", "-1", "--format=%cI"]),
+    "repository": Path(top).name,
+    "branch": run(["git", "rev-parse", "--abbrev-ref", "HEAD"]),
+    "author": run(["git", "log", "-1", "--format=%an"]),
+    "tool": fields.get("tool", "human"),
+    "session_id": fields.get("session_id"),
+}
+with target.open("a", encoding="utf-8") as handle:
+    handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+PYEOF
+    fi
+  fi
+fi
+
+# ② 转发 CRG 图谱更新（.git/hooks/post-commit，setup 装了才存在）
+if [ -x ".git/hooks/post-commit" ]; then
+  bash .git/hooks/post-commit >/dev/null 2>&1 || true
+fi
+exit 0

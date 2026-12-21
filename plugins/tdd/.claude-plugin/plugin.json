@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "tdd",
+  "version": "1.4.2",
+  "description": "TDD 方法论：红-绿-重构循环 + 铁律（无失败测试不写生产代码）+ 重构触发器 + 遗留代码补测。纯方法论与语言无关",
+  "author": {
+    "name": "zhaojunkai"
+  }
+}

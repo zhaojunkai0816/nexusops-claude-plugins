@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# commit-msg —— 提交署名校验 + AI 署名/溯源会话键注入。
+# 署名政策（ADR-20261121）：工具自署的原生 AI 署名放行（溯源显示层）；
+# signature-unknown-identity（WARN）只提醒疑似编造的人类身份，不阻断。
+# 溯源：配置启用且有会话环境时追加一行 Provenance-Session（provenance append；
+# 旧版 CLI 无此命令时静默跳过）；溯源失败静默，不阻塞提交。
+# 署名校验是硬门——CLI 缺失直接拦提交并给安装指引，不降级放行（装机见 scripts/setup.sh）。
+# 装机：git config core.hooksPath .githooks。
+set -uo pipefail
+
+die() {
+  echo "[FAIL] $*" >&2
+  exit 1
+}
+
+msg_file="${1:?用法: commit-msg <commit-msg 文件>}"
+bin="${NEXUSOPS_RULES_BIN:-nexusops-plugins}"
+command -v "$bin" >/dev/null 2>&1 ||
+  die "nexusops CLI 未安装，提交检查无法执行——必须先装：npm install -g @nexusops/plugins-cli（或设 NEXUSOPS_RULES_BIN），跑 scripts/setup.sh 检查环境"
+"$bin" commit --message-file "$msg_file" || exit 1
+root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+provenance_script="$root/plugins/harness/assets/scripts/provenance.mjs"
+if [ -f "$provenance_script" ]; then
+  node "$provenance_script" append --message-file "$msg_file" >/dev/null 2>&1 || true
+fi
+exit 0

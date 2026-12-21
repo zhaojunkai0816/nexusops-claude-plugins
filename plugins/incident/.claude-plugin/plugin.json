@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "incident",
+  "version": "1.1.5",
+  "description": "事故响应与复盘方法论：SEV1-4 分级 + 先止血后根因 + runbook/blameless postmortem/on-call 交接模板。根因排查衔接 debug:debugging",
+  "author": {
+    "name": "zhaojunkai"
+  }
+}

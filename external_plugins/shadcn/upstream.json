@@ -1,0 +1,15 @@
+{
+  "name": "shadcn",
+  "upstream_url": "https://github.com/shadcn-ui/ui",
+  "upstream_repo": "shadcn-ui/ui",
+  "upstream_ref": "main",
+  "upstream_path": "skills/shadcn",
+  "license": "MIT",
+  "vendored_sha": "05e734641b76aec67a1bed32b0ef9fee28a02047",
+  "vendored_date": "2026-12-06",
+  "mirror": "https://gh-proxy.com",
+  "copy_extra": [
+    "LICENSE.md"
+  ],
+  "replacements": []
+}

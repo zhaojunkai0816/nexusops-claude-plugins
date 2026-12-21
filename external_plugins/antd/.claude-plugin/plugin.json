@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/claude-plugin-manifest.json",
+  "name": "antd",
+  "version": "0.2.0",
+  "description": "antd 组件知识 CLI：离线查组件 API/文档/示例/设计变量，跨版本迁移与项目诊断，知识快照覆盖 antd v3-v6。管 antd 知识查询/诊断/迁移；React 编码方法论归 react",
+  "author": {
+    "name": "Ant Design",
+    "url": "https://github.com/ant-design"
+  }
+}

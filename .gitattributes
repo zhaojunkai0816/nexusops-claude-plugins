@@ -1,0 +1,5 @@
+# 脚本统一 LF：Windows 检出走 Git Bash，CRLF 会让 shebang / 解释器解析失败。
+*.sh text eol=lf
+*.py text eol=lf
+*.mjs text eol=lf
+.githooks/* text eol=lf

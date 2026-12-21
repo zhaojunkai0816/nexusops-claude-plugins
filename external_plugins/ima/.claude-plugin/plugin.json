@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "ima",
+  "version": "1.1.11",
+  "description": "IMA 腾讯知识库与笔记 skill：搜索、创建、追加笔记，上传文件/网页到知识库并读原文。管个人知识库与笔记存取；项目文档沉淀归 harness",
+  "author": {
+    "name": "Tencent IMA",
+    "url": "https://ima.qq.com"
+  },
+  "homepage": "https://ima.qq.com"
+}

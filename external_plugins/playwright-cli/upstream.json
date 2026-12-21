@@ -1,0 +1,15 @@
+{
+  "name": "playwright-cli",
+  "upstream_url": "https://github.com/microsoft/playwright-cli",
+  "upstream_repo": "microsoft/playwright-cli",
+  "upstream_ref": "main",
+  "upstream_path": "skills/playwright-cli",
+  "license": "Apache-2.0",
+  "vendored_sha": "83368cb3bfc0b2bd8ff8af4ade8e0107461ed421",
+  "vendored_date": "2026-10-15",
+  "mirror": "https://gh-proxy.com",
+  "copy_extra": [
+    "LICENSE"
+  ],
+  "replacements": []
+}

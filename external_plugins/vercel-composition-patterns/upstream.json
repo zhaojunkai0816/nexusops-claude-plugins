@@ -1,0 +1,13 @@
+{
+  "name": "vercel-composition-patterns",
+  "upstream_url": "https://github.com/vercel-labs/agent-skills",
+  "upstream_repo": "vercel-labs/agent-skills",
+  "upstream_ref": "main",
+  "upstream_path": "skills/composition-patterns",
+  "license": "MIT",
+  "vendored_sha": "a5343bd997c4cc4d8bf2ca61021bdc74b4d6c9d5",
+  "vendored_date": "2026-10-15",
+  "mirror": "https://gh-proxy.com",
+  "copy_extra": [],
+  "replacements": []
+}

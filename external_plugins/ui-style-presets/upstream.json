@@ -1,0 +1,22 @@
+{
+  "name": "ui-style-presets",
+  "upstream_url": "https://github.com/VoltAgent/awesome-design-md",
+  "upstream_repo": "VoltAgent/awesome-design-md",
+  "upstream_ref": "main",
+  "upstream_path": "design-md",
+  "target": "presets",
+  "license": "MIT",
+  "vendored_sha": "c7c1bada4eda972236d124e06ee58df129a9266b",
+  "vendored_date": "2026-11-14",
+  "mirror": "https://gh-proxy.com",
+  "copy_extra": [
+    "LICENSE"
+  ],
+  "exclude": [
+    "*/README.md"
+  ],
+  "flatten_files": [
+    "DESIGN.md"
+  ],
+  "replacements": []
+}

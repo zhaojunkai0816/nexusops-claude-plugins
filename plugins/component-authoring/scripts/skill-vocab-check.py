@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+"""skill description 硬限与跨 skill 引用机检。
+
+只判事实：
+  - description >1024 字符 → ERROR（agentskills.io 官方硬限）
+  - 正文（代码块外）出现其他 command 入口或跨 skill 引用 → WARN（结构依赖方向，非语感）
+
+写法质量（description 措辞、正文语汇、排版与文风）不机检，交方法论与组件评审。
+
+用法：python3 plugins/component-authoring/scripts/skill-vocab-check.py [SKILL.md 或 skill 目录 ...]
+  不传参数：在本仓扫全部自研插件 skills/*（收录插件整目录跳过）。
+  传参数：只查指定 skill。
+退出码：0 无 ERROR（WARN 只报不计败）；1 有 ERROR。
+"""
+
+import glob
+import os
+import re
+import sys
+from typing import List, Optional, Set, Tuple
+
+DESC_MAX = 1024
+
+FM_RE = re.compile(r"^---\s*$")
+DESC_RE = re.compile(r"^description:\s*(.*)$")
+QUOTE_RE = re.compile(r"「[^」]*」|《[^》]*》|\"[^\"]*\"|“[^”]*”|‘[^’]*’")
+
+
+def find_plugins_dir() -> Optional[str]:
+    """从脚本位置向上找本仓根（含 plugins/ 子目录）；随插件分发到消费项目时返回 None。"""
+    d = os.path.dirname(os.path.abspath(__file__))
+    for _ in range(8):
+        if os.path.isdir(os.path.join(d, "plugins")):
+            return os.path.join(d, "plugins")
+        parent = os.path.dirname(d)
+        if parent == d:
+            return None
+        d = parent
+    return None
+
+
+def extract_description(path: str) -> Optional[str]:
+    """读 frontmatter 的 description 单行值（本仓 description 均单行引号串）；缺失返回 None。"""
+    in_fm = False
+    with open(path, encoding="utf-8", errors="ignore") as f:
+        for raw in f:
+            s = raw.rstrip("\n")
+            if FM_RE.match(s):
+                if in_fm:
+                    break
+                in_fm = True
+                continue
+            if in_fm:
+                m = DESC_RE.match(s)
+                if m:
+                    v = m.group(1).strip()
+                    return v.strip("\"'")
+    return None
+
+
+ENTRY_RE = re.compile(r"/[a-z][a-z0-9-]*:[a-z][a-z0-9-]+")
+CROSS_RE = re.compile(r"(?<!/)([a-z][a-z0-9-]+):([a-z][a-z0-9-]+)")
+
+
+def plugin_names() -> Set[str]:
+    """本仓 plugins/ 下的插件名集合；本仓外返回空集。"""
+    plugins_dir = find_plugins_dir()
+    if not plugins_dir:
+        return set()
+    return {os.path.basename(path) for path in glob.glob(os.path.join(plugins_dir, "*")) if os.path.isdir(path)}
+
+
+def reference_hits(path: str, names: Set[str]) -> List[Tuple[int, str, str]]:
+    """扫正文（代码块外）命令入口与跨 skill 引用，返回 (行号, 类型, token)。"""
+    hits = []
+    in_fence = False
+    in_fm = False
+    with open(path, encoding="utf-8", errors="ignore") as f:
+        for i, raw in enumerate(f, 1):
+            s = raw.strip()
+            if FM_RE.match(s):
+                in_fm = not in_fm
+                continue
+            if in_fm:
+                continue
+            if s.startswith("```"):
+                in_fence = not in_fence
+                continue
+            if in_fence or not s:
+                continue
+            s = QUOTE_RE.sub("", s)
+            for m in ENTRY_RE.finditer(s):
+                hits.append((i, "command-entry", m.group(0)))
+            for m in CROSS_RE.finditer(s):
+                if m.group(1) in names:
+                    hits.append((i, "cross-skill", m.group(0)))
+    return hits
+
+
+def check_skill(skill_dir: str, skill_name: str) -> Tuple[List[str], List[str]]:
+    """检查单个 skill 的 description 硬限与跨 skill 引用，返回 (errors, warnings)。"""
+    skill_md = os.path.join(skill_dir, "SKILL.md")
+    errors = []
+    warnings = []
+    desc = extract_description(skill_md)
+    if desc is not None and len(desc) > DESC_MAX:
+        errors.append(f"description {len(desc)} 字符（>官方硬限 {DESC_MAX}）")
+    refs = sorted(glob.glob(os.path.join(skill_dir, "references", "**", "*.md"), recursive=True))
+    names = plugin_names()
+    for md in [skill_md] + refs:
+        for ln, kind, token in reference_hits(md, names):
+            label = "command 入口引用" if kind == "command-entry" else "跨 skill 引用"
+            warnings.append(f"{label}「{token}」（{os.path.relpath(md)}:{ln}）")
+    if errors or warnings:
+        print(f"{'[FAIL]' if errors else '[WARN]'} {skill_name}")
+        for e in errors:
+            print(f"    ERROR {e}")
+        for w in warnings:
+            print(f"    WARN  {w}")
+    else:
+        print(f"[PASS] {skill_name}")
+    return errors, warnings
+
+
+def collect_skill_dirs(plugins_dir: str) -> List[str]:
+    """收集全部自研插件 skill 目录（有 SKILL.md 的目录；收录插件跳过）。"""
+    dirs = []
+    for d in sorted(os.listdir(plugins_dir)):
+        if os.path.isfile(os.path.join(plugins_dir, d, "upstream.json")):
+            continue
+        dirs.extend(sorted(glob.glob(os.path.join(plugins_dir, d, "skills", "*"))))
+    return [x for x in dirs if os.path.isfile(os.path.join(x, "SKILL.md"))]
+
+
+def resolve_targets(args: List[str], plugins_dir: Optional[str]) -> List[str]:
+    """把命令行参数解析为 skill 目录列表；无参数时回全量。
+
+    参数可以是 SKILL.md 文件、skill 目录（直含 SKILL.md）或其父目录（递归收集）。
+    """
+    if not args:
+        if not plugins_dir:
+            return []
+        return collect_skill_dirs(plugins_dir)
+    dirs = []
+    for a in args:
+        p = os.path.abspath(a)
+        if os.path.isfile(p) and a.endswith("SKILL.md"):
+            dirs.append(os.path.dirname(p))
+        elif os.path.isfile(os.path.join(p, "SKILL.md")):
+            dirs.append(p)
+        elif os.path.isdir(p):
+            found = [
+                os.path.join(r, d)
+                for r, ds, _ in os.walk(p)
+                for d in ds
+                if os.path.isfile(os.path.join(r, d, "SKILL.md"))
+            ]
+            if found:
+                dirs.extend(sorted(set(found)))
+            else:
+                print(f"跳过（目录下无 SKILL.md）：{a}")
+        else:
+            print(f"跳过（非 skill 目录/SKILL.md）：{a}")
+    return list(dict.fromkeys(dirs))
+
+
+def main() -> int:
+    """跑 description 硬限与跨 skill 引用检查；返回 0（无 ERROR）/ 1（有 ERROR）。"""
+    plugins_dir = find_plugins_dir()
+    targets = resolve_targets(sys.argv[1:], plugins_dir)
+    if not targets:
+        print("未找到待检 skill（本仓外使用请传 SKILL.md 路径或 skill 目录）")
+        return 1
+    total_err = 0
+    total_warn = 0
+    for t in targets:
+        errs, warns = check_skill(t, os.path.basename(t.rstrip("/")))
+        total_err += len(errs)
+        total_warn += len(warns)
+    if total_err:
+        print(f"\n[FAIL] {len(targets)} skill：{total_err} ERROR / {total_warn} WARN")
+        return 1
+    print(f"\n[PASS] {len(targets)} 个 skill 无 ERROR（{total_warn} 处 WARN）")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

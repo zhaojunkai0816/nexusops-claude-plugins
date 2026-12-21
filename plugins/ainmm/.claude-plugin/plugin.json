@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "ainmm",
+  "version": "8.1.0",
+  "description": "AI Native 成熟度模型（AINMM）：五维评分、ML1–ML5 定级、短板诊断与逐级提升路径",
+  "author": {
+    "name": "zhaojunkai"
+  }
+}

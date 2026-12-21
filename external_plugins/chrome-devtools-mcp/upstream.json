@@ -1,0 +1,16 @@
+{
+  "name": "chrome-devtools-mcp",
+  "upstream_url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+  "upstream_repo": "ChromeDevTools/chrome-devtools-mcp",
+  "upstream_ref": "chrome-devtools-mcp-v1.9.0",
+  "upstream_path": "skills",
+  "license": "Apache-2.0",
+  "vendored_sha": "6a67552771e8e7d6b2e3180f607175ab515e4027",
+  "vendored_date": "2026-10-16",
+  "mirror": "https://gh-proxy.com",
+  "copy_extra": [
+    "LICENSE"
+  ],
+  "replacements": [],
+  "skills_root": true
+}

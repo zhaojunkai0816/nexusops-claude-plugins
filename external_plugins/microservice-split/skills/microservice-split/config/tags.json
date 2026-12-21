@@ -1,0 +1,80 @@
+{
+  "version": "1.1",
+  "tags": ["endpoint", "service", "model", "persistence", "integration", "utils", "support"],
+  "priority_high_to_low": ["support", "endpoint", "persistence", "integration", "service", "model", "utils"],
+  "rules": {
+    "single_label": true,
+    "must_choose_one": true,
+    "evidence_min_signals": 2,
+    "evidence_allow_one_signal_for": ["support", "endpoint", "persistence"],
+    "tie_break": "If multiple tags fit, choose the one with highest priority.",
+    "dominant_responsibility": "If the file contains multiple responsibilities, choose the tag that best matches its primary responsibility."
+  },
+  "definitions": [
+    {
+      "tag": "support",
+      "meaning": "Non-business support artifacts (ignore for business modeling).",
+      "judge_by": [
+        "Tests, test fixtures",
+        "Runtime config/build/deploy scripts/manifests",
+        "Observability/security plumbing (logging/metrics/tracing/health/middleware wiring)",
+        "Docs or generated artifacts you don't want to model"
+      ]
+    },
+    {
+      "tag": "endpoint",
+      "meaning": "Inbound entrypoint that receives requests/messages and calls business code.",
+      "judge_by": [
+        "HTTP/RPC handlers, controllers, routes",
+        "Message listeners/consumers",
+        "Scheduled jobs/CLI entrypoints",
+        "Typical pattern: parse/validate/auth -> call service -> return/ack"
+      ]
+    },
+    {
+      "tag": "persistence",
+      "meaning": "Database/storage access and mapping.",
+      "judge_by": [
+        "Repository/DAO/Mapper implementations, SQL/query builders",
+        "ORM mapping models/annotations strongly tied to tables/collections",
+        "Schema migrations"
+      ]
+    },
+    {
+      "tag": "integration",
+      "meaning": "Outbound calls to other systems/services (including publishing messages).",
+      "judge_by": [
+        "HTTP/gRPC/SDK clients, third-party adapters",
+        "ACL/Adapter/Translator normalizing external contracts",
+        "MQ producer/publisher/outbox dispatcher (publish/send)"
+      ]
+    },
+    {
+      "tag": "service",
+      "meaning": "Implements a business operation/use-case; orchestrates models + ports.",
+      "judge_by": [
+        "Business verbs (create/cancel/approve/settle...) and workflow logic",
+        "Coordinates repositories/clients/publishers",
+        "Contains business validations/transaction boundary/idempotency"
+      ]
+    },
+    {
+      "tag": "model",
+      "meaning": "Business-related types/data structures (domain concepts + DTO-like carriers).",
+      "judge_by": [
+        "Mostly fields/types/enums/exceptions/events; little or no IO",
+        "May contain local invariants/state transitions inside the type",
+        "If it is ORM-mapped to tables, prefer persistence"
+      ]
+    },
+    {
+      "tag": "utils",
+      "meaning": "Generic reusable helpers with no business vocabulary.",
+      "judge_by": [
+        "Stateless helper methods, generic base classes",
+        "Names like *Utils/*Helper; usable across multiple domains",
+        "No DB access, no remote calls, no business workflow"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+.DS_Store
+*.tmp
+*.swp
+*~
+
+# 本地配置不进 git(见 .claude/rules/plugin-development.md)
+# .claude/settings.json 是 Claude Code 本地设置(用户级权限规则等),不入仓库
+.claude/settings.json
+.claude/settings.local.json
+# 机器私有配置：project.local.yaml 本体(含路径/凭据)，模板 project.example.yaml 入库
+# (project.local / *.local 一并排除，防误提交机器私有文件)
+project.local.yaml
+project.local
+*.local
+# 项目级 MCP 配置(本地生成，模板 .mcp.json.example 入库)
+.mcp.json
+# 工具自管配置(CRG 等，含仓库路径，跟项目走但不进 git；project.yaml 在仓库根，不受此条影响)
+.claude/*.yaml
+# 凭据(机器私有配置放 project.local，这里保险也排除)
+.claude/.env
+.trae
+docs/references/claude-plugins-official/
+docs/references/cursor-plugins-official/
+# 第三方 skill/插件源码参考(本地查阅，不进 git)
+docs/superpowers/
+docs/ui-ux-pro-max/
+docs/ui-ux-pro-max-skill/
+docs/vercel-composition-patterns/
+docs/vercel-react-best-practices/
+
+# Python 编译产物(实测 obs-capture 等脚本时生成)
+__pycache__/
+*.pyc
+
+# Node 依赖与运行时缓存(lucide-icons skill 本地试跑时产生)
+node_modules
+plugins/lucide-icons/skills/lucide-icons/cache/
+
+
+# Claude Code 本地 marketplace 调试缓存(file 源调试产生,不入库)
+.plugins-cache.json
+# plugin eval 运行产物(官方约定不进 git)
+plugins/*/evals/results/
+external_plugins/*/evals/results/
+# 插件产出物报告根(报告/评估/演练结果,本地数据不进 git)
+.claude/reports/
+.claude/worktrees/
+
+# 旧版 Python hook 的状态文件残留(状态文件方案已废弃,hook 只走 stdout/退出码)
+.claude/hook-status/
+# hook 观测日志与守卫会话状态(guardian 等 hook 落盘,本地数据不进 git;
+# 裁定见 docs/decisions/adr-20261117-guardian-hook-observability-and-failure-sentinel.md)
+# **/ 任意层级,防 cwd 漂移时把日志散落到子目录后被误提交
+**/.claude/logs/
+# worktree 里 .claude/logs 是指向主检出的符号链接,不是目录;上面的目录模式不匹配它
+.claude/logs
+# 跨会话交接文件(guardian 自交接机制,会话过程状态不进 git;
+# 裁定见 docs/decisions/adr-20261119-self-handoff-and-parallel-units.md D2)
+.claude/handoff/
+
+# AI 会话过程产物(任务清单/计划/规格工作空间;G14 禁入库;todo 文件名 YYYYMMDD-<slug>.md,repo-lint R15;
+# 裁定见 docs/decisions/adr-20261117-repo-process-artifacts-untrack-and-self-gates.md)
+.claude/todo/
+.claude/plans/
+.claude/specs/
+
+# 本地记忆(个人工作记忆,不入库不共享,约定见 AGENTS.md「本地记忆」段;
+# gitignore 对已跟踪文件不生效,历史跟踪件须 git rm --cached 退跟踪)
+MEMORY.md
+.claude/memory/
+
+# .githooks/post-commit 为入库链式 launcher(溯源台账 + 转发 .git/hooks/post-commit
+# 的 CRG 图谱更新),不再忽略;CRG 实体仍在 .git/hooks/(机器本地,由 setup 装)
+
+.zcode/agent-memory/
+.claude/eval/
+scripts/.claude/logs/

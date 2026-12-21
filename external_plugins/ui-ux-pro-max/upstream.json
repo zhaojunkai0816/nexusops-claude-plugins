@@ -1,0 +1,27 @@
+{
+  "name": "ui-ux-pro-max",
+  "upstream_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+  "upstream_repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+  "upstream_ref": "main",
+  "upstream_path": ".claude/skills",
+  "license": "MIT",
+  "vendored_sha": "616663179c5f9b5e2b3e07cab23ac9cad76378f3",
+  "vendored_date": "2026-10-15",
+  "mirror": "https://gh-proxy.com",
+  "copy_extra": [
+    "LICENSE"
+  ],
+  "replacements": [
+    {
+      "glob": "**/*",
+      "find": "${CLAUDE_PLUGIN_ROOT}/.claude/skills/ui-ux-pro-max",
+      "replace": "${CLAUDE_PLUGIN_ROOT}/skills/ui-ux-pro-max"
+    },
+    {
+      "glob": "ui-ux-pro-max/SKILL.md",
+      "find": "python \"${CLAUDE_PLUGIN_ROOT}/skills/ui-ux-pro-max/scripts/search.py\"",
+      "replace": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/ui-ux-pro-max/scripts/search.py\""
+    }
+  ],
+  "skills_root": true
+}

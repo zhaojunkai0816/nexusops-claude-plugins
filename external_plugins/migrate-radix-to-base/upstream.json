@@ -1,0 +1,15 @@
+{
+  "name": "migrate-radix-to-base",
+  "upstream_url": "https://github.com/shadcn-ui/ui",
+  "upstream_repo": "shadcn-ui/ui",
+  "upstream_ref": "main",
+  "upstream_path": "skills/migrate-radix-to-base",
+  "license": "MIT",
+  "vendored_sha": "f3e7de11752b087b1c4bf61f4035a866f3a4f9ed",
+  "vendored_date": "2026-12-07",
+  "mirror": "https://gh-proxy.com",
+  "copy_extra": [
+    "LICENSE.md"
+  ],
+  "replacements": []
+}

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "product-design",
+  "version": "1.14.0",
+  "description": "产品设计方法论 skill 集 + 需求文档守卫 hook：文档分流/spec 契约边界/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。由 agile-dev 交付链角色按需加载",
+  "author": {
+    "name": "zhaojunkai"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "microservice-split",
+  "version": "2.2.0",
+  "description": "单体→微服务端到端拆分（Java / Spring Boot）：静态依赖提取、子代理语义或 Louvain 划分、质量评估、多模块重构与编译验证；交付编译通过的工程。管拆分落地，Java 编码规范归 java",
+  "author": {
+    "name": "Alibaba EDAS",
+    "url": "https://qoder.com/zh/marketplace/skill?id=ac43976d-8dc9-425a-8ebf-58868faa079c"
+  },
+  "homepage": "https://qoder.com/zh/marketplace/skill?id=ac43976d-8dc9-425a-8ebf-58868faa079c"
+}
