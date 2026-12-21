@@ -1,31 +1,75 @@
 ---
 name: better-skill
-description: Use when deciding whether a Claude Code skill is needed or designing, authoring, reviewing, refactoring, or validating its description, method, loading behavior, references, and supporting scripts.
+description: Use when deciding whether a Claude Code Skill is needed, or designing, authoring, reviewing, refactoring, or validating its description, method, frontmatter, activation, loading, references, scripts, and platform compatibility.
+user-invocable: false
 ---
 
 # Better Skill
 
-Design Claude Code skills as reusable task methods with clear entry conditions and bounded knowledge.
+Design, review, and improve Claude Code Skills as reusable task methods or reference knowledge. A Skill is not merely a Markdown document: it has an activation boundary, an information architecture, a loading model, resources, and a relationship to other components.
 
-## Core model
+## Highest principles
 
-A skill packages a method and the resources needed to apply it. It is not automatically an agent, hook, rule, or project handbook. Prefer a script for deterministic work and an agent only when independent context, permissions, or parallelism add value.
+1. A Skill must have a real user or model task and a distinct method or knowledge contribution.
+2. Design from the task and decision flow, not from desired file count or template.
+3. Description defines what task is relevant; body defines how to perform it.
+4. Keep the smallest sufficient content in the main file; move substantial, infrequently needed material to references.
+5. Scripts own deterministic checks; Skills own semantic judgment and task method.
+6. A Skill mention is not a reliable dependency. Use supported loading and explicit assembly.
+7. Validate platform behavior against current documentation and the target host version.
+
+## Fit and non-fit
+
+Use a Skill when Claude needs reusable domain knowledge, decision criteria, a repeatable method, or an invocable workflow. Prefer a script for deterministic work. Prefer project context for persistent project facts. Prefer an Agent only when isolation, permissions, or parallelism add material value. Prefer a Hook only for lifecycle-bound automation.
+
+## Required design decisions
+
+- Intended task, reader, and expected outcome.
+- Whether it is user-invocable, model-invocable, or reference-oriented.
+- Activation description and overlap with neighboring Skills.
+- Scope, exclusions, inputs, outputs, decision criteria, and failure handling.
+- Main body versus references and resource-loading conditions.
+- Script/tool dependencies and side effects.
+- Composition with Agents, Hooks, and other Skills.
+- Platform and version assumptions.
 
 ## Workflow
 
-1. Identify the recurring user task and expected outcome.
-2. Decide whether a skill is the simplest suitable mechanism.
-3. Define a precise activation description.
-4. State scope, exclusions, inputs, outputs, and failure handling.
-5. Design the method around real decision points and execution steps.
-6. Add references only for substantial material not needed on every invocation.
+1. Identify the recurring task and expected outcome.
+2. Test necessity: what is lost if this Skill is removed?
+3. Define a precise activation description; avoid vague or competing triggers.
+4. Choose the method shape: decision tree, sequence, checklist, reference guide, or hybrid.
+5. Write scope and exclusions before detailed method.
+6. Add references only for substantial knowledge not needed every invocation; state exactly when to read each.
 7. Add scripts only for deterministic checks or transformations.
-8. Review loading, references, and representative invocation behavior.
+8. Review cross-Skill overlap, circular references, dependencies, and actual loading.
+9. Validate frontmatter, paths, examples, and representative trigger cases.
 
-## Loading and quality
+## Method and content quality
 
-Use progressive disclosure: description, main skill, then task-specific references. State exactly when to read each reference. Do not assume another skill is loaded because it is mentioned. Avoid circular skill references and duplicated method ownership.
+A useful instruction states its scenario, target, action, and completion condition. Explain why where it changes decisions in uncovered cases. Pair important rules with positive and negative examples. Specify what to do when inputs are incomplete, evidence conflicts, validation fails, or the task is blocked.
 
-Review necessity, trigger precision, scope, method completeness, information architecture, reference admission, determinism boundaries, platform compatibility, and runtime evidence.
+Do not fill the Skill with general knowledge, slogans, duplicated context, or a second copy of another component's methodology. Do not optimize by line count alone.
 
-Use `references/skill-design.md` for detailed design criteria. Use `better-writing` for style-only review.
+## Three-level loading
+
+- **Description:** task match and activation boundary.
+- **Main Skill:** essential method and routing for the task.
+- **References/resources:** detailed criteria, platform fields, cases, or long examples loaded only when needed.
+
+The exact host loading behavior and supported frontmatter fields are version-sensitive. Read `references/platform.md` before relying on advanced fields or paths. Read `references/loading-and-patterns.md` for loading patterns, `references/design-criteria.md` for admission and structure, `references/review-cases.md` for common failures, and `references/writing-style.md` for model-facing writing.
+
+## Review-only mode
+
+When asked to audit without editing, do not modify files. Report findings with path, excerpt, impact, evidence, severity, and recommendation. Distinguish verified platform facts from design opinions and unknown behavior.
+
+## Quality gate
+
+- [ ] Real task and distinct consumer.
+- [ ] Description is precise and does not encode the full workflow.
+- [ ] Body has scope, method, decision criteria, boundaries, and failure paths.
+- [ ] References have explicit loading conditions and resolve.
+- [ ] No circular dependency or duplicate method owner.
+- [ ] Scripts are deterministic and do not replace semantic judgment.
+- [ ] Frontmatter and platform assumptions are verified.
+- [ ] Representative positive, negative, and competing trigger cases are considered.

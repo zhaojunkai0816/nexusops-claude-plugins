@@ -1,6 +1,6 @@
 # NexusOps Claude Plugins
 
-Claude Code plugins for practical engineering workflows.
+Claude Code plugins for practical harness engineering and development workflows.
 
 ## Add the marketplace
 
@@ -14,10 +14,10 @@ Claude Code plugins for practical engineering workflows.
 /plugin install better-harness@nexusops
 ```
 
-## Plugins
+## Available plugins
 
 | Plugin | Purpose |
 | --- | --- |
-| [better-harness](plugins/better-harness/README.md) | Design and govern Claude Code plugin and project harnesses. |
+| [better-harness](plugins/better-harness/README.md) | Design, audit, and improve Claude Code plugin and project harnesses. |
 
-Marketplace catalog: `.claude-plugin/marketplace.json`. Independently installable plugins live under `plugins/`.
+The marketplace catalog lives at `.claude-plugin/marketplace.json`. Independently installable plugins live under `plugins/`.

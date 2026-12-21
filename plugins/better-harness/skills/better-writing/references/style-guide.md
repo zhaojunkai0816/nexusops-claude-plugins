@@ -1,43 +1,87 @@
-# Writing Style Guide
+# Cross-Component Writing Style Guide
+
+This guide applies to Skills, Agents, rules, project context, Hooks, scripts' user-facing messages, references, and audit reports. It governs expression, not professional correctness.
 
 ## Principles
 
 - Be precise before being elegant.
 - Prefer concrete verbs and explicit subjects.
-- State conditions and exceptions near the instruction they qualify.
-- Distinguish requirements, recommendations, examples, and observed facts.
+- State conditions and exceptions beside the instruction they qualify.
+- Distinguish requirements, recommendations, examples, and observations.
 - Use one term consistently for one concept.
-- Keep one main purpose per paragraph or list item.
-- Put decision criteria before background when the task is operational.
-- Explain why when it changes how a rule should be applied.
+- Give each paragraph or list item one main purpose.
+- Put decision criteria before background in operational guidance.
+- Explain why when the reason changes how a rule should be applied.
 - Remove slogans, filler, repeated summaries, and empty transitions.
 - Preserve necessary nuance; brevity must not erase a boundary.
+
+## Write for the component's reader
+
+A Skill is an instruction for model behavior, not an introductory essay. An Agent body is a role contract, not a second methodology. A rule needs a clear scope and enforceable constraint. A Hook reference needs an event and execution contract. Project context is a map of current facts. A report separates evidence, interpretation, recommendation, and unknowns.
+
+Do not force all components into one template.
 
 ## Tone and modal language
 
 Use a calm, direct, professional tone. Avoid theatrical certainty, sales language, and conversational filler.
 
-- **Must / must not**: mandatory constraint.
-- **Should / should not**: strong recommendation with possible exceptions.
-- **May**: permitted option.
-- **Can**: capability or possibility, not a requirement.
+- **MUST / must:** mandatory constraint; reserve for actual non-negotiable requirements.
+- **SHOULD / should:** strong recommendation with possible exceptions.
+- **MAY / may:** permitted option.
+- **Can:** capability or possibility, not a requirement.
 
-Avoid vague wording such as "as appropriate", "properly", or "make suitable changes" when a concrete criterion is available. Preserve platform field names, identifiers, and technical terms.
+Prefer explicit criteria over vague terms such as "properly", "as appropriate", or "make suitable changes". Keep technical names, identifiers, and field names exact.
 
-## Component profiles
+## Actionable instruction structure
 
-- **Skill:** description identifies task and activation boundary; body states scope and exclusions before workflow.
-- **Agent:** outcome first, then responsibilities, inputs, permissions, methods, outputs, and failure behavior.
-- **Rule:** explicit scope and enforceable requirement; exceptions close to the rule.
-- **Hook:** event, matcher, execution contract, and failure behavior are distinct.
-- **Context:** project map, commands, local facts, and critical constraints; avoid handbook-like content.
-- **Script:** consistent CLI help, arguments, exit behavior, and actionable errors.
-- **Reference/report:** separate evidence, interpretation, recommendation, and unverified assumptions.
+A strong rule identifies:
+- scenario or condition;
+- target or object;
+- required action;
+- completion state or observable result.
 
-## Review protocol
+For example, replace "handle external failures" with a concrete instruction that names the operation, error record, required diagnostic, and next action.
 
-For each file, identify component and reader; inspect language, structure, density, and clarity; quote the smallest useful excerpt; explain reader impact; propose a minimal revision; and flag domain ambiguity for specialist review.
+Specify what to do with missing input: retrieve verifiable facts, use a low-risk stated default, ask for a decision, or stop when authorization is missing. Do not guess through a high-impact ambiguity.
 
-Do not rewrite every file into an identical structure. Do not treat all long paragraphs as bad. Do not remove rationale that carries a necessary decision boundary. Do not change technical meaning, permissions, paths, or requirements to satisfy a stylistic preference.
+## Why and consequences
 
-Finding fields: location, excerpt, dimension, severity (high/medium/low/suggestion), impact, proposed revision, and whether domain review is required.
+Include a short rationale when it helps the model generalize to cases not explicitly listed. If hiding the rationale would not change the model's decision or action, remove it.
+
+Prefer action plus reason over abstract explanation alone. Explain consequences near the rule they justify.
+
+## Examples and templates
+
+- Pair important positive and negative examples near the rule they illustrate.
+- Explain why the counterexample fails.
+- Use concrete input/output examples where they make a contract reproducible.
+- Define a coined abbreviation on first use.
+- Keep examples consistent with current implementation and platform behavior.
+
+## Structure and formatting
+
+- Use numbered steps for sequential tasks with completion criteria.
+- Use tables for multidimensional comparisons and field mappings.
+- Use short lists for compact principles or checks.
+- Use noun phrases for headings; keep one topic per section.
+- Make list items independently actionable where practical.
+- Bold only key criteria or prohibitions; do not bold entire paragraphs.
+- Put commands, JSON, and configuration in code blocks.
+- Use inline code for paths and identifiers.
+- For model-facing references, state when to read a path; do not rely only on a bare link.
+
+## Density without semantic loss
+
+Remove general knowledge the target model already has unless it encodes a team decision or a real failure lesson. Remove repeated summaries and slogans. Keep rationale, exceptions, safety boundaries, and failure paths when they change behavior.
+
+A useful deletion test: if removing a sentence changes neither the next action nor the decision at a boundary, the sentence may be unnecessary. Do not use this test to delete context required to interpret a rule.
+
+## Final review
+
+- Each important instruction is actionable and scoped.
+- Key rules include rationale where it changes decisions.
+- Missing inputs, failures, and boundary cases have explicit paths.
+- Examples are correct and adjacent to the rule they teach.
+- No slogan, generic filler, or duplicated conclusion remains.
+- Terminology, modal strength, paths, and identifiers are consistent.
+- Style edits have not changed professional meaning, permissions, or execution semantics.

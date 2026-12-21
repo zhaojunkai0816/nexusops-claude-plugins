@@ -1,31 +1,61 @@
-# Project Harness Review
+# Project Harness Audit and Acceptance
 
-## Inventory
+## Inventory scope
 
-Inspect root and nested context files; project rules; skills; agents; hooks; scripts; package/build configuration; formatters; linters; type checkers; tests; CI; generators; and relevant automation.
+Inspect root and nested context files; scoped rules; Skills; Agents; Hooks; scripts; package/build configuration; formatters; linters; type checkers; tests; CI; generators; and automation relevant to AI work.
 
-For each asset, record its scope, owner, consumers, loading or trigger mechanism, and source of truth.
+For each asset record path, type, scope, owner, consumers, loading/trigger mechanism, dependencies, and evidence of use.
 
-## Placement principles
+## Current-state model
 
-Root context should be a concise project map: purpose, important paths, build/test commands, and critical constraints not already enforced elsewhere. Directory context should contain local facts, not repeat root instructions.
+Do not rewrite before understanding:
+- project architecture and actual paths;
+- active commands and executable scripts;
+- build, test, lint, formatting, and CI configuration;
+- host/version and context-loading behavior;
+- references and dependency relationships;
+- duplicated facts and stale instructions;
+- intended AI tasks and their failure modes.
 
-Rules should state durable constraints with explicit scope and exceptions. Do not use rules to archive all project knowledge or duplicate formatter, linter, schema, and CI behavior.
+## Audit dimensions
 
-## Automation-first
+1. **Accuracy:** instructions match current code and configuration.
+2. **Placement:** each fact or constraint is in the right carrier and scope.
+3. **Ownership:** every maintained fact has one canonical owner.
+4. **Discoverability:** consumers can reach relevant context, methods, and tools.
+5. **Composition:** Skills, Agents, Hooks, and scripts have explicit and acyclic relationships.
+6. **Automation:** objective checks are enforced by deterministic tools where practical.
+7. **Safety:** tool permissions, destructive operations, and untrusted inputs are bounded.
+8. **Maintainability:** no stale copies, dead assets, or needless abstraction.
+9. **Runtime effectiveness:** representative workflows behave as intended.
 
-Prefer code for objective requirements: formatting, linting, type checking, compilation, tests, schema validation, generated artifact freshness, and naming invariants. Use prose for context-sensitive decisions and rationale.
+## Automation-first review
 
-Document how to invoke an enforcement mechanism, what it guarantees, and where its configuration lives. Do not imply that prose itself enforces a requirement.
+For each written requirement ask whether an existing formatter, linter, type checker, test, schema, generator, or CI job already enforces it. If so, document the tool, configuration path, invocation, and guarantee. Do not duplicate the entire enforcement policy in instructions.
 
-## Issue classification
+For requirements not enforceable mechanically, retain clear prose with scope, rationale, and examples.
 
-- Harness architecture: duplicated ownership, conflicting components, missing handoffs.
-- Component design: a skill, agent, or hook violates its specialist contract.
-- Writing style: expression and information presentation; route to `better-writing`.
-- Engineering quality: CI, test, or build defects owned by project engineering.
-- Harness/project mismatch: AI instructions contradict actual tooling or repository facts.
+## Finding format
 
-## Evidence and acceptance
+Each finding should include:
+- ID and priority;
+- affected path(s);
+- direct evidence;
+- observation versus inference;
+- impact and likely root cause;
+- recommended change;
+- acceptance condition;
+- validation status and unknowns.
 
-Every finding needs a path, configuration, command result, or reproducible behavior. Separate direct evidence from inference. A remediation is complete only when target structure exists, references resolve, deterministic checks pass, and representative tasks demonstrate intended loading or behavior.
+## Acceptance
+
+A project harness change is accepted only when:
+- ownership and placement are clear;
+- no necessary information became unreachable;
+- references resolve and cycles are addressed;
+- structural and deterministic checks pass;
+- project facts are verified against the repository;
+- representative AI workflows are tested where possible;
+- static, semantic, and runtime evidence are reported separately.
+
+Do not claim runtime effectiveness if Claude Code is not available. Mark host-only checks UNKNOWN and provide a reproducible validation plan.

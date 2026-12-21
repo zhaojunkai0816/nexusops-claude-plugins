@@ -1,11 +1,23 @@
 {
-  "$schema":"https://json.schemastore.org/claude-code-plugin-manifest.json",
-  "name":"better-harness",
-  "version":"0.2.0",
-  "description":"Methods for designing, auditing, and improving Claude Code plugin and project harnesses.",
-  "author":{"name":"NexusOps","url":"https://github.com/zhaojunkai0816"},
-  "homepage":"https://github.com/zhaojunkai0816/nexusops-claude-plugins",
-  "repository":"https://github.com/zhaojunkai0816/nexusops-claude-plugins",
-  "license":"MIT",
-  "keywords":["claude-code","harness","skills","agents","hooks","writing","engineering"]
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "better-harness",
+  "version": "0.3.0",
+  "description": "Engineering methods for designing, auditing, and improving complete Claude Code plugin and project harnesses.",
+  "author": {
+    "name": "NexusOps",
+    "url": "https://github.com/zhaojunkai0816"
+  },
+  "homepage": "https://github.com/zhaojunkai0816/nexusops-claude-plugins",
+  "repository": "https://github.com/zhaojunkai0816/nexusops-claude-plugins",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "harness",
+    "skills",
+    "agents",
+    "hooks",
+    "writing",
+    "architecture",
+    "project-context"
+  ]
 }
