@@ -54,7 +54,7 @@ Command 只拥有：
 ## 5. Agent 的准入与当前缺口
 
 现有 Agent：
-- `plugin-architecture-reviewer`：插件级高风险架构的只读独立复核。
+- `harness-architecture-reviewer`：项目级、插件级或混合 Harness 高风险架构的只读独立复核。
 - `writing-reviewer`：大范围文档表达质量的隔离只读审查。
 - `component-reviewer`：组件质量评审，按统一评审方法出 scorecard 与返工清单。
 
