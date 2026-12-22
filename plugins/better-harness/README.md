@@ -39,8 +39,9 @@
 | better-agent | Agent 角色契约、工具权限、上下文、Skill 装配与委派 |
 | better-hook | Hook 生命周期、处理器契约、实现、优化与验证 |
 | better-writing | Harness 资产表达质量；不裁定专业内容正确性 |
+| better-plugin | 插件产品架构、Manifest、组件组织、依赖与 Bundle、Marketplace 与版本发布 |
 
-Better Harness 分析项目上下文与 Rules 在整体 Harness 中的作用域、冲突、覆盖和协作关系；其专业写作标准由目标项目或环境提供的 Owner 维护。Manifest、Marketplace、安装、版本和分发只在插件形态下作为条件适配内容，不构成通用 Harness 理论。本插件不声明对其他插件的依赖。
+Better Harness 分析项目上下文与 Rules 在整体 Harness 中的作用域、冲突、覆盖和协作关系；其专业写作标准由目标项目或环境提供的 Owner 维护。插件产品级的 Manifest、依赖、Bundle、Marketplace、版本与发布规范归 `better-plugin`；Better Harness 只在插件级审查中消费这些约束，把它们作为条件适配内容，不构成通用 Harness 理论。本插件不声明对其他插件的依赖。
 
 ## Reference 体系
 
@@ -48,7 +49,7 @@ Better Harness 分析项目上下文与 Rules 在整体 Harness 中的作用域�
 | --- | --- | --- |
 | [harness-review-method.md](skills/better-harness/references/harness-review-method.md) | L3 整体审查、证据组织、严重程度与报告规范 | 完整 Harness 审查 |
 | [component-review-method.md](skills/better-harness/references/component-review-method.md) | L1 单组件结构与质量评审 | 单组件评审 |
-| [orchestration-architecture.md](skills/better-harness/references/orchestration-architecture.md) | 组件职责、依赖、组合、交接、状态与恢复、插件依赖治理与 L2 协作审查 | 设计、分析协作架构或多组件关系审查 |
+| [orchestration-architecture.md](skills/better-harness/references/orchestration-architecture.md) | 组件职责、依赖、组合、交接、状态与恢复与 L2 协作审查 | 设计、分析协作架构或多组件关系审查 |
 | [command-design.md](skills/better-harness/references/command-design.md) | Claude Code Slash Command 的平台适配设计 | 设计或评审该宿主的 Command |
 | [loading-model.md](skills/better-harness/references/loading-model.md) | Claude Code 加载模型与载体卫生 | 需要验证该宿主加载行为时 |
 | [behavior-and-runtime-validation.md](skills/better-harness/references/behavior-and-runtime-validation.md) | 行为、运行时和证据验证 | 完整审查默认读取；其他任务按需 |

@@ -595,6 +595,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | --- | --- |
 | agile-dev | 18 角色 agent + director / design / ui / quick 四入口 |
 | better-project | 项目工程标准落地：上下文初始化 / 同步 / 迁移、骨架、知识库治理、观测与自进化 |
+| better-plugin | Claude Code 插件架构：定位与边界、Manifest 与组件组织、依赖与 Bundle、Marketplace 与发布 |
 | better-harness | 插件与项目 Harness 规范 Owner：组件设计、评审、写作与架构编排 |
 | code-review | 审查方法论 + `/review` 多角度并行 + pr-reviewer |
 | product-design | PM 方法论：脑暴、PRD、story 拆分、优先级 |
@@ -664,6 +665,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 
 | 插件 | 管什么 |
 | --- | --- |
+| better-plugin | Claude Code 插件架构设计与治理：插件边界、Manifest、组件组织、依赖与 Bundle、Marketplace 与版本发布 |
 | better-harness | 组件（skill/command/agent/hook/rules）设计规范、评审评分、写作规范与 Harness 架构 |
 
 > 完整一句话说明与分工边界见 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)；每个插件的组件清单、配置与规则明细在其目录下的 `README.md`。

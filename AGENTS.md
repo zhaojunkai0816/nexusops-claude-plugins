@@ -29,7 +29,7 @@ nexusops-plugins/
 ## 插件架构
 
 - **基础设施（hook 型）**：`observability`（跨项目观测采集）、`guardian`（会话运行时守护与接续：失败循环哨兵、并发写冲突硬门、上下文水位与强制交接、hook 日志）。
-- **原子能力插件（skill 型）**：每能力一插件（agent + 方法论 skill + reference）。栈专项 java / react / vue / web / autotest / performance / jacoco；通用 code-review / tdd / product-design / architecture / diagramming / ainmm / better-harness / better-project。
+- **原子能力插件（skill 型）**：每能力一插件（agent + 方法论 skill + reference）。栈专项 java / react / vue / web / autotest / performance / jacoco；通用 code-review / tdd / product-design / architecture / diagramming / ainmm / better-plugin / better-harness / better-project。
 - **敏捷交付入口 `agile-dev`**：command 编排角色 agent 或主会话直做，阶段门控、产物落盘。
 - **项目入口（mod 型）**：`dashboard`（`/dashboard` 启动覆盖率台账 UI，服务随会话退出）。
 - **第三方收录**：`external_plugins/<name>/`，原样收录官方 skill 集（如 `code-review-graph`，接入走官方 CLI `code-review-graph install`）。

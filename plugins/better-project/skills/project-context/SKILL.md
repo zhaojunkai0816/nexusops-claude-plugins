@@ -15,7 +15,10 @@ description: 当需要初始化、设计、审计、重构或治理软件项目�
 | --- | --- | --- |
 | `project-scaffold` | 工程骨架、技术栈、版本基线、工程工具链与质量门禁 | 只治理 AI 上下文、Rules 与项目级 Harness，不接管工程脚手架 |
 | `project-knowledge` | 长期项目知识库的结构、内容、审计与保鲜 | 只定义上下文与 Harness 的载体边界；不接管 docs 知识库生命周期 |
-| `better-harness` | 插件级 Harness 架构、Skill / Agent / Hook 专业规范及跨组件组合编排 | 需要组件专项设计时调用其专业 Skill；本 Skill 不复制组件规范 |
+| `better-plugin` | 插件产品架构、Manifest、组件组织、依赖、Bundle、Marketplace 与版本发布 | 需要插件设计或审查时使用其规范，不复制插件产品知识 |
+| `better-harness` | 项目级、插件级与混合 Harness 的系统架构、组件协作、加载与整体评审 | 使用其协作架构和审查方法；不把 Skill / Agent / Hook 专业标准归给 Harness |
+| `better-skill` / `better-agent` / `better-hook` | Skill、Agent、Hook 各自内部的专业设计标准 | 按需调用，不维护各自标准副本 |
+| `better-writing` | Harness 资产表达质量 | 按需调用，不负责项目专业内容判断 |
 | `project-init` / `project-new` / `project-sync` | 项目初始化、增量同步和流程编排 | Command 执行具体流程；本 Skill 提供设计判据、治理方法和验收标准 |
 
 项目级 Harness 的初始化、组织、迁移与持续治理均归 `better-project`。本 Skill 维护方法论，Commands 负责用户触发的执行流程；不得另建平行的项目 Harness 专家入口。
@@ -34,7 +37,7 @@ description: 当需要初始化、设计、审计、重构或治理软件项目�
 - 自动化优先决策，以及与实际构建、测试、lint、格式化和 CI 工具的对齐。
 - 项目整体审计、整改和验收验证。
 
-需要组件专项判断时，显式调用 `better-harness:better-skill`、`better-harness:better-agent` 或 `better-harness:better-hook`。只审查 Harness 资产表达时调用 `better-harness:better-writing`；项目知识库文档表达由 `better-project:project-knowledge` 的 `prose-audit.md` 负责。文字提及不代表专家方法已加载。目标是可分发插件架构时，使用 `better-harness:better-harness`。
+需要组件专项判断时，显式调用 `better-harness:better-skill`、`better-harness:better-agent` 或 `better-harness:better-hook`。只审查 Harness 资产表达时调用 `better-harness:better-writing`；项目知识库文档表达由 `better-project:project-knowledge` 的 `prose-audit.md` 负责。需要插件产品架构、Manifest、依赖或发布判断时，使用 `better-plugin:better-plugin` 的规范。文字提及不代表专家方法已加载。目标是可分发插件架构时，使用 `better-harness:better-harness` 分析其内部 Harness，使用 `better-plugin:better-plugin` 判断其产品架构。
 
 ## 核心归属模型
 
@@ -97,6 +100,7 @@ Rules 负责在适用任务中持续生效的约束。新增前先问：
 
 - **Harness 架构：**重复归属、指令矛盾、没有使用者、交接链路损坏。
 - **组件设计：**Skill、Agent 或 Hook 违反其专项设计契约。
+- **插件产品设计：**插件边界、Manifest、依赖、Bundle 或发布问题；交由 `better-plugin`。
 - **写作风格：**Harness 资产表达不清、冗余或不一致；已装时交由 `better-harness:better-writing`；项目知识库文档表达归 `better-project:project-knowledge`。
 - **工程质量：**测试、CI、构建、lint 或运行时行为损坏，归项目工程体系负责。
 - **Harness/项目不匹配：**指令与实际源码或工具相矛盾。

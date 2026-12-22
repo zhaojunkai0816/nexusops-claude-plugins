@@ -25,7 +25,7 @@ Better Harness 以 Harness 的组件协作关系为核心分析对象。项目�
 - 不维护 Skill、Agent、Hook、Command 等组件的全部内部专业设计标准。
 - 不拥有项目上下文初始化、项目迁移、工程骨架和项目标准落地。
 - 不拥有 Rules 的具体写作标准；只分析 Rules 在整体 Harness 中的作用域、冲突、覆盖和协作关系。
-- 不拥有 Plugin Manifest、Marketplace 发布、打包和分发的完整规范；只在插件级审查中分析这些机制与 Harness 的关系。
+- 不拥有 Plugin Manifest、Marketplace、插件依赖、Bundle、版本与发布规范；这些由 `better-plugin` 负责，本 Skill 只在插件级审查中消费其约束并分析对 Harness 协作的影响。
 - 不把 Claude Code 的具体加载或运行行为无证据地推广为所有宿主的通用规则。
 - 不因目标是完整项目或插件，就自动要求创建更多 Skill、Agent、Command、Hook 或 Reference。
 
@@ -42,7 +42,7 @@ Better Harness 以 Harness 的组件协作关系为核心分析对象。项目�
 | 执行角色 | Agents（若宿主或项目采用） | Agents（若插件和宿主支持） |
 | 任务入口 | Commands、Skills 或其他宿主入口 | Commands、Skills 或其他宿主入口 |
 | 自动化与工具 | Hooks、Scripts、MCP 等实际采用的机制 | Hooks、Scripts、MCP 等实际采用的机制 |
-| 形态专属关注点 | 项目结构、工程标准、上下文作用域、规则覆盖 | Manifest、注册、安装、版本、依赖、打包与分发 |
+| 形态专属关注点 | 项目结构、工程标准、上下文作用域、规则覆盖 | 插件级组件集合、上下文与协作边界（插件产品规范归 `better-plugin:better-plugin`） |
 
 适配规则：
 
@@ -50,7 +50,7 @@ Better Harness 以 Harness 的组件协作关系为核心分析对象。项目�
 2. 同一组件类型在不同宿主或作用域中的发现、加载、权限和执行行为可能不同，必须依据目标环境验证。
 3. 混合仓库可能同时包含项目资产、插件资产和示例资产。应分别建立目标节点与审查范围，明确共享组件和依赖，不得混为一个未经区分的对象。
 4. 项目级审查涉及上下文、Rules 和工程规范时，按需使用目标项目或环境提供的上下文/规则方法；Better Harness 仍负责整体协作关系和跨组件综合。
-5. 插件级审查涉及 Manifest、安装、打包或 Marketplace 时，按需读取插件专属规范；这些适配知识不改变通用协作模型。
+5. 插件级审查涉及 Manifest、依赖、Bundle、Marketplace 或发布时，按需使用 `better-plugin:better-plugin` 的规范；这些产品约束不改变通用 Harness 协作模型。
 
 ## 职责归属与专业 Owner
 
@@ -66,7 +66,7 @@ Better Harness 以 Harness 的组件协作关系为核心分析对象。项目�
 | Command | 分析任务入口、阶段编排和验收关系 | 本 Skill 的 `command-design.md` |
 | Script | 分析确定性职责、输入输出、消费者和调用链 | 对应实现与测试规范 |
 | 表达质量 | 默认不进入架构评审；表达影响理解或用户要求表达审查时转交 | `better-writing` |
-| Manifest 等插件元数据 | 分析注册、依赖与组件组织关系 | 插件交付规范 |
+| Manifest 等插件元数据 | 分析注册、依赖与组件组织关系对 Harness 协作的影响 | `better-plugin` |
 
 专业协作规则：
 
@@ -121,7 +121,7 @@ Better Harness 以 Harness 的组件协作关系为核心分析对象。项目�
 
 ## 机制选型与协作设计
 
-组件机制选型、职责模型、依赖与组合模式、执行单元、交接契约、状态与门禁、失败恢复、权限与成本，以及插件依赖治理统一维护在 `references/orchestration-architecture.md`。本文件不复制这些明细；需要设计协作架构或评审多组件关系时按需读取。
+组件机制选型、职责模型、依赖与组合模式、执行单元、交接契约、状态与门禁、失败恢复、权限与成本统一维护在 `references/orchestration-architecture.md`。本文件不复制这些明细；需要设计协作架构或评审多组件关系时按需读取。插件产品级依赖、Bundle、Marketplace 与发布规范由 `better-plugin` 维护。
 
 ## 工作模式与 Reference 路由
 

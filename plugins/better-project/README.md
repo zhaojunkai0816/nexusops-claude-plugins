@@ -6,7 +6,7 @@
 /plugin install better-project@nexusops-plugins --scope project
 ```
 
-本插件把团队已经确定的工程标准应用到具体项目：项目初始化、存量迁移、技术栈脚手架、项目上下文与 Harness 统一治理、验证门禁、知识库治理、观测报告与经验沉淀。插件级 Harness 架构与组件专业规范归 `better-harness`，成熟度模型在 `ainmm`，观测采集在 `observability`。
+本插件把团队已经确定的工程标准应用到具体项目：项目初始化、存量迁移、技术栈脚手架、项目上下文与 Harness 统一治理、验证门禁、知识库治理、观测报告与经验沉淀。插件产品架构、Manifest、依赖与发布归 `better-plugin`；插件级 Harness 架构与组件专业规范归 `better-harness`，成熟度模型在 `ainmm`，观测采集在 `observability`。
 
 ## 组件清单
 
@@ -75,6 +75,7 @@
 - `better-project:project-sync` 管已初始化项目演进后的机械漂移，免费高频，直接回写。
 - 补测入口 `/autotest:gaps` 在 autotest 插件。
 - 组件质量评审、Harness 架构审查与优化归 `better-harness`：`/better-harness:harness-audit` 与 `/better-harness:harness-optimize`。
+- 插件产品架构、Manifest、依赖、Bundle、Marketplace 与发布规范归 `better-plugin`；本插件只在需要时引用其规范，不复制插件产品知识，也不因此声明强制依赖。
 - 成熟度评估与提升走 `ainmm:ainmm-guide`，本插件不重复承载模型。
 
 ## 配置

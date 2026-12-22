@@ -402,6 +402,21 @@
         "writing",
         "architecture"
       ]
+    },
+    {
+      "name": "better-plugin",
+      "source": "./plugins/better-plugin",
+      "description": "Claude Code 插件架构与工程治理：插件定位与边界、Manifest 与组件组织、跨插件依赖与 Bundle、Marketplace 与版本发布。",
+      "version": "0.1.0",
+      "category": "development",
+      "tags": [
+        "plugin",
+        "manifest",
+        "marketplace",
+        "bundle",
+        "dependencies",
+        "architecture"
+      ]
     }
   ]
 }

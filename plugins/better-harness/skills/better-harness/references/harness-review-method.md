@@ -43,7 +43,7 @@
 
 盘点时区分：已观察存在、声明存在但未验证、已验证可发现/加载/执行、不适用、未检查或无法确认。
 
-`AGENTS.md` 与 Rules 属于 Harness 的上下文/规则载体，不应被误当成 Skill、Agent、Command 或 Hook。插件 Manifest、Marketplace、安装和分发仅在插件形态下适用。
+`AGENTS.md` 与 Rules 属于 Harness 的上下文/规则载体，不应被误当成 Skill、Agent、Command 或 Hook。插件 Manifest、Marketplace、安装和分发仅在插件形态下适用；这些插件产品要素的规范由 `better-plugin` 维护，本方法只在盘点资产与判断 Harness 协作影响时引用它们，不拥有插件产品架构。
 
 ## 4. 跨资产语义模型
 

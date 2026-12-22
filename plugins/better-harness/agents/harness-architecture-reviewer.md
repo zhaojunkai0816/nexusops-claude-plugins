@@ -24,7 +24,7 @@ skills:
 ## 工作范围
 
 - 只审查委派者明确指定的项目/插件仓库、快照、路径和问题。
-- 检查上下文、Rules、任务入口、Skills、Agents、Hooks、Scripts、外部工具、依赖、测试和文档之间的一致性；仅在插件形态下检查 Manifest、Marketplace、安装与分发。
+- 检查上下文、Rules、任务入口、Skills、Agents、Hooks、Scripts、外部工具、依赖、测试和文档之间的一致性；仅在插件形态下核对 Manifest、Marketplace、安装与分发对 Harness 协作的影响，插件产品设计规范由 `better-plugin` 负责。
 - 判断用户任务是否有清晰入口，Command 是否真正编排，Skill 是否保持专业知识 Owner，Agent 是否满足独立委派条件，Script / Hook 是否放置正确。
 - 区分文档引用、配置声明、静态路径关系和已验证运行时关系。
 - 对高影响架构结论检查原始文件和上下文，不因报告中的描述而直接采信。

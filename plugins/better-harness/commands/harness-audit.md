@@ -25,6 +25,7 @@ allowed-tools: Read, Grep, Glob, Skill, Agent, Write, TodoWrite, AskUserQuestion
   - **插件级 Harness**：可分发插件、manifest、Marketplace、Commands、Skills、Agents、Hooks、Scripts、References、外部集成、测试、CI 和发布材料。
   - **项目级 Harness**：软件仓库本地上下文、Rules、Skills、Agents、Hooks、Scripts、工程工具、测试和 CI。
 - 整体架构与协作分析由 `better-harness:better-harness` 负责；组件专项方法按实际问题选择 `better-harness:better-skill`、`better-harness:better-agent`、`better-harness:better-hook`、`better-harness:better-writing`，不得为形式完整而全量装配。
+- 插件产品架构问题（Manifest、组件声明、插件依赖、Bundle、Marketplace、版本与发布）交 `better-plugin` 的规范；Better Harness 只分析其协作影响，不拥有这些产品约束的定义权。
 - 项目级目标涉及上下文与 Rules 时，Better Harness 只分析其作用域、冲突、覆盖和协作关系；具体写作标准由目标项目或环境提供的 Owner 负责，缺失时标记未验证。
 
 ## 方法装配
@@ -34,7 +35,7 @@ allowed-tools: Read, Grep, Glob, Skill, Agent, Write, TodoWrite, AskUserQuestion
 - 完整 Harness 审查（L3）默认读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/SKILL.md`、`${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/harness-review-method.md`、`${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/behavior-and-runtime-validation.md`。
 - 涉及多组件协作（L2）时追加读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/orchestration-architecture.md` 的「L2 协作审查」部分。
 - 涉及单组件质量（L1）时读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/component-review-method.md`。
-- 插件级目标命中 Manifest、安装、打包或分发问题时读取相应交付规范；报告结构由 `harness-review-method.md` 统一维护。
+- 插件级目标命中 Manifest、依赖、Bundle、Marketplace 或分发问题时，按需读取 `better-plugin` 的规范；报告结构由 `harness-review-method.md` 统一维护。
 
 ## 流程总览
 
