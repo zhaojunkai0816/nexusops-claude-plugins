@@ -1,6 +1,6 @@
-# 加载模型与载体卫生
+# Claude Code 加载模型与载体卫生
 
-同一事实只在一个加载层保留一份正文，其他位置只写指针；跨域副本必须声明投影。判重单位是加载域，不是仓库里出现几次。
+本文件描述 Claude Code 的加载行为和载体卫生，是平台适配知识，不是所有宿主的通用加载规范。通用原则是：同一事实只在同一加载域保留一份权威正文，其他位置只写指针；跨域副本必须声明投影。判重单位是加载域，不是仓库里出现几次。
 
 ## 五层模型
 
@@ -27,7 +27,7 @@
 | memory | 每会话 | 索引前 200 行 / 25KB | 正文按需 |
 | hooks | 不进上下文 | 零 | 零成本 |
 
-非 Claude 工具（Codex、Cursor、ZCode）读 `AGENTS.md`，不读 `.claude/rules/`。自定义 subagent 继承 AGENTS 与 rules，`omitClaudeMd` 可关闭继承。`@path` 导入在启动时展开，分文件不省常驻成本。
+其他工具对 `AGENTS.md`、Rules 和插件组件的支持情况必须分别验证；不得将 Claude Code 的发现和继承行为推广到其他宿主。自定义 subagent 继承 AGENTS 与 rules，`omitClaudeMd` 可关闭继承。`@path` 导入在启动时展开，分文件不省常驻成本。
 
 ## 判重单位：加载域
 
@@ -85,14 +85,14 @@
 - 每个事实只有一个 owner：owner 写事实本身，不登记副本清单；消费侧在决策点写一句指针指向 owner。
 - 禁双向所有权环：A 说「单源是 B」、B 又说「规则在 A」即环，改成一个 owner 加单向指针。
 - 投影句只在真有跨域副本时写；纯补充文件不写「单源是 X、本文件不复制」这类所有权声明。
-- 专业方法 Skill 默认不负责跨领域路由，不任意互相依赖。编排型 Skill（如 `better-harness:better-harness`、`better-project:better-project-harness`）可以根据任务显式装配专家 Skill；该装配关系必须由编排 Owner 维护。跨角色组合也可以通过 Agent 的 `skills:` 预载与 Command 委派完成。文字提及不等于已加载或已调用。
+- 专业方法 Skill 默认不负责跨领域路由，不任意互相依赖。编排型 Skill（如 `better-harness:better-harness`、`better-project:project-context`）可以根据任务显式装配专家 Skill；该装配关系必须由编排 Owner 维护。跨角色组合也可以通过 Agent 的 `skills:` 预载与 Command 委派完成。文字提及不等于已加载或已调用。
 - 引用方向单向：agent 与 command 加载 skill，skill 不反向点名消费它的组件。
 - reference 不回指自身 SKILL.md：读 reference 时主文已在上下文，回指是重复导航。
 - 机检：`scan.py --section xref` 报双向引用、reference 回指与 reference 单源声明，命中逐条复核后再改。
 
-## 执行 skill 的项目规范指针
+## 项目级 Harness 的上下文与规则适配
 
-执行 skill 需要项目特有数据（真实 Gate 命令、目录名、编码约定）时，只写一次 canonical 条件句：
+项目级 Harness 需要读取项目特有上下文时，由项目 Owner 定义具体加载方法；Better Harness 只分析其作用域和协作关系。不要把下列 Claude Code 约定视为其他宿主的保证：
 
 > 项目有 AGENTS.md 或 `.claude/rules/` 时按项目实例化约定执行（缺失按本方法论执行，不凭记忆、不阻塞）。
 
