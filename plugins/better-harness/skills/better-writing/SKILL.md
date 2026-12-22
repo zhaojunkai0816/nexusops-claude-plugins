@@ -32,24 +32,24 @@ description: 当用户的主要目标是审查、润色或统一 Claude Code 插
 | 资产 / 任务 | 必读规范 |
 | --- | --- |
 | 所有 Harness 资产的总体质量标准、规范效力和证据等级 | references/writing-standard.md |
-| 跨组件简明表达校准 | references/style-guide.md |
-| 所有中文技术资产 | references/chinese-technical-writing.md |
-| Skill / SKILL.md、Command 工作流文本、Agent、Hook 与 Script 使用说明 | references/component-writing.md 对应部分 |
-| Marketplace README、Plugin README、迁移文档、审计报告 | references/readme-and-report-writing.md |
-| CLAUDE.md、项目规则与上下文 | references/project-context-writing.md |
-| AI 执行型文档、操作手册、判据与完成态 | references/operational-writing.md；对照样例读 references/operational-writing-examples.md |
-| 用户可见文本、报告、结论与术语翻译 | references/user-facing-writing.md；对照样例读 references/user-facing-writing-examples.md |
+| 跨组件简明表达校准 | references/writing-standard.md |
+| 所有中文技术资产 | references/writing-standard.md |
+| Skill / SKILL.md、Command 工作流文本、Agent、Hook 与 Script 使用说明 | references/harness-asset-writing.md 对应部分 |
+| Marketplace README、Plugin README、迁移文档、审计报告 | references/human-facing-writing.md |
+| CLAUDE.md、项目规则与上下文 | better-project-harness 的 context-placement.md、carrier-placement.md 与 rules-writing.md |
+| AI 执行型文档、操作手册、判据与完成态 | references/harness-asset-writing.md；对照样例读 references/writing-examples.md |
+| 用户可见文本、报告、结论与术语翻译 | references/human-facing-writing.md；对照样例读 references/writing-examples.md |
 | 中文句子歧义与表达审查 | references/chinese-prose.md |
 | 英文去 AI 腔 | references/english-prose.md；模式清单读 references/english-prose-patterns.md |
-| 校准判断尺度、正反案例或输出审查结论 | references/review-examples.md |
+| 校准判断尺度、正反案例或输出审查结论 | references/writing-examples.md |
 
-每次审查先读取本 Skill 和 `references/writing-standard.md`，再按资产类型读取专项规范。需要理解官方样本与 NexusOps 实践的差异时，读取 `.claude/reports/2026-12-21-official-marketplace-writing-practice-comparison.md`。不要无差别加载全部 references；跨类型文档只读取实际涉及的部分。
+每次审查先读取本 Skill 和 `references/writing-standard.md`，再按资产类型读取 `references/harness-asset-writing.md` 或 `references/human-facing-writing.md`。需要理解官方样本与 NexusOps 实践的差异时，读取 `.claude/reports/2026-12-21-official-marketplace-writing-practice-comparison.md`。不要无差别加载全部 references；跨类型文档只读取实际涉及的部分。
 
 ## 审查流程
 
 1. 界定资产类型、目标读者、使用场景、审查范围和用户要求的修改深度。
 2. 识别表达契约：文本是给模型执行、给用户理解、给维护者操作，还是记录审计证据。
-3. 读取 `references/writing-standard.md`，再读取中文技术写作规范和对应资产专项规范。
+3. 读取 `references/writing-standard.md`，再读取通用写作标准和对应资产专项规范。
 4. 判断相关要求属于平台契约、官方推荐实践、NexusOps 工程标准还是表达建议；核对证据等级，不将样本观察写成平台要求。
 5. 检查准确性、结构、信息密度、清晰度和资产类型适配性。
 6. 引用最小且足够的原文，给出文件路径、标题或行号。

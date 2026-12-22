@@ -87,13 +87,13 @@ Command 的创建必须证明入口和编排价值：用户任务明确、流程
 本 Skill 定义插件级 Harness 的架构判据、组件选择、职责归属和整体质量标准；它不重复承载完整审计执行手册。
 
 - 完整插件审计：读取 `references/plugin-audit-method.md`，由 Command 或当前任务主会话组织全局覆盖、场景推演、关系分析和问题归并。
-- 工作流阶段、工作单元、交接、失败和恢复：读取插件级架构协议及 `references/composition-contracts.md`。
-- 统一组件评审（结构盘点、五视角、阻断项、硬门、评分锚点与 scorecard）：读取 `references/component-review-method.md`；类型面与项目面横向核对读 `references/component-review-sweep.md`；行为验证与对照评测读 `references/component-review-evaluation.md`。专项类型判据由 `better-skill`、`better-agent`、`better-hook` 承担。
-- Command 设计（入口、参数、交互、阶段与门控、输出契约）：读取 `references/command-design.md`；交互与门控细节读 `references/command-design-gates.md`。
-- 组件编排（四者边界、依赖方向、组合关系、编排模式、交接与失败）：读取 `references/component-orchestration.md`；编排模式落地细节读 `references/component-orchestration-patterns.md`。
+- 工作流阶段、工作单元、交接、失败和恢复：读取插件级架构协议及 `references/orchestration-protocol.md`。
+- 统一组件评审（结构盘点、五视角、阻断项、硬门、评分锚点与 scorecard）：读取 `references/component-review-method.md`；类型面与项目面横向核对读 `references/component-review-sweep.md`；行为验证与对照评测读 `references/behavior-and-runtime-validation.md`。专项类型判据由 `better-skill`、`better-agent`、`better-hook` 承担。
+- Command 设计（入口、参数、交互、阶段与门控、输出契约）：读取 `references/command-design.md`；交互与门控细节读 `references/command-design.md`。
+- 组件编排（四者边界、依赖方向、组合关系、编排模式、交接与失败）：读取 `references/orchestration-protocol.md`；编排模式落地细节读 `references/component-orchestration-patterns.md`。
 - 加载模型、加载域判重与载体卫生：读取 `references/loading-model.md`；知识载体准入与投影规则归 `better-harness:better-project-harness` 的 `carrier-placement.md`。
 - Skill / Agent / Hook 专项判断：调用对应组件 Owner 的 Skill，不复制其专业方法。
-- 运行时证据：读取 `references/runtime-verification.md`，区分静态、发现、加载、触发和结果有效性。
+- 运行时证据：读取 `references/behavior-and-runtime-validation.md`，区分静态、发现、加载、触发和结果有效性。
 - 报告组织：读取 `references/report-format.md`。
 - 主会话始终负责跨组件综合、冲突裁决和最终验收；专家 Skill 提供判据，Agent 只承担明确委派的独立工作。
 

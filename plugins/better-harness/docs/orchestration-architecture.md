@@ -93,9 +93,9 @@ flowchart TD
 | `writing-reviewer` | 大范围、隔离上下文的只读表达审查执行 | 拥有写作方法论或进行专业架构裁决 |
 
 本文件是系统级架构、组件边界和顶层工作流状态的权威来源。详细知识分别归属：
-- 工作单元输入/输出、阶段交接、状态细则、失败重试、检查点与恢复：`skills/better-harness/references/composition-contracts.md`。
+- 工作单元输入/输出、阶段交接、状态细则、失败重试、检查点与恢复：`skills/better-harness/references/orchestration-protocol.md`。
 - 插件整体审计步骤、关系分类、场景推演和问题归并：`skills/better-harness/references/plugin-audit-method.md`。
-- 验证层级、证据等级与宿主测试：`skills/better-harness/references/runtime-verification.md`。
+- 验证层级、证据等级与宿主测试：`skills/better-harness/references/behavior-and-runtime-validation.md`。
 - 审计报告章节和问题呈现：`skills/better-harness/references/report-format.md`。
 
 这些 Reference 是各自领域的详细规则 Owner；本文件只定义系统级决策，不复制它们的完整方法。项目级 Harness 可以引用通用架构原则，但必须保留项目级对象和门禁，不得将插件审计清单直接套用到项目。
@@ -115,8 +115,8 @@ flowchart TD
 ### 3.3 写作知识治理
 
 - `better-writing` 是表达风格和中文技术写作的唯一 Owner。
-- 旧 `better-skill/references/writing-style.md` 已按迁移映射退役；跨组件表达基准由 `better-writing/references/style-guide.md` 唯一维护。不得继续将旧文件描述为待迁移资产。
-- `better-writing/references/component-writing.md` 只保留表达结构、指令清晰度和文档呈现要求；Skill / Agent / Hook 的字段语义、权限和运行机制分别归回专业 Owner。
+- 旧 `better-skill/references/writing-style.md` 已按迁移映射退役；跨组件通用表达标准由 `better-writing/references/writing-standard.md` 唯一维护。不得继续将旧文件描述为待迁移资产。
+- `better-writing/references/harness-asset-writing.md` 统一维护组件资产与操作型文档的表达结构；`human-facing-writing.md` 维护用户可见文本、README 和报告摘要的表达；Skill / Agent / Hook 的字段语义、权限和运行机制分别归回专业 Owner。
 - 领域专家对专业正确性负责，better-writing 对表达清晰度负责；二者可以协作，但不能争夺知识所有权。
 
 ## 4. 组件准入机制
@@ -205,7 +205,7 @@ stateDiagram-v2
     FAILED --> [*]
 ```
 
-**工作流阶段、工作单元状态和证据结论是三个不同维度。** BASELINE 至 SYNTHESIS 是工作流阶段；ACCEPTED、PARTIAL、FAILED 是本次执行的终态结论；BLOCKED 是可恢复的暂停状态。单个工作单元的 PENDING / IN_PROGRESS / PASS / FAIL / SKIPPED 由 `composition-contracts.md` 定义，不得与工作流终态混用。VERIFIED / UNKNOWN 等只表示证据强度，不代表阶段或任务状态。
+**工作流阶段、工作单元状态和证据结论是三个不同维度。** BASELINE 至 SYNTHESIS 是工作流阶段；ACCEPTED、PARTIAL、FAILED 是本次执行的终态结论；BLOCKED 是可恢复的暂停状态。单个工作单元的 PENDING / IN_PROGRESS / PASS / FAIL / BLOCKED / SKIPPED 及门禁结果 PASS / FAIL / BLOCKED / SKIP(reason) 由 `orchestration-protocol.md` 定义；SKIPPED 是工作单元状态，SKIP 是门禁决策，不得与工作流终态混用。VERIFIED / UNKNOWN 等只表示证据强度，不代表阶段或任务状态。
 
 状态语义：
 - BASELINE：确认任务目标、对象、仓库、分支、提交、范围、授权和完成标准。
@@ -372,7 +372,7 @@ Script 由 Command/主会话在确定性检查阶段调用；不通过 Agent 的
 
 ## 9. 运行时验证与证据等级
 
-详细六层验证模型、证据等级和宿主测试步骤由 `skills/better-harness/references/runtime-verification.md` 唯一维护；项目级验证复用该模型，并在 `better-project-harness/references/project-runtime-verification.md` 中定义项目上下文、规则继承和工程工具的专项测试。架构层只规定证据边界：静态校验通过不能升级为运行时 VERIFIED；Agent 未声明写入工具不能证明其绝对只读；Skill 被引用不能证明其已加载；脚本文件存在不能证明它已被 Command 调用。
+详细六层验证模型、证据等级和宿主测试步骤由 `skills/better-harness/references/behavior-and-runtime-validation.md` 唯一维护；项目级验证复用该模型，并在 `better-project-harness/references/project-runtime-verification.md` 中定义项目上下文、规则继承和工程工具的专项测试。架构层只规定证据边界：静态校验通过不能升级为运行时 VERIFIED；Agent 未声明写入工具不能证明其绝对只读；Skill 被引用不能证明其已加载；脚本文件存在不能证明它已被 Command 调用。
 
 ## 10. 首期实现范围与验收标准
 
@@ -537,7 +537,7 @@ Script 由 Command/主会话在确定性检查阶段调用；不通过 Agent 的
 
 本文件第 5.2 节定义工作流的顶层状态机；它不重复定义每个执行单元的交接协议。
 
-详细契约由 `skills/better-harness/references/composition-contracts.md` 唯一维护，覆盖：
+详细契约由 `skills/better-harness/references/orchestration-protocol.md` 唯一维护，覆盖：
 - 阶段/工作单元的进入条件、责任角色、输入、输出和退出条件；
 - 结果所有者、方法 Owner、验证者与唯一最终写入者；
 - 状态语义、阶段推进门禁和失败处理；

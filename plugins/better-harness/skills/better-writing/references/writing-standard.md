@@ -123,12 +123,12 @@
 
 | 资产 / 任务 | 权威规范 | 本文件的职责 |
 | --- | --- | --- |
-| Skill、Command、Agent、Hook、Script 的内容组织 | `component-writing.md` | 提供准确性、主体动作、约束强度和信息密度等通用基准 |
-| Marketplace / Plugin / Project README、迁移说明、审计与交付报告 | `readme-and-report-writing.md` | 提供证据表达、状态词和审查边界 |
-| CLAUDE.md、AGENTS.md、项目 Rules 与项目上下文 | `project-context-writing.md` | 提供通用事实准确性与证据标准 |
-| 中文技术表达 | `chinese-technical-writing.md` | 不重复语言层面的专项规则 |
-| 跨组件简明表达校准 | `style-guide.md` | 不维护第二套句式和语气清单 |
-| 写作问题判例与官方样本案例 | `review-examples.md` | 定义案例来源和证据等级，不将单个样本升级为平台契约 |
+| Skill、Command、Agent、Hook、Script 的内容组织 | `harness-asset-writing.md` | 提供准确性、主体动作、约束强度和信息密度等通用基准 |
+| Marketplace / Plugin / Project README、迁移说明、审计与交付报告 | `human-facing-writing.md` | 提供证据表达、状态词和审查边界 |
+| CLAUDE.md、AGENTS.md、项目 Rules 与项目上下文 | `better-project-harness` 的 context-placement.md、carrier-placement.md、rules-writing.md | 提供通用事实准确性与证据标准 |
+| 中文技术表达 | 本文件第 3 节 | 不重复语言层面的专项规则 |
+| 跨组件表达校准 | 本文件第 3 节及 `harness-asset-writing.md` | 不维护第二套句式和语气清单 |
+| 写作问题判例与官方样本案例 | `writing-examples.md` | 定义案例来源和证据等级，不将单个样本升级为平台契约 |
 
 如果专项规范与平台真实契约冲突，以当前平台契约为准，并记录适用版本和证据。专项文件负责资产类型的写法，本文件负责判断标准和规范效力。
 
@@ -260,3 +260,14 @@
 - 现行规范：`plugins/better-harness/skills/better-writing/SKILL.md`、`plugins/better-harness/skills/better-writing/references/writing-standard.md`、`plugins/better-harness/skills/better-writing/references/style-guide.md`、`plugins/better-harness/skills/better-writing/references/chinese-technical-writing.md`、`plugins/better-harness/skills/better-writing/references/component-writing.md`、`plugins/better-harness/skills/better-writing/references/project-context-writing.md`、`plugins/better-harness/skills/better-writing/references/readme-and-report-writing.md`、`plugins/better-harness/skills/better-writing/references/operational-writing.md`、`plugins/better-harness/skills/better-writing/references/user-facing-writing.md`、`plugins/better-harness/skills/better-writing/references/chinese-prose.md`、`plugins/better-harness/skills/better-writing/references/english-prose.md`、`plugins/better-harness/skills/better-writing/references/review-examples.md`；本文件为通用写作标准的权威 Owner。
 
 本标准中的官方实践结论应与对照报告和具体仓库样本一起阅读。官方仓库实现观察不等同于平台文档确认。
+
+
+## 10. 中文技术表达与跨组件呈现补充
+
+以下规则吸收原跨组件写作基准和中文技术写作规范中具有独立价值的内容；通用准确性、主体动作、约束强度、结构和证据原则仍以本文件前文为准。
+
+- 中文技术表达先还原主体、动作、对象、条件和结果，再组织句子；不要逐词照搬英文名词化结构。
+- Skill 是可复用方法与指令，不是独立运行进程；Agent 是受角色与工具配置约束的执行者；Hook 由生命周期事件触发；插件是组件分发与组织边界。专业定义由对应 Owner 维护，写作不得擅自改变。
+- 中文句子中的 Claude Code 字段、Frontmatter key、文件名、命令、API、工具名、环境变量和代码标识符保持原样；首次出现的术语可给出中文说明，后续保持一致。
+- 避免机械禁词表。诸如“基于……进行”“对……进行检查”等表达只有在造成冗余或遮蔽动作时才改。
+- 句长、段落长度、标题形式、列表深度、粗体和标点按文档用途选择，不以单一文体覆盖架构说明、教程、操作规范和用户文本。
