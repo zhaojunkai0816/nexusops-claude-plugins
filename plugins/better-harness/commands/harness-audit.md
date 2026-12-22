@@ -15,7 +15,7 @@ description: 对 Claude Code 插件或项目 Harness 执行完整只读审计，
   - **项目级 Harness**：软件仓库本地上下文、Rules、Skills、Agents、Hooks、Scripts、工程工具、测试和 CI。
 - 整体架构与协作分析由 `better-harness:better-harness` 负责；项目级上下文、Rules 和工程规范由 `better-project:project-context` 提供专业方法。两者不是互相替代关系。
 - 专家方法按实际问题选择：`better-skill`、`better-agent`、`better-hook`、`better-writing`。不得为形式完整而全量装配。
-- `plugin-architecture-reviewer` 仅在大范围或高风险跨组件问题需要独立只读复核时委派；`writing-reviewer` 仅用于大规模表达审查。Agent 输出不是最终验收。
+- `harness-architecture-reviewer` 仅在大范围或高风险跨组件问题需要独立只读复核时委派；`writing-reviewer` 仅用于大规模表达审查。Agent 输出不是最终验收。
 
 ## 方法装配规则
 
