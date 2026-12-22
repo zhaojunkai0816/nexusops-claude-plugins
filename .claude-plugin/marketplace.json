@@ -391,7 +391,7 @@
     {
       "name": "better-harness",
       "source": "./plugins/better-harness",
-      "description": "插件级 Harness 规范 Owner：定义插件架构、组件设计与组合编排标准，提供组件评审、写作规范和运行时验证方法。",
+      "description": "通用 Harness 架构与组件协作 Owner：面向项目级、插件级和混合 Harness，定义组件职责、组合编排、整体评审与运行时验证方法。",
       "version": "0.4.0",
       "category": "development",
       "tags": [
