@@ -29,7 +29,7 @@ description: 对 Claude Code 插件或项目 Harness 执行完整只读审计，
 - `skills/better-project-harness/SKILL.md`
 - `skills/better-project-harness/references/project-review.md`
 
-报告结构读取对应 `report-format.md`；运行时证据读取对应 `runtime-verification.md`。只读取本次命中问题域的其他专家方法。
+报告结构读取对应 `report-format.md`；运行时证据读取对应 `behavior-and-runtime-validation.md`。只读取本次命中问题域的其他专家方法。
 
 ## 执行策略
 

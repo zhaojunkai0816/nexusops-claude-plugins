@@ -28,7 +28,7 @@
 | better-skill/references/loading-and-patterns.md | skills/better-skill/references/loading-and-patterns.md | 保留 |
 | better-skill/references/platform.md | skills/better-skill/references/platform.md | 作为版本敏感指导保留 |
 | better-skill/references/review-cases.md | skills/better-skill/references/review-cases.md | 保留七个审查案例 |
-| better-skill/references/writing-style.md | skills/better-writing/references/style-guide.md | 从 Skill 写作风格泛化为跨组件风格 |
+| better-skill/references/writing-style.md | skills/better-writing/references/writing-standard.md | 从 Skill 写作风格泛化为跨组件风格 |
 
 ## 合并后的项目级方法
 
@@ -41,10 +41,10 @@
 | better-rule/references/rule-antipatterns.md | better-project-harness/references/rule-antipatterns.md | 保留十四种反模式 |
 | better-harness/SKILL.md | better-project-harness 与 better-harness | 项目级盘点、所有者、组合、审计和验收职责迁入 better-project-harness；插件产品边界、能力地图、包架构和分发职责归 better-harness |
 | better-harness/references/report-format.md | better-harness/references/report-format.md；better-project-harness/references/project-report-format.md | 两份报告模板分别保留插件/项目专属章节；严重程度与证据结论遵循系统级架构和通用运行时验证 Owner，不重复定义等级词汇 |
-| better-harness/references/runtime-verification.md | better-harness/references/runtime-verification.md；better-project-harness/references/project-runtime-verification.md | 六层验证模型与证据结论由通用 Reference 唯一维护；项目级 Reference 只保留项目上下文、规则继承、脚本、测试和 CI 的专项验证方法 |
+| better-harness/references/behavior-and-runtime-validation.md | better-harness/references/runtime-verification.md；better-project-harness/references/project-runtime-verification.md | 六层验证模型与证据结论由通用 Reference 唯一维护；项目级 Reference 只保留项目上下文、规则继承、脚本、测试和 CI 的专项验证方法 |
 | better-plugin/SKILL.md | better-harness | 整合产品边界、能力地图、组件选择、所有权、组合和依赖接线 |
 | better-plugin/references/audit-method.md | better-harness/references/plugin-audit-method.md | 保留十二部分审计方法 |
-| better-plugin/references/contract-design.md | better-harness/references/composition-contracts.md | 保留阶段和交接契约 |
+| better-plugin/references/contract-design.md | better-harness/references/orchestration-protocol.md | 保留阶段和交接契约 |
 
 ## 已退役的 Command 材料
 
@@ -69,3 +69,23 @@ Command 专属文件位置、frontmatter、可见性和调用方式主张，刻�
 ## 已知源材料限制
 
 原始导出文档提到了辅助脚本，但没有包含实际 `scripts/` 目录内容。因此本实现提供的是新编写的确定性脚本，不声称迁移了无法取得的旧脚本实现。
+
+
+## 2026-12-22：Reference 收敛与知识 Owner 调整
+
+本节记录当前 dev 分支的后续收敛，不改变上文对原始 31 文件导出包的历史说明。
+
+| 原 Reference | 当前归属 | 处理 |
+| --- | --- | --- |
+| better-writing/references/style-guide.md、chinese-technical-writing.md | better-writing/references/writing-standard.md | 合并通用表达基准与中文技术表达要求；不再维护第二套通用风格规范 |
+| better-writing/references/component-writing.md、operational-writing.md | better-writing/references/harness-asset-writing.md | 合并组件资产写法与 AI 执行型文档规范；文体偏好不作为全局硬门 |
+| better-writing/references/user-facing-writing.md、readme-and-report-writing.md | better-writing/references/human-facing-writing.md | 合并用户可见文本、README 与报告表达；报告 schema 仍归领域 Owner |
+| better-writing/references/operational-writing-examples.md、user-facing-writing-examples.md、review-examples.md | better-writing/references/writing-examples.md | 合并案例，保留来源、边界和正反例 |
+| better-writing/references/project-context-writing.md | better-project-harness/references/context-placement.md、carrier-placement.md、rules-writing.md | 项目上下文、载体和规则写作归项目 Harness；通用表达留在 Better Writing |
+| better-harness/references/component-orchestration.md、composition-contracts.md | better-harness/references/orchestration-protocol.md | 合并组件协同、工作单元、阶段交接、状态、门禁和恢复协议 |
+| better-harness/references/command-design-gates.md | better-harness/references/command-design.md | 合并 Command 入口、交互、门控与交付规范 |
+| better-harness/references/component-review-evaluation.md、runtime-verification.md | better-harness/references/behavior-and-runtime-validation.md | 合并行为评测与运行时验证；证据结论保持独立于静态评分 |
+
+保留的专项 Reference：chinese-prose.md、english-prose.md、english-prose-patterns.md、component-orchestration-patterns.md、loading-model.md、plugin-audit-method.md、component-review-method.md、component-review-sweep.md、report-format.md。
+
+本次变更只调整 Better Writing、Better Harness 与 Better Project Harness 的知识组织和引用；不改变 Agile Dev 的工作流、角色、状态机或门禁。
