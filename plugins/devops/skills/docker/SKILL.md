@@ -6,7 +6,7 @@ user-invocable: false
 
 # docker —— 镜像选型 / Dockerfile / compose 编排
 
-> 范围：本地 Docker 资产的规范与模板。references 按场景分子目录，规范与模板索引分文件。部署脚本见 `harness:project-scaffold` 的 deploy reference。
+> 范围：本地 Docker 资产的规范与模板。references 按场景分子目录，规范与模板索引分文件。部署脚本见 `better-project:project-scaffold` 的 deploy reference。
 
 > 前置检查：运行任何 docker 命令前先 `command -v docker`，缺失就给安装指引（Docker Desktop / Engine），不静默跳过、不伪造结果。
 

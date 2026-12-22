@@ -33,6 +33,8 @@ user-invocable: false
 
 只加载当前工作模式需要的参考资料。
 
+跨工具事件表、matcher 规则与 `hooks.json` 结构读 `references/events-and-matchers.md`；stdin/stdout 协议、退出码、失败静默、解释器解析与测试读 `references/protocol-and-fail-open.md`。只涉及通用设计判断时不读。
+
 ## 设计
 
 从必须成立的不变量、成立时点、Hook 是观察/补充/阻止行为，以及失败时的处理方式开始。选择范围最窄且受支持的事件与 matcher。实现前明确权限、网络访问、文件范围、幂等性、重复调用、并发和验证证据。

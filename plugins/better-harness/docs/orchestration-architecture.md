@@ -47,7 +47,7 @@ Better Harness 是面向插件工程和项目工程的 Harness 设计、审查�
 
 ## 2. 总体架构
 
-~~~mermaid
+```mermaid
 flowchart TD
     U["用户目标、范围、约束与授权"] --> C["Command：显式任务入口 / 工作流编排"]
     C --> O["主会话：承担 Orchestrator 编排角色"]
@@ -63,7 +63,7 @@ flowchart TD
     G -->|通过| R["结果交付"]
     G -->|失败或阻塞| F["定向重试 / 降级 / 请求决策"]
     F --> G
-~~~
+```
 
 这里的 Orchestrator 是主会话承担的编排角色，不是独立运行时组件，也不是新增 Agent。Command 是用户调用后的任务入口和工作流契约；主会话负责全局计划、状态、调度和验收。Hook 由宿主生命周期事件触发，其 Handler 可以是脚本、命令或其他宿主支持的处理方式，不意味着 Hook 必然调用 Script。
 
@@ -175,7 +175,7 @@ Agent 数量按不可合并的执行边界决定。不得为每个 Skill 配 Age
 
 ### 5.2 工作流状态机
 
-~~~mermaid
+```mermaid
 stateDiagram-v2
     [*] --> BASELINE
     BASELINE --> DISCOVERY: 范围与授权明确
@@ -203,7 +203,7 @@ stateDiagram-v2
     ACCEPTED --> [*]
     PARTIAL --> [*]
     FAILED --> [*]
-~~~
+```
 
 **工作流阶段、工作单元状态和证据结论是三个不同维度。** BASELINE 至 SYNTHESIS 是工作流阶段；ACCEPTED、PARTIAL、FAILED 是本次执行的终态结论；BLOCKED 是可恢复的暂停状态。单个工作单元的 PENDING / IN_PROGRESS / PASS / FAIL / SKIPPED 由 `composition-contracts.md` 定义，不得与工作流终态混用。VERIFIED / UNKNOWN 等只表示证据强度，不代表阶段或任务状态。
 
@@ -220,7 +220,6 @@ stateDiagram-v2
 - BLOCKED：缺少必要输入、权限或外部条件；记录阻塞原因、恢复条件和最后有效阶段。
 
 恢复规则：BLOCKED 在条件满足后从最后一个有效检查点恢复；PARTIAL 和 FAILED 是本次执行终态，如需继续，创建新的恢复执行并引用上次执行 ID、有效产物和未解决项。阶段回退必须记录触发证据、回退目标和重做范围。
-
 
 ### 5.3 阶段输入、输出与门禁
 
@@ -387,6 +386,7 @@ Script 由 Command/主会话在确定性检查阶段调用；不通过 Agent 的
 6. 写作规范由 `better-writing` 持有，领域 Skill 负责专业正确性；跨组件协作不得复制专业方法。
 7. 端到端场景应覆盖正常、竞争、失败、恢复和未授权副作用；未执行的场景明确标记 UNKNOWN。
 8. 不以静态检查或历史 CI 成功宣称当前提交的运行时能力已验证。
+
 ### 10.2 V1.1 后续治理项
 
 - 完成写作知识实际迁移、消费者更新和重复定义清理。
@@ -472,7 +472,6 @@ Script 由 Command/主会话在确定性检查阶段调用；不通过 Agent 的
 - 历史 CI 结果只能证明其对应提交执行过的步骤，不得移作当前提交或宿主运行证据。
 - 当前实现状态应按静态定义已存在、运行时能力 UNKNOWN（除非有对应版本的直接证据）描述；任何历史规划和旧盘点必须注明其快照，不得与当前实现并列作为现状。
 任何未完成的运行时测试均保持 UNKNOWN。后续实现只能在相应证据产生后更新为 VERIFIED。
-
 
 ---
 
@@ -595,7 +594,7 @@ Command 必须按实际工作流引用并执行这些契约，不得在 Command�
 - 报告是否保存到 `.claude/reports/`，且没有覆盖已有文件。
 
 以上是 Markdown 报告的内容与归档约定，不是需要实现的机器接口。只有未来出现明确的外部程序消费者，并且 Markdown 确实无法满足其需求时，才针对该消费者单独设计最小数据输出；不得预先建立通用 JSON 报告协议。
- 
+
 ---
 
 ## 17. 风险分级、门禁与终态判定

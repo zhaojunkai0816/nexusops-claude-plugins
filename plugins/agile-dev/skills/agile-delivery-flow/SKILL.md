@@ -148,7 +148,7 @@ tail -n 40 .claude/logs/gate/<delivery>-<item>.log
 
 固定动作，缺一条不算交付；没有的项写「无」：
 
-1. 学习沉淀：汇总各角色报告末的「学习事件候选」与自己的第一手观察。没有候选在 `SUMMARY.md` 记「本轮无沉淀项」，不加载方法论；有候选加载 `harness:self-improving` 判定与落点，结果合并进 `SUMMARY.md` 的「学习事件候选」节后落既有载体。
+1. 学习沉淀：汇总各角色报告末的「学习事件候选」与自己的第一手观察。没有候选在 `SUMMARY.md` 记「本轮无沉淀项」，不加载方法论；有候选加载 `better-project:self-improving` 判定与落点，结果合并进 `SUMMARY.md` 的「学习事件候选」节后落既有载体。
 2. 知识库审查：本轮 `docs/` 有改动或声明了沉淀项，派文档审查角色；block 修复后重审。没有记「无知识库审查项」。
 3. 现场清理：清点 worktree 与临时分支。已合回、可清理且无未提交改动的，确认后移除；其余等用户决定。没有记「无清理项」。
 4. 文档结构过门：有 `docs/` 时跑 `nexusops-knowledge docs check`，ERROR 必须为零。

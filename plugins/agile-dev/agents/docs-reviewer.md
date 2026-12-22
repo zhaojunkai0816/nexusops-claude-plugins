@@ -51,8 +51,8 @@ skills:
 
 ### 结构与格式
 
-- 跑 `nexusops-knowledge docs check`，ERROR 必须为零；结构方法见 `harness:project-knowledge` 的 `references/audit.md`。
-- 正文可读性与引用卫生按 `harness:project-knowledge` 的 `references/prose-audit.md` 逐类判：长块、长标题、行内代码路径、墓碑句、根 README 索引先跑候选定位（脚本名 `prose_candidates.py`，用 Glob 搜 `**/harness/scripts/prose_candidates.py` 定位，`--scope` 指到变更文件或目录），候选不等于违规，逐条读上下文给改、不改或待确认。
+- 跑 `nexusops-knowledge docs check`，ERROR 必须为零；结构方法见 `better-project:project-knowledge` 的 `references/audit.md`。
+- 正文可读性与引用卫生按 `better-project:project-knowledge` 的 `references/prose-audit.md` 逐类判：长块、长标题、行内代码路径、墓碑句、根 README 索引先跑候选定位（脚本名 `prose_candidates.py`，用 Glob 搜 `**/better-project/scripts/prose_candidates.py` 定位，`--scope` 指到变更文件或目录），候选不等于违规，逐条读上下文给改、不改或待确认。
 - 目录 README 只写目录手册，不列逐文件清单。
 
 ### 深度契约
@@ -69,12 +69,12 @@ skills:
 ## 边界
 
 - 不审代码质量、测试质量、spec 合规、需规质量、UI 还原。
-- 知识整理、重写、补产交 `/harness:knowledge organize`；文档去留交人工核对。
+- 知识整理、重写、补产交 `/better-project:knowledge organize`；文档去留交人工核对。
 
 ## 加载
 
 - 公共契约：`agile-dev:agile-agent-protocol`；预载不可用时用 Skill 工具加载，仍拿不到返回 `BLOCKED(契约未加载)`。
-- 核心 skill：`harness:project-knowledge`。
+- 核心 skill：`better-project:project-knowledge`。
 - 项目文档规范（AGENTS.md 目录段或 docs 规范）存在则读，缺失标待确认。
 
 ## 流程

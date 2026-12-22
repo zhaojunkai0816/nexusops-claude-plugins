@@ -1,6 +1,5 @@
 ---
 description: 对 Claude Code 插件或项目 Harness 执行完整只读审计，输出有证据支持的架构问题、风险与整改顺序。
-disable-model-invocation: true
 ---
 
 # Harness 完整审计

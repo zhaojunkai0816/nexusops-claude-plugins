@@ -29,7 +29,7 @@ nexusops:
     scenario: {}                  # nexusops-autotest scenario 覆盖（enabled / spec）；缺省扫 features/**/spec.md 的「业务链路覆盖矩阵」节，旧 docs/spec 下 _baseline.md 不再支持
     css_prefix: ""                # scoped css 类前缀（react R07 校验口径，如 superone）
 
-  # ② 版本模块（选装，单开关；方法论见 harness:version-management）
+  # ② 版本模块（选装，单开关；方法论见 better-project:version-management）
   version:
     enabled: false                # true = SemVer 发版流程 + version-freeze 门禁（Maven 字面布局叠加 pom-sync）；false / 省略 = 不启用，不检查、不阻塞。不生成 rules/versioning.md
 
@@ -41,17 +41,17 @@ nexusops:
     #     paths: [plugins/agile-dev/**]
     #     reason: 上游同步期间临时放行
     ignore: []
-    docs:                         # 知识库正文审计候选（harness:project-knowledge 的 prose-audit）
+    docs:                         # 知识库正文审计候选（better-project:project-knowledge 的 prose-audit）
       tombstone:
         exempt_headings: []       # 豁免节标题，如 [来源, 来源与致谢, 迁移说明, 演进史]
     repo_lint:                    # scripts/repo-lint.py
       allow: {}                   # 相对仓库根路径 → 允许的命中子串列表
       tombstone:
         exempt_headings: []
-        skip_commands: []         # 跳过检查的命令目录，如 [harness]
+        skip_commands: []         # 跳过检查的命令目录，如 [better-project]
       skill_wiring_exempt: []     # 直驱型/工具型 skill 装配豁免，如 [[component-cli, component-cli]]
 
-  # ④ 知识库：保鲜 / 审计与整理（/harness:knowledge organize）
+  # ④ 知识库：保鲜 / 审计与整理（/better-project:knowledge organize）
   knowledge:
     enabled: true
     status_ledger: false          # 遗留开关：features 契约状态由 contract.json 的 story.status 承载，不写文档 Markdown，也不建 status.yaml

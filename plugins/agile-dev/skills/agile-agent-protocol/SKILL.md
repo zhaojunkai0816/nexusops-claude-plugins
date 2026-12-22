@@ -14,7 +14,7 @@ user-invocable: false
 - 状态文件（`INTENT.md`、`PLAN.md`、`DESIGN.md`、`DECISIONS.md`、`SUMMARY.md`、`delivery.json`）由调用方独占写；`TASKS.md` 由脚本生成。代码与测试落自家工作树；设计草稿、过程材料写交付区 `design/`、`attachments/` 的独占文件，按 agent 或工作项编号命名，禁写共享文件。
 - 规格、审查结论、学习候选只进报告，由调用方验收后落盘。memory、rules、docs、skills 只有调用方写。
 - 对齐 INTENT 与 PLAN；冲突报调用方。
-- 派工要求报学习事件候选时，按五类 + 一句事实 + 出处报，只报不落盘；不加载 `harness:self-improving` 自行沉淀。
+- 派工要求报学习事件候选时，按五类 + 一句事实 + 出处报，只报不落盘；不加载 `better-project:self-improving` 自行沉淀。
 - 写或改项目 `docs/` 后跑 `nexusops-knowledge docs check`，修到零 ERROR 才算完成；CLI 缺失如实写「未跑 + 原因」。
 
 ## 返回格式

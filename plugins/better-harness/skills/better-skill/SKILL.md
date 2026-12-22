@@ -76,7 +76,7 @@ user-invocable: false
 10. **验证代表性场景：**覆盖正向触发、改写表达、隐含需求、反向场景和相邻 Skill 竞争；运行可执行的静态与运行时检查。
 11. **复核知识完整性：**改写存量 Skill 时逐项核对保留清单，确认没有静默丢失阈值、例外、命令、状态、路径、输出契约或失败处理。
 
-创建和大幅重写时，读取 `references/authoring-workflow.md`。判断职责和内容去留时读取 `references/design-criteria.md`。选择内部结构时读取 `references/loading-and-patterns.md`。核对 Claude Code 字段和加载行为时读取 `references/platform.md`。跨组件写作风格审查交由 `better-writing`；不要在本 Skill 中维护重复的写作规范。判断典型设计错误时读取 `references/review-cases.md`。
+创建和大幅重写时，读取 `references/authoring-workflow.md`。判断职责和内容去留时读取 `references/design-criteria.md`。写 description 硬口径、正文骨架、拆分、scripts/assets 与验证清单时读取 `references/team-authoring-criteria.md`。选择内部结构时读取 `references/loading-and-patterns.md`。核对 Claude Code 字段和加载行为时读取 `references/platform.md`。跨组件写作风格审查交由 `better-writing`；不要在本 Skill 中维护重复的写作规范。判断典型设计错误时读取 `references/review-cases.md`。
 
 ## 核心设计判据
 

@@ -37,6 +37,10 @@ description: 当用户的主要目标是审查、润色或统一 Claude Code 插
 | Skill / SKILL.md、Command 工作流文本、Agent、Hook 与 Script 使用说明 | references/component-writing.md 对应部分 |
 | Marketplace README、Plugin README、迁移文档、审计报告 | references/readme-and-report-writing.md |
 | CLAUDE.md、项目规则与上下文 | references/project-context-writing.md |
+| AI 执行型文档、操作手册、判据与完成态 | references/operational-writing.md；对照样例读 references/operational-writing-examples.md |
+| 用户可见文本、报告、结论与术语翻译 | references/user-facing-writing.md；对照样例读 references/user-facing-writing-examples.md |
+| 中文句子歧义与表达审查 | references/chinese-prose.md |
+| 英文去 AI 腔 | references/english-prose.md；模式清单读 references/english-prose-patterns.md |
 | 校准判断尺度、正反案例或输出审查结论 | references/review-examples.md |
 
 每次审查先读取本 Skill 和 `references/writing-standard.md`，再按资产类型读取专项规范。需要理解官方样本与 NexusOps 实践的差异时，读取 `.claude/reports/2026-12-21-official-marketplace-writing-practice-comparison.md`。不要无差别加载全部 references；跨类型文档只读取实际涉及的部分。

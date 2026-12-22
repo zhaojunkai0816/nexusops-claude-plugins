@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "better-harness",
-  "version": "0.3.0",
-  "description": "用于设计、审查和改进完整 Claude Code 插件级与项目级 Harness 的工程方法。",
+  "version": "0.4.0",
+  "description": "Harness 规范 Owner：定义插件级与项目级 Harness 的设计标准，提供组件评审、写作规范与组件设计方法。",
   "author": {
     "name": "NexusOps",
     "url": "https://github.com/zhaojunkai0816"

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """验证插件清单、组件 frontmatter 和插件内 Markdown 本地引用。"""
+
 from __future__ import annotations
 
 import argparse
@@ -19,6 +20,7 @@ FENCED_BLOCK = re.compile(r"(?ms)^ {0,3}(`{3}|~~~).*?^ {0,3}\1[ \t]*$")
 
 
 def read_json(path: Path, errors: list[str]):
+    """读取 JSON 文件并把解析错误写入 errors。"""
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -74,6 +76,7 @@ def _is_relative_to(path: Path, parent: Path) -> bool:
 
 
 def validate(root: Path, market: Path) -> list[str]:
+    """校验插件清单、Marketplace 条目、组件 frontmatter 与 Markdown 本地引用。"""
     errors = []
     root = root.resolve()
     market = market.resolve()
@@ -150,6 +153,7 @@ def validate(root: Path, market: Path) -> list[str]:
 
 
 def main() -> int:
+    """运行插件校验并返回退出码。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--marketplace-root", type=Path, default=Path(__file__).resolve().parents[3])

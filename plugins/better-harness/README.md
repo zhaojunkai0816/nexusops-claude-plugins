@@ -1,13 +1,13 @@
 # Better Harness
 
-用于设计、审查和改进 Claude Code 插件级与项目级 Harness 的专业工具集。
+用于设计、审查和改进 Claude Code 插件级与项目级 Harness 的专业工具集，是插件与项目 Harness 规范的唯一 Owner。
 
 ## 安装
 
-~~~text
+```text
 /plugin marketplace add zhaojunkai0816/nexusops-claude-plugins
-/plugin install better-harness@nexusops
-~~~
+/plugin install better-harness@nexusops-plugins
+```
 
 ## 核心任务入口
 
@@ -20,7 +20,7 @@
 
 ## 能力体系
 
-Better Harness 采用编排式架构：Command 面向用户提供显式启动的复杂任务入口并组织执行流程；Skill 维护专业知识和方法；Agent 只承担确有隔离、权限或并行价值的专业执行；Script 负责确定性检查；Hook 处理必须绑定生命周期的自动行为。两个工作流 Command 均禁止模型自动调用。
+Better Harness 采用编排式架构：Command 面向用户提供显式启动的复杂任务入口并组织执行流程；Skill 维护专业知识和方法；Agent 只承担确有隔离、权限或并行价值的专业执行；Script 负责确定性检查；Hook 处理必须绑定生命周期的自动行为。
 
 | 组件 / Skill | 主要职责 |
 | --- | --- |
@@ -36,6 +36,7 @@ Better Harness 采用编排式架构：Command 面向用户提供显式启动的
 
 - `plugin-architecture-reviewer`：大范围插件审计或高风险跨组件重构的独立只读复核者。
 - `writing-reviewer`：大范围风格审查的只读专家，预加载 better-writing。
+- `component-reviewer`：组件质量评审员，按统一评审方法出 scorecard 与返工清单；支持单组件、类型面与项目面。
 
 主会话承担整体编排和最终验收。不为每个 Skill 配置 Agent；不为每个阶段创建 Agent。
 
@@ -74,10 +75,10 @@ Command / Agent 的职责、门禁与官方样本对照见 [Command 与 Agent �
 
 从仓库根目录执行：
 
-~~~bash
+```bash
 python3 plugins/better-harness/scripts/validate.py
 python3 -m unittest discover -s plugins/better-harness/tests -v
-~~~
+```
 
 脚本输出只证明其覆盖的静态检查；不代表 Claude Code 已发现、加载或执行 Command / Agent。
 

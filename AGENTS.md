@@ -29,7 +29,7 @@ nexusops-plugins/
 ## 插件架构
 
 - **基础设施（hook 型）**：`observability`（跨项目观测采集）、`guardian`（会话运行时守护与接续：失败循环哨兵、并发写冲突硬门、上下文水位与强制交接、hook 日志）。
-- **原子能力插件（skill 型）**：每能力一插件（agent + 方法论 skill + reference）。栈专项 java / react / vue / web / autotest / performance / jacoco；通用 code-review / tdd / product-design / architecture / diagramming / ainmm / harness。
+- **原子能力插件（skill 型）**：每能力一插件（agent + 方法论 skill + reference）。栈专项 java / react / vue / web / autotest / performance / jacoco；通用 code-review / tdd / product-design / architecture / diagramming / ainmm / better-harness / better-project。
 - **敏捷交付入口 `agile-dev`**：command 编排角色 agent 或主会话直做，阶段门控、产物落盘。
 - **项目入口（mod 型）**：`dashboard`（`/dashboard` 启动覆盖率台账 UI，服务随会话退出）。
 - **第三方收录**：`external_plugins/<name>/`，原样收录官方 skill 集（如 `code-review-graph`，接入走官方 CLI `code-review-graph install`）。
@@ -61,7 +61,7 @@ hook 型（`hooks/hooks.json` + `hooks/scripts/*`，事件驱动自动跑）/ mo
 | 本机插件刷新 | `bash scripts/update-plugins.sh` |
 | 清单校验 | `python3 scripts/manifest-check.py`、`claude plugin validate plugins/<name>` |
 | 发版 | `bash scripts/release.sh --patch\|--minor\|--major <插件...> --message "<信息>"` |
-| 组件机检 | `python3 plugins/component-authoring/scripts/check.py <目标>` |
+| 组件机检 | `python3 plugins/better-harness/scripts/component-check/check.py <目标>` |
 
 - 质量工具（crapper / dryer / mutator）装 `~/.nexusops/tools`，日志 `~/.nexusops/logs`。
 - 第三方收录插件整目录不检、脚本原样保留。
@@ -71,7 +71,7 @@ hook 型（`hooks/hooks.json` + `hooks/scripts/*`，事件驱动自动跑）/ mo
 - 分支基于当前集成分支：快进，无节点，哈希不变。
 - 落后、需要任务边界或分支已共享：`--no-ff`，原提交哈希不变，新增一个节点。
 - 有按哈希记录的溯源台账时，不用 rebase / squash。
-- 合回目标 `dev` 并 push `dev`；禁合并 `main`（仅用户明确要求时合）。操作走 `harness:worktree-integration` 脚本：先 `--check`，再选 `--ff` 或 `--merge`。
+- 合回目标 `dev` 并 push `dev`；禁合并 `main`（仅用户明确要求时合）。操作走 `better-project:worktree-integration` 脚本：先 `--check`，再选 `--ff` 或 `--merge`。
 
 ## 发版与提交
 

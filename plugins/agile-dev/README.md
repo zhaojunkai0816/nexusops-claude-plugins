@@ -57,7 +57,7 @@
 - UI 与 a11y：设计工艺归 `uiux-designer`，还原度与 a11y 深审归 `uiux-reviewer`；`code-reviewer` 不审这两项。
 - 性能：`architect` 定目标与热点，developer 每批做影响评估，`code-reviewer` 核编码层纪律；压测量化归 `performance` 插件。
 - 技术债：`architect` 出索引，developer 现场留 `debt-<域>-<序号>` 标记，主会话登记 `docs/debt/`，`code-reviewer` 对账。
-- 文档：交付内变更审查归 `docs-reviewer`；项目级知识库治理归 `/harness:knowledge`。
+- 文档：交付内变更审查归 `docs-reviewer`；项目级知识库治理归 `/better-project:knowledge`。
 
 ## 安装与依赖
 

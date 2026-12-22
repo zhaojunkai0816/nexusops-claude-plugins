@@ -39,7 +39,7 @@
 
 - 动过插件脚本（.mjs / .py / .sh）或 `.githooks/`：须通过 `python3 scripts/repo-lint.py` 与 `bash scripts/self-lint.sh`。
 - 动过 `docs/` 知识文档：须 `nexusops-knowledge docs check` 零 ERROR。
-- 新写 / 大改的 skill、command、agent：过 `python3 plugins/component-authoring/scripts/check.py <目标>` 零 ERROR；存量按反模式十九「顺手收」，不要求一次清零。
+- 新写 / 大改的 skill、command、agent：过 `python3 plugins/better-harness/scripts/component-check/check.py <目标>` 零 ERROR；存量按反模式十九「顺手收」，不要求一次清零。
 - 报告进 `.claude/reports/<插件>/`（整根 gitignore），项目日志进 `.claude/logs/<来源>/`；工作空间与工具原生目录不搬。
 
 ## 红线

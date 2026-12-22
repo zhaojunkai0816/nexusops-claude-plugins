@@ -219,7 +219,7 @@ check_component_rules() {
   fi
 
   for checker in agent-check command-check; do
-    script="plugins/component-authoring/scripts/$checker.py"
+    script="plugins/better-harness/scripts/component-check/$checker.py"
     if [ ! -f "$script" ]; then
       echo "[FAIL] 组件机检脚本缺失：$script" >&2
       fail=1

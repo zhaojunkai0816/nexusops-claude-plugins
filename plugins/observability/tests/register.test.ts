@@ -167,7 +167,7 @@ describe('register 纯函数', () => {
 
   test('skillNameOf：裸名+插件名拼 plugin:skill；已带命名空间/无插件名原样', () => {
     expect(skillNameOf('commit', 'plugin-dev')).toBe('plugin-dev:commit')
-    expect(skillNameOf('harness:project-harness', 'ainmm')).toBe('harness:project-harness')
+    expect(skillNameOf('better-harness:better-project-harness', 'ainmm')).toBe('better-harness:better-project-harness')
     expect(skillNameOf('commit', undefined)).toBe('commit')
     expect(skillNameOf('commit', '')).toBe('commit')
   })

@@ -20,7 +20,7 @@
 
 ## 五、skill description 必须有触发词（P0）
 
-写用户会自然说的关键词；写法见 `component-authoring:skill-design`「二、description」。
+写用户会自然说的关键词；写法见 `better-harness:better-skill` 的 `team-authoring-criteria.md`「description 硬口径」。
 
 ## 七、hook 脚本静默、不阻塞 Claude（P0）
 
@@ -28,11 +28,11 @@
 
 ## 八、description 只写正向触发（P0）
 
-不写否定边界与归属路由；跨引用只允许顺序前置与必须换入口的语义区分；判据见 `component-authoring:skill-design`「二、description」。
+不写否定边界与归属路由；跨引用只允许顺序前置与必须换入口的语义区分；判据见 `better-harness:better-skill` 的 `team-authoring-criteria.md`「description 硬口径」。
 
 ## 九、反模式/规范条目分级（P1）
 
-机检只判事实：存在性、解析性、结构合法性（文件 / 引用 / frontmatter / 编号 / 围栏）；语感、比例、长度、符号意图不机检，交 `writing-style:operational-writing` 与组件评审。合规改写无损信息且不依赖上下文才判 ERROR；风格规则大面积报官方语料 ERROR 则降 WARN 或删除。
+机检只判事实：存在性、解析性、结构合法性（文件 / 引用 / frontmatter / 编号 / 围栏）；语感、比例、长度、符号意图不机检，交 `better-harness:better-writing` 与组件评审。合规改写无损信息且不依赖上下文才判 ERROR；风格规则大面积报官方语料 ERROR 则降 WARN 或删除。
 
 ## 十、人读文档用链接，AI 加载内容用路径（P0）
 
@@ -71,7 +71,7 @@ description 一句话（≤150 字）；表格只做索引、单格 ≤1 句；�
 
 ## 十九、skill description 短、祈使、正向触发在前（P0）
 
-只写触发不写工作流总结；1–1024 字符（+ `when_to_use` 合计 1536 截断），触发短语 ≤10、关键词 ≤8。判据见 `component-authoring:skill-design`「二、description」。
+只写触发不写工作流总结；1–1024 字符（+ `when_to_use` 合计 1536 截断），触发短语 ≤10、关键词 ≤8。判据见 `better-harness:better-skill` 的 `team-authoring-criteria.md`「description 硬口径」。
 
 ## 二十一、command 正文不写跨入口边界矩阵（P0）
 
@@ -79,7 +79,7 @@ description 一句话（≤150 字）；表格只做索引、单格 ≤1 句；�
 
 ## 二十二、reference 按消费者拆分（P1）
 
-一份 reference 服务 ≥3 种互不相干工作流就按消费者拆文件；跨文件引用写文件名 + 节名。判据见 `component-authoring:skill-design`「四、正文与 reference 边界」与「五、结构模式与拆分」。
+一份 reference 服务 ≥3 种互不相干工作流就按消费者拆文件；跨文件引用写文件名 + 节名。判据见 `better-harness:better-skill` 的 `team-authoring-criteria.md`「正文与 reference 边界」与「结构模式与拆分」。
 
 ## 二十三、配置 schema 只写一处（P0）
 
@@ -91,7 +91,7 @@ description 一句话（≤150 字）；表格只做索引、单格 ≤1 句；�
 
 ## 二十五、上下文载体卫生（P0）
 
-同一事实同一加载域只留一份（AGENTS / rules / pitfalls / docs / skill / README）；常驻层只放判定；checklist 只留产物验证或纪律收尾；跨域副本首行写投影。判据见 `harness:project-harness` 所在插件的 `references/loading-model.md`。
+同一事实同一加载域只留一份（AGENTS / rules / pitfalls / docs / skill / README）；常驻层只放判定；checklist 只留产物验证或纪律收尾；跨域副本首行写投影。判据见 `better-harness:better-harness` 的 `loading-model.md` reference。
 
 ## 二十六、living 文档只写现状（P0）
 

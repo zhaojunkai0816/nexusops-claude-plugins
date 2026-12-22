@@ -14,6 +14,9 @@ description: 当需要设计、审计、重构或改进软件仓库完整的项�
 负责：
 - 根目录和目录级项目上下文，例如 CLAUDE.md 与 AGENTS.md。
 - 规则准入、全局/项目作用域、优先级、所有权、冲突和加载。
+- 项目级 Harness 的目标形态、载体分工、协作契约与置信度路由。
+- 项目资产架构诊断、维度审查、重构动作与迁移策略。
+- 知识载体准入、加载域判重与投影声明。
 - 将项目 Skills、Agents、Hooks 和 Scripts 作为一个组合系统审查。
 - 自动化优先决策，以及与实际构建、测试、lint、格式化和 CI 工具的对齐。
 - 项目整体审计、整改和验收验证。
@@ -69,7 +72,7 @@ Rules 负责在适用任务中持续生效的约束。新增前先问：
 
 每条约束应写清场景、对象、动作、完成状态和相邻例外。区分 MUST/MUST NOT、SHOULD 和 MAY。一条约束只有一个权威所有者；使用者可以引用它，但不应各自维护副本。
 
-准入、全局/项目作用域、写作和集合治理见 `references/rule-design-and-governance.md`。重构大型规则集前先阅读 `references/rule-antipatterns.md`。
+准入、全局/项目作用域、写作和集合治理见 `references/rule-design-and-governance.md`；rules 写法、frontmatter 与载体分工见 `references/rules-writing.md`。重构大型规则集前先阅读 `references/rule-antipatterns.md`。
 
 ## 自动化优先
 
@@ -92,3 +95,13 @@ Rules 负责在适用任务中持续生效的约束。新增前先问：
 每项发现都必须标明路径和证据：源码/配置、命令输出、测试结果、宿主追踪或可复现行为。区分观察事实与推断。静态结构通过不能证明运行时加载。只有目标归属清晰、引用可解析、确定性检查通过，并且在宿主可用时代表性任务展示预期行为，迁移才算完成。
 
 完整审计与验收协议见 `references/project-review.md`；项目审计报告结构见 `references/project-report-format.md`；项目专项宿主/运行时验证方法见 `references/project-runtime-verification.md`；统一六层验证模型与证据结论由 `../better-harness/references/runtime-verification.md` 维护。
+
+## 知识路由
+
+- 项目 Harness 目标形态、载体分工与设计判定：`references/project-harness-target.md`。
+- 协作契约、置信度路由、8 阶段 SOP 与自我提升：`references/collaboration-contract.md`。
+- 架构诊断八维、重复与缺口归档：`references/project-architecture-audit.md`。
+- 重构动作目录、迁移顺序、回滚与报告写法：`references/project-redesign-playbook.md`。
+- 载体准入门、加载域判重、投影与引用方向：`references/carrier-placement.md`。
+- Rules 写法、frontmatter 与 rules/pitfalls/ADR 分工：`references/rules-writing.md`。
+- 加载层模型的唯一 Owner 在 `better-harness:better-harness` 的 `loading-model.md`；本 Skill 不复制。

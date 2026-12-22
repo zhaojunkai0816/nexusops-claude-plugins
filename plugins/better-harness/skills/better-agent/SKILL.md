@@ -46,7 +46,7 @@ Agent 正文只放角色专属内容。不要复制 Skills 中的测试方法、
 - 持久记忆用于可复用角色知识，不用于临时任务状态或未经验证的结论。
 - 不得根据字段名称推断工具继承和权限行为。应查阅当前文档并在目标宿主中测试。
 
-逐字段审查见 `references/agent-configuration.md`；十种常见失败模式见 `references/review-cases.md`。
+逐字段审查见 `references/agent-configuration.md`；输入六项、停止条件、输出契约、description 正反例与试派见 `references/agent-contract.md`；十种常见失败模式见 `references/review-cases.md`。
 
 ## 多 Agent 协作
 

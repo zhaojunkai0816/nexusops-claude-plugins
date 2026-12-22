@@ -23,16 +23,16 @@
 
 ```text
 /plugin marketplace add zhaojunkai0816/nexusops-claude-plugins#dev
-/plugin install harness@nexusops-plugins --scope project
+/plugin install better-project@nexusops-plugins --scope project
 ```
 
 重启 Claude Code，在项目根目录敲：
 
 ```text
-/harness:project-new
+/better-project:project-new
 ```
 
-`/harness:project-new` 会扫描项目、生成 `AGENTS.md` / `.claude/rules/` / `.claude/commands/project-workspace.md`，并把项目声明的其余插件补齐。第一次接触这套东西，走这一条就够。
+`/better-project:project-new` 会扫描项目、生成 `AGENTS.md` / `.claude/rules/` / `.claude/commands/project-workspace.md`，并把项目声明的其余插件补齐。第一次接触这套东西，走这一条就够。
 
 ## 1. 第一次安装（约 10 分钟）
 
@@ -74,7 +74,7 @@
 先装三个，覆盖 80% 日常：
 
 ```text
-/plugin install harness@nexusops-plugins --scope project
+/plugin install better-project@nexusops-plugins --scope project
 /plugin install agile-dev@nexusops-plugins --scope project
 /plugin install code-review@nexusops-plugins --scope project
 ```
@@ -89,7 +89,7 @@
 /plugin install go@nexusops-plugins --scope project       # Go
 ```
 
-**为什么要 `--scope project`**：带 hook 的插件（java / react / vue / autotest / agile-dev / security / impeccable / guardian）如果全局启用，会在**所有项目**的每次编辑、Bash、Stop 上触发。静默退出不等于零成本。适合用户级常开的是 `harness`（设计成跨项目采集观测）与纯 skill 收录插件（如 `code-review-graph`，无 hook）。
+**为什么要 `--scope project`**：带 hook 的插件（java / react / vue / autotest / agile-dev / security / impeccable / guardian）如果全局启用，会在**所有项目**的每次编辑、Bash、Stop 上触发。静默退出不等于零成本。适合用户级常开的是无 hook 的 `better-harness` 与纯 skill 收录插件（如 `code-review-graph`，无 hook）。
 
 ### 1.4 让项目记住（推荐）
 
@@ -107,7 +107,8 @@
     }
   },
   "enabledPlugins": {
-    "harness@nexusops-plugins": true,
+    "better-project@nexusops-plugins": true,
+    "better-harness@nexusops-plugins": true,
     "agile-dev@nexusops-plugins": true,
     "code-review@nexusops-plugins": true,
     "code-review-graph@nexusops-plugins": true,
@@ -119,7 +120,7 @@
 两点必须知道：
 
 - `true` 只代表**启用**，不会自动下载。新机器上每个插件仍需 `/plugin install` 一次。
-- 第一次装 `harness` 后跑 `/harness:project-new`，它会按声明自动补装缺的插件（已装的跳过）。
+- 第一次装 `better-project` 后跑 `/better-project:project-new`，它会按声明自动补装缺的插件（已装的跳过）。
 
 ### 1.5 验证装好了
 
@@ -127,7 +128,7 @@
 
 ```bash
 claude plugin list
-claude plugin details harness@nexusops-plugins   # 组件清单 + 预估上下文成本
+claude plugin details better-project@nexusops-plugins   # 组件清单 + 预估上下文成本
 ```
 
 会话里验证：
@@ -152,7 +153,7 @@ claude plugin details harness@nexusops-plugins   # 组件清单 + 预估上下�
 
 ```bash
 claude plugin marketplace update nexusops-plugins
-claude plugin update harness@nexusops-plugins -s project
+claude plugin update better-project@nexusops-plugins -s project
 ```
 
 三个高频坑，先记住：
@@ -167,29 +168,29 @@ claude plugin update harness@nexusops-plugins -s project
 
 | 项目类型 | 建议插件 |
 | --- | --- |
-| Java 后端 | java、jacoco、autotest、db、code-review、agile-dev、harness、code-review-graph |
-| Python / FastAPI | python、autotest、db、code-review、agile-dev、harness、code-review-graph |
-| Go 后端 | go、autotest、db、devops、code-review、agile-dev、harness、code-review-graph |
-| React 前端 | react、web、ui、antd、shadcn、vercel-composition-patterns、vercel-react-best-practices、autotest、code-review、agile-dev、harness |
-| Vue 前端 | vue、web、ui、autotest、code-review、agile-dev、harness |
+| Java 后端 | java、jacoco、autotest、db、code-review、agile-dev、better-project、better-harness、code-review-graph |
+| Python / FastAPI | python、autotest、db、code-review、agile-dev、better-project、better-harness、code-review-graph |
+| Go 后端 | go、autotest、db、devops、code-review、agile-dev、better-project、better-harness、code-review-graph |
+| React 前端 | react、web、ui、antd、shadcn、vercel-composition-patterns、vercel-react-best-practices、autotest、code-review、agile-dev、better-project、better-harness |
+| Vue 前端 | vue、web、ui、autotest、code-review、agile-dev、better-project、better-harness |
 | 偏设计的前端 | 上面再加 ui-ux-pro-max、frontend-design、ui-style-presets、impeccable、lucide-icons |
-| 纯文档 / 知识库 | ainmm（成熟度模型）+ harness；按需加 tdd、debug、architecture、diagramming |
+| 纯文档 / 知识库 | ainmm（成熟度模型）+ better-project + better-harness；按需加 tdd、debug、architecture、diagramming |
 | 要查库 / 要部署 | 加 mysql、db、devops |
 | 安全敏感 | 加 security |
 
-> 知识库建设与整理的能力在 harness 插件内（project-knowledge 等 skill）；可访问性清单是 ui 插件的 a11y skill。两者都不是独立插件，抄作业时别找错安装名。
+> 知识库建设与整理的能力在 better-project 插件内（project-knowledge 等 skill）；可访问性清单是 ui 插件的 a11y skill。两者都不是独立插件，抄作业时别找错安装名。
 
 ### 2.2 按角色装
 
 | 角色 | 主要用 |
 | --- | --- |
-| 后端开发 | 栈插件 + autotest + db + code-review + agile-dev + harness |
+| 后端开发 | 栈插件 + autotest + db + code-review + agile-dev + better-project |
 | 前端开发 | react/vue + web + a11y + antd + shadcn + autotest + code-review + agile-dev |
 | 测试 | autotest + jacoco + performance + webapp-testing + playwright-cli |
 | 设计 | ui-ux-pro-max + frontend-design + ui-style-presets + impeccable + ui |
-| 架构 / TL | architecture + diagramming + db + code-review + code-review-graph + harness |
-| 产品 | product-design + agile-dev（design 入口）+ harness |
-| 全员底座 | harness + code-review + guardian |
+| 架构 / TL | architecture + diagramming + db + code-review + code-review-graph + better-project |
+| 产品 | product-design + agile-dev（design 入口）+ better-project |
+| 全员底座 | better-project + better-harness + code-review + guardian |
 
 ### 2.3 为什么不建议全装
 
@@ -215,8 +216,8 @@ claude plugin update harness@nexusops-plugins -s project
     }
   },
   "enabledPlugins": {
-    "harness@nexusops-plugins": true,
-    "component-authoring@nexusops-plugins": true,
+    "better-project@nexusops-plugins": true,
+    "better-harness@nexusops-plugins": true,
     "java@nexusops-plugins": true,
     "python@nexusops-plugins": true,
     "go@nexusops-plugins": true,
@@ -260,12 +261,12 @@ claude plugin update harness@nexusops-plugins -s project
 
 ```text
 /plugin marketplace add zhaojunkai0816/nexusops-claude-plugins#dev
-/plugin install harness@nexusops-plugins --scope project
-/harness:project-new     # 或已有项目跑 /project-workspace：按 enabledPlugins 声明补装其余插件
+/plugin install better-project@nexusops-plugins --scope project
+/better-project:project-new     # 或已有项目跑 /project-workspace：按 enabledPlugins 声明补装其余插件
 ```
 
 - 这是「交付项目常用集」；chrome-devtools-mcp 默认不在内（默认不启用，要浏览器深度取证再单独装）。
-- 按栈裁剪：不做前端删 react / vue / web / ui 系；不用 MySQL 删 mysql。component-authoring 管组件的设计、评审评分与优化，没有 hook，可以用户级常开，方便在任何项目里审项目自建的 skill、command、agent。
+- 按栈裁剪：不做前端删 react / vue / web / ui 系；不用 MySQL 删 mysql。better-harness 管组件设计与评审规范，没有 hook，可以用户级常开，方便在任何项目里审项目自建的 skill、command、agent。
 - `true` 只是启用声明，新机器仍要 install 一次（见 [1.4](#14-让项目记住推荐)）；装完重启 Claude Code。
 
 ## 3. 日常怎么用（场景配方）
@@ -273,10 +274,10 @@ claude plugin update harness@nexusops-plugins -s project
 ### 3.1 第一次接入一个项目
 
 ```text
-/harness:project-new
+/better-project:project-new
 ```
 
-会扫项目现状，生成上下文骨架（AGENTS.md、rules、知识库索引、`/project-workspace` 命令），并按配置补齐插件。老项目结构太乱时，后续可用 `/harness:harness-update` 按类别增量对账收敛。
+会扫项目现状，生成上下文骨架（AGENTS.md、rules、知识库索引、`/project-workspace` 命令），并按配置补齐插件。老项目结构太乱时，后续可用 `/better-project:project-sync` 按类别增量对账收敛。
 
 ### 3.2 从需求做到交付
 
@@ -408,25 +409,25 @@ code-review-graph status      # 查看图谱状态
 ### 3.15 维护项目知识库
 
 ```text
-/harness:harness-update       # 代码演进后，把文档 / rules / memory 对齐
-/harness:component-optimize    # 组件与知识资产深度优化：审查 / 方案 / 落地 / 复评
-/harness:harness-optimize     # 读 component-optimize 报告或快速审计，确认后落地优化
-/harness:knowledge audit      # 知识库只诊断
-/harness:knowledge organize   # 知识库整理到规范态
-/harness:knowledge curate     # 文档生命周期清理（默认只出方案）
-/harness:self-improve         # 观测 + 交付过程 → 沉淀与 skill 优化
+/better-project:project-sync       # 代码演进后，把文档 / rules / memory 对齐
+/better-harness:harness-audit       # 插件或项目 Harness 完整只读审计
+/better-harness:harness-optimize    # 基于审计设计并实施分批优化
+/better-project:knowledge audit      # 知识库只诊断
+/better-project:knowledge organize   # 知识库整理到规范态
+/better-project:knowledge curate     # 文档生命周期清理（默认只出方案）
+/better-project:self-improve         # 观测 + 交付过程 → 沉淀与 skill 优化
 ```
 
 ### 3.16 新项目初始化
 
-`/harness:project-new` 是 `harness` 插件的项目初始化入口：新项目一步搭工程骨架（`harness:project-scaffold`）+ 建 AI 上下文与协作规范（`harness:project-harness`）；已有代码项目只建上下文。可直接 `/` 调用，直接说「按团队基线搭一个新项目骨架」也会触发。
+`/better-project:project-new` 是 `better-project` 插件的项目初始化入口：新项目一步搭工程骨架（`better-project:project-scaffold`）+ 建 AI 上下文与协作规范（`better-harness:better-project-harness`）；已有代码项目只建上下文。可直接 `/` 调用，直接说「按团队基线搭一个新项目骨架」也会触发。
 
 ```text
-/harness:project-new       # 新项目：一步搭骨架 + 建 AI 上下文；已有项目只建上下文
-/harness:harness-update      # 存量项目骨架漂移 / 上下文漂移对账
+/better-project:project-new       # 新项目：一步搭骨架 + 建 AI 上下文；已有项目只建上下文
+/better-project:project-sync      # 存量项目骨架漂移 / 上下文漂移对账
 ```
 
-按团队基线搭骨架（技术栈、依赖、分层、镜像、设计令牌）+ 建 AGENTS.md / rules / 知识库索引 / `project-workspace` 命令；存量项目的骨架漂移与上下文漂移统一走 `/harness:harness-update`。它只定标准，具体编码规范由各栈插件负责。
+按团队基线搭骨架（技术栈、依赖、分层、镜像、设计令牌）+ 建 AGENTS.md / rules / 知识库索引 / `project-workspace` 命令；存量项目的骨架漂移与上下文漂移统一走 `/better-project:project-sync`。它只定标准，具体编码规范由各栈插件负责。
 
 ## 4. 命令速查
 
@@ -438,12 +439,12 @@ code-review-graph status      # 查看图谱状态
 | `/agile-dev:design` | 产出定稿需规 | 有想法，先把它变成需求文档 |
 | `/agile-dev:ui` | 产出设计规格 | 设计 / 重设计页面与交互 |
 | `/agile-dev:quick` | 小改动直做 | ≤10 文件、单栈、无新契约 |
-| `/harness:project-new` | 项目初始化（骨架 + 上下文） | 新项目 / 已有项目第一次接入 |
-| `/harness:harness-update` | harness 增量同步 | 代码/文档漂移；老项目结构散乱 |
-| `/harness:component-optimize` | 组件与知识资产深度优化 | 组件 / 规则 / 文风 / 知识库体检与优化 |
-| `/harness:harness-optimize` | 优化落地 | 按 component-optimize 报告或快速审计改结构 / 上下文 / 组件 |
-| `/harness:knowledge` | 知识库治理 | audit / organize / curate 三种模式 |
-| `/harness:self-improve` | 经验沉淀与 skill 优化 | 观测台账 + 交付过程找可沉淀项 |
+| `/better-project:project-new` | 项目初始化（骨架 + 上下文） | 新项目 / 已有项目第一次接入 |
+| `/better-project:project-sync` | 团队标准增量同步 | 代码/文档漂移；老项目结构散乱 |
+| `/better-harness:harness-audit` | Harness 完整只读审计 | 插件 / 项目架构与组件体检 |
+| `/better-harness:harness-optimize` | 优化落地 | 基于审计改结构 / 上下文 / 组件 |
+| `/better-project:knowledge` | 知识库治理 | audit / organize / curate 三种模式 |
+| `/better-project:self-improve` | 经验沉淀与 skill 优化 | 观测台账 + 交付过程找可沉淀项 |
 | `/autotest:gaps` | 覆盖率驱动补测 | 覆盖率不足、关键路径没测 |
 | `/code-review:review` | 多角度并行审查 | 合并前 / 交付前把关 |
 | `/guardian:handoff` | 生成交接 | 会话中断、换人、续做 |
@@ -453,20 +454,20 @@ code-review-graph status      # 查看图谱状态
 | `/refactor:verify` | 独立验证 | 重构结果复核（建议新会话） |
 | `/refactor:status` | 重构进度 | 看阶段与单元台账 |
 | `/refactor:specs` | 存量逆向需规 | 从代码整理出需求文档 |
-| `/harness:project-migrate` | 存量项目对表迁移 | 老项目补规范、升版本基线 |
+| `/better-project:project-migrate` | 存量项目对表迁移 | 老项目补规范、升版本基线 |
 | `/performance:analyze` | 分层性能诊断 | 慢接口、页面卡顿、找瓶颈 |
 | `/performance:test` | 压测与负载 | 容量评估、性能基线 |
 | `/security:audit` | 项目安全审查 | 上线前 / 例行安全体检 |
 | `/security:pentest` | 授权渗透演练 | 仅限书面授权目标 |
 
-> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/harness:project-new` 是 command，方法论在 `harness:project-scaffold` / `harness:project-harness` skill）。组件设计/审计/评分的 `/component-authoring:*` 入口不在本表，见 component-authoring 插件 README。
+> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/better-project:project-new` 是 command，方法论在 `better-project:project-scaffold` / `better-harness:better-project-harness` skill）。组件设计/审计/评分归 `better-harness`（入口 `/better-harness:harness-audit`、`/better-harness:harness-optimize`）。
 
 ## 5. 配置放在哪
 
 ### 5.1 插件启用配置
 
 - 项目级：项目根 `.claude/settings.json` 的 `enabledPlugins`，入库、跟项目走。
-- 用户级：`~/.claude/settings.json`，只建议放 `harness` 和纯方法论插件。
+- 用户级：`~/.claude/settings.json`，只建议放 `better-harness` 和纯方法论插件。
 - 项目级 `true` 覆盖用户级 `false`；删条目会回到默认启用，想彻底关必须显式写 `false`。
 
 ### 5.2 项目配置三件套
@@ -562,7 +563,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | 需求契约状态 | `features/<epic>/<feature>/contract.json` |
 | 交付过程状态 | `.claude/specs/`、`.claude/delivery/` |
 | 代码图谱 | `.code-review-graph/` |
-| 项目观测台账与报告 | `.claude/logs/observation/`、`.claude/reports/harness/` |
+| 项目观测台账与报告 | `.claude/logs/observation/`、`.claude/reports/better-project/` |
 
 报告和日志默认 gitignore，是过程产物；要团队共享时手动拷进 `docs/`。
 
@@ -593,7 +594,8 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | 插件 | 管什么 |
 | --- | --- |
 | agile-dev | 18 角色 agent + director / design / ui / quick 四入口 |
-| harness | 上下文初始化 / 同步 / 优化 / 迁移、知识库治理、观测与自进化 |
+| better-project | 项目工程标准落地：上下文初始化 / 同步 / 迁移、骨架、知识库治理、观测与自进化 |
+| better-harness | 插件与项目 Harness 规范 Owner：组件设计、评审、写作与架构编排 |
 | code-review | 审查方法论 + `/review` 多角度并行 + pr-reviewer |
 | product-design | PM 方法论：脑暴、PRD、story 拆分、优先级 |
 | tdd | 红-绿-重构循环与遗留代码补测 |
@@ -662,7 +664,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 
 | 插件 | 管什么 |
 | --- | --- |
-| component-authoring | 组件（skill/command/agent）的设计、评审评分与优化；插件仓与项目 .claude 组件通用 |
+| better-harness | 组件（skill/command/agent/hook/rules）设计规范、评审评分、写作规范与 Harness 架构 |
 
 > 完整一句话说明与分工边界见 [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json)；每个插件的组件清单、配置与规则明细在其目录下的 `README.md`。
 

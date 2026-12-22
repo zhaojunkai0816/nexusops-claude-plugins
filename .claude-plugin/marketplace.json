@@ -95,15 +95,15 @@
       "version": "8.1.0"
     },
     {
-      "name": "harness",
-      "source": "./plugins/harness",
-      "description": "项目 AI harness 工程化：工程骨架与版本基线、上下文初始化/同步/优化、资产架构与加载层重构、组件评审、知识库治理、验证门禁、观测报告与自进化",
-      "version": "3.8.1"
+      "name": "better-project",
+      "source": "./plugins/better-project",
+      "description": "团队工程标准的落地者：新项目初始化、存量项目迁移、技术栈脚手架、上下文与规则装配、质量门禁与标准增量同步",
+      "version": "4.0.0"
     },
     {
       "name": "observability",
       "source": "./plugins/observability",
-      "description": "跨项目观测采集：全事件快照、模式提炼与进程内补采，落全局台账，供 harness 观测报告消费。",
+      "description": "跨项目观测采集：全事件快照、模式提炼与进程内补采，落全局台账，供 better-project 观测报告消费。",
       "version": "1.0.0"
     },
     {
@@ -359,18 +359,6 @@
       "version": "1.9.1"
     },
     {
-      "name": "component-authoring",
-      "source": "./plugins/component-authoring",
-      "description": "Claude 组件与载体规范：skill、command、agent md、hook、rules 的设计，加载体准入、协同编排与评审；插件级与项目级通用",
-      "version": "0.8.1"
-    },
-    {
-      "name": "writing-style",
-      "source": "./plugins/writing-style",
-      "description": "中英文内容表达规范：AI 执行型操作手册、用户可见文本、中文句子歧义审查、英文去 AI 腔，保留原意与作者语气。管内容表达；组件载体与内容取舍归 component-authoring",
-      "version": "0.4.3"
-    },
-    {
       "name": "component-cli",
       "source": "./plugins/component-cli",
       "description": "组件库知识 CLI 构建方法论：把自研组件库封装成 agent 可查询的离线 CLI——数据契约/抽取管线/命令面/agent 接入/质量门。管「怎么给自研组件库做 CLI」；查询 antd 现成能力用 antd 插件",
@@ -391,7 +379,7 @@
     {
       "name": "ima",
       "source": "./external_plugins/ima",
-      "description": "IMA 腾讯知识库与笔记 skill：搜索、创建、追加笔记，上传文件/网页到知识库并读原文。管个人知识库与笔记存取；项目文档沉淀归 harness",
+      "description": "IMA 腾讯知识库与笔记 skill：搜索、创建、追加笔记，上传文件/网页到知识库并读原文。管个人知识库与笔记存取；项目文档沉淀归 better-project",
       "version": "1.1.11"
     },
     {
@@ -403,7 +391,8 @@
     {
       "name": "better-harness",
       "source": "./plugins/better-harness",
-      "description": "设计、审查和改进 Claude Code 插件级与项目级 Harness，提供写作、Skills、Agents 和 Hooks 专项方法。",
+      "description": "Harness 规范 Owner：定义插件级与项目级 Harness 的设计标准，提供组件评审、写作规范与组件设计方法。",
+      "version": "0.4.0",
       "category": "development",
       "tags": [
         "harness",

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """盘点插件资产和静态关系线索；绝不据此推断运行时接线。"""
+
 from __future__ import annotations
 
 import argparse
@@ -12,30 +13,24 @@ BACKTICK = chr(96)
 FM = re.compile(r"\A---\s*\n(.*?)\n---\s*(?:\n|$)", re.S)
 REF = re.compile(BACKTICK + r"(references/[A-Za-z0-9_./-]+)" + BACKTICK)
 SKILL_MENTION = re.compile(
-    BACKTICK + r"([a-z][a-z0-9-]*:[a-z][a-z0-9-]*)" + BACKTICK
-    + "|" + BACKTICK + r"(better-[a-z-]+)" + BACKTICK
+    BACKTICK + r"([a-z][a-z0-9-]*:[a-z][a-z0-9-]*)" + BACKTICK + "|" + BACKTICK + r"(better-[a-z-]+)" + BACKTICK
 )
 
 
 def _source_file(path: Path, root: Path) -> bool:
     relative = path.relative_to(root)
-    return path.is_file() and path.suffix != ".pyc" and not any(
-        part in EXCLUDED_DIRS for part in relative.parts
-    )
+    return path.is_file() and path.suffix != ".pyc" and not any(part in EXCLUDED_DIRS for part in relative.parts)
 
 
 def _files_under(root: Path, directory: str, pattern: str = "*") -> list[str]:
     base = root / directory
     if not base.exists():
         return []
-    return sorted(
-        path.relative_to(root).as_posix()
-        for path in base.rglob(pattern)
-        if _source_file(path, root)
-    )
+    return sorted(path.relative_to(root).as_posix() for path in base.rglob(pattern) if _source_file(path, root))
 
 
 def component(path: Path, root: Path, kind: str) -> dict:
+    """提取单个插件组件的静态元数据与引用线索。"""
     raw = path.read_text(encoding="utf-8")
     match = FM.match(raw)
     front = match.group(1) if match else ""
@@ -56,12 +51,33 @@ def component(path: Path, root: Path, kind: str) -> dict:
 
 
 def inventory(root: Path) -> dict:
-    skills = [component(p, root, "skill") for p in sorted((root / "skills").glob("*/SKILL.md"))] if (root / "skills").exists() else []
-    agents = [component(p, root, "agent") for p in sorted((root / "agents").rglob("*.md"))] if (root / "agents").exists() else []
-    commands = [component(p, root, "command") for p in sorted((root / "commands").rglob("*.md"))] if (root / "commands").exists() else []
-    hooks = sorted(p.relative_to(root).as_posix() for p in (root / "hooks").rglob("hooks.json")) if (root / "hooks").exists() else []
+    """盘点插件根目录下的组件、资源与集成配置。"""
+    skills = (
+        [component(p, root, "skill") for p in sorted((root / "skills").glob("*/SKILL.md"))]
+        if (root / "skills").exists()
+        else []
+    )
+    agents = (
+        [component(p, root, "agent") for p in sorted((root / "agents").rglob("*.md"))]
+        if (root / "agents").exists()
+        else []
+    )
+    commands = (
+        [component(p, root, "command") for p in sorted((root / "commands").rglob("*.md"))]
+        if (root / "commands").exists()
+        else []
+    )
+    hooks = (
+        sorted(p.relative_to(root).as_posix() for p in (root / "hooks").rglob("hooks.json"))
+        if (root / "hooks").exists()
+        else []
+    )
     scripts = _files_under(root, "scripts")
-    references = sorted(p.relative_to(root).as_posix() for p in (root / "skills").rglob("references/*.md")) if (root / "skills").exists() else []
+    references = (
+        sorted(p.relative_to(root).as_posix() for p in (root / "skills").rglob("references/*.md"))
+        if (root / "skills").exists()
+        else []
+    )
     docs = _files_under(root, "docs", "*.md")
     tests = _files_under(root, "tests")
     integration_configs = sorted(
@@ -101,6 +117,7 @@ def inventory(root: Path) -> dict:
 
 
 def main() -> int:
+    """盘点插件资产并输出 JSON 结果。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plugin_root", nargs="?", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--output", type=Path)

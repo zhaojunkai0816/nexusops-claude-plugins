@@ -66,12 +66,12 @@ nexusops:
         plugins/autotest/skills/pytest-api-autotest/references/field-contract-consistency.md:
           - 语义待定
           - 风险待定
-        plugins/harness/skills/project-scaffold/SKILL.md:
+        plugins/better-project/skills/project-scaffold/SKILL.md:
           - 暂缓该部件
           - deprecated
         # 同插件 skill 派发自家只读盲审子代理，非反向引用
-        plugins/harness/skills/self-improving/references/high-risk-review.md:
-          - "harness:gate-reviewer"
+        plugins/better-project/skills/self-improving/references/high-risk-review.md:
+          - "better-project:gate-reviewer"
         plugins/security/skills/pentest-techniques/SKILL.md:
           - "agile-dev:security-developer"
         plugins/security/skills/pentest-techniques/references/web-vuln-testing.md:
@@ -89,11 +89,11 @@ nexusops:
         # 外部世界弃用知识 / 领域字段语义 / 消费项目迁移指令（非本仓演进史）：
         plugins/ui/skills/a11y/references/wcag-aa-checklist.md:
           - WCAG 2.2 已废弃
-        plugins/harness/skills/project-knowledge/references/content.md:
+        plugins/better-project/skills/project-knowledge/references/content.md:
           - deprecated
-        plugins/harness/skills/project-knowledge/references/audit.md:
+        plugins/better-project/skills/project-knowledge/references/audit.md:
           - deprecated
-        plugins/harness/skills/project-knowledge/references/structure.md:
+        plugins/better-project/skills/project-knowledge/references/structure.md:
           - deprecated
         plugins/autotest/skills/autotest-loop/references/project-dir.md:
           - 已废弃

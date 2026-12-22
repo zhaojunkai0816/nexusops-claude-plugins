@@ -1,6 +1,5 @@
 ---
 description: 基于 Harness 审计结果设计并实施分阶段优化，治理组件职责、编排链路、权限、脚本与验证。
-disable-model-invocation: true
 ---
 
 # Harness 优化实施

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test.sh —— 本仓测试总入口：Node hook/mod 测试 + 自研插件 Python 脚本测试。
 #
-# 为什么有它：npm test 只跑 Node 测试，仓库脚本与 harness / project 的 Python 脚本测试没有聚合入口，
+# 为什么有它：npm test 只跑 Node 测试，仓库脚本与 better-project / better-harness 的 Python 脚本测试没有聚合入口，
 # 长期无人跑就会腐烂。收录插件（有 upstream.json）自带测试不纳入本仓门禁。
 #
 # 用法:
@@ -22,8 +22,8 @@ usage() {
 用法: bash scripts/test.sh [--node | --python] [-- <node 参数>]
 
   --node      只跑 Node 测试（plugins/*/hooks/tests、plugins/*/tests）
-  --python    只跑 Python 脚本测试（仓库 scripts/tests + harness / project 插件）
-  -- <参数>   透传给 node --test（如 plugins/harness/tests/lifeguard.test.ts）
+  --python    只跑 Python 脚本测试（仓库 scripts/tests + better-project / better-harness 插件）
+  -- <参数>   透传给 node --test（如 plugins/guardian/tests/context-meter.test.ts）
 
 默认全量。退出码: 0 全绿；1 任一失败；2 用法错误。
 EOF
@@ -93,8 +93,8 @@ run_python() {
     return
   }
   run "$py" -m unittest discover -s scripts/tests -p 'test_*.py'
-  run "$py" -m unittest discover -s plugins/harness/scripts/tests -p 'test_*.py'
-  run "$py" -m unittest discover -s plugins/component-authoring/scripts/tests -p 'test_*.py'
+  run "$py" -m unittest discover -s plugins/better-project/scripts/tests -p 'test_*.py'
+  run "$py" -m unittest discover -s plugins/better-harness/scripts/component-check/tests -p 'test_*.py'
   run "$py" -m unittest discover -s plugins/agile-dev/scripts/tests -p 'test_*.py'
 }
 

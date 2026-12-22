@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """盘点项目级 Harness 资产；清单是证据，不是审计结论。"""
+
 from __future__ import annotations
 
 import argparse
@@ -24,6 +25,7 @@ def _files(root: Path, patterns: tuple[str, ...]) -> list[str]:
 
 
 def inventory(root: Path) -> dict:
+    """盘点项目级 Harness 资产并返回结构化清单。"""
     skill_files = _files(root, ("skills/**/SKILL.md", ".claude/skills/**/SKILL.md"))
     skills = sorted(str(Path(path).parent) for path in skill_files)
     commands = _files(root, ("commands/**/*.md", ".claude/commands/**/*.md"))
@@ -70,6 +72,7 @@ def inventory(root: Path) -> dict:
 
 
 def main() -> int:
+    """盘点项目资产并输出 JSON 结果。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project_root", nargs="?", type=Path, default=Path.cwd())
     parser.add_argument("--output", type=Path)

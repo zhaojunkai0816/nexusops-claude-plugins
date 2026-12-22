@@ -68,14 +68,15 @@ fi
 (cd "$root" && "${ruff_cmd[@]}" check . && "${ruff_cmd[@]}" format --check .) || exit 1
 
 # 4) md：md 语法层门禁（nexusops-plugins md，--check 只查不改；第三方快照与收录插件自动隔离）
-# gitignore 的根文件（MEMORY.md）在 worktree 里不存在——只检查在场的路径
+# gitignore 的根文件（MEMORY.md）与未落盘的 docs 目录在 worktree / 精简检出里不存在——只检查在场的路径
 rules_bin="${NEXUSOPS_RULES_BIN:-}"
 [ -n "$rules_bin" ] || rules_bin="$(command -v nexusops-plugins 2>/dev/null || true)"
 [ -n "$rules_bin" ] ||
   die "nexusops-plugins 不可用——先装团队 CLI（≥ 0.2.0，含 md 命令）"
 "$rules_bin" md --help >/dev/null 2>&1 ||
   die "nexusops-plugins 版本过旧——需 ≥ 0.2.0（含 md 命令），升级团队 CLI"
-md_targets="plugins docs README.md"
+md_targets="plugins README.md"
+[ -d docs ] && md_targets="docs $md_targets"
 [ -f AGENTS.md ] && md_targets="$md_targets AGENTS.md"
 [ -f MEMORY.md ] && md_targets="$md_targets MEMORY.md"
 # 成功时不回放逐文件 [PASS]（全仓约 600 行纯噪音），只留汇总；失败时原样输出诊断

@@ -2,7 +2,7 @@
 
 > 触发条件：写/改 compose 文件，或 review（服务起不来、depends_on 不生效、容器互访不通、Exit 255、healthcheck 怎么写同查此文件）。
 
-> infra/app 双文件模板位置、变量与守卫形态见 [`compose-templates.md`](compose-templates.md)（项目没有等价 compose 时按模板渲染）；镜像版本与源见 [`../docker-images.md`](../docker-images.md)，Java Dockerfile 见 [`../java/dockerfile.md`](../java/dockerfile.md)，前端见 [`../nginx/deploy.md`](../nginx/deploy.md)，驱动脚本见 `harness:project-scaffold` 的 deploy reference。
+> infra/app 双文件模板位置、变量与守卫形态见 [`compose-templates.md`](compose-templates.md)（项目没有等价 compose 时按模板渲染）；镜像版本与源见 [`../docker-images.md`](../docker-images.md)，Java Dockerfile 见 [`../java/dockerfile.md`](../java/dockerfile.md)，前端见 [`../nginx/deploy.md`](../nginx/deploy.md)，驱动脚本见 `better-project:project-scaffold` 的 deploy reference。
 
 > 同族同构约定：中间件一份（低频）、业务一份（高频）两个文件、同一个 project name。本地构建镜像 `pull_policy: never`，所有 service 带 healthcheck + mem_limit/memswap_limit 成对相等。
 
@@ -10,7 +10,7 @@
 
 - 按变更频率分层拆文件：中间件一份（低频，`docker-compose-infra.yml`）、业务服务一份（高频重建，`docker-compose-app.yml`）、前端一份或并入业务。理由：日常部署只 up 业务层，不重启中间件（MQ 冷启 40s+），也不冒动数据库卷的风险。
 - `name:` 固定 project name，且 = 网络名：`name: myproject` + 网络 `myproject`。漏配时 project name 取目录名，目录挪位置/改名 → volume/network 前缀全变 → 容器「找不到原来的网络/卷」，数据看似丢了。
-- 跨 compose 依赖不用 depends_on（不同 compose 项目互不可见）：infra compose 建网络（bridge），app compose `networks: {myproject: {external: true}}` 引用。就绪顺序由部署脚本健康门控保证（先 up infra 等 healthy 再 up app，见 `harness:project-scaffold` 的 deploy-scripts『健康门控与自动回滚』节）。同 compose 内才用 `depends_on: {svc: {condition: service_healthy}}`。
+- 跨 compose 依赖不用 depends_on（不同 compose 项目互不可见）：infra compose 建网络（bridge），app compose `networks: {myproject: {external: true}}` 引用。就绪顺序由部署脚本健康门控保证（先 up infra 等 healthy 再 up app，见 `better-project:project-scaffold` 的 deploy-scripts『健康门控与自动回滚』节）。同 compose 内才用 `depends_on: {svc: {condition: service_healthy}}`。
 - 服务发现用 networks aliases：每个服务 `networks: [myproject]` + 关键服务显式 `aliases: [postgres]`。容器互访一律写服务名/别名（`jdbc:postgresql://postgres:5432/...`），禁写 localhost（容器内 localhost 是自己）。
 - container_name 固定：脚本要按名字 inspect/logs/精确删容器，固定名是脚本化前提。`restart: unless-stopped` 全覆盖（手动停的不拉起，其余拉起）。
 - 本地构建的业务镜像：`image: my-service:latest` + `pull_policy: never`（豁免边界与版本纪律见 [`../docker-images.md`](../docker-images.md)『版本纪律』节）。
