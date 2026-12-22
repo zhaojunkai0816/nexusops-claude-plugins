@@ -1,4 +1,4 @@
-name: Better Harness 自动验证
+name: Better 插件自动验证
 
 on:
   push:
@@ -10,6 +10,7 @@ on:
   pull_request:
     paths:
       - "plugins/better-harness/**"
+      - "plugins/better-plugin/**"
       - ".claude-plugin/marketplace.json"
       - ".github/workflows/better-harness.yml"
 
@@ -34,15 +35,29 @@ jobs:
       - name: 编译 Python 脚本
         working-directory: source
         run: python -m compileall -q plugins/better-harness/scripts
-      - name: 验证插件结构与引用
+      - name: 验证 Better Harness 结构与引用
         working-directory: source
-        run: python plugins/better-harness/scripts/validate.py
-      - name: 检查插件资产清单
+        run: python plugins/better-harness/scripts/validate.py --root plugins/better-harness --marketplace-root .
+      - name: 验证 Better Plugin 结构与引用
+        working-directory: source
+        run: python plugins/better-harness/scripts/validate.py --root plugins/better-plugin --marketplace-root .
+      - name: 验证 JSON 清单
+        working-directory: source
+        run: |
+          python -m json.tool .claude-plugin/marketplace.json > /dev/null
+          python -m json.tool plugins/better-plugin/.claude-plugin/plugin.json > /dev/null
+      - name: 检查 Better Harness 资产清单
         working-directory: source
         run: python plugins/better-harness/scripts/inspect_harness.py plugins/better-harness
-      - name: 检查 Agent 配置特征
+      - name: 检查 Better Plugin 资产清单
+        working-directory: source
+        run: python plugins/better-harness/scripts/inspect_harness.py plugins/better-plugin
+      - name: 检查 Better Harness Agent 配置
         working-directory: source
         run: python plugins/better-harness/scripts/check_agent.py plugins/better-harness/agents
+      - name: 检查 Better Plugin Agent 配置
+        working-directory: source
+        run: python plugins/better-harness/scripts/check_agent.py plugins/better-plugin/agents
       - name: 检查 Hooks 配置（如存在）
         working-directory: source
         run: |
@@ -51,4 +66,4 @@ jobs:
           done < <(find plugins/better-harness -type f -name hooks.json -print0)
       - name: 运行脚本测试
         working-directory: source
-        run: python -m unittest discover -s plugins/better-harness/tests -v
+        run: python plugins/better-harness/scripts/component-check/tests/test_check.py
