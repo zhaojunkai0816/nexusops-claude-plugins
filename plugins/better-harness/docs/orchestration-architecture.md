@@ -465,9 +465,9 @@ Script 由 Command/主会话在确定性检查阶段调用；不通过 Agent 的
 本文是架构设计基线 v1.2，确定了架构决策、职责边界、工作流协议、安全约束、审查记录要求和首期范围。它是后续实施的权威设计依据，但**不代表 Harness 产品实现 v1.0 已经完成或通过运行时验收**。设计版本与实现版本独立管理。
 
 截至本次架构基线复核（2026-12-21）：
-- 当前插件包含 6 个 Skills、2 个 Agents、2 个 Commands、6 个 Scripts；当前插件没有 Hook 配置，也没有声明 MCP/LSP 集成配置。目录/文件存在只证明静态资产，不证明宿主加载。
+- 当前插件包含 6 个 Skills、3 个 Agents、2 个 Commands、6 个 Scripts；当前插件没有 Hook 配置，也没有声明 MCP/LSP 集成配置。目录/文件存在只证明静态资产，不证明宿主加载。
 - 两个 Command 的静态定义已存在；目标 Claude Code 版本中的发现、调用、参数传递和完整工作流仍需宿主验证。
-- `plugin-architecture-reviewer` 预加载 `better-harness:better-harness`，`writing-reviewer` 预加载 `better-harness:better-writing`；配置关系可静态确认，实际预加载和工具权限边界仍待宿主验证。
+- `plugin-architecture-reviewer` 预加载 `better-harness:better-harness`，`writing-reviewer` 预加载 `better-harness:better-writing`，`component-reviewer` 预加载 `better-harness:better-harness` 与 `better-harness:better-writing`；配置关系可静态确认，实际预加载和工具权限边界仍待宿主验证。
 - 六个 Script 均有可识别的静态消费者、测试或 CI 关系；脚本覆盖范围不等于整体语义正确性。
 - 历史 CI 结果只能证明其对应提交执行过的步骤，不得移作当前提交或宿主运行证据。
 - 当前实现状态应按静态定义已存在、运行时能力 UNKNOWN（除非有对应版本的直接证据）描述；任何历史规划和旧盘点必须注明其快照，不得与当前实现并列作为现状。

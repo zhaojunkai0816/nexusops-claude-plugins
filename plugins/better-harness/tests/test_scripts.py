@@ -14,7 +14,7 @@ def load(name):
 
 
 class CommandPolicyTests(unittest.TestCase):
-    def test_workflow_commands_are_user_invoked_only(self):
+    def test_workflow_commands_are_user_triggered_without_hiding(self):
         import re
 
         for name in ("harness-audit.md", "harness-optimize.md"):
@@ -22,7 +22,8 @@ class CommandPolicyTests(unittest.TestCase):
             raw = path.read_text(encoding="utf-8")
             match = re.match(r"\A---\s*\n(.*?)\n---", raw, re.S)
             self.assertIsNotNone(match, name)
-            self.assertRegex(match.group(1), r"(?m)^disable-model-invocation:\s*true\s*$", name)
+            self.assertRegex(match.group(1), r"(?m)^description:\s*\S", name)
+            self.assertNotRegex(match.group(1), r"(?m)^disable-model-invocation:", name)
 
 
 class InventoryTests(unittest.TestCase):

@@ -32,16 +32,6 @@
 | `better-project:self-improving` | 学习闭环：五类学习事件提取、落既有载体、稳定模式两类沉淀与效果回写。 |
 | `better-project:worktree-integration` | worktree 集成协议：派生、同步、合回、冲突解决与清理；按分支状态选快进或 merge，有台账不随意 rebase。 |
 
-### 入口分工
-
-| 入口 | 管什么 |
-| --- | --- |
-| `/better-project:project-init`、`/better-project:project-new` | 冷启动建骨架与上下文 |
-| `/better-project:project-sync` | 机械漂移对账 |
-| `/better-project:project-migrate` | 存量项目工程标准对账与迁移 |
-| `/better-project:knowledge` | 知识库诊断、整理与生命周期治理 |
-| `/better-project:self-improve` | 观测与交付过程 → 沉淀与 skill 优化 |
-
 ### agent
 
 | agent | 作用 |
@@ -69,10 +59,20 @@
 - `assets/scripts/`：Gate1 转发与署名、溯源脚本模板（`check-ai-signature.sh` / `commit-gate.sh` / `provenance.mjs`）。
 - `assets/templates/`：初始化复制到项目的骨架模板（AGENTS.md / project-workspace / project.example.yaml / known-bad-patterns / githooks），由 `templates.py` 读取。
 
-## 入口分工
+## 入口与能力边界
+
+| 入口 / 能力 | 负责的结果 | 边界 |
+| --- | --- | --- |
+| `/better-project:project-new` | 新项目一步落工程骨架并建 AI 上下文；已有项目只建上下文 | 冷启动总入口，内部调用 project-init 流程；不写业务代码 |
+| `/better-project:project-init` | 已有项目的标准初始化：扫现状、装配决策、生成 AGENTS.md / docs / MEMORY / 机制 rules / project-workspace，装验证门禁 | 只建上下文与门禁，不搭工程骨架；可单独 `/` 调用 |
+| `/better-project:project-sync` | 已初始化项目演进后的机械漂移对账与增量回写 | 免费高频、直接回写；不做内容深度重写与一次性大迁移 |
+| `/better-project:project-migrate` | 存量项目按 project-scaffold 标准做一次性对账与迁移：补配置、迁工具链、冒烟复验 | 不做日常增量漂移对账 |
+| `/better-project:knowledge` | 项目知识库的落点、写法、保鲜与生命周期治理：audit / organize / curate | 管 docs 长期知识；不负责从交付过程提炼学习事件 |
+| `better-project:observation`（观测报告） | 消费全局观测台账出维护视角报告：消费总览、死 skill、漏触发、过度触发、纠正密度 | 只读分析台账并出报告，不改知识、不改 skill |
+| `/better-project:self-improve` + `better-project:self-improving` | 按时间窗消费观测台账与交付过程文件，提取学习事件、路由落点、沉淀并优化 skill | 不止出报告，还要沉淀与改 skill；项目知识库的结构治理仍归 knowledge |
 
 - `better-project:project-sync` 管已初始化项目演进后的机械漂移，免费高频，直接回写。
-- 冷启动初始化归 `better-project:project-new`；知识库治理统一走 `better-project:knowledge`；补测入口 `/autotest:gaps` 在 autotest 插件。
+- 补测入口 `/autotest:gaps` 在 autotest 插件。
 - 组件质量评审、Harness 架构审查与优化归 `better-harness`：`/better-harness:harness-audit` 与 `/better-harness:harness-optimize`。
 - 成熟度评估与提升走 `ainmm:ainmm-guide`，本插件不重复承载模型。
 
@@ -80,7 +80,7 @@
 
 - 观测采集开关在 `observability` 插件的 `userConfig`（`AINMM_OBS_*`）；本插件只消费全局台账与出报告。
 - 项目配置统一读 `project.yaml` 的 `nexusops.*` 分节（规则豁免、knowledge、refactor、autotest_loop、version 等），机器私有值放 `project.local.yaml`；schema 以项目根 `project.example.yaml` 为准。
-- 报告落 `.claude/reports/better-project/`；项目日志落 `.claude/logs/<来源>/`；观测台账在全局 `~/.nexusops/observation/`，不进 git。
+- 报告统一归档在 `.claude/reports/` 下，本插件落 `.claude/reports/better-project/`（按能力再分子目录，如 `observation/`、`knowledge/`）；`better-harness` 审计报告落 `.claude/reports/` 根；同名报告不覆盖，历史报告保留不迁移。项目日志落 `.claude/logs/<来源>/`；观测台账在全局 `~/.nexusops/observation/`，不进 git。
 
 ## 依赖
 

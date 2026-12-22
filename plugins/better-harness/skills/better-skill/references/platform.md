@@ -57,7 +57,9 @@ Agent 预加载、显式调用、模型自动匹配、运行时读取 reference 
 
 Description 应先表达最重要的任务和触发场景，避免把整个工作流塞进元数据。多个 Skill 的描述过于相似时，应检查职责重叠和路由竞争。
 
-Claude Code 官方文档说明 `description` 与 `when_to_use` 会合并进入 Skill 列表，并受展示长度限制。该预算和截断行为属于平台实现细节，可能变化；不要将历史数字写成永久保证。核验时记录目标版本和官方文档。
+Claude Code 官方文档说明 `description` 与 `when_to_use` 会合并进入 Skill 列表，并受展示长度限制；单条与合计硬限见 `team-authoring-criteria.md`「description 硬口径」。该预算和截断行为属于平台实现细节，可能变化；不要将历史数字写成永久保证。核验时记录目标版本和官方文档。
+
+版本敏感事实（v2.1.x 观察，按目标版本复核）：所有 skill 的 name 与 description 常驻上下文，默认总量约占上下文窗口 1%；超出时保留 name，从调用最少的 skill 开始删 description。设计侧对策：description 只写触发、关键用例前置；项目按栈启用插件；低频 skill 用 `skillOverrides` 的 `name-only` 只留名字；用 `/context` 看 Skills 占用、`/doctor` 看预算告警；`skillListingBudgetFraction` 按需调整，不默认调高。
 
 ## 5. Supporting files 与路径
 
@@ -69,6 +71,8 @@ Skill 可包含 `references/`、`scripts/`、`assets/` 等支持文件。审查�
 - 脚本调用路径、执行权限、解释器和依赖在目标环境中成立。
 - 资产文件确实用于输出或操作，不是无意义的上下文堆积。
 - 对动态上下文注入、变量替换和 shell 命令，按官方文档核验具体语法和执行环境。
+- 路径变量：`${CLAUDE_SKILL_DIR}` 是 skill 目录，`${CLAUDE_PROJECT_DIR}` 是项目根，`${CLAUDE_PLUGIN_ROOT}` 是插件安装目录。变量在插件 skill、command、agent 的内容里被替换，经 Read 读到的 reference 不替换，需要变量替换的命令行写在会被替换的位置。
+- 每个版本有自己的缓存目录，插件更新后安装路径会变；状态不写进插件安装目录。
 
 不要把“文件存在”当作“资源已加载”，也不要把 reference 被读取当作完整 Skill 运行验证。
 
@@ -84,6 +88,12 @@ Skill 可包含 `references/`、`scripts/`、`assets/` 等支持文件。审查�
 6. **结果：**输出是否满足任务要求？
 
 不要将静态解析、列表可见、主文件加载和任务成功合并成一个“已验证”结论。Skill 内容在会话中的保留和压缩行为也应按当前官方文档确认。
+
+版本敏感加载事实（v2.1.x 观察，按目标版本复核）：
+
+- 调用后正文作为单条消息留在会话中，不重读文件；skill 写常设指令，不写一次性步骤。
+- 自动压缩后重挂最近调用的 skill，每个保留前 5,000 tokens，合计 25,000 预算，最近优先；skill 过大时较早的调用会被裁掉。
+- frontmatter 解析失败时静默降级：正文照常加载、元数据为空，`/名字` 仍可调用，但模型没有 description 可匹配、永不自动触发；`--debug` 可见解析错误。
 
 ## 7. 版本与兼容性记录
 

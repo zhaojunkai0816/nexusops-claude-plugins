@@ -14,7 +14,7 @@ paths:
 
 > 决策档案过时 / 被取代即删，不标 deprecated 挂置。
 
-> 存放形态：设计裁定档案在 `docs/decisions/`（ADR，文件命名 `adr-YYYYMMDD-<slug>.md` 日期制不编号——删篇不重排/不留空洞；族谱与准入判据见 [知识库与文档载体规范 D2/D10](../../docs/decisions/adr-20261117-knowledge-carriers.md)）。
+> 存放形态：设计裁定档案在 `docs/decisions/`（ADR，文件命名 `adr-YYYYMMDD-<slug>.md` 日期制不编号——删篇不重排/不留空洞）。
 
 ## 检查判定（过时/无用即删）
 

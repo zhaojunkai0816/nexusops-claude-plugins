@@ -62,7 +62,7 @@ paths:
 | ADR | 决策背景、被否备选、后果 | 现行规则正文 |
 | AGENTS.md | 地图、稳定事实、规则索引 | 规则条文复述、长流程 |
 
-判定句进 rules，完整判例进 pitfalls，缘由出进 ADR，地图进 AGENTS。四者各司其职，不互相复述。
+判定句进 rules，完整判例进 pitfalls，缘由进 ADR，地图进 AGENTS。四者各司其职，不互相复述。
 
 正例：
 

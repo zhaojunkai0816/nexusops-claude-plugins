@@ -21,7 +21,7 @@
 - 长度 1–1024 字符；`when_to_use` 与 description 合计截断到 1536 字符。
 - 用两三种自然说法试命中，用一种不相干的说法试不命中。不拿机检通过代替触发验证。
 
-写法细则读 `loading-and-patterns.md` 的「三层加载」；字段硬限与平台扩展读 `platform.md`。
+写法细则读 `loading-and-patterns.md` 的「渐进式加载」；字段硬限与平台扩展读 `platform.md`。
 
 ## 正文骨架
 
@@ -66,7 +66,7 @@
 
 ## 结构模式与拆分
 
-结构模式读 `loading-and-patterns.md` 的「内部逻辑的设计模式」与「工作流形态」。
+结构模式读 `loading-and-patterns.md` 的「内部逻辑模式」与「工作流形态」。
 
 - 拆分按用户要解决的问题和加载频率，不按行数。每次都要用的核心判据进主 skill；条件触发或独立问题独立成 skill，主 skill 单向指向卫星。
 - 同一个问题、不同视图或输出，做一个 skill 加 references。不同问题、共享基础纪律，每个问题一个 skill。
