@@ -115,6 +115,8 @@ def build_index(root: str) -> Dict[str, object]:
         for plugin_root in sorted(glob.glob(os.path.join(root, base, "*"))):
             if not os.path.isdir(plugin_root):
                 continue
+            if not os.path.isfile(os.path.join(plugin_root, ".claude-plugin", "plugin.json")):
+                continue
             plugin = os.path.basename(plugin_root)
             plugins.add(plugin)
             names = files_by_plugin.setdefault(plugin, set())

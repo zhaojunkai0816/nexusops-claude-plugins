@@ -20,6 +20,12 @@ Claude Code 会按插件依赖解析规则安装依赖。官方 Marketplace 标�
 /plugin marketplace add anthropics/claude-plugins-official
 ```
 
+## Quick Start
+
+- 新建插件：`/better-plugin:create-plugin 做一个用于 ... 的插件`
+- 判断边界：直接说「这个功能该做成插件吗」
+- 发布前检查：直接说「检查这个插件的发布准备度」
+
 ## 用户入口
 
 ### 统一 Skill

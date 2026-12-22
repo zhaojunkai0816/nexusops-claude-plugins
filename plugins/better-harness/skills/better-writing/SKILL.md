@@ -1,6 +1,6 @@
 ---
 name: better-writing
-description: 当用户要求审查、润色或统一 Claude Code 插件与项目 Harness 资产的表达质量，或提到中文技术表达、术语一致性、结构与可读性、README 与审查报告写法时使用。
+description: 当用户要审查、润色或统一 Claude Code 插件资产、README、SKILL.md、command、agent、hook 说明与审查报告的表达，或说「润色这段文档」「这段写得太绕」「统一一下写法」时使用。
 user-invocable: true
 ---
 

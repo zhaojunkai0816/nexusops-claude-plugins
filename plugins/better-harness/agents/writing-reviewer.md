@@ -27,7 +27,6 @@ skills:
 
 ## 边界
 
-- 只审查 Harness 资产；项目知识库文档表达交 `better-project:project-knowledge` 的 prose-audit。
 - 不编辑文件，不运行 Shell 命令。
 - 不判断组件、规则、工作流或技术主张在专业层面是否正确。
 - 不臆造缺失需求。

@@ -1,6 +1,6 @@
 ---
 name: better-plugin
-description: 当用户要求创建、设计、实现、审查、重构或发布 Claude Code 插件，或处理插件边界、Manifest、组件组织、官方 plugin-dev 整合、跨插件依赖、Bundle、Marketplace、版本和安装验证时使用。
+description: 当用户要创建、设计、审查、拆分或发布 Claude Code 插件，处理插件边界、Manifest、组件目录、依赖、Bundle、Marketplace 与版本，或说「这个功能该做成插件吗」「plugin.json 怎么配」「拆两个插件还是一个」「发版前查什么」时使用。
 user-invocable: true
 ---
 
@@ -60,9 +60,9 @@ Better Plugin 对 Better Harness 和官方 plugin-dev 声明必需安装依赖�
 
 官方 Agent 按需使用：
 
-- `plugin-dev:agent-creator)：新建或实质性修改 Agent。
-- `plugin-dev:skill-reviewer)：新建或实质性修改 Skill。
-- `plugin-dev:plugin-validator)：实现完成、审查或发布前执行插件验证。
+- `plugin-dev:agent-creator`：新建或实质性修改 Agent。
+- `plugin-dev:skill-reviewer`：新建或实质性修改 Skill。
+- `plugin-dev:plugin-validator`：实现完成、审查或发布前执行插件验证。
 
 官方 `plugin-dev:create-plugin` 是上游通用创建工作流。Better Plugin 的 `create-plugin` Command 是本体系唯一创建流程 Owner；不要嵌套启动官方 Command。官方 Agent、Skills 和脚本仍可在 Better Command 的相应阶段调用。
 

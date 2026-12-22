@@ -79,7 +79,11 @@ def inventory(root: Path) -> dict:
         else []
     )
     docs = _files_under(root, "docs", "*.md")
-    tests = _files_under(root, "tests")
+    tests = set(_files_under(root, "tests"))
+    scripts_dir = root / "scripts"
+    if scripts_dir.exists():
+        tests.update(p.relative_to(root).as_posix() for p in scripts_dir.rglob("test_*.py") if _source_file(p, root))
+    tests = sorted(tests)
     integration_configs = sorted(
         p.relative_to(root).as_posix()
         for pattern in (".mcp.json", ".lsp.json", "mcp.json", "lsp.json")

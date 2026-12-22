@@ -1,7 +1,7 @@
 ---
 description: "按 NexusOps 架构标准与 Anthropic 官方 plugin-dev 能力，从需求发现到实现、验证和文档交付，创建 Claude Code 插件。"
 argument-hint: "<插件目标、用户需求或能力描述>"
-allowed-tools: Read, Grep, Glob, Skill, Agent, Edit, Write, TodoWrite, AskUserQuestion, Bash(git *), Bash(claude plugin validate *)
+allowed-tools: Read, Grep, Glob, Skill, Agent, Edit, Write, TodoWrite, AskUserQuestion, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git rev-parse:*), Bash(git show:*), Bash(claude plugin validate *)
 ---
 
 # Better Plugin：创建插件

@@ -1,6 +1,6 @@
 ---
 name: better-hook
-description: 当需要设计、实现、审查、优化或验证 Claude Code 生命周期 Hook 时使用，覆盖事件选择、matcher、处理器契约、注册、安全、性能与运行时行为。
+description: 当用户要创建、修改、审查或排查 Claude Code Hook（PreToolUse/PostToolUse/Stop 等），处理 hooks.json、matcher、脚本协议和失败静默，或说「加个 hook」「hook 没生效」「拦截 rm 命令」时使用。
 user-invocable: true
 ---
 

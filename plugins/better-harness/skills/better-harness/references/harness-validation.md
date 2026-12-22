@@ -1,6 +1,6 @@
 # Harness 评审、验证与验收
 
-本文件统一维护 L1 单组件、L2 组件协作、L3 整体 Harness 的评审方法，报告结构、严重程度、运行时验证与证据等级。架构设计见 `harness-architecture.md`；组合和执行协议见 `orchestration-and-coordination.md`。
+本文件统一维护 L1 单组件、L2 组件协作、L3 整体 Harness 的评审方法，报告结构、严重程度、运行时验证与证据等级。架构与协作规范按入口 Skill 的任务路由加载。
 
 ## 1. 三层评审模型
 

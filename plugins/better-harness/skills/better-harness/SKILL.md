@@ -1,12 +1,12 @@
 ---
 name: better-harness
-description: 当需要设计、分析、审查或重构 Harness 的能力边界、组件选择、Skill 组合、加载机制、执行协作或整体架构时使用。适用于项目级、插件级和混合 Harness。
+description: 当用户要设计、审查、体检或重构项目/插件的 Harness 架构、组件分工与协作关系，或说「体检一下这个仓库的 skills/agents/hooks」「帮我审整个 harness」「这些 skill 和 command 是不是重复了」「出架构优化方案」时使用。
 user-invocable: true
 ---
 
 # Better Harness（通用 Harness 架构）
 
-Better Harness 是 Harness 架构、组件协作与整体验收的入口 Owner。它从用户任务出发组织组件职责、加载、组合和协作，并负责跨组件综合与最终验收。专业组件方法由对应 Owner 维护；插件产品架构由 better-plugin 维护；项目标准落地由 better-project 维护。
+Better Harness 是 Harness 架构、组件协作与整体验收的入口 Owner。它从用户任务出发组织组件职责、加载、组合和协作，并负责跨组件综合与最终验收。专业组件方法由对应 Owner 维护。
 
 ## 职责边界
 

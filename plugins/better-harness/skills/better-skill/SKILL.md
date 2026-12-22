@@ -1,6 +1,6 @@
 ---
 name: better-skill
-description: 当用户要求创建、编写、改写、审查或重构 Claude Code Skill，或优化 description、拆分 references、判断 Skill 是否必要时使用。
+description: 当用户要创建、改写、审查或重构 Claude Code Skill，优化触发描述、拆分 references 或设计 scripts，或说「写个 skill」「这个 SKILL.md 怎么改」「skill 老不触发」「description 怎么写」时使用。
 user-invocable: true
 ---
 

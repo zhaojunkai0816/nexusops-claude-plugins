@@ -11,6 +11,12 @@
 /plugin install better-harness@nexusops-plugins
 ```
 
+## Quick Start
+
+- 完整审查：`/better-harness:harness-audit 当前项目`
+- 单组件评审：直接说「评一下这个 SKILL.md 的质量」
+- 按报告整改：`/better-harness:harness-optimize .claude/reports/<报告>.md`
+
 ## 核心任务入口
 
 | Command | 用途 | 变更边界 |
@@ -30,19 +36,10 @@
 
 三层是分析视角，不要求每次任务都执行三套完整流程。静态、运行时和行为验证统一见 [harness-validation.md](skills/better-harness/references/harness-validation.md)。
 
+## 专业能力范围
 
-## 能力体系与 Owner
-
-| 能力 / Owner | 主要职责 |
-| --- | --- |
-| better-harness | 跨组件架构、组合编排、L1/L2/L3 评审路由与整体验收 |
-| better-skill | Skill 的必要性、触发、方法、Reference 与平台兼容性 |
-| better-agent | Agent 角色契约、工具权限、上下文、Skill 装配与委派 |
-| better-hook | Hook 生命周期、处理器契约、实现、优化与验证 |
-| better-writing | Harness 资产表达质量；不裁定专业内容正确性 |
-| better-plugin | 插件产品架构、Manifest、组件组织、依赖与 Bundle、Marketplace 与版本发布 |
-
-Better Harness 分析项目上下文与 Rules 在整体 Harness 中的作用域、冲突、覆盖和协作关系；其专业写作标准由目标项目或环境提供的 Owner 维护。插件产品级的 Manifest、依赖、Bundle、Marketplace、版本与发布规范归 `better-plugin`；Better Harness 只在插件级审查中消费这些约束，把它们作为条件适配内容，不构成通用 Harness 理论。本插件不声明对其他插件的依赖。
+- 本插件负责 Harness 架构、组件协作、整体评审与验收。
+- 组件内部标准由 `better-skill`、`better-agent`、`better-hook`、`better-writing` 维护。
 
 ## Reference 体系
 
@@ -53,7 +50,6 @@ Better Harness 分析项目上下文与 Rules 在整体 Harness 中的作用域�
 | [harness-validation.md](skills/better-harness/references/harness-validation.md) | L1/L2/L3 评审、证据组织、行为/运行时验证与验收 | 单组件、协作或整体审查 |
 
 Reference 不是组件清单，不要求全量加载。每份 Reference 只维护一个知识域；消费者引用权威 Owner，不复制完整方法。
-
 
 ## Agent
 

@@ -1,7 +1,7 @@
 ---
 description: "对 Claude Code 插件或项目 Harness 执行只读审计，输出有证据支持的架构问题、风险与整改顺序。"
 argument-hint: "<审计目标，如：plugins/better-harness / 当前项目只读体检>"
-allowed-tools: Read, Grep, Glob, Skill, Agent, Write, TodoWrite, AskUserQuestion, Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/*), Bash(git *)
+allowed-tools: Read, Grep, Glob, Skill, Agent, Write, TodoWrite, AskUserQuestion, Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git rev-parse:*), Bash(git show:*)
 ---
 
 # Harness 完整审计
@@ -25,17 +25,16 @@ allowed-tools: Read, Grep, Glob, Skill, Agent, Write, TodoWrite, AskUserQuestion
   - **插件级 Harness**：可分发插件、manifest、Marketplace、Commands、Skills、Agents、Hooks、Scripts、References、外部集成、测试、CI 和发布材料。
   - **项目级 Harness**：软件仓库本地上下文、Rules、Skills、Agents、Hooks、Scripts、工程工具、测试和 CI。
 - 整体架构与协作分析由 `better-harness:better-harness` 负责；组件专项方法按实际问题选择 `better-harness:better-skill`、`better-harness:better-agent`、`better-harness:better-hook`、`better-harness:better-writing`，不得为形式完整而全量装配。
-- 插件产品架构问题（Manifest、组件声明、插件依赖、Bundle、Marketplace、版本与发布）交 `better-plugin` 的规范；Better Harness 只分析其协作影响，不拥有这些产品约束的定义权。
 - 项目级目标涉及上下文与 Rules 时，Better Harness 只分析其作用域、冲突、覆盖和协作关系；具体写作标准由目标项目或环境提供的 Owner 负责，缺失时标记未验证。
 
 ## 方法装配
 
 需要加载 Skill 时，优先使用 Claude Code 提供的 Skill 调用机制显式调用。若当前宿主未提供该机制、调用失败或无法观察是否加载成功，则读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/SKILL.md` 和本任务所需 reference 作为方法材料，并将运行时 Skill 装配标记为 UNKNOWN。
 
-- 完整 Harness 审查（L3）默认读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/SKILL.md`、`${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/harness-review-method.md`、`${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/behavior-and-runtime-validation.md`。
-- 涉及多组件协作（L2）时追加读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/orchestration-architecture.md` 的「L2 协作审查」部分。
-- 涉及单组件质量（L1）时读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/component-review-method.md`。
-- 插件级目标命中 Manifest、依赖、Bundle、Marketplace 或分发问题时，按需读取 `better-plugin` 的规范；报告结构由 `harness-review-method.md` 统一维护。
+- 完整 Harness 审查（L3）默认读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/SKILL.md` 与 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/harness-validation.md`。
+- 涉及多组件协作（L2）时追加读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/orchestration-and-coordination.md` 的相关章节，以及 `harness-validation.md` 的「3. L2 协作评审」。
+- 涉及单组件质量（L1）时读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/harness-validation.md` 的「2. L1 单组件评审」。
+- 插件级目标命中 Manifest、依赖、Bundle、Marketplace 或分发问题时，只消费目标项目或外部 Owner 提供的产品规范并分析其对 Harness 协作的影响；规范不可用时标记 UNKNOWN。报告结构由 `harness-validation.md` 统一维护。
 
 ## 流程总览
 
@@ -86,7 +85,7 @@ allowed-tools: Read, Grep, Glob, Skill, Agent, Write, TodoWrite, AskUserQuestion
   - `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/component-check/check.py" "<plugin-root>"`
   - `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check_agent.py" "<plugin-root>/agents"`
   - `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/validate.py" --root "<plugin-root>" --marketplace-root "<repository-root>"`
-  - 对实际存在的 Hook 配置逐个运行 `${CLAUDE_PLUGIN_ROOT}/scripts/validate_hooks_config.py`。
+  - 对实际存在的 Hook 配置逐个运行 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/validate_hooks_config.py" "<hook-config>"`。
 - 测试、构建和宿主验证只有在获得相应授权且环境可用时才执行。否则读取与当前快照匹配的 CI 证据，或标记 UNKNOWN。
 - 每项验证记录目标、方法、快照、宿主版本（适用时）、实际结果、退出码/证据和限制。静态通过不得升级为运行时 VERIFIED。
 
@@ -103,7 +102,7 @@ allowed-tools: Read, Grep, Glob, Skill, Agent, Write, TodoWrite, AskUserQuestion
 7. 目标架构与分阶段整改顺序；
 8. 已执行验证、未执行验证、UNKNOWN 和恢复条件。
 
-报告结构与结论状态按 `harness-review-method.md` 执行。报告使用 Markdown，写入目标项目 `.claude/reports/`；写入前检查目录和文件名，禁止覆盖。若目录不可写，直接在对话交付并说明限制。
+报告结构与结论状态按 `harness-validation.md` 执行。报告使用 Markdown，写入目标项目 `.claude/reports/`；写入前检查目录和文件名，禁止覆盖。若目录不可写，直接在对话交付并说明限制。
 
 ## 停止条件
 

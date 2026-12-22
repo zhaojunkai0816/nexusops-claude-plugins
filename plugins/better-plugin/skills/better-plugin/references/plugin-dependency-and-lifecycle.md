@@ -1,6 +1,6 @@
 # 插件依赖、组合分发与生命周期
 
-本文件维护插件之间的关系、依赖解析、Bundle、Marketplace、版本、安装升级、发布和退役。插件产品边界与 Manifest/组件结构见 `plugin-ecosystem-architecture.md`。Harness 内部 Skill/Agent 协作不属于插件间依赖，归 Better Harness。
+本文件维护插件之间的关系、依赖解析、Bundle、Marketplace、版本、安装升级、发布和退役。插件产品边界与 Manifest/组件结构按入口 Skill 的任务路由加载。Harness 内部 Skill/Agent 协作不属于插件间依赖，归 Better Harness。
 
 ## 1. 插件关系分类
 

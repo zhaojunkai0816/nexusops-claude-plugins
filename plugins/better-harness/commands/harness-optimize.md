@@ -1,7 +1,7 @@
 ---
 description: "基于 Harness 审计结果设计并实施分阶段优化，治理组件职责、编排链路、权限、脚本与验证。"
 argument-hint: "<优化目标与约束，如：优化 plugins/better-harness 的 command 与 agent；只在 dev 分支>"
-allowed-tools: Read, Grep, Glob, Edit, Write, Skill, Agent, TodoWrite, AskUserQuestion, Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/*), Bash(git *)
+allowed-tools: Read, Grep, Glob, Edit, Write, Skill, Agent, TodoWrite, AskUserQuestion, Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git rev-parse:*), Bash(git show:*)
 ---
 
 # Harness 优化实施
@@ -30,7 +30,7 @@ allowed-tools: Read, Grep, Glob, Edit, Write, Skill, Agent, TodoWrite, AskUserQu
 
 | 阶段 | 执行者 | 输入 | 产物 | 完成判据 | 失败去向 |
 | --- | --- | --- | --- | --- | --- |
-| 1 审计基线 | 主会话 | 复用审计报告或基线分析、快照 | 资产清单、问题、证据、风险与保留项 | 快照一致；范围与授权记录明确 | 缺基线：按 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/harness-review-method.md` 补齐；快照变化则刷新 |
+| 1 审计基线 | 主会话 | 复用审计报告或基线分析、快照 | 资产清单、问题、证据、风险与保留项 | 快照一致；范围与授权记录明确 | 缺基线：按 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/harness-validation.md` 补齐；快照变化则刷新 |
 | 2 目标架构设计 | 主会话 + 独立复核 Agent | 阶段 1 基线 | 目标架构设计文档 | Owner、入口、权限、门禁、迁移与回归项明确 | 高风险设计先复核；复核 FAIL 最多返工两轮 |
 | 3 实施计划与风险门禁 | 主会话 | 目标架构文档 | 分批实施计划 | 每批有变更路径、风险、验证与回退 | 授权或范围不清：AskUserQuestion 暂停 |
 | 4 分批实施 | 主会话 | 已批准批次计划 | 实际文件变更 | 每批写入前确认范围；先迁移 Owner 再改消费者 | 冲突或越权：停止并刷新分析，不 force push |
@@ -39,7 +39,7 @@ allowed-tools: Read, Grep, Glob, Edit, Write, Skill, Agent, TodoWrite, AskUserQu
 
 ## 阶段 1：审计基线
 
-优先复用本次会话或目标项目中仍然有效、快照一致且范围相同的完整审计报告。若没有可复用的报告，则在当前优化工作流内，读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/harness-review-method.md` 与 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/behavior-and-runtime-validation.md`；涉及 L2 时追加 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/orchestration-architecture.md` 的「L2 协作审查」，完成必要的全局基线分析。若 Skill 调用机制不可用，则直接读取 Skill 与 reference 作为方法材料，并把运行时装配标记为 UNKNOWN。
+优先复用本次会话或目标项目中仍然有效、快照一致且范围相同的完整审计报告。若没有可复用的报告，则在当前优化工作流内，读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/harness-validation.md`；涉及 L2 时追加 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/orchestration-and-coordination.md` 与 `harness-validation.md` 的「3. L2 协作评审」，完成必要的全局基线分析。若 Skill 调用机制不可用，则直接读取 Skill 与 reference 作为方法材料，并把运行时装配标记为 UNKNOWN。
 
 不要把嵌套调用另一个 slash Command 当作本阶段的执行前提；`harness-audit` 是可独立启动的只读用户入口，优化流程复用的是它的审计方法和验收标准。若用户明确要求先单独完成审计再优化，应先结束当前阶段并请用户启动独立审计。
 

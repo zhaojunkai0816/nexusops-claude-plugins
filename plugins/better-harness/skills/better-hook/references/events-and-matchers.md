@@ -27,7 +27,7 @@
 ## hooks.json 结构
 
 - `hooks` 键下按事件分组，每组一个 `matcher` 与 `hooks` 数组。
-- 每条 hook 写 `type: command`、`command`、`timeout`、`shell`、`onFailure`、可选 `statusMessage`。
+- command 型 hook 写 `type: command`、`command`、`timeout`、`shell`、`onFailure`、可选 `statusMessage`；其他处理器类型按目标版本文档核验。
 - 路径用 `${CLAUDE_PLUGIN_ROOT}` 双引号包住，禁绝对路径。
 - Windows 加 `"shell": "bash"` 与 `"onFailure": "continue"`。
 - 命令走薄启动器，启动器只做解释器解析，不解析 YAML、不写业务逻辑。
@@ -40,7 +40,7 @@
   "hooks": {
     "PostToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",

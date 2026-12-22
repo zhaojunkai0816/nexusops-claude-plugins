@@ -1,6 +1,6 @@
 # Harness 组合、加载与协作编排
 
-本文件维护跨组件协作的唯一详细规范：组合模式、Skill 装配、执行顺序、并行、依赖方向、交接、状态、门禁、失败恢复、权限、成本与 Claude Code 入口适配。架构建模见 `harness-architecture.md`；评审和验证见 `harness-validation.md`。插件之间的产品依赖和 Bundle 不属于本文件，归 Better Plugin。
+本文件维护跨组件协作的唯一详细规范：组合模式、Skill 装配、执行顺序、并行、依赖方向、交接、状态、门禁、失败恢复、权限、成本与 Claude Code 入口适配。架构建模与评审验证按入口 Skill 的任务路由加载。插件之间的产品依赖和 Bundle 不属于本文件，归 Better Plugin。
 
 ## 1. Owner 与依赖关系
 
@@ -38,9 +38,9 @@ Profile 至少说明：
 ```yaml
 profile: plugin-implementation
 purpose: 交付符合团队架构与 Claude Code 平台约束的插件
-integration_owner: better-plugin
-required: [better-plugin, better-harness]
-conditional: [better-skill, better-agent, better-hook, better-writing, plugin-dev]
+integration_owner: plugin-workflow-owner
+required: [plugin-workflow-owner, better-harness]
+conditional: [better-skill, better-agent, better-hook, better-writing]
 sequence:
   - define_plugin_boundary
   - design_harness
