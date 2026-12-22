@@ -7,11 +7,9 @@ description: 当需要初始化、设计、审计、重构或治理软件项目�
 
 负责软件项目**本地 AI Harness**的架构与质量。审查完整系统，而不是孤立的某个文件：项目上下文、作用域规则、任务方法、委派角色、生命周期自动化、确定性脚本、测试、CI，以及它们与真实仓库的匹配情况。
 
-## 范围
-
 ## 归属边界
 
-本 Skill 是 `better-project` 中项目上下文与项目级 Harness 的唯一统一治理入口；不再维护独立的 `better-project-harness` 专家 Skill。
+本 Skill 是 `better-project` 中项目上下文与项目级 Harness 的唯一统一治理入口；不再维护独立的项目级 Harness 专家 Skill。
 
 | 相邻能力 | 唯一职责 | 本 Skill 的边界 |
 | --- | --- | --- |
@@ -22,6 +20,7 @@ description: 当需要初始化、设计、审计、重构或治理软件项目�
 
 项目级 Harness 的初始化、组织、迁移与持续治理均归 `better-project`。本 Skill 维护方法论，Commands 负责用户触发的执行流程；不得另建平行的项目 Harness 专家入口。
 
+## 范围
 
 本 Skill 吸收原 `better-agent-md` 和 `better-rule` 的职责。它们关于内容放置、优化和反模式的详细指导仍保留在专门 references 中；不要重新创建独立入口 Skill。
 
