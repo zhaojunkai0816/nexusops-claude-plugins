@@ -13,7 +13,7 @@ description: 对 Claude Code 插件或项目 Harness 执行完整只读审计，
 - 先识别目标类型：
   - **插件级 Harness**：可分发插件、manifest、Marketplace、Commands、Skills、Agents、Hooks、Scripts、References、外部集成、测试、CI 和发布材料。
   - **项目级 Harness**：软件仓库本地上下文、Rules、Skills、Agents、Hooks、Scripts、工程工具、测试和 CI。
-- 插件级主方法：`better-harness:better-harness`；项目级主方法：`better-project:project-context`。
+- 整体架构与协作分析由 `better-harness:better-harness` 负责；项目级上下文、Rules 和工程规范由 `better-project:project-context` 提供专业方法。两者不是互相替代关系。
 - 专家方法按实际问题选择：`better-skill`、`better-agent`、`better-hook`、`better-writing`。不得为形式完整而全量装配。
 - `plugin-architecture-reviewer` 仅在大范围或高风险跨组件问题需要独立只读复核时委派；`writing-reviewer` 仅用于大规模表达审查。Agent 输出不是最终验收。
 
@@ -21,15 +21,12 @@ description: 对 Claude Code 插件或项目 Harness 执行完整只读审计，
 
 需要加载 Skill 时，优先使用 Claude Code 提供的 Skill 调用机制显式调用对应 Skill。若当前宿主未提供该机制、调用失败或无法观察是否加载成功，则读取对应 `SKILL.md` 和本任务所需 Reference 作为方法材料，并将运行时 Skill 装配标记为 UNKNOWN；不得把名称提及、Markdown 链接或路径存在描述成已加载。项目级方法由 `better-project` 插件提供：只有在当前仓库包含 `plugins/better-project/skills/project-context/` 时，才可用该仓库路径作为读取回退；其他环境无法读取时应标记方法不可用，不得回退到旧插件路径。
 
-插件级完整审计必须读取：
+完整 Harness 审查（L3）默认读取：
 - `skills/better-harness/SKILL.md`
-- `skills/better-harness/references/plugin-audit-method.md`
+- `skills/better-harness/references/harness-review-method.md`
+- `skills/better-harness/references/behavior-and-runtime-validation.md`
 
-项目级完整审计必须读取：
-- `plugins/better-project/skills/project-context/SKILL.md`
-- `plugins/better-project/skills/project-context/references/project-review.md`
-
-报告结构与审计方法统一读取 `skills/better-harness/references/plugin-audit-method.md`；运行时证据读取 `skills/better-harness/references/behavior-and-runtime-validation.md`。只读取本次命中问题域的其他专家方法。
+涉及多组件协作（L2）时追加读取 `skills/better-harness/references/component-review-sweep.md` 与 `skills/better-harness/references/orchestration-architecture.md`。涉及单组件质量（L1）时读取 `component-review-method.md`。项目级目标还应读取 `plugins/better-project/skills/project-context/SKILL.md` 与其 `project-review.md`，由项目 Owner 判断上下文和 Rules 的专业质量；插件级目标只在命中 Manifest、安装、打包或分发问题时读取相应交付规范。报告结构由 `harness-review-method.md` 统一维护。
 
 ## 执行策略
 
@@ -96,7 +93,7 @@ description: 对 Claude Code 插件或项目 Harness 执行完整只读审计，
 7. 目标架构与分阶段整改顺序；
 8. 已执行验证、未执行验证、UNKNOWN 和恢复条件。
 
-报告结构按插件级 `plugin-audit-method.md` 的“报告结构与输出要求”执行；项目级报告遵循 `better-project:project-context` 的权威报告规范。报告使用 Markdown，写入目标项目 `.claude/reports/`；写入前检查目录和文件名，禁止覆盖。若目录不可写，直接在对话交付并说明限制。
+报告的通用结构与结论状态按 `harness-review-method.md` 执行；项目级报告若有项目 Owner 的专属要求，只追加项目适配字段，不复制或覆盖通用证据规则。报告使用 Markdown，写入目标项目 `.claude/reports/`；写入前检查目录和文件名，禁止覆盖。若目录不可写，直接在对话交付并说明限制。
 
 ## 停止条件
 
