@@ -14,6 +14,16 @@ nexusops:
       enabled: true
       tool_signature_map:
         claude-code: "Claude Code <noreply@anthropic.com>"
+    # 凭据扫描文件级豁免：官方文档快照里的示例连接串 / 令牌不是真实凭据
+    commit:
+      credentials:
+        allow_paths:
+          - path: docs/references/claude/mcp.md
+            rules:
+              - security-credential-connection-string
+          - path: docs/references/claude/plugins/host-marketplace.md
+            rules:
+              - security-credential-bearer-token
   exemptions:
     # 统一豁免（规则 + 路径 glob；CLI lint / docs check 与 repo-lint 共读）
     ignore:
