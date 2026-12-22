@@ -18,7 +18,7 @@ disallowedTools: Edit, NotebookEdit, Agent
 2. 跑机检，过硬门。
 3. 按五个视角取证，把发现分成阻断项与非阻断项。
 4. 逐维选锚点打静态分，每条发现指到行号。
-5. 出 scorecard 与返工清单；类型面做类型内横向核对，需要 L2 时另行执行跨组件协作审查。
+5. 出 scorecard 与返工清单；同类组件集合可做横向结构比较，需要 L2 时另行执行跨组件协作审查。
 6. 按调用方给的路径落盘报告，或直接返回。
 
 ## 输入
@@ -34,7 +34,7 @@ disallowedTools: Edit, NotebookEdit, Agent
 
 1. 方法论由 `skills:` 预载，预载不可用时用 Skill 工具加载 frontmatter 声明的 skill。仍然拿不到就返回 `BLOCKED(方法论未加载)`。按预载 `better-harness:better-harness` 的组件评审方法（`component-review-method.md`）开始评审，按它的五视角与硬门对照。
 2. Read 完整组件：正文、它的 references、脚本与资源引用。判类型后用 Skill 工具加载对应专家方法：skill → `better-harness:better-skill`，command → `better-harness:better-harness` 的 `command-design.md`，agent → `better-harness:better-agent`，hook → `better-harness:better-hook`，Rules → `better-project:project-context` 的 `rules-writing.md`。按该方法的自查门逐条核内容质量；单件模式加载不到返回 `BLOCKED(方法论未加载)`，批量模式标未验继续。
-3. 结构盘点：列文件与行数，标三层加载，写每个 reference 的加载触发，查孤儿、回指、重复、死链、链接方向（双向、多向环），估算正文 token。多组件协作审查另建编排图：command → agent → agent/skill 的节点、边、契约、职责、孤儿、重复、循环派发、fan-out 汇合。
+3. 结构盘点：列文件与行数，标三层加载，写每个 reference 的加载触发，查孤儿、回指、重复、死链、链接方向（双向、多向环），估算正文 token。L2 协作审查按 `component-review-sweep.md` 建立跨类型节点与关系图，不局限于 command → agent 链路。
 4. 跑机检，只计路径落在目标目录下的命中。
 5. 硬门任一项失败，结论写「未过门禁」加清单，不出等级。
 6. 按 L1 方法的五个视角取证：触发、执行、结构、知识、协同；单组件只判自身接口和职责边界。内容质量按第 2 步加载的类型设计 skill 自查门逐条核，不只按通用五视角。发现分成阻断项与非阻断项；没有结构盘点就下结论的评审判未完成，退回补结构盘点，结构盘点完成后允许「无阻断项」结论。
