@@ -11,6 +11,7 @@ on:
   pull_request:
     paths:
       - "plugins/better-harness/**"
+      - "plugins/better-plugin/**"
       - ".claude-plugin/marketplace.json"
       - ".github/workflows/better-harness.yml"
 
@@ -46,9 +47,12 @@ jobs:
         run: |
           python -m json.tool .claude-plugin/marketplace.json > /dev/null
           python -m json.tool plugins/better-plugin/.claude-plugin/plugin.json > /dev/null
-      - name: 检查插件资产清单
+      - name: 检查 Better Harness 资产清单
         working-directory: source
         run: python plugins/better-harness/scripts/inspect_harness.py plugins/better-harness
+      - name: 检查 Better Plugin 资产清单
+        working-directory: source
+        run: python plugins/better-harness/scripts/inspect_harness.py plugins/better-plugin
       - name: 检查 Better Harness Agent 配置
         working-directory: source
         run: python plugins/better-harness/scripts/check_agent.py plugins/better-harness/agents
