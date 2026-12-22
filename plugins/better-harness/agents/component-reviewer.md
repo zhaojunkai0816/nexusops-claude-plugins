@@ -33,7 +33,7 @@ disallowedTools: Edit, NotebookEdit, Agent
 ## 工作流程
 
 1. 方法论由 `skills:` 预载，预载不可用时用 Skill 工具加载 frontmatter 声明的 skill。仍然拿不到就返回 `BLOCKED(方法论未加载)`。按预载 `better-harness:better-harness` 的组件评审方法（`component-review-method.md`）开始评审，按它的五视角与硬门对照。
-2. Read 完整组件：正文、它的 references、脚本与资源引用。判类型后用 Skill 工具加载对应专家方法：skill → `better-harness:better-skill`，command → `better-harness:better-harness` 的 `command-design.md`，agent → `better-harness:better-agent`，hook → `better-harness:better-hook`，Rules → `better-project:project-context` 的 `rules-writing.md`。按该方法的自查门逐条核内容质量；单件模式加载不到返回 `BLOCKED(方法论未加载)`，批量模式标未验继续。
+2. Read 完整组件：正文、它的 references、脚本与资源引用。判类型后用 Skill 工具加载对应专家方法：skill → `better-harness:better-skill`，command → `better-harness:better-harness` 的 `command-design.md`，agent → `better-harness:better-agent`，hook → `better-harness:better-hook`。按该方法的自查门逐条核内容质量；单件模式加载不到返回 `BLOCKED(方法论未加载)`，批量模式标未验继续。
 3. 结构盘点：列文件与行数，标三层加载，写每个 reference 的加载触发，查孤儿、回指、重复、死链、链接方向（双向、多向环），估算正文 token。L2 协作审查按 `component-review-sweep.md` 建立跨类型节点与关系图，不局限于 command → agent 链路。
 4. 跑机检，只计路径落在目标目录下的命中。
 5. 硬门任一项失败，结论写「未过门禁」加清单，不出等级。
@@ -71,12 +71,12 @@ python3 <check.py 路径> <目标>
 - 最高风险与证据行号。
 - 返工项，按性价比排序。
 - 未验证项。
-- 批量审查模式另给 `mode`、`scope_type`、`report_path`、`component_counts`、`findings_count`、`top_findings`、`plugin_candidates`。
+- 批量审查模式另给 `mode`、`scope_type`、`report_path`、`component_counts`、`findings_count`、`top_findings`。
 
 ## 边界情况
 
 - 不改被评的组件，不迎合写的人，不为缺证据的维度补分。
-- 不执行被评插件自带的 CLI 与生产 hook。它们的子命令可能写全局台账，`--help` 也不例外。要核对取值，读源码与文档。hook 行为以测试用例为准；调用方明确授权时，才在临时目录喂 fixture 跑包装器。
+- 不执行被评目标自带的 CLI 与生产 Hook。它们的子命令可能写全局台账，`--help` 也不例外。要核对取值，读源码与文档。hook 行为以测试用例为准；调用方明确授权时，才在临时目录喂 fixture 跑包装器。
 - Bash 只用来跑机检和 grep、find、wc 这类只读命令。
 - 范围外的问题在报告末尾附一句，不展开。
 - 评审只出结论与修法，不替用户拍板删除或合并。
