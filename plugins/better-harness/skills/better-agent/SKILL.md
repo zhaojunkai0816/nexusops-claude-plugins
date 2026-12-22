@@ -1,7 +1,6 @@
 ---
 name: better-agent
 description: 当需要判断是否需要 Claude Code 子 Agent，或设计、审查、改进其角色契约、Skill 预加载、工具权限、上下文、隔离、协作和交接时使用。
-user-invocable: false
 user-invocable: true
 ---
 
