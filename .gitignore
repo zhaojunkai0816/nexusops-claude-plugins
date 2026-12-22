@@ -19,14 +19,7 @@ project.local
 # 凭据(机器私有配置放 project.local，这里保险也排除)
 .claude/.env
 .trae
-# 第三方文档/资料快照(本地查阅，不进 git)
-docs/references/
 # 第三方 skill/插件源码参考(本地查阅，不进 git)
-docs/superpowers/
-docs/ui-ux-pro-max/
-docs/ui-ux-pro-max-skill/
-docs/vercel-composition-patterns/
-docs/vercel-react-best-practices/
 
 # Python 编译产物(实测 obs-capture 等脚本时生成)
 __pycache__/
@@ -48,18 +41,15 @@ external_plugins/*/evals/results/
 
 # 旧版 Python hook 的状态文件残留(状态文件方案已废弃,hook 只走 stdout/退出码)
 .claude/hook-status/
-# hook 观测日志与守卫会话状态(guardian 等 hook 落盘,本地数据不进 git;
-# 裁定见 docs/decisions/adr-20261117-guardian-hook-observability-and-failure-sentinel.md)
+# hook 观测日志与守卫会话状态(guardian 等 hook 落盘,本地数据不进 git)
 # **/ 任意层级,防 cwd 漂移时把日志散落到子目录后被误提交
 **/.claude/logs/
 # worktree 里 .claude/logs 是指向主检出的符号链接,不是目录;上面的目录模式不匹配它
 .claude/logs
-# 跨会话交接文件(guardian 自交接机制,会话过程状态不进 git;
-# 裁定见 docs/decisions/adr-20261119-self-handoff-and-parallel-units.md D2)
+# 跨会话交接文件(guardian 自交接机制,会话过程状态不进 git)
 .claude/handoff/
 
-# AI 会话过程产物(任务清单/计划/规格工作空间;G14 禁入库;todo 文件名 YYYYMMDD-<slug>.md,repo-lint R15;
-# 裁定见 docs/decisions/adr-20261117-repo-process-artifacts-untrack-and-self-gates.md)
+# AI 会话过程产物(任务清单/计划/规格工作空间;G14 禁入库;todo 文件名 YYYYMMDD-<slug>.md,repo-lint R15)
 .claude/todo/
 .claude/plans/
 .claude/specs/

@@ -1,6 +1,6 @@
 # project.yaml —— 团队共享配置（入库）；机器私有值另建 project.local.yaml（gitignore，深合并覆盖）。
 # 顶层键 nexusops 分节；载体规范见 .claude/rules/plugin-development.md，schema 见 project.example.yaml。
-# 规则豁免由 scripts/repo-lint.py 与 nexusops-knowledge docs check 共读同一份。
+# 规则豁免由 scripts/repo-lint.py 读取。
 
 nexusops:
   # guardian 主工作区写门：本仓直接在 dev 分支修改；需要并行隔离时可在 project.local.yaml 设 deny
@@ -14,61 +14,9 @@ nexusops:
       enabled: true
       tool_signature_map:
         claude-code: "Claude Code <noreply@anthropic.com>"
-    # 凭据扫描文件级豁免：官方文档快照里的示例连接串 / 令牌不是真实凭据
-    commit:
-      credentials:
-        allow_paths:
-          - path: docs/references/claude/mcp.md
-            rules:
-              - security-credential-connection-string
-          - path: docs/references/claude/plugins/host-marketplace.md
-            rules:
-              - security-credential-bearer-token
   exemptions:
-    # 统一豁免（规则 + 路径 glob；CLI lint / docs check 与 repo-lint 共读）
-    ignore:
-      - rule: docs-deprecated-word
-        paths: ["docs/references/**"]
-        reason: 官方文档 vendor 快照含弃用知识
-      # 正文可读性：第三方官方文档快照原样保留，不按本仓写作标准改写
-      - rule: docs-prose-structure
-        paths:
-          - docs/references/claude/**
-          - docs/references/claude-mods/**
-          - docs/references/claude-plugins-official/**
-          - docs/references/cursor-plugins-official/**
-          - docs/references/qoder-forge-team/**
-          - docs/references/zcode-plugins/**
-          - docs/superpowers/**
-          - docs/ui-ux-pro-max/**
-          - docs/ui-ux-pro-max-skill/**
-          - docs/vercel-composition-patterns/**
-          - docs/vercel-react-best-practices/**
-        reason: 官方/第三方文档快照
-      - rule: docs-prose-layout
-        paths:
-          - docs/references/claude/**
-          - docs/references/claude-mods/**
-          - docs/references/claude-plugins-official/**
-          - docs/references/cursor-plugins-official/**
-          - docs/references/qoder-forge-team/**
-          - docs/references/zcode-plugins/**
-          - docs/superpowers/**
-          - docs/ui-ux-pro-max/**
-          - docs/ui-ux-pro-max-skill/**
-          - docs/vercel-composition-patterns/**
-          - docs/vercel-react-best-practices/**
-        reason: 官方/第三方文档快照
-      - rule: docs-deprecated-word
-        paths:
-          - docs/topics/20261111-qoder-repo-wiki-benchmark.md
-          - docs/topics/20261106-java-boot4-migration-readiness.md
-        reason: 外部技术知识中的弃用表述
-      - rule: docs-file-link
-        paths:
-          - docs/decisions/adr-20261121-commit-attribution-provenance.md
-          - docs/domain/glossary.md
-        reason: .claude/logs/provenance/commits.jsonl 是 gitignored 运行时台账，路径字面量不是可跳转的仓库文件
+    # 统一豁免（规则 + 路径 glob；CLI lint / repo-lint 共读）
+    ignore: []
     repo_lint:
       # 相对仓库根路径 → 允许的命中子串（命中行含任一子串即跳过）
       allow:
@@ -149,14 +97,6 @@ nexusops:
         # 事故响应/复盘方法论由用户直接调用、Claude 按任务自动加载，不属交付链装配面（ADR-20261123）
         - [incident, incident-response]
 
-  # ② 知识库 freshness（nexusops-knowledge docs 读取）
-  knowledge:
-    enabled: true
-    freshness:
-      exclude:
-        - "references/claude/**"
-        - "references/zcode-plugins/**"
-
-  # ③ 机器私有 KEY→value 建议放 project.local.yaml；团队共享默认（failure mode 等）可在此声明：
+  # ② 机器私有 KEY→value 建议放 project.local.yaml；团队共享默认（failure mode 等）可在此声明：
   # env:
   #   JAVA_LINT_FAILURE_MODE: open
