@@ -18,7 +18,7 @@ description: 基于 Harness 审计结果设计并实施分阶段优化，治理�
 
 ## 阶段 1：审计基线
 
-优先复用本次会话或目标项目中仍然有效、快照一致且范围相同的完整审计报告。若没有可复用的报告，则在当前优化工作流内，显式调用对应整体 Harness Skill，并读取其权威审计方法 Reference，完成必要的全局基线分析。若 Skill 调用机制不可用，则直接读取 Skill 与 Reference 作为方法材料，并将运行时装配标记为 UNKNOWN。
+优先复用本次会话或目标项目中仍然有效、快照一致且范围相同的完整审计报告。若没有可复用的报告，则在当前优化工作流内，显式调用 `better-harness:better-harness`，读取 `harness-review-method.md` 与 `behavior-and-runtime-validation.md`；涉及 L2 时追加协作审查方法，完成必要的全局基线分析。若 Skill 调用机制不可用，则直接读取 Skill 与 Reference 作为方法材料，并将运行时装配标记为 UNKNOWN。
 
 不要把嵌套调用另一个 slash Command 当作本阶段的执行前提；`harness-audit` 是可独立启动的只读用户入口，优化流程复用的是它的审计方法和验收标准，而不是依赖未经验证的 Command-to-Command 调用机制。若用户明确要求先单独完成审计再优化，应先结束当前阶段并请用户启动独立审计。
 
@@ -32,7 +32,7 @@ description: 基于 Harness 审计结果设计并实施分阶段优化，治理�
 
 ## 阶段 2：目标架构设计
 
-显式调用整体 Harness Skill；按问题域按需调用专业 Skill。若无法通过宿主机制确认加载，则读取对应文件作为方法材料，并记录装配 UNKNOWN。目标设计至少明确：
+显式调用整体 Harness Skill；按问题域按需调用专业 Skill。项目级上下文和 Rules 的专业判断由 `better-project:project-context` 提供，Better Harness 只裁决跨组件协作关系。若无法通过宿主机制确认加载，则读取对应文件作为方法材料，并记录装配 UNKNOWN。目标设计至少明确：
 - 产品边界和用户任务；
 - Command 入口与完整工作流；
 - Skill 专业知识 Owner 和加载路由；
