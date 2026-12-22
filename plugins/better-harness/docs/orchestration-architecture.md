@@ -93,10 +93,10 @@ flowchart TD
 | `writing-reviewer` | 大范围、隔离上下文的只读表达审查执行 | 拥有写作方法论或进行专业架构裁决 |
 
 本文件是系统级架构、组件边界和顶层工作流状态的权威来源。详细知识分别归属：
-- 工作单元输入/输出、阶段交接、状态细则、失败重试、检查点与恢复：`skills/better-harness/references/orchestration-protocol.md`。
-- 插件整体审计步骤、关系分类、场景推演和问题归并：`skills/better-harness/references/plugin-audit-method.md`。
+- 组件职责、依赖、组合模式、执行单元、交接、状态、门禁、失败恢复与成本：`skills/better-harness/references/orchestration-architecture.md`。
+- 完整 Harness（L3）审查、跨资产一致性、场景推演和问题归并：`skills/better-harness/references/harness-review-method.md`。
 - 验证层级、证据等级与宿主测试：`skills/better-harness/references/behavior-and-runtime-validation.md`。
-- 审计报告章节和问题呈现：`skills/better-harness/references/report-format.md`。
+- 通用审查报告结构：`skills/better-harness/references/harness-review-method.md`。
 
 这些 Reference 是各自领域的详细规则 Owner；本文件只定义系统级决策，不复制它们的完整方法。项目级 Harness 可以引用通用架构原则，但必须保留项目级对象和门禁，不得将插件审计清单直接套用到项目。
 
@@ -205,7 +205,7 @@ stateDiagram-v2
     FAILED --> [*]
 ```
 
-**工作流阶段、工作单元状态和证据结论是三个不同维度。** BASELINE 至 SYNTHESIS 是工作流阶段；ACCEPTED、PARTIAL、FAILED 是本次执行的终态结论；BLOCKED 是可恢复的暂停状态。单个工作单元的 PENDING / IN_PROGRESS / PASS / FAIL / BLOCKED / SKIPPED 及门禁结果 PASS / FAIL / BLOCKED / SKIP(reason) 由 `orchestration-protocol.md` 定义；SKIPPED 是工作单元状态，SKIP 是门禁决策，不得与工作流终态混用。VERIFIED / UNKNOWN 等只表示证据强度，不代表阶段或任务状态。
+**工作流阶段、工作单元状态和证据结论是三个不同维度。** BASELINE 至 SYNTHESIS 是工作流阶段；ACCEPTED、PARTIAL、FAILED 是本次执行的终态结论；BLOCKED 是可恢复的暂停状态。单个工作单元的 PENDING / IN_PROGRESS / PASS / FAIL / BLOCKED / SKIPPED 及门禁结果 PASS / FAIL / BLOCKED / SKIP(reason) 由 `references/orchestration-architecture.md` 定义；SKIPPED 是工作单元状态，SKIP 是门禁决策，不得与工作流终态混用。VERIFIED / UNKNOWN 等只表示证据强度，不代表阶段或任务状态。
 
 状态语义：
 - BASELINE：确认任务目标、对象、仓库、分支、提交、范围、授权和完成标准。
@@ -537,7 +537,7 @@ Script 由 Command/主会话在确定性检查阶段调用；不通过 Agent 的
 
 本文件第 5.2 节定义工作流的顶层状态机；它不重复定义每个执行单元的交接协议。
 
-详细契约由 `skills/better-harness/references/orchestration-protocol.md` 唯一维护，覆盖：
+详细契约由 `skills/better-harness/references/orchestration-architecture.md` 唯一维护，覆盖：
 - 阶段/工作单元的进入条件、责任角色、输入、输出和退出条件；
 - 结果所有者、方法 Owner、验证者与唯一最终写入者；
 - 状态语义、阶段推进门禁和失败处理；
