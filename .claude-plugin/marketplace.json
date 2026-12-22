@@ -406,7 +406,7 @@
     {
       "name": "better-plugin",
       "source": "./plugins/better-plugin",
-      "description": "Claude Code 插件端到端工程工作流：产品架构、官方平台能力整合、组件实现、架构评审、依赖治理与生命周期发布。",
+      "description": "Claude Code 插件端到端工程入口：整合 Anthropic 官方 plugin-dev 平台能力与 NexusOps 架构、编排、专业标准，覆盖设计、实现、审查、重构和发布。",
       "version": "0.2.0",
       "category": "development",
       "tags": [

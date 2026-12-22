@@ -49,9 +49,9 @@ Claude Code 会按插件依赖解析规则安装依赖。官方 Marketplace 标�
 | 资产 | 职责 |
 | --- | --- |
 | `skills/better-plugin/SKILL.md` | 统一入口、模式路由、Owner 装配和最终验收 |
-| `references/plugin-ecosystem-architecture.md` | 插件产品边界、组件归属、Manifest 与平台结构 |
-| `references/plugin-development-workflow.md` | 端到端工作流、官方能力映射、阶段门禁与输出契约 |
-| `references/plugin-dependency-and-lifecycle.md` | 依赖、Bundle、Marketplace、版本、升级与发布 |
+| [`plugin-ecosystem-architecture.md`](skills/better-plugin/references/plugin-ecosystem-architecture.md) | 插件产品边界、组件归属、Manifest 与平台结构 |
+| [`plugin-development-workflow.md`](skills/better-plugin/references/plugin-development-workflow.md) | 端到端工作流、官方能力映射、阶段门禁与输出契约 |
+| [`plugin-dependency-and-lifecycle.md`](skills/better-plugin/references/plugin-dependency-and-lifecycle.md) | 依赖、Bundle、Marketplace、版本、升级与发布 |
 | `commands/create-plugin.md` | 用户主动启动的新插件创建工作流 |
 | `agents/plugin-architecture-reviewer.md` | 独立只读插件架构复核 |
 
