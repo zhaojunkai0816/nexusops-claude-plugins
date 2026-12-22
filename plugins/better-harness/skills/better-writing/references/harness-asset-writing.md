@@ -349,7 +349,7 @@ String orderBy = ALLOWED_SORT_FIELDS.contains(req.getSort()) ? req.getSort() : "
 
 ## 参照段落
 
-拿不准语感时加载 `operational-writing-examples.md`，对照边界与后果的写法、官方语料的原文与译文。只查规则不读。
+拿不准语感时加载 `writing-examples.md`，对照边界与后果的写法、官方语料的原文与译文。只查规则不读。
 
 ## 边界
 

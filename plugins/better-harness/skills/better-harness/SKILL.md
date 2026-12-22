@@ -106,13 +106,13 @@ Command 的创建必须证明入口和编排价值：用户任务明确、流程
 只阅读当前任务所需的参考资料：
 - 整体编排架构、组件准入和阶段生命周期：../../docs/orchestration-architecture.md。
 - 审计顺序和关系模型：references/plugin-audit-method.md。
-- 工作流契约与阶段交接：references/composition-contracts.md。
+- 工作流契约与阶段交接：references/orchestration-protocol.md。
 - 统一组件评审方法与评分口径：references/component-review-method.md。
 - Command 设计与门控：references/command-design.md。
-- 组件编排与组合关系：references/component-orchestration.md。
+- 组件编排与组合关系：references/orchestration-protocol.md。
 - 加载模型与加载域判重：references/loading-model.md。
 - 报告结构：references/report-format.md。
-- 运行时证据：references/runtime-verification.md。
+- 运行时证据：references/behavior-and-runtime-validation.md。
 
 ## 交付物
 
