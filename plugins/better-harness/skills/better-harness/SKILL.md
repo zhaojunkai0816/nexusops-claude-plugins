@@ -91,7 +91,7 @@ Command 的创建必须证明入口和编排价值：用户任务明确、流程
 - 统一组件评审（结构盘点、五视角、阻断项、硬门、评分锚点与 scorecard）：读取 `references/component-review-method.md`；类型面与项目面横向核对读 `references/component-review-sweep.md`；行为验证与对照评测读 `references/behavior-and-runtime-validation.md`。专项类型判据由 `better-skill`、`better-agent`、`better-hook` 承担。
 - Command 设计（入口、参数、交互、阶段与门控、输出契约）：读取 `references/command-design.md`；交互与门控细节读 `references/command-design.md`。
 - 组件编排（四者边界、依赖方向、组合关系、编排模式、交接与失败）：读取 `references/orchestration-protocol.md`；编排模式落地细节读 `references/component-orchestration-patterns.md`。
-- 加载模型、加载域判重与载体卫生：读取 `references/loading-model.md`；项目上下文、Rules 与项目知识载体准入归 `better-project:project-context` 的 `references/carrier-placement.md`。
+- 加载模型、加载域判重与载体卫生：读取 `references/loading-model.md`；项目上下文、Rules 与项目知识载体准入归 `better-project:project-context` 的载体准入 Reference。
 - Skill / Agent / Hook 专项判断：调用对应组件 Owner 的 Skill，不复制其专业方法。
 - 运行时证据：读取 `references/behavior-and-runtime-validation.md`，区分静态、发现、加载、触发和结果有效性。
 - 报告组织：读取 `references/report-format.md`。
