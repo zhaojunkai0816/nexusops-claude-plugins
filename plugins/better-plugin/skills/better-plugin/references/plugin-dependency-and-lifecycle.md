@@ -75,17 +75,71 @@ Bundle 治理：
 - 不允许依赖循环；成员插件可独立安装、升级和卸载。
 - Bundle 与成员之间是安装组合关系，不代表成员间存在运行时依赖。
 
-## 5. 官方 plugin-dev 工具链与组合安装
+## 5. Better Plugin 的必需能力依赖
 
-Anthropic 官方 `plugin-dev` 提供 Claude Code 插件平台组件的开发指导与验证工具。它与 Better 系列的知识 Owner 不同：官方工具负责平台实现细节，Better Plugin 负责团队插件产品架构，Better Harness 负责内部协作编排。
+Better Plugin 的端到端产品承诺包括插件架构、组件实现、团队标准装配、协作编排和官方平台验证。因此它直接声明两个硬安装依赖：
 
-- 不把官方 `plugin-dev` 设为 Better Plugin 或 Better Harness 的强制依赖；两者的架构治理必须可独立使用。
-- 创建/修改 Claude Code 插件时可将其作为可选开发工具链推荐。
-- 若提供完整工具链 Bundle，可在 Bundle 中声明官方插件依赖；这只意味着 Bundle 安装组合，不意味着 Better 插件成员之间存在运行时依赖。
-- 跨 Marketplace 依赖必须确认 Marketplace ID、目标市场允许列表、官方插件名、版本标签和版本约束均真实可解析；未核实前不写死依赖项。
-- 不复制官方源码或完整文档；保留上游链接和适用版本信息。
+| 消费者 | 提供者 | 关系 | 理由 |
+| --- | --- | --- | --- |
+| better-plugin | better-harness | 运行时 / 工作流能力依赖 | 提供 Harness 架构、复杂组件编排、Better 专业 Skill 和整体验收 |
+| better-plugin | plugin-dev@claude-plugins-official | 平台开发能力依赖 | 提供官方平台知识、七个专业 Skill、三个 Agent、创建辅助流程和 Validator |
 
-上游来源：https://github.com/anthropics/claude-plugins-official/tree/main/plugins/plugin-dev
+依赖方向：
+
+- `better-plugin → better-harness`：必需。
+- `better-plugin → plugin-dev@claude-plugins-official`：必需。
+- `better-harness → plugin-dev`：不声明。Better Harness 不是官方插件开发工具链的代理层。
+- Better Harness 内的 `better-skill`、`better-agent`、`better-hook`、`better-writing` 是该插件内部的专业 Skills，不是独立插件依赖。
+
+### 5.1 Manifest 声明
+
+Better Plugin 使用以下依赖结构：
+
+```json
+{
+  "name": "better-plugin",
+  "dependencies": [
+    "better-harness",
+    {
+      "name": "plugin-dev",
+      "marketplace": "claude-plugins-official"
+    }
+  ]
+}
+```
+
+官方 plugin-dev 当前 Manifest 版本为 `0.1.2`，但实施核验时官方仓库没有可用的 `plugin-dev--v<version>` 发布标签。因此不声明虚构的 SemVer 范围；不带版本约束意味着接受官方 Marketplace 当前版本。若上游开始维护正式发布标签，再评估增加经过验证的版本范围。
+
+Better Harness 同样在 NexusOps Marketplace 内提供，当前依赖不指定版本约束。若未来建立并维护 `better-harness--v<version>` 发布标签，再按兼容测试结果增加范围。
+
+### 5.2 跨 Marketplace 信任
+
+NexusOps 根 Marketplace 必须显式允许官方 Marketplace：
+
+```json
+{
+  "name": "nexusops-plugins",
+  "allowCrossMarketplaceDependenciesOn": [
+    "claude-plugins-official"
+  ]
+}
+```
+
+允许列表属于托管 Better Plugin 的根 Marketplace。只在 Better Plugin Manifest 写入跨市场依赖而不配置允许列表，可能导致依赖未安装，进而使 Better Plugin 无法加载。不要假设用户默认配置一定包含官方 Marketplace。
+
+### 5.3 缺失处理与门禁
+
+- 安装前确认官方 Marketplace `claude-plugins-official` 可解析。
+- 安装后确认 `better-harness` 和 `plugin-dev` 均已安装、启用且处于相同安装 scope。
+- 检查官方七个 Skill、三个 Agent 和 Validator 能被发现。
+- 任一硬依赖缺失、禁用或不可调用时，插件开发阶段标记 `BLOCKED`，说明缺失能力与恢复动作。
+- 不允许“提示用户自行安装但继续执行”，也不允许用模型记忆或本地复制的旧规范静默替代官方能力。
+
+### 5.4 上游升级治理
+
+由于官方依赖不设版本范围，Marketplace 当前版本可能变化。每次 Better Plugin 发布前核对官方 Manifest 版本、Marketplace 条目、官方 Skills、Agents、Command、Examples 和 Scripts；对受影响任务运行回归。记录核验日期、上游 commit、变更影响和测试证据。
+
+官方来源：https://github.com/anthropics/claude-plugins-official/tree/main/plugins/plugin-dev
 
 ## 6. Marketplace 与来源
 

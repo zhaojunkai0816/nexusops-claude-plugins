@@ -86,18 +86,30 @@ Manifest 放在 `.claude-plugin/plugin.json`；组件目录通常位于插件根
 - 元数据的展示优先级与 Manifest/Marketplace 字段组合行为按目标版本核验，避免双重真相源。
 - 组件内部设计（Skill 触发、Agent 权限、Hook 事件、Command 编排）转交对应 Owner。
 
-## 6. 官方平台开发工具链
+## 6. 官方平台专业知识与开发能力
 
-Anthropic 官方 `plugin-dev` 是 Claude Code 插件组件实现与平台验证的专业工具包，提供 Plugin 结构、Skill、Agent、Hook、Command、MCP 集成和设置等开发方法。它是平台实现知识的上游参考；Better Plugin 维护团队插件产品边界、依赖、分发与生命周期，Better Harness 维护跨组件架构和编排，专业 Better Skill/Agent/Hook 维护团队质量裁定。
+Anthropic 官方 `plugin-dev` 是 Claude Code 插件平台专业知识与组件开发能力的上游 Owner。当前官方 Marketplace 标识为 `claude-plugins-official`，插件名为 `plugin-dev`；安装与能力映射由 Better Plugin 的 `plugin-development-workflow.md` 统一维护。
+
+职责边界：
+
+- 官方 plugin-dev：平台组件结构、Manifest、Skill、Agent、Hook、Command、MCP、设置、官方创建辅助 Agent 和 Validator。
+- Better Plugin：团队插件产品边界、端到端工作流、依赖、Bundle、Marketplace、版本和生命周期。
+- Better Harness：Harness 内部组件架构、加载、协作、编排和整体验收。
+- Better Harness 内专业 Skill：团队 Skill、Agent、Hook 与 Harness 资产表达标准。
 
 治理原则：
-- 不复制或 vendoring 官方 `plugin-dev` 的全文、脚本和示例；使用官方安装来源并保持上游更新。
-- Better Plugin 与 Better Harness 必须能独立完成产品架构分析和团队治理，不将 `plugin-dev` 设为无条件安装依赖。
-- 实际创建/修改 Claude Code 组件时，按需推荐或安装官方 `plugin-dev`，把它作为可选平台实现工具链。
-- 若用户希望一键安装完整工具链，可由独立 Bundle 组合 Better 系列与官方 `plugin-dev`；Bundle 的跨 Marketplace 依赖须先核验官方 Marketplace 标识、许可设置、插件版本和可解析标签。
-- 不要因为知识引用官方工具就声明运行时依赖；只有执行流程确实需要其组件且缺失会破坏核心承诺时才声明强依赖。
 
-官方来源： https://github.com/anthropics/claude-plugins-official/tree/main/plugins/plugin-dev
+1. 涉及 Claude Code 插件结构、组件实现、设置或平台验证时，必须按任务加载对应官方 Skill；不得把官方能力降级为可选参考。
+2. 不复制或 vendoring 官方 Skills、Agents、Scripts、Examples 的完整实现；通过官方插件依赖使用上游能力。
+3. Better Plugin 直接依赖官方 plugin-dev，不经 Better Harness 中转；Better Harness 不声明对 plugin-dev 的安装依赖。
+4. 官方创建 Command 的通用流程由 Better Plugin 自己的创建 Command 重写并集成；同一任务不得启动两个并行编排入口。
+5. 官方事实有冲突时，以目标 Claude Code 版本的官方文档、官方 Skill 和 CLI 验证为准；Better 标准只能叠加团队要求，不能覆盖平台约束。
+6. 官方上游升级后审查 Skill、Agent、Command、示例和脚本变化，并运行端到端回归。
+
+官方来源：
+- Marketplace: https://github.com/anthropics/claude-plugins-official
+- Plugin: https://github.com/anthropics/claude-plugins-official/tree/main/plugins/plugin-dev
+- Platform docs: https://code.claude.com/docs/en/plugins/overview
 
 ## 7. 平台验证边界
 

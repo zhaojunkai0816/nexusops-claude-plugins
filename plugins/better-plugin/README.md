@@ -1,8 +1,6 @@
 # Better Plugin
 
-Claude Code 插件的产品架构与工程治理入口：负责插件从定位、边界、Manifest 与组件组织、跨插件依赖和 Bundle，到 Marketplace 分发与版本发布的生命周期。
-
-它不维护 Harness 内部组件协作和组件内部设计规范；相关内容由 `better-harness` 及其专业组件 Owner 负责。
+Claude Code 插件端到端工程入口：整合 Anthropic 官方平台开发能力与 NexusOps 团队架构、编排和专业标准，覆盖插件从设计、实现、审查、重构到发布的完整生命周期。
 
 ## 安装
 
@@ -11,39 +9,70 @@ Claude Code 插件的产品架构与工程治理入口：负责插件从定位�
 /plugin install better-plugin@nexusops-plugins
 ```
 
-## 入口
+Better Plugin 声明了两个必需插件依赖：
 
-通过 `better-plugin:better-plugin` Skill 使用，支持四种工作模式：
+- `better-harness@nexusops-plugins`：提供 Harness 架构、组件编排及 Better Skill / Agent / Hook / Writing 专业方法。
+- `plugin-dev@claude-plugins-official`：Anthropic 官方平台开发工具包，提供 Claude Code 插件结构、组件实现、官方 Agent 与验证能力。
 
-| 模式 | 用途 |
-| --- | --- |
-| Design | 新插件规划、边界设计与 Manifest 方案 |
-| Audit | 现有插件架构、依赖和发布准备度审查 |
-| Refactor | 插件拆分、合并、依赖调整与迁移规划 |
-| Release | Manifest、依赖、安装、加载、升级与发布验证 |
+Claude Code 会按插件依赖解析规则安装依赖。官方 Marketplace 标识为 `claude-plugins-official`；NexusOps Marketplace 已声明允许该跨 Marketplace 依赖。若宿主未能解析或安装任一必需依赖，插件开发工作流必须阻断，不得静默降级。官方 Marketplace 未出现在当前宿主时，先添加：
 
-不提供独立 Agent 或 Command；需要隔离复核或端到端验证时按对应专业 Owner 的方法执行。
+```text
+/plugin marketplace add anthropics/claude-plugins-official
+```
 
-## 知识体系
+## 用户入口
 
-| Reference | 唯一知识域 | 加载时机 |
+### 统一 Skill
+
+`/better-plugin:better-plugin`
+
+用于插件设计、实现、审查、重构和发布治理。主 Skill 识别任务模式并按需装配官方与 Better 专业能力。
+
+### 插件创建 Command
+
+`/better-plugin:create-plugin <需求描述>`
+
+这是 NexusOps 的端到端创建工作流，吸收并重写官方 `/plugin-dev:create-plugin` 的八阶段流程，额外加入团队插件边界、Harness 编排、依赖治理、质量评审和交付门禁。它是创建新插件的主入口；不要再并行启动官方创建 Command，以免出现两个流程 Owner。
+
+## 五种工作模式
+
+| 模式 | 用途 | 默认副作用 |
 | --- | --- | --- |
-| [plugin-ecosystem-architecture.md](skills/better-plugin/references/plugin-ecosystem-architecture.md) | 插件定位、能力边界、拆分合并、组件归属、Manifest 与平台结构 | 规划新插件或判断插件边界 |
-| [plugin-dependency-and-lifecycle.md](skills/better-plugin/references/plugin-dependency-and-lifecycle.md) | 依赖关系、能力协作、知识引用、可选集成、Bundle、Marketplace、版本与发布 | 设计跨插件关系或发布插件 |
+| Design | 插件定位、边界、组件、依赖与架构方案 | 只读分析与方案 |
+| Implement | 按批准的设计创建或修改插件 | 修改目标仓库 |
+| Audit | 插件架构、平台规范、依赖和发布准备度审查 | 只读 |
+| Refactor | 插件拆分、合并、迁移与依赖调整 | 按授权修改 |
+| Release | 版本、依赖、安装、加载、兼容和发布验收 | 默认不发布 |
 
-Reference 不要求全量加载；按当前任务读取对应知识域。
+## 资产结构
 
+| 资产 | 职责 |
+| --- | --- |
+| `skills/better-plugin/SKILL.md` | 统一入口、模式路由、Owner 装配和最终验收 |
+| `references/plugin-ecosystem-architecture.md` | 插件产品边界、组件归属、Manifest 与平台结构 |
+| `references/plugin-development-workflow.md` | 端到端工作流、官方能力映射、阶段门禁与输出契约 |
+| `references/plugin-dependency-and-lifecycle.md` | 依赖、Bundle、Marketplace、版本、升级与发布 |
+| `commands/create-plugin.md` | 用户主动启动的新插件创建工作流 |
+| `agents/plugin-architecture-reviewer.md` | 独立只读插件架构复核 |
 
-## 边界
+## 能力 Owner
 
-- 插件产品架构、Manifest、依赖、Bundle、Marketplace 和发布：本插件负责。
-- Harness 组件协作、编排、加载与整体评审：`better-harness`。
-- Skill、Agent、Hook 内部设计：`better-skill`、`better-agent`、`better-hook`。
-- Harness 资产表达质量：`better-writing`。
-- 项目初始化、工程骨架与项目级 Harness 落地：`better-project`。
+- Better Plugin：插件产品架构、端到端工作流和生命周期治理。
+- Better Harness：Harness 组件模型、加载、协作、编排和整体验收。
+- Anthropic 官方 plugin-dev：Claude Code 平台知识、组件实现方法、官方创建辅助 Agent 和 Validator。
+- Better Harness 内的 `better-skill`、`better-agent`、`better-hook`、`better-writing`：对应团队专业标准。
 
-本插件不声明对其他插件的强制依赖；上述名称是知识 Owner 与协作边界，不构成安装依赖。
+官方平台能力与 Better 团队标准是互补关系，不得相互替代。每个任务只加载涉及的官方 Skill 和 Better 专业 Skill；插件结构判断始终以官方平台事实为准。
 
-## 平台事实
+## 官方上游
 
-Claude Code 插件机制随版本变化。所有平台字段、加载、安装、依赖解析和发布行为以目标 Claude Code 版本的官方文档与 `claude plugin validate` 为准；相关 Reference 在「平台核验」中记录依据、可能变化项和未确认能力。
+- Marketplace：`claude-plugins-official`
+- Plugin：`plugin-dev`
+- 当前核验版本：`0.1.2`
+- 上游仓库：[anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/plugin-dev)
+
+官方插件当前没有可用的 `plugin-dev--v<version>` 发布标签，因此本插件使用不带版本约束的官方依赖声明，接受该 Marketplace 当前提供的版本。升级时必须执行上游变化审查和端到端回归，不得把未经验证的新版本自动视为兼容。
+
+## 平台验证
+
+静态 Manifest 校验、依赖解析、安装、组件发现、Skill 加载、Agent 调用和真实行为验证分别记录。未在目标 Claude Code 宿主实测的行为必须标记 UNKNOWN；文档或依赖声明本身不构成运行时通过证据。

@@ -406,8 +406,8 @@
     {
       "name": "better-plugin",
       "source": "./plugins/better-plugin",
-      "description": "Claude Code 插件架构与工程治理：插件定位与边界、Manifest 与组件组织、跨插件依赖与 Bundle、Marketplace 与版本发布。",
-      "version": "0.1.0",
+      "description": "Claude Code 插件端到端工程入口：整合 Anthropic 官方 plugin-dev 平台能力与 NexusOps 架构、编排、专业标准，覆盖设计、实现、审查、重构和发布。",
+      "version": "0.2.0",
       "category": "development",
       "tags": [
         "plugin",
@@ -418,5 +418,8 @@
         "architecture"
       ]
     }
+  ],
+  "allowCrossMarketplaceDependenciesOn": [
+    "claude-plugins-official"
   ]
 }

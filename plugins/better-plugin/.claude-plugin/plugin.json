@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "better-plugin",
-  "version": "0.1.0",
-  "description": "Claude Code 插件架构与工程治理：插件定位与边界、Manifest 与组件组织、跨插件依赖与 Bundle、Marketplace 与版本发布。",
+  "version": "0.2.0",
+  "description": "Claude Code 插件端到端工程工作流：产品架构、官方平台能力整合、组件实现、架构评审、依赖治理与生命周期发布。",
   "author": {
     "name": "NexusOps",
     "url": "https://github.com/zhaojunkai0816"
@@ -18,5 +18,12 @@
     "bundle",
     "dependencies",
     "architecture"
+  ],
+  "dependencies": [
+    "better-harness",
+    {
+      "name": "plugin-dev",
+      "marketplace": "claude-plugins-official"
+    }
   ]
 }
