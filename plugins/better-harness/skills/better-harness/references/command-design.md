@@ -1,6 +1,6 @@
 # Command 设计
 
-本文件统一维护 Command 的入口、参数、交互、执行阶段、门禁、委派、验证和交付表达。工作单元状态与门禁的详细语义以 `orchestration-protocol.md` 为准。
+本文件统一维护 Command 的入口、参数、交互、执行阶段、门禁、委派、验证和交付表达。工作单元状态与门禁的详细语义以 `orchestration-architecture.md` 为准。
 
 command 是用户敲 `/插件:名` 才触发的一次性入口。正文不调用不进上下文，所以它只装本次操作的流程与门控，不装方法论。可复用的方法论写成 skill。
 
@@ -147,7 +147,7 @@ agent 返回后按状态码分流：`PASS` 收产物，`FAIL` 返工并计轮次
 
 ## 门禁结果与返工
 
-- 门禁结果使用 `PASS`、`FAIL(原因)`、`BLOCKED(原因)`、`SKIP(原因)`；工作单元生命周期状态见 `orchestration-protocol.md`。
+- 门禁结果使用 `PASS`、`FAIL(原因)`、`BLOCKED(原因)`、`SKIP(原因)`；工作单元生命周期状态见 `orchestration-architecture.md`。
 - `SKIP(替代补验: 手段)` 只有替代验证满足门禁时才可继续，仍不算原检查 `PASS`。
 - `SKIP(未验: 原因)` 表示证据缺失，不得宣称验收通过；是否停止由工作流协议和风险门禁决定。
 - `SKIP(不适用: 原因)` 表示该检查不适用，不算通过或失败。
