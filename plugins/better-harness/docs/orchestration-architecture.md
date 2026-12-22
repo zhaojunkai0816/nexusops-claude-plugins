@@ -207,7 +207,7 @@ stateDiagram-v2
     FAILED --> [*]
 ```
 
-**工作流阶段、工作单元状态和证据结论是三个不同维度。** BASELINE 至 SYNTHESIS 是工作流阶段；ACCEPTED、ACCEPTED_RISK、PARTIAL、FAILED 是本次执行的终态结论；BLOCKED 是可恢复的暂停状态。单个工作单元的 PENDING / IN_PROGRESS / PASS / FAIL / BLOCKED / SKIPPED 及门禁结果 PASS / FAIL / BLOCKED / SKIP(reason) 由 `references/orchestration-architecture.md` 定义；SKIPPED 是工作单元状态，SKIP 是门禁决策，不得与工作流终态混用。VERIFIED / UNKNOWN 等只表示证据强度，不代表阶段或任务状态。
+**工作流阶段、工作单元状态和证据结论是三个不同维度。** BASELINE 至 SYNTHESIS 是工作流阶段；ACCEPTED、ACCEPTED_RISK、PARTIAL、FAILED 是本次执行的终态结论；BLOCKED 是可恢复的暂停状态。单个工作单元的 PENDING / IN_PROGRESS / PASS / FAIL / BLOCKED / SKIPPED 及门禁结果 PASS / FAIL / BLOCKED / SKIP(reason) 由 `../skills/better-harness/references/orchestration-architecture.md` 定义；SKIPPED 是工作单元状态，SKIP 是门禁决策，不得与工作流终态混用。VERIFIED / UNKNOWN 等只表示证据强度，不代表阶段或任务状态。
 
 状态语义：
 - BASELINE：确认任务目标、对象、仓库、分支、提交、范围、授权和完成标准。
