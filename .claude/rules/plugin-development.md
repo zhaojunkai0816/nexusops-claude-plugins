@@ -31,7 +31,7 @@
 ## 提交规范（获授权后）
 
 - **发版即一次提交**：内容 + 版本同一提交；收录插件不手工发版。
-- **隔离 worktree**：主工作区是集成检出，不承载写操作；在 worktree 里 `git add` + `release.sh`，主工作区不暂存、不提交。
+- **主工作区直接改**：本仓默认直接在 `dev` 分支修改与提交（`project.yaml` 的 `GUARDIAN_MAIN_CHECKOUT_MODE: off`）；需要并行隔离时再派生 worktree，并在 worktree 里 `git add` + `release.sh`。
 - **提交硬门**：`.githooks/` 经 `core.hooksPath` 挂载（装机见 `scripts/setup.sh`）；禁绕过；CLI 缺失直接拦提交，不放行；跨会话提交污染拦截仅以 `NEXUSOPS_ALLOW_CROSS_SESSION=1` 显式放行。
 - **脚本纪律**：`.mjs` 文件头职责注释 + 导出函数 JSDoc 带 `@param` / `@returns`；hook 日志写入走 `nexusops-host` CLI，插件侧禁带 hook-log 库副本（`repo-hook-log-guardian-only`）；`nexusops-host.sh` 通用 launcher 复制件与 java canonical 逐字一致（`repo-host-launcher-sync`）。
 

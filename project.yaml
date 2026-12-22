@@ -3,10 +3,9 @@
 # 规则豁免由 scripts/repo-lint.py 与 nexusops-knowledge docs check 共读同一份。
 
 nexusops:
-  # guardian 主工作区写门：本仓主检出是集成检出，写项目内文件前先派生 worktree
-  # （插件默认 off，项目显式设 deny 才拦）
+  # guardian 主工作区写门：本仓直接在 dev 分支修改；需要并行隔离时可在 project.local.yaml 设 deny
   env:
-    GUARDIAN_MAIN_CHECKOUT_MODE: deny
+    GUARDIAN_MAIN_CHECKOUT_MODE: off
   # 提交溯源（ADR-20261121）：commit-msg 注入 Provenance-Session + post-commit 写本地台账
   # .claude/logs/provenance/commits.jsonl；tool_env_map 缺省用内置链（Claude Code / ZCode / Cursor）
   # tool_signature_map：宿主未注入 Co-Authored-By 时的兜底署名（工具 → "Name <email>"）
