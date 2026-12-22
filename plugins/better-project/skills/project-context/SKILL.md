@@ -34,7 +34,7 @@ description: 当需要初始化、设计、审计、重构或治理软件项目�
 - 自动化优先决策，以及与实际构建、测试、lint、格式化和 CI 工具的对齐。
 - 项目整体审计、整改和验收验证。
 
-需要组件专项判断时，显式调用 `better-harness:better-skill`、`better-harness:better-agent` 或 `better-harness:better-hook`。只审查表达时调用 `better-harness:better-writing`。文字提及不代表专家方法已加载。目标是可分发插件架构时，使用 `better-harness:better-harness`。
+需要组件专项判断时，显式调用 `better-harness:better-skill`、`better-harness:better-agent` 或 `better-harness:better-hook`。只审查 Harness 资产表达时调用 `better-harness:better-writing`；项目知识库文档表达由 `better-project:project-knowledge` 的 `prose-audit.md` 负责。文字提及不代表专家方法已加载。目标是可分发插件架构时，使用 `better-harness:better-harness`。
 
 ## 核心归属模型
 
@@ -97,7 +97,7 @@ Rules 负责在适用任务中持续生效的约束。新增前先问：
 
 - **Harness 架构：**重复归属、指令矛盾、没有使用者、交接链路损坏。
 - **组件设计：**Skill、Agent 或 Hook 违反其专项设计契约。
-- **写作风格：**表达不清、冗余或不一致；交由 better-writing。
+- **写作风格：**Harness 资产表达不清、冗余或不一致；已装时交由 `better-harness:better-writing`；项目知识库文档表达归 `better-project:project-knowledge`。
 - **工程质量：**测试、CI、构建、lint 或运行时行为损坏，归项目工程体系负责。
 - **Harness/项目不匹配：**指令与实际源码或工具相矛盾。
 

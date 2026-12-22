@@ -58,7 +58,7 @@
 | ID | 问题 | 优先级 | 受影响路径 | 证据 | 影响 |
 | --- | --- | --- | --- | --- | --- |
 
-严重程度统一使用 `../../../docs/orchestration-architecture.md` 第 17.1 节定义的 BLOCKER / HIGH / MEDIUM / LOW。项目级问题应结合实际影响、可达性和证据置信度判断；不得另设 P0–P3 映射，也不得按受影响文件数量决定等级。
+严重程度统一使用 `better-harness:better-harness` 的 `harness-review-method.md`「严重程度与证据置信度」定义的 BLOCKER / HIGH / MEDIUM / LOW。项目级问题应结合实际影响、可达性和证据置信度判断；不得另设 P0–P3 映射，也不得按受影响文件数量决定等级。
 
 ## 6. 重复与所有权冲突
 

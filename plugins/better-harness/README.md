@@ -15,7 +15,7 @@
 
 | Command | 用途 | 变更边界 |
 | --- | --- | --- |
-| `/better-harness:harness-audit` | 对项目级、插件级或混合 Harness 执行完整只读审查 | 不修改被审查资产；仅在目标 `.claude/reports/` 新建 Markdown 报告与可选检查点 |
+| `/better-harness:harness-audit` | 对项目级、插件级或混合 Harness 执行只读审查（默认完整覆盖，可指定范围） | 不修改被审查资产；仅在目标 `.claude/reports/` 新建 Markdown 报告与可选检查点 |
 | `/better-harness:harness-optimize` | 基于审查结果设计并实施 Harness 优化 | 每批写入前确认目标分支、范围和授权 |
 
 简单的单组件问题可直接提出，由模型按需加载对应专业 Skill，不需要进入完整编排流程。
@@ -25,7 +25,7 @@
 | 层级 | 关注点 | 方法 |
 | --- | --- | --- |
 | L1 单组件 | 单个组件是否必要、清晰、正确且可用 | [component-review-method.md](skills/better-harness/references/component-review-method.md) |
-| L2 组件协作 | 多个组件的职责、依赖、加载、交接、门禁和恢复是否合理 | [component-review-sweep.md](skills/better-harness/references/component-review-sweep.md) 与 [orchestration-architecture.md](skills/better-harness/references/orchestration-architecture.md) |
+| L2 组件协作 | 多个组件的职责、依赖、加载、交接、门禁和恢复是否合理 | [orchestration-architecture.md](skills/better-harness/references/orchestration-architecture.md) 的「L2 协作审查」 |
 | L3 整体 Harness | 完整系统是否围绕真实任务形成可验证的能力闭环 | [harness-review-method.md](skills/better-harness/references/harness-review-method.md) |
 
 三层是分析视角，不要求每次任务都执行三套完整流程。完整 Harness 审查默认读取 [behavior-and-runtime-validation.md](skills/better-harness/references/behavior-and-runtime-validation.md)。
@@ -38,7 +38,7 @@
 | better-skill | Skill 的必要性、触发、方法、Reference 与平台兼容性 |
 | better-agent | Agent 角色契约、工具权限、上下文、Skill 装配与委派 |
 | better-hook | Hook 生命周期、处理器契约、实现、优化与验证 |
-| better-writing | 跨组件写作表达质量；不裁定专业内容正确性 |
+| better-writing | Harness 资产表达质量；不裁定专业内容正确性 |
 
 Better Harness 分析项目上下文与 Rules 在整体 Harness 中的作用域、冲突、覆盖和协作关系；其专业写作标准由目标项目或环境提供的 Owner 维护。Manifest、Marketplace、安装、版本和分发只在插件形态下作为条件适配内容，不构成通用 Harness 理论。本插件不声明对其他插件的依赖。
 
@@ -48,8 +48,7 @@ Better Harness 分析项目上下文与 Rules 在整体 Harness 中的作用域�
 | --- | --- | --- |
 | [harness-review-method.md](skills/better-harness/references/harness-review-method.md) | L3 整体审查、证据组织、严重程度与报告规范 | 完整 Harness 审查 |
 | [component-review-method.md](skills/better-harness/references/component-review-method.md) | L1 单组件结构与质量评审 | 单组件评审 |
-| [component-review-sweep.md](skills/better-harness/references/component-review-sweep.md) | L2 跨组件协作审查 | 多组件关系审查 |
-| [orchestration-architecture.md](skills/better-harness/references/orchestration-architecture.md) | 组件职责、依赖、组合、交接、状态与恢复 | 设计或分析协作架构 |
+| [orchestration-architecture.md](skills/better-harness/references/orchestration-architecture.md) | 组件职责、依赖、组合、交接、状态与恢复、插件依赖治理与 L2 协作审查 | 设计、分析协作架构或多组件关系审查 |
 | [command-design.md](skills/better-harness/references/command-design.md) | Claude Code Slash Command 的平台适配设计 | 设计或评审该宿主的 Command |
 | [loading-model.md](skills/better-harness/references/loading-model.md) | Claude Code 加载模型与载体卫生 | 需要验证该宿主加载行为时 |
 | [behavior-and-runtime-validation.md](skills/better-harness/references/behavior-and-runtime-validation.md) | 行为、运行时和证据验证 | 完整审查默认读取；其他任务按需 |

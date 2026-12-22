@@ -1,5 +1,5 @@
 ---
-description: "对 Claude Code 插件或项目 Harness 执行完整只读审计，输出有证据支持的架构问题、风险与整改顺序。"
+description: "对 Claude Code 插件或项目 Harness 执行只读审计，输出有证据支持的架构问题、风险与整改顺序。"
 argument-hint: "<审计目标，如：plugins/better-harness / 当前项目只读体检>"
 allowed-tools: Read, Grep, Glob, Skill, Agent, Write, TodoWrite, AskUserQuestion, Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/*), Bash(git *)
 ---
@@ -13,7 +13,7 @@ allowed-tools: Read, Grep, Glob, Skill, Agent, Write, TodoWrite, AskUserQuestion
 1. 用 Skill 工具加载 `better-harness:better-harness`。加载失败时读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/SKILL.md` 与所需 reference 作为方法材料，并把运行时 Skill 装配标记为 UNKNOWN；不得把名称提及当成已加载。
 2. 用 TodoWrite 建五阶段清单：任务基线、资产盘点、全局语义分析、专家复核与验证、综合与交付。进入某阶段置进行中，完成置完成。
 3. 向用户预告要拍板的点：审计范围与排除项、是否允许运行静态脚本或测试、报告落点；评审返工最多两轮。
-4. 把 `$ARGUMENTS` 当自由文本读，提取目标路径、目标类型、范围、约束和授权。空值时先取证仓库与插件现状；仍缺关键输入时用 AskUserQuestion 问，不静默用空值开工。
+4. 把 `$ARGUMENTS` 当自由文本读，提取目标路径、目标类型、范围、约束和授权；区分「范围」（路径、组件集合或排除项）与「主题」（关注问题）。空值时先取证仓库与插件现状；仍缺关键输入时用 AskUserQuestion 问，不静默用空值开工。
 5. 收尾给下一步精确命令：需要整改时给 `/better-harness:harness-optimize <报告路径>`；已通过时说明无需下一步。
 
 ## 任务边界
@@ -32,7 +32,7 @@ allowed-tools: Read, Grep, Glob, Skill, Agent, Write, TodoWrite, AskUserQuestion
 需要加载 Skill 时，优先使用 Claude Code 提供的 Skill 调用机制显式调用。若当前宿主未提供该机制、调用失败或无法观察是否加载成功，则读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/SKILL.md` 和本任务所需 reference 作为方法材料，并将运行时 Skill 装配标记为 UNKNOWN。
 
 - 完整 Harness 审查（L3）默认读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/SKILL.md`、`${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/harness-review-method.md`、`${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/behavior-and-runtime-validation.md`。
-- 涉及多组件协作（L2）时追加读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/component-review-sweep.md` 与 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/orchestration-architecture.md`。
+- 涉及多组件协作（L2）时追加读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/orchestration-architecture.md` 的「L2 协作审查」部分。
 - 涉及单组件质量（L1）时读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/component-review-method.md`。
 - 插件级目标命中 Manifest、安装、打包或分发问题时读取相应交付规范；报告结构由 `harness-review-method.md` 统一维护。
 
@@ -48,13 +48,13 @@ allowed-tools: Read, Grep, Glob, Skill, Agent, Write, TodoWrite, AskUserQuestion
 
 ## 阶段 1：任务基线
 
-确认并记录目标仓库、目标根目录、插件级/项目级类型、分支与提交快照、审计范围、用户目标、约束、可用宿主版本和执行授权。无法确认目标或关键范围时，用 AskUserQuestion 只问必要问题，不猜路径。
+确认并记录目标仓库、目标根目录、插件级/项目级类型、分支与提交快照、审计范围、用户目标、约束、可用宿主版本和执行授权。默认范围是整个目标根；用户明确给出路径、组件集合或排除项时按该范围执行，未覆盖部分写入报告；用户只给出主题或关注点时，覆盖目标根并以该主题为重点。无法确认目标或关键范围时，用 AskUserQuestion 只问必要问题，不猜路径。
 
 审计读取、运行静态脚本、执行测试和宿主测试是不同动作。按当前授权分别处理；不得把允许读取解释为允许执行任意仓库代码。
 
 ## 阶段 2：资产盘点
 
-先读目标 README、manifest、Marketplace 条目和架构入口，再盘点全部组件与消费者。覆盖适用的 Commands、Skills、Agents、Hooks、Scripts、References、MCP/LSP 配置、测试、CI、文档和发布材料。
+先读目标 README、manifest、Marketplace 条目和架构入口，再按阶段 1 确定的范围盘点全部组件与消费者。覆盖适用的 Commands、Skills、Agents、Hooks、Scripts、References、MCP/LSP 配置、测试、CI、文档和发布材料。
 
 可使用目标已有的确定性盘点工具。Better Harness 自带工具仅适用于其声明的边界：
 
@@ -74,7 +74,7 @@ allowed-tools: Read, Grep, Glob, Skill, Agent, Write, TodoWrite, AskUserQuestion
 - 输入、输出、权限、副作用、阶段门禁、失败、部分完成、重试和恢复；
 - README、manifest、组件、references、scripts、tests、CI 和架构文档之间的矛盾与漂移。
 
-每轮必须审查整个目标插件或项目的语义完整性。用户指定主题只作为重点，不缩小整体覆盖。推演正常、相邻竞争、输入缺失、专业能力不可用、验证失败、部分完成恢复和未授权副作用场景。明确区分观察事实、推断和 UNKNOWN。
+覆盖范围按阶段 1 确定。范围未被用户限定时，每轮审查整个目标插件或项目的语义完整性；用户只指定主题或关注点时，覆盖目标根并以该主题为重点。用户明确限定路径或组件集合时，只覆盖指定范围并读取必要接口信息，在报告中披露未覆盖范围。推演正常、相邻竞争、输入缺失、专业能力不可用、验证失败、部分完成恢复和未授权副作用场景。明确区分观察事实、推断和 UNKNOWN。
 
 ## 阶段 4：专家复核与验证
 

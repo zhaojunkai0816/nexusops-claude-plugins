@@ -5,17 +5,13 @@ description: 当需要设计、分析、审查、重构或体检 Harness 的组�
 
 # Better Harness（通用 Harness 架构）
 
-Better Harness 负责 Harness 的整体架构与组件协作设计。
+Better Harness 是通用 Harness 架构、组件协作与整体评审方法的入口和路由 Owner。它负责跨组件综合、架构判断和最终验收；专业组件方法由对应 Owner Skill 维护，项目上下文与规则的专业标准由目标项目或环境的 Owner 维护。
 
 Harness 是围绕任务目标，由上下文、规则、专业能力、执行角色、任务入口、自动化和确定性工具等组成的协作系统。具体组件取决于宿主平台、组织形态和使用场景。
 
-Better Harness 不以插件或项目作为自身的专业边界，而以 **Harness 的组件协作关系** 作为核心分析对象。项目级 Harness 与插件级 Harness 共享通用协作原则，但在组件集合、组织方式、加载机制和交付形态上存在差异。分析和审查时先建立通用架构模型，再识别目标形态并应用必要的平台或交付适配规则。
-
-本 Skill 是通用 Harness 架构、组件协作与整体评审方法的入口和路由 Owner。它负责跨组件综合、架构判断和最终验收；复杂任务的用户入口与执行流程由 Command 承担；专业组件方法由对应 Owner Skill 或规范维护。
+Better Harness 以 Harness 的组件协作关系为核心分析对象。项目级 Harness 与插件级 Harness 共享通用协作原则，但在组件集合、组织方式、加载机制和交付形态上存在差异。分析和审查时先建立通用架构模型，再识别目标形态并应用必要的平台或交付适配规则。
 
 ## 核心职责
-
-本 Skill 负责：
 
 - **整体架构：**从任务目标和预期结果出发，设计 Harness 的能力边界、组件构成、职责分配和整体结构。
 - **组件协作：**分析组件之间的依赖方向、组合方式、加载关系、输入输出、上下文传递、交接、状态、门禁和失败恢复。
@@ -33,7 +29,7 @@ Better Harness 不以插件或项目作为自身的专业边界，而以 **Harne
 - 不把 Claude Code 的具体加载或运行行为无证据地推广为所有宿主的通用规则。
 - 不因目标是完整项目或插件，就自动要求创建更多 Skill、Agent、Command、Hook 或 Reference。
 
-## Harness 形态与适配边界
+## 形态与适配边界
 
 先识别目标 Harness 的实际形态，再决定审查资产和适配规则。项目与插件是组织和交付形态，不是两套互不相干的架构理论。
 
@@ -56,7 +52,7 @@ Better Harness 不以插件或项目作为自身的专业边界，而以 **Harne
 4. 项目级审查涉及上下文、Rules 和工程规范时，按需使用目标项目或环境提供的上下文/规则方法；Better Harness 仍负责整体协作关系和跨组件综合。
 5. 插件级审查涉及 Manifest、安装、打包或 Marketplace 时，按需读取插件专属规范；这些适配知识不改变通用协作模型。
 
-## 职责归属与专业协作
+## 职责归属与专业 Owner
 
 通用架构层与专业组件层必须保持清晰边界：
 
@@ -69,6 +65,7 @@ Better Harness 不以插件或项目作为自身的专业边界，而以 **Harne
 | Hook | 分析生命周期位置、自动化职责和副作用 | `better-hook` |
 | Command | 分析任务入口、阶段编排和验收关系 | 本 Skill 的 `command-design.md` |
 | Script | 分析确定性职责、输入输出、消费者和调用链 | 对应实现与测试规范 |
+| 表达质量 | 默认不进入架构评审；表达影响理解或用户要求表达审查时转交 | `better-writing` |
 | Manifest 等插件元数据 | 分析注册、依赖与组件组织关系 | 插件交付规范 |
 
 专业协作规则：
@@ -87,45 +84,19 @@ Better Harness 不以插件或项目作为自身的专业边界，而以 **Harne
 
 回答：**单个组件自身是否必要、清晰、正确且可用？**
 
-重点检查：
-
-- 组件存在的必要性、目标用户和职责边界；
-- 触发、发现、输入、输出和使用方式；
-- 内容质量、结构、引用、权限和副作用；
-- 对应组件 Owner 的专业标准；
-- 适用的静态检查与行为验证。
-
-L1 的专业质量结论由对应组件 Owner 提供。Better Harness 负责理解该组件在整体架构中的角色，不替代专业评分标准。
+重点检查组件存在的必要性、职责边界、触发与使用方式、内容质量与结构、权限与副作用、对应组件 Owner 的专业标准，以及适用的静态检查与行为验证。方法与判据见 `references/component-review-method.md`；L1 的专业质量结论由对应组件 Owner 提供，Better Harness 负责理解该组件在整体架构中的角色。
 
 ### L2：组件协作评审
 
 回答：**多个组件组合后是否形成职责清晰、依赖合理、交接可靠的协作关系？**
 
-重点检查：
-
-- 职责归属、重复、空缺和唯一 Owner；
-- 依赖方向、循环依赖和跨边界调用；
-- 组件组合、入口竞争和调用链；
-- 上下文、输入输出、交接契约和完成条件；
-- 状态、门禁、失败、重试、恢复和并行；
-- 加载关系、权限边界和协作副作用。
-
-单个组件合格不代表组合合理。L2 必须以组件之间的实际关系为证据，而不是把各组件的独立评审结果简单相加。
+重点检查职责归属、重复、空缺和唯一 Owner，依赖方向与循环依赖，组件组合与入口竞争，上下文与交接契约，状态、门禁、失败与恢复，以及加载关系和权限边界。单个组件合格不代表组合合理；L2 必须以组件之间的实际关系为证据，而不是把各组件的独立评审结果简单相加。协作模型、设计判据与 L2 审查方法统一见 `references/orchestration-architecture.md`。
 
 ### L3：整体 Harness 评审
 
 回答：**完整 Harness 是否围绕真实任务形成完整、一致、可验证的能力闭环？**
 
-重点检查：
-
-- 用户任务、能力地图和入口覆盖；
-- 端到端任务路径及预期结果；
-- 资产覆盖、职责归属和整体依赖结构；
-- L1 组件风险与 L2 协作问题对整体能力的影响；
-- 项目级或插件级形态适配是否完整；
-- 运行时行为、证据缺口和整体验收条件。
-
-L3 必须能够回溯关键 L1 / L2 证据，但不要求对所有组件机械地逐个打分。审查深度由风险、复杂度、影响范围和证据需求决定。
+重点检查用户任务、能力地图和入口覆盖，端到端任务路径及预期结果，资产覆盖与整体依赖结构，L1 组件风险与 L2 协作问题对整体能力的影响，形态适配完整性，以及运行时行为、证据缺口和整体验收条件。方法与报告规范见 `references/harness-review-method.md`；运行时验证方法见 `references/behavior-and-runtime-validation.md`。L3 必须能够回溯关键 L1 / L2 证据，但不要求对所有组件机械地逐个打分。
 
 ### 三层关系与执行原则
 
@@ -148,21 +119,9 @@ L3 必须能够回溯关键 L1 / L2 证据，但不要求对所有组件机械�
 9. **通用原则不等于宿主行为。**平台专属机制必须标明适用宿主、版本和证据等级。
 10. **未知必须显式表达。**未验证的加载、触发、权限和执行行为标记为 UNKNOWN，不得推断为通过。
 
-## 组件机制选择
+## 机制选型与协作设计
 
-从任务需求出发选择适当机制。下表是通用判断提示，具体可用性和语义以目标宿主为准。
-
-| 需求 | 可考虑的机制 | 判断问题 |
-| --- | --- | --- |
-| 持久上下文和约定 | `AGENTS.md`、Rules、项目文档或宿主上下文机制 | 信息是否需要持续存在、按作用域生效或约束工作？ |
-| 可复用知识或任务方法 | Skill | 是否需要可复用的方法、知识或领域指导？ |
-| 独立执行上下文、权限或并行 | Agent | 隔离是否实质改善安全、专注度或吞吐？ |
-| 用户主动启动的多阶段任务 | Command 或宿主支持的入口机制 | 是否需要清晰入口、阶段控制和验收？ |
-| 生命周期绑定的自动行为 | Hook | 是否必须在宿主事件发生时自动执行？ |
-| 确定性检查或转换 | Script / 工具 | 是否能以可重复的程序逻辑稳定完成？ |
-| 外部系统能力 | MCP 或宿主集成机制 | 是否确实需要访问外部服务或工具？ |
-
-不要把表中机制视为每个 Harness 的必备清单。具体机制的触发、加载、权限和调用能力必须在目标宿主中确认。
+组件机制选型、职责模型、依赖与组合模式、执行单元、交接契约、状态与门禁、失败恢复、权限与成本，以及插件依赖治理统一维护在 `references/orchestration-architecture.md`。本文件不复制这些明细；需要设计协作架构或评审多组件关系时按需读取。
 
 ## 工作模式与 Reference 路由
 
@@ -170,11 +129,11 @@ L3 必须能够回溯关键 L1 / L2 证据，但不要求对所有组件机械�
 
 | 任务 | 必读 Reference | 何时追加读取 |
 | --- | --- | --- |
-| 完整 Harness 审查、整体资产/关系/场景覆盖 | `references/harness-review-method.md`、`references/behavior-and-runtime-validation.md` | 涉及多组件关系时追加 `references/component-review-sweep.md`；涉及架构判断时追加 `references/orchestration-architecture.md` |
+| 完整 Harness 审查、整体资产/关系/场景覆盖 | `references/harness-review-method.md`、`references/behavior-and-runtime-validation.md` | 涉及多组件协作时读 `references/orchestration-architecture.md` 的「L2 协作审查」；涉及单组件质量时读 `references/component-review-method.md` |
 | 单个组件质量评审、结构盘点、评分与硬门 | `references/component-review-method.md` | 按需调用对应专业 Owner Skill |
-| 同类组件横向评审或多类型组件协作审查 | `references/component-review-method.md` + `references/component-review-sweep.md` | 按需调用对应专业 Owner Skill |
-| 多组件职责、依赖、组合、交接、门禁、失败与恢复设计 | `references/orchestration-architecture.md` | 涉及系统级门禁与终态判定时追加 `references/harness-review-method.md` |
-| Claude Code Slash Command 入口、参数、交互、阶段、门控、委派与输出 | `references/command-design.md` | 其他宿主先验证其入口机制，不直接套用本规范；需要跨组件协作协议时追加 `references/orchestration-architecture.md` |
+| 同类组件横向评审 | `references/component-review-method.md` | 需要协作结论时读 `references/orchestration-architecture.md` 的「L2 协作审查」 |
+| 多组件协作审查（L2）、职责/依赖/组合/交接/门禁/失败与恢复设计 | `references/orchestration-architecture.md` | 涉及系统级门禁与终态判定时读 `references/harness-review-method.md`；需要运行时证据时读 `references/behavior-and-runtime-validation.md` |
+| Claude Code Slash Command 入口、参数、交互、阶段、门控、委派与输出 | `references/command-design.md` | 其他宿主先验证其入口机制，不直接套用本规范；需要跨组件协作协议时读 `references/orchestration-architecture.md` |
 | Claude Code 组件加载层、加载域判重和载体卫生 | `references/loading-model.md` | 涉及具体组件专业标准时调用对应 Owner Skill |
 | 宿主发现、加载、触发、执行和行为评测 | `references/behavior-and-runtime-validation.md` | 完整 Harness 审查默认读取；具体平台测试按目标宿主适配 |
 

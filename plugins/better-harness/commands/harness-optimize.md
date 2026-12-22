@@ -39,7 +39,7 @@ allowed-tools: Read, Grep, Glob, Edit, Write, Skill, Agent, TodoWrite, AskUserQu
 
 ## 阶段 1：审计基线
 
-优先复用本次会话或目标项目中仍然有效、快照一致且范围相同的完整审计报告。若没有可复用的报告，则在当前优化工作流内，读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/harness-review-method.md` 与 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/behavior-and-runtime-validation.md`；涉及 L2 时追加协作审查方法，完成必要的全局基线分析。若 Skill 调用机制不可用，则直接读取 Skill 与 reference 作为方法材料，并把运行时装配标记为 UNKNOWN。
+优先复用本次会话或目标项目中仍然有效、快照一致且范围相同的完整审计报告。若没有可复用的报告，则在当前优化工作流内，读取 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/harness-review-method.md` 与 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/behavior-and-runtime-validation.md`；涉及 L2 时追加 `${CLAUDE_PLUGIN_ROOT}/skills/better-harness/references/orchestration-architecture.md` 的「L2 协作审查」，完成必要的全局基线分析。若 Skill 调用机制不可用，则直接读取 Skill 与 reference 作为方法材料，并把运行时装配标记为 UNKNOWN。
 
 不要把嵌套调用另一个 slash Command 当作本阶段的执行前提；`harness-audit` 是可独立启动的只读用户入口，优化流程复用的是它的审计方法和验收标准。若用户明确要求先单独完成审计再优化，应先结束当前阶段并请用户启动独立审计。
 

@@ -16,7 +16,7 @@ disallowedTools: Edit, NotebookEdit, Write, Agent, Bash
 
 1. 判组件类型，按预载 `better-harness` 的组件评审方法做结构盘点。
 2. 读取调用方提供的机检结果，过硬门。
-3. 按五个视角取证，把发现分成阻断项与非阻断项。
+3. 按 L1 四个视角取证（协作任务另按 L2 协同视角），把发现分成阻断项与非阻断项。
 4. 逐维选锚点打静态分，每条发现指到行号。
 5. 出 scorecard 与返工清单；同类组件集合可做横向结构比较，需要 L2 时另行执行跨组件协作审查。
 6. 返回报告文本，由调用方落盘。
@@ -31,14 +31,14 @@ disallowedTools: Edit, NotebookEdit, Write, Agent, Bash
 
 ## 工作流程
 
-1. 方法论由 `skills:` 预载，预载不可用时用 Skill 工具加载 frontmatter 声明的 skill。仍然拿不到就返回 `BLOCKED(方法论未加载)`。按预载 `better-harness:better-harness` 的组件评审方法（`component-review-method.md`）开始评审，按它的五视角与硬门对照。
+1. 方法论由 `skills:` 预载，预载不可用时用 Skill 工具加载 frontmatter 声明的 skill。仍然拿不到就返回 `BLOCKED(方法论未加载)`。按预载 `better-harness:better-harness` 的组件评审方法（`component-review-method.md`）开始评审，按它的 L1 评审视角与硬门对照。
 2. Read 完整组件：正文、它的 references、脚本与资源引用。判类型后用 Skill 工具加载对应专家方法：skill → `better-harness:better-skill`，command → `better-harness:better-harness` 的 `command-design.md`，agent → `better-harness:better-agent`，hook → `better-harness:better-hook`。按该方法的自查门逐条核内容质量；单件模式加载不到返回 `BLOCKED(方法论未加载)`，批量模式标未验继续。
-3. 结构盘点：列文件与行数，标三层加载，写每个 reference 的加载触发，查孤儿、回指、重复、死链、链接方向（双向、多向环），估算正文 token。L2 协作审查按 `component-review-sweep.md` 建立跨类型节点与关系图，不局限于 command → agent 链路。
+3. 结构盘点：列文件与行数，标三层加载，写每个 reference 的加载触发，查孤儿、回指、重复、死链、链接方向（双向、多向环），估算正文 token。L2 协作审查按 `orchestration-architecture.md` 的「L2 协作审查」建立跨类型节点与关系图，不局限于 command → agent 链路。
 4. 调用方应提供机检结果；读取时只计路径落在目标目录下的命中。未提供结果时将机检标记为未验；不得通过 Shell 执行目标仓库命令。
 5. 硬门任一项失败，结论写「未过门禁」加清单，不出等级。
-6. 按 L1 方法的五个视角取证：触发、执行、结构、知识、协同；单组件只判自身接口和职责边界。内容质量按第 2 步加载的类型设计 skill 自查门逐条核，不只按通用五视角。发现分成阻断项与非阻断项；没有结构盘点就下结论的评审判未完成，退回补结构盘点，结构盘点完成后允许「无阻断项」结论。
+6. 按 L1 方法的四个视角取证：触发、执行、结构、知识；单组件只判自身接口和职责边界；调用方要求协作结论时另行按 L2 协同视角取证。内容质量按第 2 步加载的类型设计 skill 自查门逐条核，不只按通用视角。发现分成阻断项与非阻断项；没有结构盘点就下结论的评审判未完成，退回补结构盘点，结构盘点完成后允许「无阻断项」结论。
 7. 硬门通过后逐维选锚点，每条发现带行号，按组件评审方法的格式出 scorecard 与返工项，每条返工项给改前与改后。表达维按预载 `better-harness:better-writing` 与 `component-review-method.md` 的评分锚点判；机检只查结构事实，加粗、符号、破折号、表格、列表、链接的语义逐条取证，影响执行时进阻断项。
-8. 对组件集合逐件执行 L1 并汇总各组件结论。若调用方明确要求判断组合关系，追加 `component-review-sweep.md` 执行 L2；不得将 L2 发现混入单组件 scorecard。上下文载体与 Rules 不作为四类组件打分，其专业标准由项目 Owner 负责。
+8. 对组件集合逐件执行 L1 并汇总各组件结论。若调用方明确要求判断组合关系，追加 `orchestration-architecture.md` 的「L2 协作审查」执行 L2；不得将 L2 发现混入单组件 scorecard。上下文载体与 Rules 不作为四类组件打分，其专业标准由项目 Owner 负责。
 
 机检由调用方或主会话在目标环境执行，并将命令、退出码和输出交给评审员。评审员不执行 Shell；没有机检结果时标记未验，并按 L1 硬门要求停止评分。
 
@@ -46,7 +46,7 @@ disallowedTools: Edit, NotebookEdit, Write, Agent, Bash
 
 - 结构盘点有表：文件清单、三层加载、reference 加载触发、孤儿与重复。没有结构表判评审未完成。
 - 每条发现有文件与行号，或命令输出，或用例记录。没有证据的结论不写。
-- 阻断项按证据给；一条都没有时写「未发现阻断项」，并保留结构盘点与五视角取证记录。没有结构盘点的评审判未完成。
+- 阻断项按证据给；一条都没有时写「未发现阻断项」，并保留结构盘点与 L1 四视角取证记录（做了 L2 时含协同视角）。没有结构盘点的评审判未完成。
 - 四维每维都给了档位，拿不准的标存疑并写理由，不给假分。
 - 机检数字与命令输出一致。脚本找不到时机检项标「未验」，不出等级。
 - 结构表含链接方向（双向、多向环、reference 回指）；表达面含加粗锚点、符号判定、破折号、表格、列表、链接读者。只靠机检 WARN 不算审过。
