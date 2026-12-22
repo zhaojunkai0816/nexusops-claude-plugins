@@ -23,6 +23,7 @@ Better Harness 是 Harness 架构、组件协作与整体验收的入口 Owner�
 5. 只在隔离、权限、并行或独立交付有明确收益时使用 Agent。
 6. 静态声明不等于运行时加载、调用或有效执行；未知必须标记 UNKNOWN。
 7. 不因文件数量或目录对称增加 Skill、Agent、Command、Hook 或 Reference。
+8. 面向用户的入口接受最简目标：用户只说明要做什么，组件自行判定范围、方法与修改边界；仍需用户拍板的信息用 AskUserQuestion 问，不要求用户复述组件内部规则。
 
 ## 任务路由
 
