@@ -89,7 +89,7 @@
 
 - command 到 agent/skill：交接是否写清目标、输入路径、输出契约、完成标准、`BLOCKED` 条件。
 - agent 到 skill：预载清单与正文是否一致，agent 是否自带方法论副本。
-- skill 到 skill：skill 正文是否点名其他 skill，跨角色组合是否只由 agent 预载与 command 委派完成。
+- Skill 路由：专业方法 Skill 是否任意互引；编排型 Skill 是否由唯一 Owner 显式装配专家；跨角色组合是否通过编排型 Skill、Agent 预载或 Command 委派完成。
 - hook 到脚本：hook 是否只做事件路由与解释器解析，确定性逻辑是否在脚本。
 - 状态码与输出契约是否一致：`PASS`、`FAIL(原因)`、`BLOCKED(原因)`、`SKIP(替代补验: 手段)`、`SKIP(未验: 原因)`。
 - 大块产物是否落盘，回复是否只带路径与摘要。
