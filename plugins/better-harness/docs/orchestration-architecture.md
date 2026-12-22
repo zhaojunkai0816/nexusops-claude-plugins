@@ -169,7 +169,7 @@ Agent 数量按不可合并的执行边界决定。不得为每个 Skill 配 Age
 
 二者不是一个审查入口的别名，也不是按内部阶段机械拆分：审计与优化具有不同的副作用、授权门禁和完成标准。简单组件问题仍可直接使用相应专业 Skill，不必进入完整编排流程。当前 Command 文件已存在，但发现、调用、参数传递和宿主行为仍须按目标 Claude Code 版本实测；静态定义不等于运行时 VERIFIED。
 
-每次完整插件审计都必须覆盖整个插件的语义关系和端到端用户路径；指定主题只能作为重点，不能将一轮缩减为局部文件检查。项目级目标使用项目级方法，不得将插件检查清单直接套用到项目。
+每次完整 Harness 审查都必须覆盖目标 Harness 的语义关系和端到端用户路径；指定主题只能作为重点，不能将一轮缩减为局部文件检查。项目级目标使用项目级方法，不得将插件检查清单直接套用到项目。
 
 审计报告使用 Markdown，归档到目标项目 `.claude/reports/`；不得覆盖已有报告。
 
@@ -186,6 +186,7 @@ stateDiagram-v2
     EXPERT_REVIEW --> VALIDATION: 专家结果已检查
     VALIDATION --> SYNTHESIS: 检查结果已收集
     SYNTHESIS --> ACCEPTED: 关键门禁通过
+    SYNTHESIS --> ACCEPTED_RISK: 关键门禁通过且残余风险获明确接受
     SYNTHESIS --> PARTIAL: 可交付但存在非关键缺口
     SYNTHESIS --> FAILED: 无法形成可信交付
     ANALYSIS --> DISCOVERY: 发现盘点范围缺失
@@ -624,7 +625,7 @@ Command 必须按实际工作流引用并执行这些契约，不得在 Command�
 
 ### 17.3 ACCEPTED 门禁
 
-同时满足以下条件才可标记 ACCEPTED：
+同时满足以下条件才可标记 ACCEPTED；存在已披露且由有权者明确接受的残余风险时，标记 ACCEPTED_RISK，并记录风险、接受者和理由：
 
 1. 审查对象、revision、授权和有效范围明确；
 2. 核心资产清单及覆盖缺口已披露；
