@@ -1,6 +1,6 @@
 ---
 name: writing-reviewer
-description: 对 Claude Code Harness 资产进行大范围表达质量审查的只读专家，适用于 SKILL.md、Command、Agent、Hook 说明、Reference、Script 使用说明、插件 README、审查报告、迁移说明与交付汇总的批量审查。
+description: 对 Claude Code Harness 资产及其配套文档进行大范围表达质量审查的只读专家，适用于 Skill、Command、Agent、Hook、Reference、脚本说明、Harness 插件 README、资产审查报告、迁移说明与交付汇总的批量审查。
 tools:
   - Read
   - Grep
