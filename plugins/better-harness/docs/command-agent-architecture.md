@@ -1,10 +1,10 @@
 # Command 与 Agent 架构决策记录
 
 - 状态：当前决策；随真实任务和宿主验证结果复审
-- 适用范围：Better Harness 插件级工作流
+- 适用范围：Better Harness 插件自身的任务入口与 Agent 组合；其中组件协作原则适用于项目级和插件级 Harness
 - 当前实现基线：`dev` 分支；详见本轮架构审计报告
 - 权威架构：`orchestration-architecture.md`
-- 专业执行契约：`../skills/better-harness/references/orchestration-protocol.md`
+- 专业执行契约：`../skills/better-harness/references/orchestration-architecture.md`
 - 官方样本依据：`../../../.claude/reports/2026-12-21-official-marketplace-plugin-pattern-study.md`
 - 本轮整体审计：`../../../.claude/reports/2026-12-21-better-harness-end-to-end-semantic-audit-and-refactor-round-6.md`
 
@@ -42,7 +42,7 @@ Command 只拥有：
 
 ## 4. Skill 的边界
 
-- `better-harness`：插件级产品、组件架构和整体质量。
+- `better-harness`：跨组件架构、组合编排和整体质量；项目/插件是适配形态。
 - `better-project:project-context`：项目级上下文、规则和工程 Harness（专业方法由 better-project 插件持有）。
 - `better-skill`：Skill 专项设计与验证。
 - `better-agent`：Agent 角色、权限、上下文与委派。
