@@ -77,6 +77,9 @@ def main() -> int:
     parser.add_argument("project_root", nargs="?", type=Path, default=Path.cwd())
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if not args.project_root.is_dir():
+        print(f"错误：项目根目录不存在：{args.project_root}")
+        return 1
     payload = json.dumps(inventory(args.project_root.resolve()), ensure_ascii=False, indent=2) + "\n"
     if args.output:
         args.output.write_text(payload, encoding="utf-8")

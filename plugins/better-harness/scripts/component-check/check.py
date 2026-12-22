@@ -30,7 +30,7 @@ import sys
 from typing import Any, Dict, List, Optional, Tuple
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SKIP_DIRS = {"node_modules", ".git", "__pycache__"}
+SKIP_DIRS = {"node_modules", ".git", "__pycache__", "tests", "fixtures"}
 # 结果里的标签 → 模块文件名（文件名带连字符，不能直接 import）
 MODULE_FILES = {
     "vocab": "skill-vocab-check",
@@ -42,7 +42,7 @@ MODULE_FILES = {
 
 
 def load_modules() -> Dict[str, Any]:
-    """按文件名加载同目录的六个机检模块，键是 MODULE_FILES 的标签。"""
+    """按文件名加载同目录的五个机检模块，键是 MODULE_FILES 的标签。"""
     if HERE not in sys.path:
         sys.path.insert(0, HERE)
     mods: Dict[str, Any] = {}
@@ -103,7 +103,11 @@ def collect(arg: str) -> List[Tuple[str, str]]:
     found: List[Tuple[str, str]] = []
     for current, dirs, files in os.walk(path):
         dirs[:] = sorted(
-            d for d in dirs if d not in SKIP_DIRS and not os.path.isfile(os.path.join(current, d, "upstream.json"))
+            d
+            for d in dirs
+            if d not in SKIP_DIRS
+            and not os.path.isfile(os.path.join(current, d, "upstream.json"))
+            and not os.path.isfile(os.path.join(current, d, ".claude-plugin", "plugin.json"))
         )
         base = os.path.basename(current)
         for name in sorted(files):
@@ -124,8 +128,12 @@ def check_skill(skill_md: str, mods: Dict[str, Any]) -> Tuple[List[str], List[st
     for path in files:
         # reference 的命中带上文件名，否则看不出命中落在 SKILL.md 还是哪份 reference。
         label = "" if path == skill_md else f"{os.path.relpath(path, skill_dir)}："
-        with open(path, encoding="utf-8", errors="replace") as handle:
-            content = handle.read()
+        try:
+            with open(path, encoding="utf-8", errors="replace") as handle:
+                content = handle.read()
+        except OSError as exc:
+            errors.append(f"读取失败：{path}：{exc!r}")
+            continue
         if path != skill_md:
             ref_errors, ref_warnings = captured(mods["xref"].check_reference_backlinks, path, content)
             errors += [f"[xref] {label}{m}" for m in ref_errors]
@@ -133,6 +141,16 @@ def check_skill(skill_md: str, mods: Dict[str, Any]) -> Tuple[List[str], List[st
         eco_errors, eco_warnings = captured(mods["xref"].check_reference_economy, path, content)
         errors += [f"[xref] {label}{m}" for m in eco_errors]
         warnings += [f"[xref] {label}{m}" for m in eco_warnings]
+        xref_errors: List[str] = []
+        xref_warnings: List[str] = []
+        check_xref = getattr(mods["xref"], "check_xref", None)
+        if callable(check_xref):
+            try:
+                check_xref(path, content, xref_errors, xref_warnings)
+            except Exception as exc:  # noqa: BLE001 - 机检模块互相隔离
+                xref_errors.append(f"机检模块崩溃（xref.check_xref）：{exc!r}")
+        errors += [f"[xref] {label}{m}" for m in xref_errors]
+        warnings += [f"[xref] {label}{m}" for m in xref_warnings]
     for tag in ("vocab", "dup"):
         errs, warns = captured(mods[tag].check_skill, skill_dir, name)
         errors += [f"[{tag}] {m}" for m in errs]
@@ -143,18 +161,26 @@ def check_skill(skill_md: str, mods: Dict[str, Any]) -> Tuple[List[str], List[st
 def check_one(path: str, kind: str, mods: Dict[str, Any]) -> Dict[str, Any]:
     """检查单个目标，返回带类型、ERROR 与 WARN 明细的结果。"""
     if kind == "skill":
-        errors, warnings = check_skill(path, mods)
+        try:
+            errors, warnings = check_skill(path, mods)
+        except Exception as exc:  # noqa: BLE001 - 单目标隔离
+            errors, warnings = [f"机检崩溃：{exc!r}"], []
     elif kind == "command":
         errors, warnings = captured(mods["command"].check_command, path)
     elif kind == "agent":
         errors, warnings = captured(mods["agent"].check_agent, path)
     else:
-        errors, warnings = [], []
+        errors, warnings = [], ["目标不是 skill / command / agent，未检（跳过）"]
     if kind in ("command", "agent"):
-        with open(path, encoding="utf-8", errors="replace") as handle:
-            eco_errors, eco_warnings = captured(mods["xref"].check_reference_economy, path, handle.read())
-        errors += [f"[xref] {m}" for m in eco_errors]
-        warnings += [f"[xref] {m}" for m in eco_warnings]
+        try:
+            with open(path, encoding="utf-8", errors="replace") as handle:
+                content = handle.read()
+        except OSError as exc:
+            errors.append(f"读取失败：{exc!r}")
+        else:
+            eco_errors, eco_warnings = captured(mods["xref"].check_reference_economy, path, content)
+            errors += [f"[xref] {m}" for m in eco_errors]
+            warnings += [f"[xref] {m}" for m in eco_warnings]
     return {"path": path, "type": kind, "errors": errors, "warnings": warnings}
 
 

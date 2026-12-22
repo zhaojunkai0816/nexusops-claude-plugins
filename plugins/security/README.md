@@ -49,7 +49,7 @@ secure-coding 素材源自 CodeBuddy 官方外部市场 `backend-api-security` �
 
 ## hooks
 
-- `hooks/`：**Git 门禁**（PreToolUse: Bash，Claude Code / ZCode 共用）——`nexusops-host` 调 **`nexusops-plugins` 引擎**，按域分两次调用：
+- `hooks/`：**Git 门禁**（PreToolUse: Bash）——`nexusops-host` 调 **`nexusops-plugins` 引擎**，按域分两次调用：
   - ①凭据 `commit [--push] --only security-credential-`（`git commit` 扫暂存区 + `-m` 消息、`git push` 扫待推送提交；`security-credential-*` 确定性高危模式 + 占位符豁免 + 项目级 `commit.credentials.allow_paths` 文件豁免，豁免命中在 stderr 输出审计行）。
   - ②推送策略 `push --command "<git push …>"`（`push-protected-branch` 禁止直接推送受保护分支，默认 `master`/`main`，项目级 `push.protected_branches` 覆盖）。
   - 命中 → `permissionDecision: deny` + 规则 ID 与文件:行；CLI 缺失按 `SECURITY_GIT_GATE_FAILURE_MODE`（open 静默 / strict deny）。

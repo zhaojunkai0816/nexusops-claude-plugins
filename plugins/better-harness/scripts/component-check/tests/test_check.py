@@ -149,6 +149,17 @@ class CheckEntryTest(unittest.TestCase):
         results = self.run_check(self.root)
         self.assertEqual(sorted(r["type"] for r in results), ["agent", "command", "skill"])
 
+    def test_tree_skips_tests_and_nested_plugins(self):
+        write(os.path.join(self.root, "skills", "demo", "SKILL.md"), CLEAN_SKILL)
+        write(os.path.join(self.root, "tests", "fixtures", "probe", "commands", "bad.md"), BAD_COMMAND)
+        write(
+            os.path.join(self.root, "nested", ".claude-plugin", "plugin.json"),
+            '{"name":"nested","version":"1","description":"x"}',
+        )
+        write(os.path.join(self.root, "nested", "agents", "nested-agent.md"), CLEAN_AGENT)
+        results = self.run_check(self.root)
+        self.assertEqual([(r["type"], os.path.basename(r["path"])) for r in results], [("skill", "SKILL.md")])
+
     def test_module_crash_is_isolated(self):
         """单个机检模块崩溃折成该目标的 ERROR，其余模块与目标照常跑。"""
         skill = write(os.path.join(self.root, "skills", "demo", "SKILL.md"), CLEAN_SKILL)

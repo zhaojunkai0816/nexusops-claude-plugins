@@ -20,7 +20,7 @@
 
 **为什么错**
 
-- Claude Code 会按 `if` 只跑匹配的 handler；ZCode 不识别 `if`，两个 handler 都会跑。
+- 宿主不保证按 `if` 只跑匹配的 handler 时，两个 handler 都会跑。
 - 一次编辑触发多次相同 lint，进程数翻倍，输出重复。
 
 **正例**
@@ -35,7 +35,7 @@ printf '%s' "$payload" | "$node_bin" adapter.mjs
 
 **边界**
 
-单端插件可以放心用多个 `if`；跨 Claude Code / ZCode 的插件必须考虑 `if` 被忽略后的行为。
+单端插件可以放心用多个 `if`；宿主不保证 `if` 语义时按 H01 用脚本预检。
 
 ### H02 给非工具事件加 `if`
 
@@ -98,7 +98,7 @@ printf '%s' "$payload" | "$node_bin" adapter.mjs
 
 **正例**
 
-- 一条规则一个 handler；跨工具场景改用 H01 的脚本预检。
+- 一条规则一个 handler；宿主不保证 `if` 语义时改用 H01 的脚本预检。
 
 **边界**
 
@@ -441,7 +441,7 @@ if (payload.stop_hook_active) process.exit(0)
 
 **边界**
 
-ZCode 侧另有连续续跑上限兜底，但双端共用脚本仍应检查该字段。
+即使宿主另有连续续跑上限兜底，脚本仍应检查该字段。
 
 ### H20 hook 自动写 memory / rules / docs
 
@@ -463,28 +463,27 @@ Stop hook 把检测到的模式直接写进 `MEMORY.md` 或项目 rules。
 
 确定性状态（计数、改动记录、缓存）可以自动写；知识类内容不行。
 
-## 五、跨工具与边界
+## 五、边界
 
-### H21 依赖 ZCode 不支持的 handler / 事件
+### H21 高级 handler 的事件与降级边界
 
 **反例**
 
-插件 hooks.json 使用 `prompt` / `agent` / `http` / `mcp_tool` handler，或只挂在 ZCode 没有的事件上。
+插件 hooks.json 使用 `prompt` / `agent` / `http` / `mcp_tool` handler，或把关键逻辑挂在不保证触发的事件上。
 
 **为什么错**
 
-- ZCode 文档只保证 `matcher` 与进程型命令 hook；高级 handler 可能被忽略。
-- 单端能力被当成双端契约，ZCode 侧功能悄悄缺失。
+- 高级 handler 与事件可用性依赖具体宿主版本，可能被忽略。
+- 单端能力被当成稳定契约，功能悄悄缺失。
 
 **正例**
 
-- 双端插件用 `command` + `matcher` 承载确定性逻辑。
-- 高级 handler 只作 Claude Code 增强，文档写明降级行为。
-- 事件只用双端共有的事件（`PostToolUse` / `SessionStart` / `Stop` 等）。
+- 用 `command` + `matcher` 承载确定性逻辑。
+- 高级 handler 只作增强，文档写明版本基线与降级行为。
 
 **边界**
 
-只服务 Claude Code 的插件可以放开能力，但 README 要标明基线。
+功能依赖高级能力时，README 要标明适用版本与降级表现。
 
 ### H22 MCP tool hook 在启动期不可用
 

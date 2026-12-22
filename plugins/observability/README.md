@@ -1,6 +1,6 @@
 # observability
 
-跨项目观测采集插件（hook + mod 型，Claude Code / ZCode 共用）：全事件快照、模式提炼与进程内补采，统一写全局 `~/.nexusops/observation/` 台账。消费端报告在 `better-project:observation`，本插件只负责采集。
+跨项目观测采集插件（hook + mod 型）：全事件快照、模式提炼与进程内补采，统一写全局 `~/.nexusops/observation/` 台账。消费端报告在 `better-project:observation`，本插件只负责采集。
 
 ## 安装
 
@@ -49,4 +49,3 @@ claude plugin install observability@nexusops-plugins --scope user
 ## 版本基线
 
 - mod 补采层需 Claude Code v2.1.287+（Desktop v2.1.286+ / VS Code 扩展 v2.1.299+）；旧版本忽略 `modules` 键静默降级。
-- ZCode 无进程内 mod：快照 hook 照常，进程内补采缺失，报告侧如实标注。

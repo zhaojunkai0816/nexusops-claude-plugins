@@ -1,6 +1,6 @@
 # 团队 Skill 写作判据
 
-本参考补足 `better-skill` 主文件与现有 references 未展开的团队判据：description 硬口径、正文骨架、结构与拆分、scripts/assets 边界与验证清单。通用设计原则以 `better-skill` 主文件为准；设计判据见 `design-criteria.md`，加载与结构模式见 `loading-and-patterns.md`，平台字段见 `platform.md`。
+本参考维护团队 Skill 写作判据：description 硬口径、正文骨架、结构与拆分、scripts/assets 边界与验证清单。
 
 ## 写前判断
 
@@ -21,7 +21,7 @@
 - 长度 1–1024 字符；`when_to_use` 与 description 合计截断到 1536 字符。
 - 用两三种自然说法试命中，用一种不相干的说法试不命中。不拿机检通过代替触发验证。
 
-写法细则读 `loading-and-patterns.md` 的「渐进式加载」；字段硬限与平台扩展读 `platform.md`。
+字段硬限与平台扩展以目标版本平台参考为准。
 
 ## 正文骨架
 

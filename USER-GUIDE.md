@@ -420,7 +420,7 @@ code-review-graph status      # 查看图谱状态
 
 ### 3.16 新项目初始化
 
-`/better-project:project-new` 是 `better-project` 插件的项目初始化入口：新项目一步搭工程骨架（`better-project:project-scaffold`）+ 建 AI 上下文与协作规范（`better-harness:better-project-harness`）；已有代码项目只建上下文。可直接 `/` 调用，直接说「按团队基线搭一个新项目骨架」也会触发。
+`/better-project:project-new` 是 `better-project` 插件的项目初始化入口：新项目一步搭工程骨架（`better-project:project-scaffold`）+ 建 AI 上下文与协作规范（`better-project:project-context`）；已有代码项目只建上下文。可直接 `/` 调用，直接说「按团队基线搭一个新项目骨架」也会触发。
 
 ```text
 /better-project:project-new       # 新项目：一步搭骨架 + 建 AI 上下文；已有项目只建上下文
@@ -460,7 +460,7 @@ code-review-graph status      # 查看图谱状态
 | `/security:audit` | 项目安全审查 | 上线前 / 例行安全体检 |
 | `/security:pentest` | 授权渗透演练 | 仅限书面授权目标 |
 
-> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/better-project:project-new` 是 command，方法论在 `better-project:project-scaffold` / `better-harness:better-project-harness` skill）。组件设计/审计/评分归 `better-harness`（入口 `/better-harness:harness-audit`、`/better-harness:harness-optimize`）。
+> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/better-project:project-new` 是 command，方法论在 `better-project:project-scaffold` / `better-project:project-context` skill）。组件设计/审计/评分归 `better-harness`（入口 `/better-harness:harness-audit`、`/better-harness:harness-optimize`）。
 
 ## 5. 配置放在哪
 

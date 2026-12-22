@@ -13,7 +13,7 @@
 ```yaml
 ---
 status: active        # draft | active | blocked | done | superseded（唯一必填）
-from: <session-id>    # new 自动填：CLAUDE_CODE_SESSION_ID || ZCODE_SESSION_ID || unknown
+from: <session-id>    # new 自动填：CLAUDE_CODE_SESSION_ID || unknown
 delivery: none        # 可选：agile-dev 交付目录 id（指向 .claude/delivery/<id>/）
 ---
 ```

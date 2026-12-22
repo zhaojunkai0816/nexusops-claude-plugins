@@ -107,4 +107,4 @@ Keep details that carry the writer's voice unless they hurt the meaning:
 
 ## Source note
 
-The pattern set follows Wikipedia's "Signs of AI writing" and the Humanizer project. The wording and examples here are rewritten for this repository.
+The pattern set follows accepted public descriptions of AI writing patterns; the wording and examples here are rewritten for this skill.

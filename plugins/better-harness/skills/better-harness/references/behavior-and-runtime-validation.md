@@ -130,4 +130,4 @@
 - 优先读 `hooks/tests/` 的包装器用例；没有用例就在报告里标未验证。
 - 要执行时在临时目录与临时 `HOME` 下跑，传入 fixture payload 与 `CLAUDE_PLUGIN_ROOT`，不跑生产 hook，不写全局台账。
 - 断言四样：退出码、stdout JSON 字段（`additionalContext`、`permissionDecision`）、stderr 是否静默、是否写入插件安装目录。
-- `hooks.json` 的事件、matcher 与 `onFailure` 做静态核对。行为验证只覆盖当前平台，Windows 与 ZCode 差异标未验证。
+- `hooks.json` 的事件、matcher 与 `onFailure` 做静态核对。行为验证只覆盖当前平台，其他平台差异标未验证。

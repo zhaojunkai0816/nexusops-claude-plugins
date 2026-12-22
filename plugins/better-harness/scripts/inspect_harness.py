@@ -113,6 +113,10 @@ def inventory(root: Path) -> dict:
             "skill_mentions_are_text_only": True,
             "note": "文字提及和 Markdown 引用不能证明调用、预加载、注册或运行时加载。",
         },
+        "limitations": [
+            "资产盘点不能证明宿主发现、加载、调用或语义质量。",
+            "只统计插件根 skills、agents、commands、docs 与 skills 下的 references。",
+        ],
     }
 
 
@@ -122,6 +126,9 @@ def main() -> int:
     parser.add_argument("plugin_root", nargs="?", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if not args.plugin_root.is_dir():
+        print(f"错误：插件根目录不存在：{args.plugin_root}")
+        return 1
     payload = json.dumps(inventory(args.plugin_root.resolve()), ensure_ascii=False, indent=2) + "\n"
     if args.output:
         args.output.write_text(payload, encoding="utf-8")

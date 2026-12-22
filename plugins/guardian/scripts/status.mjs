@@ -9,7 +9,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { readLeases } from './ownership.mjs'
 
-const root = process.env.CLAUDE_PROJECT_DIR || process.env.ZCODE_PROJECT_DIR || process.cwd()
+const root = process.env.CLAUDE_PROJECT_DIR || process.cwd()
 const override = String(process.env.GUARDIAN_LOG_DIR || '').trim()
 const dir = override || join(root, '.claude', 'logs', 'hook')
 

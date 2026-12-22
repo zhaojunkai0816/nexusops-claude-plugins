@@ -16,7 +16,7 @@ nexusops:
     overrides: {}                 # 逐条调档：规则 ID → off / warn / error，如 {java-collection-list-suffix: warn}
     provenance:
       enabled: false              # 提交溯源（ADR-20261121）：true 开启 commit-msg 注入 Provenance-Session + post-commit 本地台账
-      tool_env_map: {}            # 工具检测链（可选；缺省内置 Claude Code / ZCode / Cursor），如 {claude-code: CLAUDE_CODE_SESSION_ID}
+      tool_env_map: {}            # 工具检测链（可选；缺省内置 Claude Code / Cursor），如 {claude-code: CLAUDE_CODE_SESSION_ID}
       tool_signature_map: {}      # 宿主未注入 Co-Authored-By 时的兜底署名（工具 → "Name email"），如 {claude-code: "Claude Code noreply@anthropic.com"}
     lint:
       scan_paths: []              # 按栈圈定 lint 生效目录，如 {pytest: [autotest], java: [server]}

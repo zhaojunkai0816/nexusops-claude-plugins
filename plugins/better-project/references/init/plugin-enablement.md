@@ -64,6 +64,6 @@
 | worktree 基线 | git 项目同一 merge 补 `"worktree": { "baseRef": "head" }`；缺则补、已有不覆盖；从当前本地分支最新提交派生 |
 | 安装 | 读本机 `~/.claude/plugins/installed_plugins.json`；缺失由主会话 `claude plugin install <id>@nexusops-plugins --scope project` 补装，scope=user 或已装跳过，失败如实提示、重启生效 |
 | 全新机器 | committed 声明不触发新机器拉取；队友先手装一次 `harness` 才能跑本 skill，安装命令见 project-workspace 的「插件补齐」步骤 |
-| 其他 | ZCode 在「设置 → 插件」里启用；MCP 仍按需 `.mcp.json` 不强制全队 |
+| 其他 | MCP 仍按需 `.mcp.json` 不强制全队 |
 
 完成判据：五项落盘或如实注明跳过原因（`project.yaml` / `project.example.yaml` / `project.local.yaml` / `.gitignore` 行 / `settings.json`），`validate.py config` 退 0。

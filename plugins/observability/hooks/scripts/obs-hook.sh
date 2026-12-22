@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# obs-hook.sh —— 观测 hook 薄启动器（Claude Code / ZCode 共用）。
+# obs-hook.sh —— 观测 hook 薄启动器。
 #
 # 解析 `nexusops-observability`（NEXUSOPS_OBSERVABILITY_BIN 优先，其次 PATH），把 stdin 原样转交。
 # CLI 缺失 / 任何失败静默 exit 0（失败静默红线，不阻塞会话）。

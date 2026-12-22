@@ -83,7 +83,7 @@ agile-dev 编排入口（`/agile-dev:design`、`/agile-dev:director`，skill 形
 - 读 `.claude/rules/known-bad-patterns.md` 拿项目特有陷阱（约定级坑 Grep 代码发现不了——"不该怎么写"在代码里没有反例）
 - 读 `.claude/rules/collaboration-contract.md` 拿项目协作契约（纯约定，Grep 代码看不到）
 
-**这不违反自包含**：栈通用方法论（`java:*` / `pytest:*` 等）仍在各栈 skill 的 reference 里（自包含不丢，agent 调 Skill 加载）；**机制类规则**的生成模板——门禁底稿与 known-bad-patterns 骨架在 `better-project` 的 references / assets，collaboration-contract 骨架在 `better-harness:better-project-harness` 的 references——都是 `/better-project:project-new` 的**生成模板**——init 已将其实例化填实到项目 `.claude/rules/`（Gate 命令填真实值、踩坑填项目实情），agile-dev 角色 agent 运行时**只读项目版、不加载项目 Harness 方法论 skill 骨架**（骨架版命令是占位符，双份加载 = 双份真相源）。模式是**"存在则读、缺失如实标待确认（项目未 init，建议先跑 `/better-project:project-new`）、不凭记忆、不阻塞"**——不静默按记忆跑。
+**这不违反自包含**：栈通用方法论（`java:*` / `pytest:*` 等）仍在各栈 skill 的 reference 里（自包含不丢，agent 调 Skill 加载）；**机制类规则**的生成模板——门禁底稿与 known-bad-patterns 骨架在 `better-project` 的 references / assets，collaboration-contract 骨架在 `better-project:project-context` 的 references——都是 `/better-project:project-new` 的**生成模板**——init 已将其实例化填实到项目 `.claude/rules/`（Gate 命令填真实值、踩坑填项目实情），agile-dev 角色 agent 运行时**只读项目版、不加载项目 Harness 方法论 skill 骨架**（骨架版命令是占位符，双份加载 = 双份真相源）。模式是**"存在则读、缺失如实标待确认（项目未 init，建议先跑 `/better-project:project-new`）、不凭记忆、不阻塞"**——不静默按记忆跑。
 
 > 判据：**通用方法论 skill**（跨项目、装哪都跑）自包含不读项目 rules；**agile-dev 编排入口/agent**（跑在具体项目里、消费该项目 harness init 产物）读项目 rules 拿实例化。两者各司其职。
 
@@ -1245,7 +1245,7 @@ description: 智能调度总入口。当用户丢一个任务要一站式从需�
 12. **拆碎 skill**：通识撑起独立 skill，粒度比用户问题还细。修法：按「用户问题」评估合并，不按主题名合并。
 13. **小 reference 高频引用**：不足 100 行却被正文引用 3 次以上。修法：并回正文；条件性真实的模板除外（规则十四）。
 14. **互引成环**：A 引 B、B 引 A，或一组 skill 互相点名。修法：hub-satellite 保持单向，hub 做决策表，satellite 只留一句边界（规则一）。
-15. **重复指针**：正文同一行多次指向同一目标。修法：留一处。skill 的 reference 索引表、「何时读 reference」、逐决策证据与变更同步清单是导航与映射语义，保留，不按重复处理；agent 正文的核心 skill 加载句是 ZCode 等不支持 frontmatter 预载时的跨工具回退，保留。
+15. **重复指针**：正文同一行多次指向同一目标。修法：留一处。skill 的 reference 索引表、「何时读 reference」、逐决策证据与变更同步清单是导航与映射语义，保留，不按重复处理；agent 正文的核心 skill 加载句是宿主不支持 frontmatter 预载时的回退，保留。
 
 ### 引用（怎么指）
 

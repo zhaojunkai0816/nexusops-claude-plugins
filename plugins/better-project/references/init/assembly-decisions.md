@@ -26,7 +26,7 @@
 
 ## 提交溯源
 
-概览信号：仓库有 Claude Code、ZCode 或 Cursor 的提交记录，启用带 hook 的插件，或团队要求提交可追溯到会话。有上述信号推荐开（`rules.provenance.enabled: true` 加 `tool_signature_map` 兜底署名）；纯人工、不接 AI 的仓可关。无会话环境时脚本自动跳过，不写空行；开关不开则提交不带 `Provenance-Session`，也没有任何报错。装完自检：`nexusops-plugins config nexusops.rules.provenance` 返回 `enabled: true` 才算落盘。
+概览信号：仓库有 Claude Code 或 Cursor 的提交记录，启用带 hook 的插件，或团队要求提交可追溯到会话。有上述信号推荐开（`rules.provenance.enabled: true` 加 `tool_signature_map` 兜底署名）；纯人工、不接 AI 的仓可关。无会话环境时脚本自动跳过，不写空行；开关不开则提交不带 `Provenance-Session`，也没有任何报错。装完自检：`nexusops-plugins config nexusops.rules.provenance` 返回 `enabled: true` 才算落盘。
 
 ## 分支保护
 

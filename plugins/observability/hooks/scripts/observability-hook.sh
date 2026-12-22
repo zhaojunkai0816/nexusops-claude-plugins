@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# observability-hook.sh —— observability hook 通用启动器（Claude Code / ZCode 共用）。
+# observability-hook.sh —— observability hook 通用启动器。
 #
 # 用法：observability-hook.sh [--env] <target> [args...]
 #   --env   先 eval "$(nexusops-plugins env)" 注入 project.yaml 的 nexusops.env（CLI 缺失静默跳过）

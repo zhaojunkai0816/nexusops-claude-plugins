@@ -27,7 +27,7 @@
 | memory | 每会话 | 索引前 200 行 / 25KB | 正文按需 |
 | hooks | 不进上下文 | 零 | 零成本 |
 
-其他工具对 `AGENTS.md`、Rules 和插件组件的支持情况必须分别验证；不得将 Claude Code 的发现和继承行为推广到其他宿主。自定义 subagent 继承 AGENTS 与 rules，`omitClaudeMd` 可关闭继承。`@path` 导入在启动时展开，分文件不省常驻成本。
+其他工具对 `AGENTS.md`、Rules 和插件组件的支持情况必须分别验证；不得将 Claude Code 的发现和继承行为推广到其他宿主。自定义 subagent 继承 AGENTS 与 rules；是否支持关闭继承或通过 `@path` 导入，以目标宿主版本核验为准。
 
 ## 判重单位：加载域
 
@@ -85,14 +85,14 @@
 - 每个事实只有一个 owner：owner 写事实本身，不登记副本清单；消费侧在决策点写一句指针指向 owner。
 - 禁双向所有权环：A 说「单源是 B」、B 又说「规则在 A」即环，改成一个 owner 加单向指针。
 - 投影句只在真有跨域副本时写；纯补充文件不写「单源是 X、本文件不复制」这类所有权声明。
-- 专业方法 Skill 默认不负责跨领域路由，不任意互相依赖。编排型 Skill（如 `better-harness:better-harness`、`better-project:project-context`）可以根据任务显式装配专家 Skill；该装配关系必须由编排 Owner 维护。跨角色组合也可以通过 Agent 的 `skills:` 预载与 Command 委派完成。文字提及不等于已加载或已调用。
+- 专业方法 Skill 默认不负责跨领域路由，不任意互相依赖。编排型 Skill（如 `better-harness:better-harness`）可以根据任务显式装配专家 Skill；该装配关系必须由编排 Owner 维护。跨角色组合也可以通过 Agent 的 `skills:` 预载与 Command 委派完成。文字提及不等于已加载或已调用。
 - 引用方向单向：agent 与 command 加载 skill，skill 不反向点名消费它的组件。
 - reference 不回指自身 SKILL.md：读 reference 时主文已在上下文，回指是重复导航。
-- 机检：`scan.py --section xref` 报双向引用、reference 回指与 reference 单源声明，命中逐条复核后再改。
+- 机检：项目可用的引用/结构检查工具可以静态报出双向引用、reference 回指与 reference 单源声明；命中项逐条复核后再改。
 
 ## 项目级 Harness 的上下文与规则适配
 
-项目级 Harness 需要读取项目特有上下文时，由项目 Owner 定义具体加载方法；Better Harness 只分析其作用域和协作关系。不要把下列 Claude Code 约定视为其他宿主的保证：
+项目级 Harness 需要读取项目特有上下文时，由目标项目或环境定义的上下文方法负责；Better Harness 只分析其作用域和协作关系。不要把下列 Claude Code 约定视为其他宿主的保证：
 
 > 项目有 AGENTS.md 或 `.claude/rules/` 时按项目实例化约定执行（缺失按本方法论执行，不凭记忆、不阻塞）。
 
@@ -112,14 +112,14 @@
 
 写之前问四句：谁读（主会话、子代理、消费项目、人、工具）；何时读（每会话、命中文件、按需查询）；删掉这份副本谁缺什么；这个事实是否已有载体。
 
-验收看四测：成本看 `/context` 或 `nexusops-insight harness` 的常驻预算指标；到达只看常驻层能否回答并定位到正确载体；漂移看改一次事实要改几处，目标为 1；机检看 `nexusops-insight harness` 与 `repo-lint` 的相关规则是否零命中。
+验收看四测：成本看宿主提供的上下文诊断或会话数据；到达只看常驻层能否回答并定位到正确载体；漂移看改一次事实要改几处，目标为 1；机检看目标仓库可用的 lint 与结构检查是否零命中。
 
 ## Checklist
 
 - [ ] 同一条事实在同一加载域只出现一次，其余位置是指针。
 - [ ] 每会话层只放判定与地图，判例、why、长尾下沉。
 - [ ] 跨域副本有投影声明，正典唯一。
-- [ ] 无双向所有权环，reference 不回指自身 SKILL。`scan.py --section xref` 命中已复核。
+- [ ] 无双向所有权环，reference 不回指自身 SKILL；引用与结构检查已复核。
 - [ ] 执行 skill 的项目规范只用 canonical 条件句。
 - [ ] 场景规则用 `paths`，提交、凭据、发版、安全保持常驻。
-- [ ] 改了载体结构后跑 `/better-harness:harness-optimize` 的载体卫生扫描与 `/better-project:project-sync` 对账。
+- [ ] 改了载体结构后跑目标仓库的载体结构/引用检查，并复核受影响组件的加载路由与测试。

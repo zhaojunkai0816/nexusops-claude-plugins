@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// guardian.mjs —— guardian 过程守卫引擎（Claude Code / ZCode 共用）。
+// guardian.mjs —— guardian 过程守卫引擎。
 //
 // 哨兵与写前门禁 + 会话状态管理，判定只做确定性计数，语义判断归模型（W 提醒给信号不替模型决策）：
 //   prewrite (PreToolUse Edit|Write)   写前检查：主工作区写门——项目显式设 GUARDIAN_MAIN_CHECKOUT_MODE=deny 时，
@@ -17,11 +17,11 @@
 //   context (Stop)                    上下文水位：写跨会话接续摘要 + 读 transcript 末条 usage 算占用，
 //                                     60%（GUARDIAN_CONTEXT_WARN）软提示、70%（GUARDIAN_CONTEXT_HANDOFF）硬门——
 //                                     无 active 交接则每轮注入「先交接再停」（放行：有 active 交接或 stop_hook_active），
-//                                     防死循环兜底为官方续跑上限（Claude Code 8 次 / ZCode 3 次）；
+//                                     防死循环兜底为官方续跑上限；
 //                                     窗口分母 = min(显式窗口或模型映射/别名推断, CLAUDE_CODE_AUTO_COMPACT_WINDOW)，
 //                                     与官方实际压缩线对齐
 //   precompact (PreCompact, auto)     压缩兜底：trigger=auto 且无 active 交接 → decision:block 拦一次让对话先写交接
-//                                     （同压缩窗口只拦一代；手动 /compact 不拦；ZCode 无 PreCompact 事件自然降级）
+//                                     （同压缩窗口只拦一代；手动 /compact 不拦）
 //   subguard (PreToolUse 子代理工具)  子代理上下文水位：载荷带 agent_id 时读该子代理 transcript 尾 usage 算水位，
 //                                     60% 注入收敛提醒、70% 注入强制收敛、85%（或已自动压缩）拒绝扩展类工具、
 //                                     放行 Write/Edit 类（可落检查点）；主会话无 agent_id 在启动器层快退
@@ -981,12 +981,8 @@ function isExpansionTool(toolName) {
   )
 }
 
-/** ZCode Stop 用顶层 decision:block 继续；Claude Code 用 hookSpecificOutput.additionalContext。 */
+/** Stop 通过 hookSpecificOutput.additionalContext 继续。 */
 function stopFeedback(text) {
-  if (process.env.ZCODE_PLUGIN_ID || process.env.ZCODE_PLUGIN_ROOT) {
-    process.stdout.write(JSON.stringify({ decision: 'block', reason: text }))
-    process.exit(0)
-  }
   ctx('Stop', text)
 }
 
@@ -1690,7 +1686,7 @@ try {
   }
 
   if (mode === 'precompact') {
-    // PreCompact 仅 Claude Code 有（ZCode 无此事件，hook 不会注册触发）；手动 /compact 是用户主动，不拦。
+    // 手动 /compact 是用户主动，不拦。
     if (String(payload.trigger || '') !== 'auto') process.exit(0)
     if (activeHandoffs().length > 0) process.exit(0) // 已有 active 交接，放行压缩
     const st = loadState()

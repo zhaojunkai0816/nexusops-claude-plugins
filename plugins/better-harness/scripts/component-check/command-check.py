@@ -188,6 +188,8 @@ def check_body(path: str, body: str, start_lineno: int, errors: List[str], warni
     pairs = prose_lines_with_lineno(body, start_lineno)
     for lineno, line in pairs:
         stripped = QUOTE_SPAN_RE.sub("", line)
+        if any(marker in line for marker in ("下一步", "→", "重定向")):
+            continue
         entry = ENTRY_RE.search(stripped)
         if entry:
             warnings.append(f"{lineno} 行正文出现其他入口名「{entry.group(0)}」（command 只写本命令）")
@@ -243,9 +245,9 @@ def collect_targets(args: List[str], plugins_dir: Optional[str]) -> List[str]:
         elif os.path.isdir(path):
             found = sorted(glob.glob(os.path.join(path, "commands", "*.md")))
             if not found:
-                found = sorted(glob.glob(os.path.join(path, "**", "commands", "*.md"), recursive=True))
+                found = sorted(glob.glob(os.path.join(path, "**", "commands", "**", "*.md"), recursive=True))
             if not found and os.path.basename(path.rstrip(os.sep)) == "commands":
-                found = sorted(glob.glob(os.path.join(path, "*.md")))
+                found = sorted(glob.glob(os.path.join(path, "**", "*.md"), recursive=True))
             if found:
                 targets.extend(found)
             else:
@@ -272,6 +274,9 @@ def report(path: str, errors: List[str], warnings: List[str]) -> None:
 
 def main() -> int:
     """跑 command 机检；返回 0（无 ERROR）/ 1（有 ERROR）。"""
+    if any(arg in ("-h", "--help") for arg in sys.argv[1:]):
+        print(__doc__)
+        return 0
     plugins_dir = find_plugins_dir()
     targets = [t for t in collect_targets(sys.argv[1:], plugins_dir) if not is_external_plugin(t)]
     if not targets:

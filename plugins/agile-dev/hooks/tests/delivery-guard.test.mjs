@@ -323,9 +323,6 @@ const bashReady = (() => {
 function runWrapper(mode, payload) {
   const wrapper = fileURLToPath(new URL('../scripts/delivery-guard.sh', import.meta.url))
   const env = { ...process.env }
-  delete env.ZCODE_PLUGIN_ID
-  delete env.ZCODE_PLUGIN_ROOT
-  delete env.ZCODE_PROJECT_DIR
   return spawnSync('bash', [wrapper, mode], {
     input: JSON.stringify(payload),
     encoding: 'utf8',

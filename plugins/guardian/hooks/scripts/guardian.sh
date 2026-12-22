@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# guardian.sh —— guardian 过程守卫入口（Claude Code / ZCode 共用）。
+# guardian.sh —— guardian 过程守卫入口。
 #
 # 只做解释器解析链 + nexusops-plugins env 注入 + exec Node 引擎；哨兵逻辑全在 guardian.mjs。
 # nexusops-plugins env 提供（project.yaml/project.local.yaml 的 nexusops.env） GUARDIAN_LOOP_THRESHOLD / GUARDIAN_CONCURRENCY_MODE / GUARDIAN_CONTEXT_MODE 等机器私有配置；

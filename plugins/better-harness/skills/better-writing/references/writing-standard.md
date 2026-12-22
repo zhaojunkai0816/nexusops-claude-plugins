@@ -29,7 +29,7 @@
 | --- | --- | --- |
 | 平台契约 | Claude Code 当前版本明确支持的格式、字段、触发、权限和运行行为 | 必须遵守；注明官方文档依据或宿主验证版本。未经核实的内容不得标为平台契约 |
 | 官方推荐实践 | Anthropic 官方文档明确建议，或官方插件代码库中反复出现且有明确收益的做法 | 默认采纳；结合任务、组件和架构判断适用性，不自动视为强制要求 |
-| NexusOps 工程标准 | 为编排式 Harness 的职责分离、可维护性、权限边界、证据质量和验证闭环制定的内部要求 | 在本项目范围内遵循；如有例外，说明原因和风险 |
+| 团队工程标准 | 为编排式 Harness 的职责分离、可维护性、权限边界、证据质量和验证闭环制定的内部要求 | 在本项目范围内遵循；如有例外，说明原因和风险 |
 | 表达建议 | 改善可读性、节奏、格式或风格的可选做法 | 仅在确实降低理解成本时采用；不能单独作为缺陷或阻断门禁 |
 
 ### 2.1 证据等级
@@ -40,7 +40,7 @@
 | --- | --- | --- |
 | E1：平台一手依据 | 当前官方产品文档、规范或目标版本宿主实测 | 可支持对应版本的平台契约；文档与实测冲突时记录差异 |
 | E2：官方实现观察 | Anthropic 官方插件市场或官方插件代码中的真实文件、脚本、测试 | 可说明官方在特定实现中采用了某种做法；不能单凭一个样本推导平台强制要求 |
-| E3：内部验证经验 | NexusOps 实际资产、测试结果、运行记录或复盘案例 | 可支持项目内部标准；说明仓库提交、环境、范围和验证方式 |
+| E3：内部验证经验 | 团队实际资产、测试结果、运行记录或复盘案例 | 可支持项目内部标准；说明仓库提交、环境、范围和验证方式 |
 | E4：分析性推断 | 根据多个样本、结构或行为作出的合理解释 | 标记为分析结论，提供推理依据和适用边界 |
 | E5：风格偏好 | 没有可观察影响或验证依据的个人偏好 | 不得作为缺陷；最多作为可选建议 |
 
@@ -125,7 +125,7 @@
 | --- | --- | --- |
 | Skill、Command、Agent、Hook、Script 的内容组织 | `harness-asset-writing.md` | 提供准确性、主体动作、约束强度和信息密度等通用基准 |
 | Marketplace / Plugin / Project README、迁移说明、审计与交付报告 | `human-facing-writing.md` | 提供证据表达、状态词和审查边界 |
-| CLAUDE.md、AGENTS.md、项目 Rules 与项目上下文 | `better-project-harness` 的 context-placement.md、carrier-placement.md、rules-writing.md | 提供通用事实准确性与证据标准 |
+| CLAUDE.md、AGENTS.md、项目 Rules 与项目上下文 | 由目标项目或环境提供的上下文与规则方法 Owner 维护 | 本文件只提供通用事实准确性与证据标准 |
 | 中文技术表达 | 本文件第 3 节 | 不重复语言层面的专项规则 |
 | 跨组件表达校准 | 本文件第 3 节及 `harness-asset-writing.md` | 不维护第二套句式和语气清单 |
 | 写作问题判例与官方样本案例 | `writing-examples.md` | 定义案例来源和证据等级，不将单个样本升级为平台契约 |
@@ -229,42 +229,7 @@
 - 结论不超出已检查范围，未验证事项如实标记。
 - 剩余问题仅为已明确记录的低优先级建议或待领域专家确认事项。
 
----
-
-## 依据与样本
-
-本标准结合我方现有写作规范和 Anthropic 官方插件仓库实践整理。
-
-### 官方样本快照
-
-- 仓库：`anthropics/claude-plugins-official`
-- 审计快照：`c9308d8f85c0dd11919e9c9620743e5246980241`
-- 主要样本：
-  - `plugins/plugin-dev/skills/skill-development/SKILL.md`
-  - `plugins/plugin-dev/skills/command-development/SKILL.md`
-  - `plugins/plugin-dev/skills/agent-development/SKILL.md`
-  - `plugins/plugin-dev/skills/hook-development/SKILL.md`
-  - `plugins/plugin-dev/agents/skill-reviewer.md`
-  - `plugins/code-review/commands/code-review.md`
-  - `plugins/code-review/README.md`
-  - `plugins/feature-dev/README.md`
-  - `plugins/example-plugin/README.md`
-  - `plugins/example-plugin/skills/example-skill/SKILL.md`
-
-### 我方样本快照
-
-- 仓库：`zhaojunkai0816/nexusops-claude-plugins`
-- 分支：`dev`
-- 审计基线：`4b7a26e40164948155073e857922965f9e1f42ebe41b213375d3ffc0c70100c9`
-- 对照报告：`.claude/reports/2026-12-21-official-marketplace-writing-practice-comparison.md`
-- 现行规范：`plugins/better-harness/skills/better-writing/SKILL.md`、`plugins/better-harness/skills/better-writing/references/writing-standard.md`、`plugins/better-harness/skills/better-writing/references/writing-standard.md`、`plugins/better-harness/skills/better-writing/references/writing-standard.md`、`plugins/better-harness/skills/better-writing/references/harness-asset-writing.md`、`plugins/better-harness/skills/better-project-harness/references/context-placement.md`、`plugins/better-harness/skills/better-writing/references/human-facing-writing.md`、`plugins/better-harness/skills/better-writing/references/harness-asset-writing.md`、`plugins/better-harness/skills/better-writing/references/human-facing-writing.md`、`plugins/better-harness/skills/better-writing/references/chinese-prose.md`、`plugins/better-harness/skills/better-writing/references/english-prose.md`、`plugins/better-harness/skills/better-writing/references/writing-examples.md`；本文件为通用写作标准的权威 Owner。
-
-本标准中的官方实践结论应与对照报告和具体仓库样本一起阅读。官方仓库实现观察不等同于平台文档确认。
-
-
-## 10. 中文技术表达与跨组件呈现补充
-
-以下规则吸收原跨组件写作基准和中文技术写作规范中具有独立价值的内容；通用准确性、主体动作、约束强度、结构和证据原则仍以本文件前文为准。
+## 10. 中文技术表达与跨组件呈现
 
 - 中文技术表达先还原主体、动作、对象、条件和结果，再组织句子；不要逐词照搬英文名词化结构。
 - Skill 是可复用方法与指令，不是独立运行进程；Agent 是受角色与工具配置约束的执行者；Hook 由生命周期事件触发；插件是组件分发与组织边界。专业定义由对应 Owner 维护，写作不得擅自改变。

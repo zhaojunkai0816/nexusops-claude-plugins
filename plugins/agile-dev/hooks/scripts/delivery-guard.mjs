@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// delivery-guard.mjs —— 交付卡守卫（PostToolUse，Claude Code / ZCode 共用）。
+// delivery-guard.mjs —— 交付卡守卫（PostToolUse）。
 //
 // 三项检查：交付卡写盘后的结构与文头（命名 / INTENT / 根目录白名单 / 附件忽略 / SUMMARY 前置 PLAN）、
 // docs 写盘后的反向引用（docs 不得引用具体交付卡）、
 // 提交后的 Task trailer 与交付卡对应关系。
-// 命中输出 exit 2 + stderr（ZCode 降级 additionalContext + exit 0）；任何内部异常静默 exit 0。
+// 命中输出 exit 2 + stderr；任何内部异常静默 exit 0。
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -354,19 +354,9 @@ export function checkCommit(cwd) {
   return issues
 }
 
-/** 把问题回给宿主：Claude Code 走 exit 2 + stderr，ZCode 走 additionalContext + exit 0。 */
+/** 把问题回给宿主：exit 2 + stderr。 */
 function emit(issues) {
   const text = issues.join('\n')
-  if (
-    process.env.ZCODE_PLUGIN_ID ||
-    process.env.ZCODE_PLUGIN_ROOT ||
-    process.env.ZCODE_PROJECT_DIR
-  ) {
-    process.stdout.write(
-      `${JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: text } })}\n`,
-    )
-    process.exit(0)
-  }
   process.stderr.write(`${text}\n`)
   process.exit(2)
 }
@@ -375,9 +365,7 @@ function emit(issues) {
 function main() {
   const mode = process.argv[2] === 'commit' ? 'commit' : 'file'
   const payload = readPayload()
-  const cwd = normalizePath(
-    payload.cwd || process.env.CLAUDE_PROJECT_DIR || process.env.ZCODE_PROJECT_DIR || process.cwd(),
-  )
+  const cwd = normalizePath(payload.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd())
   let issues = []
   if (mode === 'commit') {
     issues = checkCommit(cwd)

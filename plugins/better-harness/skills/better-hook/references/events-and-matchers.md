@@ -1,21 +1,19 @@
-# Hook 事件、matcher 与跨工具兼容
+# Hook 事件、matcher 与 hooks.json
 
-选事件、写 matcher、搭 hooks.json 或做跨工具兼容时读本文件。平台事件字段与行为以目标版本官方文档和宿主实测为准。
+选事件、写 matcher 或搭 hooks.json 时读本文件。平台事件字段与行为以目标版本官方文档和宿主实测为准。
 
 ## 事件表
 
-| 事件 | 何时触发 | 跨工具 | 典型用途 |
-| --- | --- | --- | --- |
-| `SessionStart` | 会话启动 | 是 | 环境体检、记忆保鲜、清理过期占位 |
-| `UserPromptSubmit` | 用户提交 prompt | 是 | 注入上下文、前置提醒 |
-| `PreToolUse` | 工具调用前 | 是 | 拦截危险命令、权限门 |
-| `PostToolUse` | 工具调用后 | 是 | 格式化、lint、观测采集 |
-| `PostToolUseFailure` | 工具调用失败 | 是 | 失败提醒、补采 |
-| `Stop` | 本轮结束 | 是 | 强制交接、收尾检查 |
-| `PreCompact` | 上下文压缩前 | 仅 Claude Code | 兜底保存，不承载关键路径 |
-| `Notification` | 通知事件 | 仅 Claude Code | 提示 |
-
-跨工具共有事件：`PostToolUse`、`SessionStart`、`Stop`、`PreToolUse`、`PostToolUseFailure`、`UserPromptSubmit`。跨工具 hook 只用这几个事件；仅 Claude Code 的事件只承载兜底，不承载关键路径。
+| 事件 | 何时触发 | 典型用途 |
+| --- | --- | --- |
+| `SessionStart` | 会话启动 | 环境体检、记忆保鲜、清理过期占位 |
+| `UserPromptSubmit` | 用户提交 prompt | 注入上下文、前置提醒 |
+| `PreToolUse` | 工具调用前 | 拦截危险命令、权限门 |
+| `PostToolUse` | 工具调用后 | 格式化、lint、观测采集 |
+| `PostToolUseFailure` | 工具调用失败 | 失败提醒、补采 |
+| `Stop` | 本轮结束 | 强制交接、收尾检查 |
+| `PreCompact` | 上下文压缩前 | 兜底保存，不承载关键路径 |
+| `Notification` | 通知事件 | 提示 |
 
 ## matcher
 
@@ -58,28 +56,24 @@
 }
 ```
 
-## 跨工具差异
+## 平台差异与注意点
 
-- 两边 deny 都用 `permissionDecision` JSON，协议同形。
-- Claude Code 侧可用 exit `2` 加 stderr；ZCode 的 `PostToolUse` 没有 exit `2` 语义，改用 `additionalContext` 加 exit `0`。
-- ZCode 读同一 `hooks.json`，stdin 保留 snake_case alias：`tool_input.file_path`、`stop_hook_active`、`cwd`。
-- 需要用户开 `~/.zcode/cli/config.json` 的 `hooks.enabled`。
+- 事件名、可用决策字段和 stdin 字段名以目标 Claude Code 版本的官方文档为准。
 - 路径反斜杠归一正斜杠后再用。
-- mod 仅 Claude Code：入口在 `hooks/hooks.json` 的 `modules` 键，`export function register(on)`，配 `tests/*.test.ts`。跨工具插件在 README 标注 ZCode 侧降级。
+- mod 入口在 `hooks/hooks.json` 的 `modules` 键，`export function register(on)`，配 `tests/*.test.ts`。
 
 ## 常见错误
 
 - matcher 只写 `Bash`，Windows 无 Git Bash 时不触发。
-- `if` 写在一个 handler 里同时匹配 Bash 与 PowerShell，某工具忽略 `if` 时重复触发。
+- `if` 写在一个 handler 里同时匹配 Bash 与 PowerShell，导致重复触发或漏触发。
 - 用 matcher 过滤路径，结果每次编辑都 spawn 进程再在脚本里过滤，冷路径开销全量发生。
-- 把关键路径建在 `PreCompact` 上，其他工具不触发。
+- 把关键路径建在 `PreCompact` 上，压缩未触发时关键逻辑漏跑。
 
 ## 自检
 
-- [ ] 跨工具 hook 只用共有事件。
-- [ ] deny 在 Claude Code 与 ZCode 两侧语义都写对。
-- [ ] stdin 保留 snake_case alias，路径已归一。
-- [ ] 仅 Claude Code 的机制在 README 标了降级。
-- [ ] 关键路径不建在仅 Claude Code 的事件上。
+- [ ] 事件名与可用决策字段按目标 Claude Code 版本核实。
+- [ ] deny 使用 `permissionDecision` JSON，退出语义按目标事件写对。
+- [ ] stdin 字段按目标版本读取，路径已归一。
+- [ ] 关键路径不建立在不可靠的兜底事件上。
 - [ ] Bash 与 PowerShell 的 matcher 都覆盖，`if` 分组写对。
 - [ ] 路径用 `${CLAUDE_PLUGIN_ROOT}` 双引号，没有绝对路径。

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""验证插件清单、组件 frontmatter 和插件内 Markdown 本地引用。"""
+"""验证插件清单、组件 frontmatter 和插件内 Markdown 本地引用。
+
+Marketplace 条目按 --root 相对 --marketplace-root 推导 source，并校验 name / version /
+description 与 plugin.json 逐字一致。
+"""
 
 from __future__ import annotations
 
@@ -105,11 +109,19 @@ def validate(root: Path, market: Path) -> list[str]:
     if len(matching) != 1:
         errors.append(f"marketplace.json：应当且只能有一个名称为 {name!r} 的插件条目")
     else:
-        source_dir = matching[0].get("source")
-        if source_dir != "./plugins/better-harness":
-            errors.append("Marketplace source 必须为 ./plugins/better-harness")
+        entry = matching[0]
+        source_dir = entry.get("source")
+        try:
+            expected_source = "./" + root.relative_to(market).as_posix()
+        except ValueError:
+            expected_source = source_dir
+        if source_dir != expected_source:
+            errors.append(f"Marketplace source 必须为 {expected_source}")
         elif not (market / source_dir).is_dir():
             errors.append(f"Marketplace source 目录不存在：{source_dir}")
+        for field in ("version", "description"):
+            if entry.get(field) != manifest.get(field):
+                errors.append(f"marketplace.json：插件条目 {field} 与 plugin.json 不一致")
 
     components: list[tuple[Path, str]] = []
     for base in (root / "skills", root / "agents", root / "commands"):
@@ -138,14 +150,13 @@ def validate(root: Path, market: Path) -> list[str]:
         for key in duplicates:
             errors.append(f"{rel}：frontmatter 字段重复：{key}")
 
-    # References、docs、README 同样属于插件交付内容，不能只检查入口文件。
+    # References、docs、README 同样属于插件交付内容，所有本地引用都必须留在插件根目录内。
     for path in sorted(root.rglob("*.md")):
         if not path.is_file():
             continue
         raw = path.read_text(encoding="utf-8")
         rel = path.relative_to(root)
-        # 只有插件 README 需要链接仓库根目录的 .claude/reports；其他资产不得逃逸插件边界。
-        allowed_roots = (root, market) if path == root / "README.md" else (root,)
+        allowed_roots = (root,)
         for target in set(_local_targets(raw)):
             _validate_local_target(target, path, allowed_roots, rel, errors)
 
@@ -156,7 +167,12 @@ def main() -> int:
     """运行插件校验并返回退出码。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
-    parser.add_argument("--marketplace-root", type=Path, default=Path(__file__).resolve().parents[3])
+    parser.add_argument(
+        "--marketplace-root",
+        type=Path,
+        default=Path(__file__).resolve().parents[3],
+        help="仓库根（含 .claude-plugin/marketplace.json）",
+    )
     args = parser.parse_args()
     errors = validate(args.root, args.marketplace_root)
     if errors:

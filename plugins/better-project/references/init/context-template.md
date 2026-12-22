@@ -22,7 +22,7 @@ multi 工作区或 monorepo 多模块项目，在「目录结构」段后增设�
 
 生成物（AGENTS.md、docs、rules、pitfalls）涉及本机绝对路径或个人信息时一律引用 KEY，禁写实际值。KEY 用语义化大写名，不加组织或品牌前缀（`project.local.yaml` 是项目级单文件，不存在跨项目键名冲突）；按服务或组件归属加限定词（`MYSQL_HOST`），避免与通用环境变量（`HOST`、`PORT`、`USER`、`PATH`、`HOME`、`SHELL`、`TZ`）同名。
 
-`project.example.yaml` 可复制模板是 [project.example.yaml.tmpl](../../assets/templates/project.example.yaml.tmpl)（只放占位符）。`project.local.yaml` 本体按实情填实、不进 git（项目 `.gitignore` 补 `project.local.yaml`），已存在则只补缺失 KEY、不覆盖，不依赖 Claude Code 或 ZCode 的 settings 注入。
+`project.example.yaml` 可复制模板是 [project.example.yaml.tmpl](../../assets/templates/project.example.yaml.tmpl)（只放占位符）。`project.local.yaml` 本体按实情填实、不进 git（项目 `.gitignore` 补 `project.local.yaml`），已存在则只补缺失 KEY、不覆盖，不依赖 Claude Code 的 settings 注入。
 
 ## project-workspace 命令骨架
 

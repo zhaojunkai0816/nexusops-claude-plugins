@@ -972,16 +972,6 @@ test('上下文交接：硬门点名 background_tasks 收割', () => {
   ok(text.includes('收割后台子代理'), r.stdout)
   ok(text.includes('reviewer') && text.includes('builder'), '应点名任务')
 })
-test('上下文交接：ZCode 走 decision:block', () => {
-  const dir = setup()
-  const proj = mkdtempSync(join(tmpdir(), 'guardian-handoff-z-'))
-  dirs.push(proj)
-  const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff', ZCODE_PLUGIN_ID: 't' })
-  const r = runHook(GUARD, ['context'], ctxPayload(dir, 900, { cwd: proj }), env)
-  const out = JSON.parse(r.stdout)
-  strictEqual(out.decision, 'block')
-  ok(out.reason.includes('不能空手结束'), r.stdout)
-})
 test('上下文水位：stop_hook_active 不注入', () => {
   const dir = setup()
   const env = ctxEnv(dir, { GUARDIAN_CONTEXT_MODE: 'handoff' })

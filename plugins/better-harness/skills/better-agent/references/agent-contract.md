@@ -1,6 +1,6 @@
 # Agent 契约与团队口径
 
-本参考补充 `better-agent` 主文件与 `agent-configuration.md` 的团队契约细节：系统提示结构与写法、输入六项、停止条件、输出契约、description 正反例与试派。配置字段与逐字段审查见 `agent-configuration.md`。
+本参考维护 Agent 的团队契约细节：系统提示结构与写法、输入六项、停止条件、输出契约、description 正反例与试派。
 
 ## 系统提示结构与写法
 
@@ -83,7 +83,7 @@
 - `skills` 注入的是全文，不是描述。只有每轮都要用的方法论才预载，预载之外不再运行时自行找方法论。预载拿不到 `disable-model-invocation: true` 的 skill。
 - 预载内容自带 `Base directory for this skill`，skill 引用的 references 用该目录拼相对路径直接读，不必再调 Skill 工具或搜全仓。改 agent 的 `skills` 列表后，新派生的子代理即按新定义预载，不必等整会话重启。
 - 预载与引用单向：agent 指向 skill 或 reference；skill 不反向点名 agent，reference 不回指 agent。共享契约抽到公共 reference，两侧都单向指向它。
-- ZCode 子智能体 frontmatter 白名单不含 `skills`，未知字段静默忽略。跨工具的 agent 不能只靠这个字段：工具面保留 Skill，正文写一句「不认该字段的运行时用 Skill 工具加载」。
+- 目标宿主不识别 `skills` 字段时，未知字段可能被静默忽略。工具面保留 Skill，正文写一句「不认该字段的运行时用 Skill 工具加载」。
 - `memory` 依赖自动记忆。自动记忆关闭时该字段不生效，子代理也拿不到记忆工具。启用后 Read、Write、Edit 自动开启，只读审查角色要么不设 memory，要么接受这个写面。
 - `omitClaudeMd: true` 会丢项目规则与 AGENTS.md，托管策略文件仍加载。独立审查想避开锚定时使用，但要在委派提示里补齐需要的规则。
 - 未识别字段被静默忽略。怀疑拼错时跑 `claude --debug`，搜 `does not recognize or apply`。

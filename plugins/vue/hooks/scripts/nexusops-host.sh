@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# nexusops-host.sh —— 宿主 hook 通用启动器（Claude Code / ZCode 共用）。
+# nexusops-host.sh —— 宿主 hook 通用启动器。
 #
 # 只做四件事：解析 nexusops-host / node、读 stdin、按扩展名或 git 命令做廉价预检、exec 到 host 命令。
 # 失败静默：缺依赖 / 缺命令一律 exit 0，不阻塞宿主（失败静默红线）。

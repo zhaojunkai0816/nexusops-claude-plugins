@@ -57,7 +57,7 @@ Agent 预加载、显式调用、模型自动匹配、运行时读取 reference 
 
 Description 应先表达最重要的任务和触发场景，避免把整个工作流塞进元数据。多个 Skill 的描述过于相似时，应检查职责重叠和路由竞争。
 
-Claude Code 官方文档说明 `description` 与 `when_to_use` 会合并进入 Skill 列表，并受展示长度限制；单条与合计硬限见 `team-authoring-criteria.md`「description 硬口径」。该预算和截断行为属于平台实现细节，可能变化；不要将历史数字写成永久保证。核验时记录目标版本和官方文档。
+Claude Code 官方文档说明 `description` 与 `when_to_use` 会合并进入 Skill 列表，并受展示长度限制；单条与合计硬限以当前官方文档与目标版本实测为准。该预算和截断行为属于平台实现细节，可能变化；不要将历史数字写成永久保证。核验时记录目标版本和官方文档。
 
 版本敏感事实（v2.1.x 观察，按目标版本复核）：所有 skill 的 name 与 description 常驻上下文，默认总量约占上下文窗口 1%；超出时保留 name，从调用最少的 skill 开始删 description。设计侧对策：description 只写触发、关键用例前置；项目按栈启用插件；低频 skill 用 `skillOverrides` 的 `name-only` 只留名字；用 `/context` 看 Skills 占用、`/doctor` 看预算告警；`skillListingBudgetFraction` 按需调整，不默认调高。
 

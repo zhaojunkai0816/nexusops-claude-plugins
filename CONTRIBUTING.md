@@ -24,7 +24,6 @@ python plugins/better-harness/scripts/inventory.py plugins/better-harness
 python plugins/better-harness/scripts/inspect_harness.py plugins/better-harness
 python plugins/better-harness/scripts/check_agent.py plugins/better-harness/agents
 python plugins/better-harness/scripts/validate.py
-python -m unittest discover -s plugins/better-harness/tests -v
 ```
 
 存在 Hook 配置时，额外执行：

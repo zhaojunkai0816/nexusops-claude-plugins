@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// memory-fresh.mjs —— 记忆保鲜探测（SessionStart，Claude Code / ZCode 共用）。
+// memory-fresh.mjs —— 记忆保鲜探测（SessionStart）。
 //
 // 检查 MEMORY.md 链接断链、.claude/memory 孤儿条目与 frontmatter 缺失；
 // 有问题每会话直注一行、修好即静默，不落任何状态文件。任何异常静默 exit 0（失败静默红线）。
@@ -31,8 +31,7 @@ function projectRoot(dir) {
 }
 
 function rootOf(payload) {
-  const raw =
-    payload.cwd || process.env.CLAUDE_PROJECT_DIR || process.env.ZCODE_PROJECT_DIR || process.cwd()
+  const raw = payload.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd()
   return projectRoot(raw)
 }
 

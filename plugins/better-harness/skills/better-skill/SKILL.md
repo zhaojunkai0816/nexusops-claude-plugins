@@ -1,6 +1,6 @@
 ---
 name: better-skill
-description: 当用户要求创建、编写、改写、审查或重构 Claude Code Skill 时使用，包括优化 SKILL.md 与 description、判断 Skill 是否必要、设计触发边界、frontmatter、references、scripts、assets、渐进式加载、拆分合并、依赖装配和平台兼容性。输出可执行的 Skill 成品或有证据的只读审查结论。
+description: 当用户要求创建、编写、改写、审查或重构 Claude Code Skill，或优化 description、拆分 references、判断 Skill 是否必要时使用。
 user-invocable: false
 ---
 
@@ -13,11 +13,11 @@ user-invocable: false
 本 Skill 负责 Skill 的必要性判断、职责与触发设计、方法组织、内容质量、资源分层、依赖关系和平台兼容性。
 
 不负责：
-- Agent 的角色、权限与委派设计：交由 `better-agent`。
-- Hook 的生命周期和处理器设计：交由 `better-hook`。
-- 插件整体产品边界与多组件架构：交由 `better-harness`。
-- 项目常驻上下文和规则归属：交由 `better-project:better-project-harness`。
-- 跨组件语言、语气和格式审查：交由 `better-writing`。
+- Agent 的角色、权限与委派设计。
+- Hook 的生命周期和处理器设计。
+- 插件整体产品边界与多组件架构。
+- 项目常驻上下文和规则归属。
+- 跨组件语言、语气和格式审查。
 
 审查中发现越界问题时，只说明它对当前 Skill 的影响和需要转交的事项，不在本 Skill 中复制其他组件的方法论。
 
@@ -76,7 +76,14 @@ user-invocable: false
 10. **验证代表性场景：**覆盖正向触发、改写表达、隐含需求、反向场景和相邻 Skill 竞争；运行可执行的静态与运行时检查。
 11. **复核知识完整性：**改写存量 Skill 时逐项核对保留清单，确认没有静默丢失阈值、例外、命令、状态、路径、输出契约或失败处理。
 
-创建和大幅重写时，读取 `references/authoring-workflow.md`。判断职责和内容去留时读取 `references/design-criteria.md`。写 description 硬口径、正文骨架、拆分、scripts/assets 与验证清单时读取 `references/team-authoring-criteria.md`。选择内部结构时读取 `references/loading-and-patterns.md`。核对 Claude Code 字段和加载行为时读取 `references/platform.md`。跨组件写作风格审查交由 `better-writing`；不要在本 Skill 中维护重复的写作规范。判断典型设计错误时读取 `references/review-cases.md`。
+按当前判断读取 reference，读完按其判据给出结论：
+
+- 创建或大幅重写：读 `references/authoring-workflow.md`，产出编写步骤与改写保留清单。
+- 判断职责和内容去留：读 `references/design-criteria.md`，产出保留、压缩、删除、迁移决策。
+- 写 description、正文骨架、拆分、scripts/assets 与验证：读 `references/team-authoring-criteria.md`，产出符合硬口径的写法与验收清单。
+- 选择内部结构：读 `references/loading-and-patterns.md`，产出分层与结构方案。
+- 核对 Claude Code 字段和加载行为：读 `references/platform.md`，产出字段核验结论。
+- 判断典型设计错误：读 `references/review-cases.md`，用案例校准处置。
 
 ## 核心设计判据
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# delivery-guard.sh —— 交付工作空间守卫的薄启动器（Claude Code / ZCode 共用）。
+# delivery-guard.sh —— 交付工作空间守卫的薄启动器。
 #
 # 只做三件事：定位脚本目录、读 stdin、按廉价预检分流；检测逻辑在 delivery-guard.mjs。
 # 失败静默：缺 node / 非目标事件一律 exit 0，不阻塞宿主（失败静默红线）。

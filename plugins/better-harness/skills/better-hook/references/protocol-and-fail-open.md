@@ -32,7 +32,7 @@
 - `stop_hook_active` 为真表示本次继续已由 Stop hook 触发，防死循环。
 - `SessionStart` 的 `source` 决定注入内容：启动给环境摘要，压缩给关键状态，恢复给续接提示。
 - 把 stdin 当不可信输入：缺字段、坏 JSON、类型不符按失败静默处理，不拼命令、不 eval、不把内容直接写进日志标题。
-- 事件专用字段以本机 `docs/references/claude/hooks.md` 或官方文档为准；版本升级后先核对再写。
+- 事件专用字段以目标版本官方 Claude Code Hooks 文档为准；版本升级后先核对再写。
 
 ## 退出码
 
@@ -104,7 +104,7 @@ hook 脚本绝不因自身失败阻塞 Claude：
 - 禁硬编码单名，禁假设 `python3` 一定存在。
 - 启动器只做解析与转发，不解析 YAML，不写业务逻辑。
 - 解析 JSON、状态机、报告结构放 Python 或 Node，不放 bash。禁 bash 内嵌大段 Python heredoc，禁 bash 解析 YAML。
-- hook 日志走 CLI（`nexusops-host` 内置），插件侧禁带 hook 日志库副本。
+- hook 日志写入走目标环境提供的日志 CLI 或项目日志约定；插件侧禁带 hook 日志库副本。
 - 状态写会话临时目录，不写插件安装目录。插件更新后安装路径会变。
 
 ## 输出预算与并行

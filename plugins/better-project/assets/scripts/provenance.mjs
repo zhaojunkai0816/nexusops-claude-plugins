@@ -9,7 +9,6 @@ import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const DEFAULT_TOOL_ENV_CHAIN = [
-  ['zcode', 'ZCODE_SESSION_ID'],
   ['claude-code', 'CLAUDE_CODE_SESSION_ID'],
   ['claude-code', 'CLAUDE_SESSION_ID'],
   ['cursor', 'CURSOR_TRACE_ID'],

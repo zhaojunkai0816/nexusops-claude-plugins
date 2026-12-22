@@ -19,9 +19,10 @@ import re
 import sys
 from typing import List, Optional, Set, Tuple
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 DESC_MAX = 1024
 
-FM_RE = re.compile(r"^---\s*$")
 DESC_RE = re.compile(r"^description:\s*(.*)$")
 QUOTE_RE = re.compile(r"「[^」]*」|《[^》]*》|\"[^\"]*\"|“[^”]*”|‘[^’]*’")
 
@@ -39,27 +40,45 @@ def find_plugins_dir() -> Optional[str]:
     return None
 
 
-def extract_description(path: str) -> Optional[str]:
-    """读 frontmatter 的 description 单行值（本仓 description 均单行引号串）；缺失返回 None。"""
-    in_fm = False
-    with open(path, encoding="utf-8", errors="ignore") as f:
-        for raw in f:
-            s = raw.rstrip("\n")
-            if FM_RE.match(s):
-                if in_fm:
-                    break
-                in_fm = True
-                continue
-            if in_fm:
-                m = DESC_RE.match(s)
-                if m:
-                    v = m.group(1).strip()
-                    return v.strip("\"'")
+def _frontmatter_lines(path: str) -> Optional[List[str]]:
+    """只取文件开头的 frontmatter 块；不存在返回 None。"""
+    try:
+        with open(path, encoding="utf-8", errors="ignore") as handle:
+            lines = handle.read().splitlines()
+    except OSError:
+        return None
+    if not lines or lines[0].strip() != "---":
+        return None
+    for idx in range(1, len(lines)):
+        if lines[idx].strip() == "---":
+            return lines[1:idx]
     return None
 
 
-ENTRY_RE = re.compile(r"/[a-z][a-z0-9-]*:[a-z][a-z0-9-]+")
-CROSS_RE = re.compile(r"(?<!/)([a-z][a-z0-9-]+):([a-z][a-z0-9-]+)")
+def extract_description(path: str) -> Optional[str]:
+    """读 frontmatter 的 description 值（支持单行与折叠块）；缺失返回 None。"""
+    fm = _frontmatter_lines(path)
+    if fm is None:
+        return None
+    for idx, line in enumerate(fm):
+        match = DESC_RE.match(line)
+        if not match:
+            continue
+        value = match.group(1).strip()
+        if value in {">", "|", ">-", "|-"}:
+            parts = []
+            j = idx + 1
+            while j < len(fm) and (fm[j].startswith((" ", "\t")) or not fm[j].strip()):
+                if fm[j].strip():
+                    parts.append(fm[j].strip())
+                j += 1
+            value = " ".join(parts)
+        return value.strip("\"'").strip() or None
+    return None
+
+
+ENTRY_RE = re.compile(r"(?<![\w/])/[a-z][a-z0-9-]*:[a-z][a-z0-9-]+(?![\w-])")
+CROSS_RE = re.compile(r"(?<![\w/:-])([a-z][a-z0-9-]+):([a-z][a-z0-9-]+)(?![\w-])")
 
 
 def plugin_names() -> Set[str]:
@@ -70,30 +89,78 @@ def plugin_names() -> Set[str]:
     return {os.path.basename(path) for path in glob.glob(os.path.join(plugins_dir, "*")) if os.path.isdir(path)}
 
 
-def reference_hits(path: str, names: Set[str]) -> List[Tuple[int, str, str]]:
+def component_index() -> Tuple[Set[str], Set[str]]:
+    """返回本仓插件名与 `插件:组件` 集合；本仓外返回空集。"""
+    plugins_dir = find_plugins_dir()
+    if not plugins_dir:
+        return set(), set()
+    root = os.path.dirname(plugins_dir)
+    try:
+        import xref  # noqa: PLC0415
+
+        index = xref.build_index(root)
+        return set(index["plugins"]), set(index["components"])
+    except Exception:  # noqa: BLE001 - 索引失败按无索引处理，不误报
+        return plugin_names(), set()
+
+
+def self_plugin_name(path: str) -> Optional[str]:
+    """被检文件所属插件名；不在 plugins/ 或 external_plugins/ 下返回 None。"""
+    parts = os.path.abspath(path).split(os.sep)
+    for idx, part in enumerate(parts):
+        if part in ("plugins", "external_plugins") and idx + 1 < len(parts):
+            return parts[idx + 1]
+    return None
+
+
+def reference_hits(
+    path: str,
+    names: Set[str],
+    components: Set[str],
+    own_plugin: Optional[str],
+    own_skill: str,
+) -> List[Tuple[int, str, str]]:
     """扫正文（代码块外）命令入口与跨 skill 引用，返回 (行号, 类型, token)。"""
     hits = []
     in_fence = False
-    in_fm = False
-    with open(path, encoding="utf-8", errors="ignore") as f:
-        for i, raw in enumerate(f, 1):
-            s = raw.strip()
-            if FM_RE.match(s):
-                in_fm = not in_fm
+    try:
+        with open(path, encoding="utf-8", errors="ignore") as handle:
+            lines = handle.read().splitlines()
+    except OSError:
+        return []
+    in_fm = bool(lines and lines[0].strip() == "---")
+    for i, raw in enumerate(lines, 1):
+        s = raw.strip()
+        if in_fm:
+            if i > 1 and s == "---":
+                in_fm = False
+            continue
+        if s.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence or not s:
+            continue
+        s = QUOTE_RE.sub("", s)
+        for m in ENTRY_RE.finditer(s):
+            plugin, component = m.group(0)[1:].split(":", 1)
+            if plugin not in names:
                 continue
-            if in_fm:
-                continue
-            if s.startswith("```"):
-                in_fence = not in_fence
-                continue
-            if in_fence or not s:
-                continue
-            s = QUOTE_RE.sub("", s)
-            for m in ENTRY_RE.finditer(s):
+            key = f"{plugin}:{component}"
+            if key not in components:
+                hits.append((i, "missing-command", m.group(0)))
+            else:
                 hits.append((i, "command-entry", m.group(0)))
-            for m in CROSS_RE.finditer(s):
-                if m.group(1) in names:
-                    hits.append((i, "cross-skill", m.group(0)))
+        for m in CROSS_RE.finditer(s):
+            plugin, component = m.group(1), m.group(2)
+            if plugin not in names:
+                continue
+            key = f"{plugin}:{component}"
+            if plugin == own_plugin and component == own_skill:
+                continue
+            if key not in components:
+                hits.append((i, "missing-skill", key))
+            else:
+                hits.append((i, "cross-skill", key))
     return hits
 
 
@@ -103,14 +170,25 @@ def check_skill(skill_dir: str, skill_name: str) -> Tuple[List[str], List[str]]:
     errors = []
     warnings = []
     desc = extract_description(skill_md)
-    if desc is not None and len(desc) > DESC_MAX:
+    if desc is None:
+        errors.append("缺少 description")
+    elif len(desc) > DESC_MAX:
         errors.append(f"description {len(desc)} 字符（>官方硬限 {DESC_MAX}）")
     refs = sorted(glob.glob(os.path.join(skill_dir, "references", "**", "*.md"), recursive=True))
-    names = plugin_names()
-    for md in [skill_md] + refs:
-        for ln, kind, token in reference_hits(md, names):
-            label = "command 入口引用" if kind == "command-entry" else "跨 skill 引用"
-            warnings.append(f"{label}「{token}」（{os.path.relpath(md)}:{ln}）")
+    names, components = component_index()
+    own_plugin = self_plugin_name(skill_md)
+    if names:
+        for md in [skill_md] + refs:
+            for ln, kind, token in reference_hits(md, names, components, own_plugin, skill_name):
+                label = f"（{os.path.relpath(md)}:{ln}）"
+                if kind == "missing-skill":
+                    errors.append(f"跨 skill 引用「{token}」在本仓找不到对应组件{label}")
+                elif kind == "missing-command":
+                    errors.append(f"command 入口引用「{token}」在本仓找不到对应命令{label}")
+                elif kind == "command-entry":
+                    warnings.append(f"command 入口引用「{token}」{label}")
+                else:
+                    warnings.append(f"跨 skill 引用「{token}」{label}")
     if errors or warnings:
         print(f"{'[FAIL]' if errors else '[WARN]'} {skill_name}")
         for e in errors:
@@ -166,6 +244,9 @@ def resolve_targets(args: List[str], plugins_dir: Optional[str]) -> List[str]:
 
 def main() -> int:
     """跑 description 硬限与跨 skill 引用检查；返回 0（无 ERROR）/ 1（有 ERROR）。"""
+    if any(arg in ("-h", "--help") for arg in sys.argv[1:]):
+        print(__doc__)
+        return 0
     plugins_dir = find_plugins_dir()
     targets = resolve_targets(sys.argv[1:], plugins_dir)
     if not targets:

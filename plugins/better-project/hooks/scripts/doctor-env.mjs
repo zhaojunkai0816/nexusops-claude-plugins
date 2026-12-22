@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// doctor-env.mjs —— SessionStart 环境体检适配器（Claude Code / ZCode 共用）。
+// doctor-env.mjs —— SessionStart 环境体检适配器。
 //
 // 确定性检查全在 `nexusops-insight doctor env`（git / node / CLI / Node 版本 / 机器私有载体 /
 // .gitignore / 模板 / mcp 示例）；本文件只做协议互译：调 CLI 取 JSON，把 status=missing 的项
@@ -30,12 +30,7 @@ function readPayload() {
  * @returns {string} 项目根路径。
  */
 function rootOf(payload) {
-  return (
-    String(payload.cwd || '').trim() ||
-    process.env.CLAUDE_PROJECT_DIR ||
-    process.env.ZCODE_PROJECT_DIR ||
-    process.cwd()
-  )
+  return String(payload.cwd || '').trim() || process.env.CLAUDE_PROJECT_DIR || process.cwd()
 }
 
 /**

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# requirement-guard.sh —— 需求/契约文档 PostToolUse 守卫薄启动器（Claude Code / ZCode 共用）。
+# requirement-guard.sh —— 需求/契约文档 PostToolUse 守卫薄启动器。
 #
 # 只做三件事：定位脚本目录、读 stdin、按目标路径预检；检查逻辑在 requirement-guard.mjs。
 # 失败静默：缺 node / 非目标路径 / CLI 缺失一律 exit 0，不阻塞宿主（失败静默红线）。

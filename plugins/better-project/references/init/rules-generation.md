@@ -51,7 +51,7 @@
 ### `collaboration-contract.md`
 
 - 整文件 cp，逐字一致不重打。
-- 源：`better-harness:better-project-harness` 的 `collaboration-contract.md` reference（`${CLAUDE_PLUGIN_ROOT}` 不含该文件时用 Glob 定位 `**/better-harness/skills/better-project-harness/references/collaboration-contract.md`）。
+- 源：`better-project:project-context` 的 `collaboration-contract.md` reference（`${CLAUDE_PLUGIN_ROOT}` 不含该文件时用 Glob 定位 `**/project-context/references/collaboration-contract.md`）。
 - 目标项目 `.claude/rules/`。
 
 ### 代码探索

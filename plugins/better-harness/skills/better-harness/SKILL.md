@@ -1,6 +1,6 @@
 ---
 name: better-harness
-description: 当需要设计、分析、审查、重构或验证 Harness 的组件职责、组合关系、加载机制、执行协作和整体架构时使用，适用于项目级与插件级 Harness。
+description: 当需要设计、分析、审查、重构或体检 Harness 的组件职责、组合关系、加载机制、执行协作和整体架构，或判断一个项目、插件的组件分工与协作是否合理时使用。适用于项目级与插件级 Harness。
 ---
 
 # Better Harness（通用 Harness 架构）
@@ -53,7 +53,7 @@ Better Harness 不以插件或项目作为自身的专业边界，而以 **Harne
 1. 表格是识别线索，不是固定资产清单。不存在的组件应记录为不适用，不得为了对称而补建。
 2. 同一组件类型在不同宿主或作用域中的发现、加载、权限和执行行为可能不同，必须依据目标环境验证。
 3. 混合仓库可能同时包含项目资产、插件资产和示例资产。应分别建立目标节点与审查范围，明确共享组件和依赖，不得混为一个未经区分的对象。
-4. 项目级审查涉及上下文、Rules 和工程规范时，按需装配 `better-project:project-context`；Better Harness 仍负责整体协作关系和跨组件综合。
+4. 项目级审查涉及上下文、Rules 和工程规范时，按需使用目标项目或环境提供的上下文/规则方法；Better Harness 仍负责整体协作关系和跨组件综合。
 5. 插件级审查涉及 Manifest、安装、打包或 Marketplace 时，按需读取插件专属规范；这些适配知识不改变通用协作模型。
 
 ## 职责归属与专业协作
@@ -62,8 +62,8 @@ Better Harness 不以插件或项目作为自身的专业边界，而以 **Harne
 
 | 对象 | Better Harness 的职责 | 专业 Owner |
 | --- | --- | --- |
-| `AGENTS.md` / 项目上下文 | 分析其上下文作用、覆盖关系和协作影响 | `better-project:project-context` |
-| Rules | 分析作用域、冲突、优先级和协作关系 | `better-project:project-context` |
+| `AGENTS.md` / 项目上下文 | 分析其上下文作用、覆盖关系和协作影响 | 目标项目或环境提供的上下文方法 Owner |
+| Rules | 分析作用域、冲突、优先级和协作关系 | 目标项目或环境提供的规则方法 Owner |
 | Skill | 分析能力归属、调用关系、依赖和组合 | `better-skill` |
 | Agent | 分析角色边界、委派关系、权限和交接 | `better-agent` |
 | Hook | 分析生命周期位置、自动化职责和副作用 | `better-hook` |
@@ -74,7 +74,7 @@ Better Harness 不以插件或项目作为自身的专业边界，而以 **Harne
 专业协作规则：
 
 - Skill / Agent / Hook 专项判断：按需调用对应组件 Owner，不复制其专业方法。
-- 项目上下文与 Rules 专项判断：按需调用 `better-project:project-context` 所拥有的专业方法。
+- 项目上下文与 Rules 专项判断：按需使用目标项目或环境提供的上下文与规则方法；方法不可用时只分析协作影响并标记未验证。
 - 写作质量不是默认审查项；只有用户目标包含表达质量或表达问题影响理解时才调用 `better-writing`。
 - 主会话始终负责跨组件综合、冲突裁决和最终验收；专家提供其领域判据，不越权裁定其他 Owner 的专业问题。
 - 仅在文字中提及某个 Skill，不代表它已加载或调用。除非确实使用受支持的 Skill 机制或明确读取其方法，否则不得声称完成了专家审查。
@@ -132,7 +132,7 @@ L3 必须能够回溯关键 L1 / L2 证据，但不要求对所有组件机械�
 1. L1 合格不代表 L2 合格；L2 合格不代表 L3 完整。
 2. 单组件任务以 L1 为主；类型内横向任务组合 L1 与 L2；完整 Harness 任务以 L3 为主，并按风险深入 L1 / L2。
 3. 不得把组件数量、评分平均值或静态脚本通过当作整体有效性的证明。
-4. 发现问题时定位其真正 Owner：专业组件问题交给组件 Owner；跨组件问题由 Better Harness 综合裁决；项目标准问题由 Better Project 提供专业规范。
+4. 发现问题时定位其真正 Owner：专业组件问题交给组件 Owner；跨组件问题由 Better Harness 综合裁决；项目标准问题由目标项目的标准 Owner 提供专业规范。
 5. 不因层级划分而新增独立 Agent、Command 或报告类型；优先复用现有入口和专业能力。
 
 ## 不可妥协的架构判据
@@ -170,15 +170,15 @@ L3 必须能够回溯关键 L1 / L2 证据，但不要求对所有组件机械�
 
 | 任务 | 必读 Reference | 何时追加读取 |
 | --- | --- | --- |
-| 完整 Harness 审查、整体资产/关系/场景覆盖 | `references/harness-review-method.md` | 默认同时读取 `references/behavior-and-runtime-validation.md`；涉及多组件关系时读取 `component-review-sweep.md`，涉及架构判断时读取 `orchestration-architecture.md` |
+| 完整 Harness 审查、整体资产/关系/场景覆盖 | `references/harness-review-method.md`、`references/behavior-and-runtime-validation.md` | 涉及多组件关系时追加 `references/component-review-sweep.md`；涉及架构判断时追加 `references/orchestration-architecture.md` |
 | 单个组件质量评审、结构盘点、评分与硬门 | `references/component-review-method.md` | 按需调用对应专业 Owner Skill |
 | 同类组件横向评审或多类型组件协作审查 | `references/component-review-method.md` + `references/component-review-sweep.md` | 按需调用对应专业 Owner Skill |
-| 多组件职责、依赖、组合、交接、门禁、失败与恢复设计 | `references/orchestration-architecture.md` | 涉及系统级工作流阶段和终态时读取 `../../docs/orchestration-architecture.md` |
-| Claude Code Slash Command 入口、参数、交互、阶段、门控、委派与输出 | `references/command-design.md` | 其他宿主先验证其入口机制，不直接套用本规范；需要跨组件协作协议时追加 `orchestration-architecture.md` |
+| 多组件职责、依赖、组合、交接、门禁、失败与恢复设计 | `references/orchestration-architecture.md` | 涉及系统级门禁与终态判定时追加 `references/harness-review-method.md` |
+| Claude Code Slash Command 入口、参数、交互、阶段、门控、委派与输出 | `references/command-design.md` | 其他宿主先验证其入口机制，不直接套用本规范；需要跨组件协作协议时追加 `references/orchestration-architecture.md` |
 | Claude Code 组件加载层、加载域判重和载体卫生 | `references/loading-model.md` | 涉及具体组件专业标准时调用对应 Owner Skill |
 | 宿主发现、加载、触发、执行和行为评测 | `references/behavior-and-runtime-validation.md` | 完整 Harness 审查默认读取；具体平台测试按目标宿主适配 |
 
-完整 Harness（L3）审查默认读取 `harness-review-method.md` 与 `behavior-and-runtime-validation.md`；需要分析组件之间的职责、依赖、交接和状态时追加 `component-review-sweep.md` 与 `orchestration-architecture.md`。单组件（L1）审查读取 `component-review-method.md`；多组件协作（L2）审查读取 `component-review-sweep.md` 与 `orchestration-architecture.md`。完整 Harness 审查必须具备运行时验证方法的知识，但不意味着每次都必须执行宿主测试。环境不可用或授权不足时，应说明验证边界并将相关结论标记为 UNKNOWN。
+完整 Harness 审查必须具备运行时验证方法的知识，但不意味着每次都必须执行宿主测试；环境不可用或授权不足时说明验证边界并标记 UNKNOWN。
 
 ## 机器检查边界
 

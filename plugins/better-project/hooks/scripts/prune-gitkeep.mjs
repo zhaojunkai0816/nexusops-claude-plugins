@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process'
 import { lstatSync, readdirSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
 
-const ROOT = process.env.CLAUDE_PROJECT_DIR || process.env.ZCODE_PROJECT_DIR || process.cwd()
+const ROOT = process.env.CLAUDE_PROJECT_DIR || process.cwd()
 const SCOPE_DIRS = ['docs', 'requirements', '.autotest-loop']
 const GITKEEP = '.gitkeep'
 const JUNK = new Set([GITKEEP, '.DS_Store', 'Thumbs.db'])

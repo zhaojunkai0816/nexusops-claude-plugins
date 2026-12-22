@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# dispatch-guard.sh —— 派工完整性守卫的薄启动器（PreToolUse，Claude Code / ZCode 共用）。
+# dispatch-guard.sh —— 派工完整性守卫的薄启动器（PreToolUse）。
 #
 # 只做三件事：读 stdin、按敏捷角色预检、解析解释器；检测逻辑在 scripts/delivery_dispatch.py --hook。
 # 失败静默：缺 python / 非目标事件 / 内部异常一律 exit 0，不阻塞 Agent 调用。

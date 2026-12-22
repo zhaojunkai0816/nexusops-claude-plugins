@@ -47,7 +47,7 @@ function envStr(name, fallback = '') {
 }
 
 function projectRoot() {
-  return process.env.CLAUDE_PROJECT_DIR || process.env.ZCODE_PROJECT_DIR || process.cwd()
+  return process.env.CLAUDE_PROJECT_DIR || process.cwd()
 }
 
 /** 交接目录（统一落点 .claude/handoff/）。 */
@@ -353,9 +353,7 @@ function cmdNew(args) {
   let name = `handoff-${ts}-${slug}.md`
   for (let n = 2; existsSync(join(dir, name)); n += 1) name = `handoff-${ts}-${slug}-${n}.md`
   const abs = join(dir, name)
-  const sessionId =
-    String(process.env.CLAUDE_CODE_SESSION_ID || process.env.ZCODE_SESSION_ID || '').trim() ||
-    'unknown'
+  const sessionId = String(process.env.CLAUDE_CODE_SESSION_ID || '').trim() || 'unknown'
   const meta = [`status: draft`, `from: ${sessionId}`, `delivery: ${delivery}`].join('\n')
   const body = [
     '',

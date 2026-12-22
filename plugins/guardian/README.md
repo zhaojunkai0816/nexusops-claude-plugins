@@ -1,6 +1,6 @@
 # guardian
 
-会话运行时守护与接续插件（hook + mod 型，Claude Code / ZCode 共用）：守「失败循环止损」「并发写冲突」「上下文水位」三个失控面，失控的出路是交接续做，hook 运行全程可观测；守护与接续都从模型自觉挪到 harness 控制面，判定只做确定性计数，语义判断归模型。
+会话运行时守护与接续插件（hook + mod 型）：守「失败循环止损」「并发写冲突」「上下文水位」三个失控面，失控的出路是交接续做，hook 运行全程可观测；守护与接续都从模型自觉挪到 harness 控制面，判定只做确定性计数，语义判断归模型。
 
 ## 事件装配（hooks/hooks.json）
 
@@ -14,7 +14,7 @@
 | `UserPromptSubmit`   | —                           | prompt     | 人介入 → 失败计数全清 + 并发会话知情放行（并发门 deny 的重新授权出口；文件改动记录保留，在场并发源记入确认表）                                                                                    |
 | `SessionStart`       | —                           | session    | `source=compact` 注入压缩前状态；startup/resume 注入上次会话接续摘要；发现 `status=active` 交接 → 注入接手指路（多条 active 列出异常提示；blocked 只给一行只读提示；留痕）；顺手清理过期状态与轮转日志 |
 | `Stop`               | —                           | context    | 写跨会话接续摘要；上下文水位：60% 软提示、70% 硬门（无 active 交接每轮拦到写完为止；`GUARDIAN_CONTEXT_MODE=off\|warn\|handoff`，默认 `handoff`）                                                |
-| `PreCompact`         | —                           | precompact | 压缩兜底（仅 Claude Code，ZCode 无此事件自然降级）：`trigger=auto` 且无 active 交接 → 拦一次让对话先写交接，同压缩窗口只拦一代                                                                  |
+| `PreCompact`         | —                           | precompact | 压缩兜底：`trigger=auto` 且无 active 交接 → 拦一次让对话先写交接，同压缩窗口只拦一代                                                                  |
 | `SessionEnd`         | —                           | end        | 轻量收尾：把最终接续摘要再落盘一次（1.5 秒共享预算）                                                                                                                                            |
 
 ## 哨兵
@@ -113,7 +113,7 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 
 ### 上下文水位（Stop + mod）
 
-- 状态行（mod `hooks/context-meter.ts`，Claude Code 独占，ZCode 静默降级）：常亮显示 `上下文 420k/1M（42%）· <会话 id>`，60% 软提示、70% 建议交接、85% 将满预警；窗口固定按 1M 算。
+- 状态行（mod `hooks/context-meter.ts`）：常亮显示 `上下文 420k/1M（42%）· <会话 id>`，60% 软提示、70% 建议交接、85% 将满预警；窗口固定按 1M 算。
 - 取数：读 `transcript_path` 尾部（≤512KB）最后一条 assistant `message.usage`，tokens = `input + cache_read + cache_creation`。
 - 窗口分母（从高到低）：
   1. `GUARDIAN_CONTEXT_WINDOW`
@@ -128,12 +128,12 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 - 提醒：达 `GUARDIAN_CONTEXT_WARN`（默认 60%）注入上下文水位提醒。
 - 硬门：`GUARDIAN_CONTEXT_MODE=handoff`（默认）时达 `GUARDIAN_CONTEXT_HANDOFF`（默认 70%）且无 active 交接 → 每轮注入「先交接再停」。
 - 硬门放行：`.claude/handoff/` 存在 active 交接，或 `stop_hook_active` 为真（同轮不重复）。
-- 防死循环：最终兜底为官方续跑上限（Claude Code 8 次 / ZCode 3 次）。
-- 协议：Claude Code 走 `hookSpecificOutput.additionalContext`，ZCode 走 `decision: block` + `reason`。
-- 子代理水位（Claude Code 独占，ZCode 无 `SubagentStop` 事件自然降级）：子代理不写交接文件、不拉起后继会话，水位满时只做「收敛 + 结构化返回」，重派由父会话决定。
+- 防死循环：最终兜底为官方续跑上限。
+- 协议：通过 `hookSpecificOutput.additionalContext` 注入上下文。
+- 子代理水位：子代理不写交接文件、不拉起后继会话，水位满时只做「收敛 + 结构化返回」，重派由父会话决定。
   - 中途（`subguard`，PreToolUse 载荷带 `agent_id` / `agent_type`）：读子代理 transcript 尾部 usage 与 `compact_boundary` 同口径算水位，60% 注入收敛提醒、70% 注入强制收敛、85% 或已自动压缩拒绝扩展类工具（`Read` / `Grep` / `Glob` / `WebSearch` / `WebFetch` / `Bash` / `PowerShell` / `Agent` / `Skill` / MCP），放行 `Write` / `Edit` / `NotebookEdit`；每 agent 每档只提醒一次，回落 >10 点重置。
   - 收尾（`subagent`，SubagentStop）：70% 或已自动压缩且 `stop_hook_active` 未置位 → `decision: block` 一次，要求把最终答复整理为「已确认结论 / 证据路径 / 未完成项 / 下一步」；再次停止放行；`agent_type` 为空、无 transcript 的内部 agent 跳过。
-  - mod `hooks/context-meter.ts` 的 `turn.step` 按 `agentId` 记账，状态行追加 `· 子代理 <类型> <百分比>%`（≥60% 才显示），子代理 ≥85% 弹一次 toast；ZCode 无 mod 仅少展示。
+  - mod `hooks/context-meter.ts` 的 `turn.step` 按 `agentId` 记账，状态行追加 `· 子代理 <类型> <百分比>%`（≥60% 才显示），子代理 ≥85% 弹一次 toast。
   - 日志 `hook=subagent-context`：`action` 为 `observe` / `warn` / `converge` / `critical` / `deny` / `stop-block` / `stop-allow`。
 - 定位：官方自动压缩被禁用（`DISABLE_AUTO_COMPACT`）时，本机制是上下文的唯一护栏。
 
@@ -184,7 +184,7 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 
 - 依赖 Node ≥ 18（`hooks/tests` 用 node:test 内建测试器）；配置读取依赖 `nexusops-plugins` CLI 的 `env` 子命令。
 - `nexusops-plugins` 缺失时 hook 静默走默认值（上下文水位默认 `handoff` 档）。
-- `PreCompact` 事件仅 Claude Code 有；ZCode 侧上下文水位硬门与提醒不受影响，仅压缩兜底、子代理水位与状态行降级为无。
+- `PreCompact` 事件由宿主提供；本插件的压缩兜底依赖该事件。
 - 本插件设计为全局常开（跨项目运行时守护）：`claude plugin install guardian@nexusops-plugins --scope user`；装后重启 Claude Code 生效。项目级安装需在每个项目的 `.claude/settings.json` 单独启用。
 
 ## 测试

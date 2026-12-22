@@ -22,7 +22,7 @@ Java 后端编码规范 skill 集，附带一个 PostToolUse 红线 lint hook（
 
 - 语义类规范（分层依赖、枚举 code 加 label、雪花 ID 序列化等）靠 skill 保证。
 - 每批性能影响评估是硬约束。`java-coding-style` 的「性能影响评估」要求每批回答三问并留结论，判定为「有」再逐条对照 `java-coding-style` 的性能编码纪律，判定为「无」也要留理由。量化验证上，接口负载压测和基线对比走 `performance:performance-testing`，Java 微基准和 JVM 取证走 `java:java-performance-profiling`。
-- Stop 收尾复查。Stop hook 对 git 工作区未提交改动（含未跟踪文件）跑同一套引擎，有 ERROR 就 block 续跑一轮修复，用 `stop_hook_active` 护栏加 ZCode 连续三次续跑上限双防循环，复查器自身失败静默、不锁会话。只有 WARN 不拦，因为 W 已由 PostToolUse 对改动文件报过，Stop 不重复，工作区长期 dirty 也不刷屏。
+- Stop 收尾复查。Stop hook 对 git 工作区未提交改动（含未跟踪文件）跑同一套引擎，有 ERROR 就 block 续跑一轮修复，用 `stop_hook_active` 护栏防循环，复查器自身失败静默、不锁会话。只有 WARN 不拦，因为 W 已由 PostToolUse 对改动文件报过，Stop 不重复，工作区长期 dirty 也不刷屏。
 - SessionStart 健康探测。会话启动探测 nexusops-host 和 Node 是否就绪，缺失时经 additionalContext 一次性提示，门禁不假绿；PostToolUse 改了实现文件而本会话没动测试时提醒补测，会话内一次，不阻断。
 
 ## 来源

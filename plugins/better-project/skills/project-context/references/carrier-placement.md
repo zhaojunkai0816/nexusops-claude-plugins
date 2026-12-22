@@ -160,7 +160,7 @@
 引用只允许三类用途：决策点加载（需要 X 时读 Y）、顺序交接（先 A 后 B）、边界排除（X 不在本处做，归 Y）。三者皆否就删。
 
 - 同一行不重复挂同一目标；skill 的 reference 索引表、「何时读 reference」与逐节证据清单保留，不按重复处理。
-- 按加载机制判：自动加载 / 自动触发 / 预载的载体（AGENTS.md、rules、触发中的 SKILL.md、agent 预载 skill）已在上下文，不再写引用；**跨工具回退例外**——ZCode 等不支持 frontmatter 预载时，agent 正文的核心 skill 加载句保留，不算重复；主子关系（owner → 子文档 / 子文档 → owner）可引用，对等 peer 成环才判 owner。
+- 按加载机制判：自动加载 / 自动触发 / 预载的载体（AGENTS.md、rules、触发中的 SKILL.md、agent 预载 skill）已在上下文，不再写引用；**跨工具回退例外**——宿主不支持 frontmatter 预载时，agent 正文的核心 skill 加载句保留，不算重复；主子关系（owner → 子文档 / 子文档 → owner）可引用，对等 peer 成环才判 owner。
 - 禁自指链接、禁只写 `插件:skill` 不给加载动作的装饰性点名。
 - AI 加载内容用行内代码路径，不用 markdown 链接；README / docs 等人读载体才用相对链接。
 - 插件内容不链仓库 docs；docs 可以引插件基线作现状。

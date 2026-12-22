@@ -65,14 +65,12 @@ export function clip(text, cap = 500) {
 }
 
 /**
- * hook 执行根目录：payload cwd > 两宿主注入变量 > 当前目录（与各适配器 cwdOf() 同链）。
- * @param {object} payload - hook stdin JSON（Claude Code / ZCode 同形）。
+ * hook 执行根目录：payload cwd > 宿主注入变量 > 当前目录（与各适配器 cwdOf() 同链）。
+ * @param {object} payload - hook stdin JSON。
  * @returns {string} 项目根绝对路径。
  */
 export function rootDirOf(payload) {
-  return (
-    payload?.cwd || process.env.CLAUDE_PROJECT_DIR || process.env.ZCODE_PROJECT_DIR || process.cwd()
-  )
+  return payload?.cwd || process.env.CLAUDE_PROJECT_DIR || process.cwd()
 }
 
 const _rootCache = new Map()
@@ -232,7 +230,7 @@ function appendJsonl(dir, name, obj) {
 
 /**
  * 会话标识（按会话分文件的文件名键）：payload 的 session_id 优先，缺失记 unknown。
- * @param {object} [payload] - hook stdin JSON（Claude Code / ZCode 同形）。
+ * @param {object} [payload] - hook stdin JSON。
  * @param {object} [entry] - 日志条目（可自带 sid 兜底）。
  * @returns {string} 只含 [A-Za-z0-9-] 的会话标识，最长 64。
  */

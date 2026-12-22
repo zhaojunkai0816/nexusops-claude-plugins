@@ -166,6 +166,8 @@ def _file_exists(root: str, plugins: List[str], token: str) -> bool:
     files_by_plugin = get_index(root)["files_by_plugin"]
     for plugin in plugins:
         plugin_root = os.path.join(root, "plugins", plugin)
+        if not os.path.isdir(plugin_root):
+            plugin_root = os.path.join(root, "external_plugins", plugin)
         if token.startswith(PLUGIN_DIR_PREFIXES):
             for candidate in _dir_variants(token):
                 if os.path.isfile(os.path.join(plugin_root, candidate)):

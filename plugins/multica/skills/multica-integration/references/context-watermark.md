@@ -37,7 +37,7 @@
 - issue run 的 git worktree 会加载项目设置，hook 生效。
 - chat 的 workdir 不一定有项目设置，hook 不生效；长任务必须走 issue run。
 - 平台 instructions 不要假设 chat 有水位数；chat 只按提示手动管理。
-- guardian 仅 Claude Code / ZCode 可用；其他 provider 用阶段检查点兜底。
+- guardian 仅 Claude Code 可用；其他 provider 用阶段检查点兜底。
 - guardian 的交接文件统一落 `.claude/handoff/handoff-<slug>.md`（guardian 七节模板），水位硬门与压缩兜底只要求先写交接，**不会建平台 issue**。编排器 instructions 必须把水位信号当触发器：写设计指定的检查点 → 建续跑 issue → 取消原 issue → 结束 run。设计指定的检查点路径优先，guardian 路径只作默认。
 
 ## 动作

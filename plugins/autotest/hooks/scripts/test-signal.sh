@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# test-signal.sh —— 测试结果摘要入口（PostToolUse Bash/PowerShell，Claude Code / ZCode 共用）。
+# test-signal.sh —— 测试结果摘要入口（PostToolUse Bash/PowerShell）。
 #
 # 先按 stdin JSON 的命令做廉价预检，非测试命令直接退出，不启动 Node；
 # 命中后把 stdin 原样交给 `nexusops-host signal`（输出解析、观测日志、摘要注入都在 CLI）。

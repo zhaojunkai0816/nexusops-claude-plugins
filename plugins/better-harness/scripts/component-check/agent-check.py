@@ -156,8 +156,19 @@ def as_list(data: Dict[str, object], key: str) -> List[str]:
 
 
 def is_plugin_agent(path: str) -> bool:
-    """判断 agent 文件是否位于插件根 agents/ 目录（不把 skills/*/agents 当插件代理）。"""
-    normalized = path.replace(os.sep, "/")
+    """判断 agent 文件是否位于某个插件根 agents/ 目录（不把 skills/*/agents 当插件代理）。"""
+    p = os.path.abspath(path)
+    if os.path.basename(os.path.dirname(p)) != "agents":
+        return False
+    current = os.path.dirname(os.path.dirname(p))
+    for _ in range(8):
+        if os.path.isfile(os.path.join(current, ".claude-plugin", "plugin.json")):
+            return True
+        parent = os.path.dirname(current)
+        if parent == current:
+            break
+        current = parent
+    normalized = p.replace(os.sep, "/")
     return bool(re.search(r"/(?:plugins|external_plugins)/[^/]+/agents/[^/]+\.md$", normalized))
 
 
@@ -277,9 +288,10 @@ def collect_targets(args: List[str], plugins_dir: Optional[str]) -> List[str]:
             targets.append(path)
         elif os.path.isdir(path):
             found = sorted(glob.glob(os.path.join(path, "**", "agents", "*.md"), recursive=True))
-            found = [item for item in found if is_plugin_agent(item)]
             if not found and os.path.basename(path.rstrip(os.sep)) == "agents":
                 found = sorted(glob.glob(os.path.join(path, "*.md")))
+            if not found and os.path.isdir(os.path.join(path, "agents")):
+                found = sorted(glob.glob(os.path.join(path, "agents", "*.md")))
             if found:
                 targets.extend(found)
             else:
@@ -306,6 +318,9 @@ def report(path: str, errors: List[str], warnings: List[str]) -> None:
 
 def main() -> int:
     """跑 agent 机检；返回 0（无 ERROR）/ 1（有 ERROR）。"""
+    if any(arg in ("-h", "--help") for arg in sys.argv[1:]):
+        print(__doc__)
+        return 0
     plugins_dir = find_plugins_dir()
     targets = collect_targets(sys.argv[1:], plugins_dir)
     if not targets:

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// obs-doctor.mjs —— 观测依赖就绪探测（SessionStart，Claude Code / ZCode 共用）。
+// obs-doctor.mjs —— 观测依赖就绪探测（SessionStart）。
 //
 // 只查 `nexusops-observability` 是否可用：可用静默；缺失时每会话直注一次安装提示、
 // 装好即静默，不落任何状态文件。任何异常静默 exit 0（失败静默红线）。

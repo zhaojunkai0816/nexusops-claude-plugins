@@ -40,4 +40,4 @@ cd nexusops-plugins-cli/packages/dashboard && npm link
 
 ## 版本基线
 
-mod 进程内 hook 需要 Claude Code **v2.1.287+**（Desktop v2.1.286+ / VS Code 扩展 v2.1.299+）。旧版本忽略 `modules` 键、静默降级，`/dashboard` 不可用。ZCode 无进程内 mod 能力，该入口不可用。
+mod 进程内 hook 需要 Claude Code **v2.1.287+**（Desktop v2.1.286+ / VS Code 扩展 v2.1.299+）。旧版本忽略 `modules` 键、静默降级，`/dashboard` 不可用。

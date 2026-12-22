@@ -29,8 +29,6 @@ paths:
 - `hooks/hooks.json` 引脚本用 shell 形式，`${CLAUDE_PLUGIN_ROOT}` 双引号包路径，禁绝对路径；Windows 加 `"shell": "bash"` + `"onFailure": "continue"`。
 - 工具事件（PreToolUse / PostToolUse / PostToolUseFailure）的 matcher 覆盖 Bash 命令的必须带 PowerShell。`if` 按工具限定，Bash / PowerShell 拆两组各写各的。
 - 解释器走解析链：`command -v python3 || python || py` 后逐个 `--version` 探测，禁硬编码单名；stdin JSON 的路径反斜杠归一正斜杠再用。
-- 跨工具 ZCode：事件只用两边共有的 `PostToolUse` / `SessionStart` / `Stop` / `PreToolUse` / `PostToolUseFailure` / `UserPromptSubmit`；deny 用 `permissionDecision` JSON，两边协议同形；ZCode 的 PostToolUse 无 exit 2 语义，红线降级为 `additionalContext` + exit 0，Claude Code 侧保持 exit 2 + stderr；`PreCompact` 仅 Claude Code，只可承载不阻塞主链路的兜底，禁把关键路径建其上。
-- ZCode 读同一 `hooks.json`，stdin 保留 snake_case alias（`tool_input.file_path` / `stop_hook_active` / `cwd`）；需用户开 `~/.zcode/cli/config.json` 的 `hooks.enabled`；mod 仅 Claude Code，README 标注降级。
 - lint 规则实现与文档收编独立仓 nexusops-plugins-cli，本仓只留 hook 装配（薄启动器只做解释器解析）与消费入口；新增规则在 CLI 仓走「skill 文档化 → 实现 + 规则文档 + 测试 → 消费侧登记」；规则 ID 全局唯一 `<stack>-<规则名>`。
 - 不重复 L2 工具链：格式化 / 通用 lint 归项目 Gate，度量（crapper / mutator / dryer）归 `code-quality:quality-metrics`。
 - hook 包装器预检分支与引擎检查一一对应；每条 hook 行为配一条经过包装器的用例（喂 payload 给 `.sh`，断言退出码），见 `hooks-pitfalls` H30。
@@ -79,7 +77,7 @@ paths:
 - `hooks/hooks.json` 的 `"modules": ["./<entry>.ts"]` + 入口 `export function register(on)` + `tests/*.test.ts`，可与 settings hooks 的 `hooks` 键共存。
 - observe 型必须 `next(e)` 直通 + `.catch` fail-open；全程 try/catch，UI 状态静默清理，禁阻塞事件链。
 - 遥测 hook 必须 `{ to: 'collector' }` matcher；`$` 只能传给模块顶层声明的函数。
-- README 注明版本基线（CLI v2.1.287+ / Desktop v2.1.286+ / VS Code v2.1.299+）；ZCode 无进程内 mod，标注该侧降级；改完 `claude plugin test` 全绿。
+- README 注明版本基线（CLI v2.1.287+ / Desktop v2.1.286+ / VS Code v2.1.299+）；改完 `claude plugin test` 全绿。
 
 ## skill / command 团队约束
 
@@ -117,7 +115,7 @@ hook 脚本绝不阻塞 Claude：`set -uo pipefail` + `|| true` 兜底 + stderr 
 - 禁 frontmatter 列表用内联数组。
 - 脚本 / CLI 判定行只用两类徽章：结论 `[PASS]` / `[WARN]` / `[FAIL]`，发现 `[ERROR]` / `[WARN]`；说明行不戴徽章，用语义前缀；表格状态项用对齐状态列（`PASS` / `FAIL` / `WARN` / `NOTE`）。禁 `[INFO]` 徽章、emoji 与对勾 / 叉号 / 三角（`repo-output-badge` 机检）。
 - 禁第三方收录插件手改上游内容或手工下载覆盖（只走 `upstream.py` + `replacements`）。
-- 禁栈 / UI / 测试插件把 Gate 编号写进正文：门禁理论只属 `better-harness:better-project-harness` 与 `better-project:project-scaffold`，其他插件用通用语义（编译门、lint 门、单测门、接口门）。
+- 禁栈 / UI / 测试插件把 Gate 编号写进正文：门禁理论只属 `better-harness:better-harness` 与 `better-project:project-scaffold`，其他插件用通用语义（编译门、lint 门、单测门、接口门）。
 - 禁为兼容性在脚本里写两套平台分支——优先可移植写法；确需分叉才用 `uname` 检测，并只分叉必要的一行。
 - 禁脚本硬编码绝对路径——用 `${CLAUDE_PLUGIN_ROOT}` 或脚本自定位。
 - 禁提交 CRLF 的 `.sh` / `.py` / `.githooks/*`。

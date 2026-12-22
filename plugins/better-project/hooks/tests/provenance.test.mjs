@@ -8,12 +8,7 @@ import { spawnSync } from 'node:child_process'
 
 const SCRIPT = new URL('../../assets/scripts/provenance.mjs', import.meta.url).pathname
 const roots = []
-const SESSION_ENVS = [
-  'CLAUDE_CODE_SESSION_ID',
-  'CLAUDE_SESSION_ID',
-  'ZCODE_SESSION_ID',
-  'CURSOR_TRACE_ID',
-]
+const SESSION_ENVS = ['CLAUDE_CODE_SESSION_ID', 'CLAUDE_SESSION_ID', 'CURSOR_TRACE_ID']
 
 function setup(content, config) {
   const root = mkdtempSync(join(tmpdir(), 'provenance-'))
@@ -58,7 +53,7 @@ test('无宿主署名时按配置兜底注入且幂等', () => {
 })
 
 test('宿主已注入其它署名时不追加', () => {
-  const content = 'fix: demo\n\nCo-Authored-By: ZCode <noreply@zcode.ai>\n'
+  const content = 'fix: demo\n\nCo-Authored-By: Cursor <noreply@cursor.com>\n'
   const { file, bin } = setup(content, config({ 'claude-code': CLAUDE }))
   run(file, bin, { CLAUDE_CODE_SESSION_ID: 'sid' })
   const text = readFileSync(file, 'utf8')
@@ -74,7 +69,7 @@ test('已有同一署名不重复追加', () => {
 })
 
 test('工具未配置映射时不注入', () => {
-  const { file, bin } = setup('feat: demo\n', config({ zcode: 'ZCode <noreply@zcode.ai>' }))
+  const { file, bin } = setup('feat: demo\n', config({ cursor: 'Cursor <noreply@cursor.com>' }))
   run(file, bin, { CLAUDE_CODE_SESSION_ID: 'sid' })
   strictEqual(readFileSync(file, 'utf8').includes('Co-Authored-By:'), false)
 })

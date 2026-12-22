@@ -40,7 +40,7 @@
 
 **PostToolUse lint hook + Stop 收尾复查**（Edit/Write 落盘 `.py` 后即时查 13 条接口测试专项规则）：
 
-- `nexusops-host` 调 **`nexusops-plugins` 引擎**（栈 `pytest`，规则由项目 `nexusops.preset` 自动加载）；Claude 侧红线 exit 2 + stderr，ZCode 侧降级 additionalContext。
+- `nexusops-host` 调 **`nexusops-plugins` 引擎**（栈 `pytest`，规则由项目 `nexusops.preset` 自动加载）；红线 exit 2 + stderr。
 - 轮次收尾复查未提交改动：B → `decision: block` 一次；W 只由 PostToolUse 报，Stop 不重复。
 - `nexusops-host` 随团队 CLI 分发（Node 24+）；缺失按 `PYTEST_LINT_FAILURE_MODE`（open 静默 / strict 拦截）。
 - **格式化/通用 lint 归 L2（uv + ruff + pytest）；Uncle Bob 三件套等度量归 `code-quality:quality-metrics`（L3）**。
@@ -84,7 +84,7 @@
 
 **PostToolUse lint hook + Stop 收尾复查（UI 定位纪律）**（与 pytest 栈同款装配：Edit/Write 落盘后即时查 6 条定位纪律规则）：
 
-- `nexusops-host` 调 **`nexusops-plugins` 引擎**（栈 `playwright`，规则由项目 `nexusops.preset` 自动加载）；Claude 侧红线 exit 2 + stderr，ZCode 侧降级 additionalContext。
+- `nexusops-host` 调 **`nexusops-plugins` 引擎**（栈 `playwright`，规则由项目 `nexusops.preset` 自动加载）；红线 exit 2 + stderr。
 - Stop 复查只拦 ERROR。
 - `nexusops-host` 缺失/旧版按 `PLAYWRIGHT_LINT_FAILURE_MODE`（open 默认静默 / strict 拦截）。
 - 规范真相源在 `pytest-autotest` 的 `references/ui-runtime.md`「选器优先级」（role > label > test-id > css + 禁用清单）。

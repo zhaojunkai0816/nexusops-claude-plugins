@@ -1,6 +1,6 @@
 ---
 name: better-hook
-description: 当需要设计、实现、审查、优化或验证 Claude Code 生命周期 Hook 时使用，包括事件选择、matcher、处理器契约、注册、安全、性能和运行时行为。
+description: 当需要设计、实现、审查、优化或验证 Claude Code 生命周期 Hook 时使用，覆盖事件选择、matcher、处理器契约、注册、安全、性能与运行时行为。
 user-invocable: false
 ---
 
@@ -33,7 +33,7 @@ user-invocable: false
 
 只加载当前工作模式需要的参考资料。
 
-跨工具事件表、matcher 规则与 `hooks.json` 结构读 `references/events-and-matchers.md`；stdin/stdout 协议、退出码、失败静默、解释器解析与测试读 `references/protocol-and-fail-open.md`。只涉及通用设计判断时不读。
+事件表、matcher 规则与 `hooks.json` 结构读 `references/events-and-matchers.md`；stdin/stdout 协议、退出码、失败静默、解释器解析与测试读 `references/protocol-and-fail-open.md`。只涉及通用设计判断时不读。
 
 ## 设计
 

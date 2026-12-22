@@ -74,23 +74,33 @@ def check_skill(skill_dir: str, skill_name: str) -> Tuple[List[str], List[str]]:
     warnings = []
     dup_total = 0
     for ref in refs:
-        rel = os.path.relpath(ref)
+        rel = os.path.relpath(ref, skill_dir)
         run = []
         runs = []
         dup_lines = 0
+        last_main_ln = None
         for ln, n in norm_lines(ref):
-            if n in main_map:
+            main_ln = main_map.get(n)
+            contiguous = main_ln is not None and (last_main_ln is None or main_ln == last_main_ln + 1)
+            if main_ln is not None and contiguous:
                 run.append((ln, n))
                 dup_lines += 1
+                last_main_ln = main_ln
             else:
                 if len(run) >= RUN_ERROR:
                     runs.append(run)
-                run = []
+                if main_ln is not None:
+                    run = [(ln, n)]
+                    dup_lines += 1
+                    last_main_ln = main_ln
+                else:
+                    run = []
+                    last_main_ln = None
         if len(run) >= RUN_ERROR:
             runs.append(run)
         dup_total += dup_lines
         for r in runs:
-            head = next(k for _, k in [r[0]])
+            head = r[0][1]
             errors.append(f"与 SKILL.md 连续 {len(r)} 行逐字重复（{rel}:{r[0][0]} 起）：{head[:40]}…")
     if not errors and dup_total >= SCATTER_WARN:
         warnings.append(f"散点重复 {dup_total} 行（疑似换词复述，人工判定）")
@@ -149,6 +159,9 @@ def resolve_targets(args: List[str], plugins_dir: Optional[str]) -> List[str]:
 
 def main() -> int:
     """跑跨文件重复检查；返回 0（无 ERROR）/ 1（有 ERROR）。"""
+    if any(arg in ("-h", "--help") for arg in sys.argv[1:]):
+        print(__doc__)
+        return 0
     plugins_dir = find_plugins_dir()
     targets = resolve_targets(sys.argv[1:], plugins_dir)
     if not targets:
