@@ -12,14 +12,16 @@ description: 当需要设计、审查、重构或验证完整的 Claude Code 插
 ## 范围与职责归属
 
 本 Skill 负责：
+
 - 产品边界：插件为何存在、服务哪些用户、提供什么能力，以及分发单元是什么。
 - 能力地图和面向用户的入口设计，包括 Command 的必要性与编排价值。
 - Command、Skill、Agent、Hook、Script 的机制选择、职责归属、组合关系、依赖方向和交接。
 - 整体插件审计、架构审查、重构、打包、manifest 与 Marketplace 集成。
 - 跨组件重复、可发现性、加载和运行时效果。
-- 统一组件评审方法与评分口径、Command 设计、组件编排与加载模型。
+- 插件级统一架构判据、审计方法、Command 设计与加载模型。
 
 需要专业组件判断时，必须通过受支持的 Skill 机制显式调用相应专家：
+
 - **better-harness:better-skill：**Skill 设计、激活、加载和参考资料。
 - **better-harness:better-agent：**Agent 角色契约、权限、上下文和委派。
 - **better-harness:better-hook：**生命周期与处理器设计。
@@ -44,6 +46,7 @@ description: 当需要设计、审查、重构或验证完整的 Claude Code 插
 插件是分发和能力组织边界；工作流是任务执行边界。一个插件可以包含多个独立能力，也可以包含一个复杂工作流。不要强制二者一一对应。
 
 只有在以下至少一项有明确收益时才拆分插件：
+
 - 可以独立安装；
 - 可以独立演进并采用不同发布节奏；
 - 权限或运行时依赖有实质差异；
@@ -52,7 +55,7 @@ description: 当需要设计、审查、重构或验证完整的 Claude Code 插
 
 拆分前必须计算安装、配置、版本兼容和跨插件依赖带来的协调成本。如果独立分发没有价值，反而增加协调，就应合并。只负责转发调用的空壳应删除。
 
-## 组件选择与编排
+## 组件选择与默认编排
 
 | 需求 | 优先机制 | 判断问题 |
 | --- | --- | --- |
@@ -64,7 +67,7 @@ description: 当需要设计、审查、重构或验证完整的 Claude Code 插
 | 外部服务能力 | MCP | 是否确实需要外部系统或工具？ |
 | 持久项目事实和约定 | 项目上下文/规则 | 信息是否必须在项目中持续存在或约束工作？ |
 
-**默认编排方式：**Command 作为用户入口，在主会话中理解目标和控制阶段；按需加载专业 Skill；只有必要时才委派 Agent；通过 Script 完成确定性检查；Hook 仅响应生命周期事件；最终依据产物和证据验收。
+默认由 Command 作为用户入口，在主会话中理解目标和控制阶段；按需加载专业 Skill；只有必要时才委派 Agent；通过 Script 完成确定性检查；Hook 仅响应生命周期事件；最终依据产物和证据验收。
 
 Command 的创建必须证明入口和编排价值：用户任务明确、流程可重复、阶段/风险门禁需要统一控制，且不是简单转发。Agent 的创建必须证明独立执行价值：独立目标和交付物、上下文隔离、权限差异或真实并行至少满足一项。不要为每个 Skill 配 Agent，不要为每个阶段建 Command，也不要将简单任务强制放入重型流程。
 
@@ -73,6 +76,7 @@ Command 的创建必须证明入口和编排价值：用户任务明确、流程
 从插件向用户承诺的能力出发。对每项能力记录：用户任务、预期结果、维护负责人、承载组件、用户入口、依赖，以及是否已有其他组件实现。不能根据目录名称或 README 数量推断职责。
 
 当两个组件看起来相似时，比较：
+
 - 是否解决同一个问题；
 - 是否服务同一使用者；
 - 是否在同一时机执行；
@@ -82,42 +86,35 @@ Command 的创建必须证明入口和编排价值：用户任务明确、流程
 
 多个答案相同可能意味着职责重复。仅共享格式、协议或可复用事实，并不能证明职责重复。
 
-## 整体插件工作流程
+## 工作模式与 Reference 路由
 
-本 Skill 定义插件级 Harness 的架构判据、组件选择、职责归属和整体质量标准；它不重复承载完整审计执行手册。
+按当前任务实际需要加载 Reference，不默认全量读取。每份 Reference 只维护一个独立知识域；本文件负责职责、硬判据和路由，不重复 Reference 的详细方法。
 
-- 完整插件审计：读取 `references/plugin-audit-method.md`，由 Command 或当前任务主会话组织全局覆盖、场景推演、关系分析和问题归并。
-- 工作流阶段、工作单元、交接、失败和恢复：读取插件级架构协议及 `references/orchestration-protocol.md`。
-- 统一组件评审（结构盘点、五视角、阻断项、硬门、评分锚点与 scorecard）：读取 `references/component-review-method.md`；类型面与项目面横向核对读 `references/component-review-sweep.md`；行为验证与对照评测读 `references/behavior-and-runtime-validation.md`。专项类型判据由 `better-skill`、`better-agent`、`better-hook` 承担。
-- Command 设计（入口、参数、交互、阶段与门控、输出契约）：读取 `references/command-design.md`；交互与门控细节读 `references/command-design.md`。
-- 组件编排（四者边界、依赖方向、组合关系、编排模式、交接与失败）：读取 `references/orchestration-protocol.md`；编排模式落地细节读 `references/component-orchestration-patterns.md`。
-- 加载模型、加载域判重与载体卫生：读取 `references/loading-model.md`；项目上下文、Rules 与项目知识载体准入归 `better-project:project-context` 的载体准入 Reference。
+| 任务 | 必读 Reference | 何时追加读取 |
+| --- | --- | --- |
+| 完整插件审计、资产/关系/场景覆盖、问题分级与报告 | `references/plugin-audit-method.md` | 需要运行时证据时追加 `behavior-and-runtime-validation.md`；涉及组件评审时追加下方评审方法 |
+| 单个组件质量评审、结构盘点、评分与硬门 | `references/component-review-method.md` | 仅类型面或项目面横向审查追加 `component-review-sweep.md` |
+| 多组件协作、职责边界、依赖、组合模式、交接、门禁、失败与恢复 | `references/orchestration-architecture.md` | 涉及整体工作流阶段和终态时另读 `../../docs/orchestration-architecture.md` |
+| Command 入口、参数、交互、阶段、门控、委派与输出 | `references/command-design.md` | 需要跨组件协作协议时追加 `orchestration-architecture.md` |
+| Skill / Agent / Hook / Command 的加载层、加载域判重和载体卫生 | `references/loading-model.md` | 涉及具体组件专业标准时调用对应 Owner Skill |
+| 静态定义之外的发现、加载、触发、执行、行为评测与证据 | `references/behavior-and-runtime-validation.md` | 完整审计时同时读取 `plugin-audit-method.md` |
+
+### 专业组件协作
+
 - Skill / Agent / Hook 专项判断：调用对应组件 Owner 的 Skill，不复制其专业方法。
-- 运行时证据：读取 `references/behavior-and-runtime-validation.md`，区分静态、发现、加载、触发和结果有效性。
-- 报告组织：读取 `references/report-format.md`。
+- 写作质量不是默认审查项；只有用户目标包含表达质量或表达问题影响理解时才调用 `better-writing`。
 - 主会话始终负责跨组件综合、冲突裁决和最终验收；专家 Skill 提供判据，Agent 只承担明确委派的独立工作。
-
-详细审计步骤、覆盖要求和场景矩阵只在 `plugin-audit-method.md` 维护；本 Skill 负责解释这些方法应如何服务于插件架构判断。
 
 ## 机器检查边界
 
 脚本可以确认文件存在、JSON 有效、frontmatter 结构、路径引用、重复字面内容、声明的注册项和资产清单。脚本不能判断语义职责是否重叠、组件是否有价值、工作流设计是否合理或措辞是否专业。相似度分数只能提供线索，不能作为删除决定。
 
-只阅读当前任务所需的参考资料：
-- 整体编排架构、组件准入和阶段生命周期：../../docs/orchestration-architecture.md。
-- 审计顺序和关系模型：references/plugin-audit-method.md。
-- 工作流契约与阶段交接：references/orchestration-protocol.md。
-- 统一组件评审方法与评分口径：references/component-review-method.md。
-- Command 设计与门控：references/command-design.md。
-- 组件编排与组合关系：references/orchestration-protocol.md。
-- 加载模型与加载域判重：references/loading-model.md。
-- 报告结构：references/report-format.md。
-- 运行时证据：references/behavior-and-runtime-validation.md。
+机器检查结果必须与其覆盖范围绑定。静态结构通过不代表 Skill 已触发、Agent 已派发、Hook 已执行或用户结果有效。
 
 ## 交付物
 
 设计任务应交付：产品定位、能力地图、入口与编排方案、归属矩阵、依赖/组合关系图、目标目录结构、完整组件内容、打包细节和验证计划。
 
-审计任务应交付：执行摘要、范围与证据、资产清单、架构分析、按优先级排序的问题、根因、目标设计、整改顺序、验证结果和未验证风险。
+审计任务应交付：执行摘要、范围与证据、资产清单、架构分析、按严重程度排序的问题、根因、目标设计、整改顺序、验证结果和未验证风险。
 
 不得把空占位文件当成实现交付。不得仅凭静态文件就声称运行时行为已验证。
