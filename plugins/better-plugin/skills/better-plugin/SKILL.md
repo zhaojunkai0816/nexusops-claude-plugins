@@ -29,8 +29,8 @@ Better Plugin 是 Claude Code 插件的产品架构与生命周期治理 Owner�
 
 | 任务 | 必读 Reference | 按需追加 |
 | --- | --- | --- |
-| 插件定位、能力边界、拆分/合并、内部组件归属、平台与 Manifest 结构 | `references/plugin-ecosystem-architecture.md` | 依赖与分发关系读 lifecycle |
-| 运行时依赖、知识引用、能力协作、可选集成、Bundle、版本、Marketplace、发布与迁移 | `references/plugin-dependency-and-lifecycle.md` | 需要判断插件边界时读 ecosystem |
+| 插件定位、能力边界、拆分/合并、内部组件归属、平台与 Manifest 结构 | `references/plugin-ecosystem-architecture.md` | 依赖与分发关系读 `references/plugin-dependency-and-lifecycle.md` |
+| 运行时依赖、知识引用、能力协作、可选集成、Bundle、版本、Marketplace、发布与迁移 | `references/plugin-dependency-and-lifecycle.md` | 需要判断插件边界时读 `references/plugin-ecosystem-architecture.md` |
 
 ## 工作模式
 

@@ -30,9 +30,9 @@ Better Harness 是 Harness 架构、组件协作与整体验收的入口 Owner�
 
 | 任务 | 必读 Reference | 追加条件 |
 | --- | --- | --- |
-| Harness 形态、任务能力模型、组件选型、Owner、加载层与 Reference 分层 | `references/harness-architecture.md` | 涉及协作执行时读 orchestration |
-| 多 Skill 组合、入口编排、Agent 预载、顺序/并行、依赖、交接、状态与门禁 | `references/orchestration-and-coordination.md` | 需要评审证据时读 validation |
-| 单组件评审、L1/L2/L3 整体审查、运行时/行为验证、上下文成本和验收 | `references/harness-validation.md` | 按风险读取架构或编排章节 |
+| Harness 形态、任务能力模型、组件选型、Owner、加载层与 Reference 分层 | `references/harness-architecture.md` | 涉及协作执行时读 `references/orchestration-and-coordination.md` |
+| 多 Skill 组合、入口编排、Agent 预载、顺序/并行、依赖、交接、状态与门禁 | `references/orchestration-and-coordination.md` | 需要评审证据时读 `references/harness-validation.md` |
+| 单组件评审、L1/L2/L3 整体审查、运行时/行为验证、上下文成本和验收 | `references/harness-validation.md` | 按风险读取 `references/harness-architecture.md` 或 `references/orchestration-and-coordination.md` |
 
 ## 工作模式
 

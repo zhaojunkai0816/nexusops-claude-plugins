@@ -86,7 +86,20 @@ Manifest 放在 `.claude-plugin/plugin.json`；组件目录通常位于插件根
 - 元数据的展示优先级与 Manifest/Marketplace 字段组合行为按目标版本核验，避免双重真相源。
 - 组件内部设计（Skill 触发、Agent 权限、Hook 事件、Command 编排）转交对应 Owner。
 
-## 6. 平台验证边界
+## 6. 官方平台开发工具链
+
+Anthropic 官方 `plugin-dev` 是 Claude Code 插件组件实现与平台验证的专业工具包，提供 Plugin 结构、Skill、Agent、Hook、Command、MCP 集成和设置等开发方法。它是平台实现知识的上游参考；Better Plugin 维护团队插件产品边界、依赖、分发与生命周期，Better Harness 维护跨组件架构和编排，专业 Better Skill/Agent/Hook 维护团队质量裁定。
+
+治理原则：
+- 不复制或 vendoring 官方 `plugin-dev` 的全文、脚本和示例；使用官方安装来源并保持上游更新。
+- Better Plugin 与 Better Harness 必须能独立完成产品架构分析和团队治理，不将 `plugin-dev` 设为无条件安装依赖。
+- 实际创建/修改 Claude Code 组件时，按需推荐或安装官方 `plugin-dev`，把它作为可选平台实现工具链。
+- 若用户希望一键安装完整工具链，可由独立 Bundle 组合 Better 系列与官方 `plugin-dev`；Bundle 的跨 Marketplace 依赖须先核验官方 Marketplace 标识、许可设置、插件版本和可解析标签。
+- 不要因为知识引用官方工具就声明运行时依赖；只有执行流程确实需要其组件且缺失会破坏核心承诺时才声明强依赖。
+
+官方来源： https://github.com/anthropics/claude-plugins-official/tree/main/plugins/plugin-dev
+
+## 7. 平台验证边界
 
 静态检查、安装、加载和行为验证必须分开：
 
@@ -100,11 +113,11 @@ Manifest 放在 `.claude-plugin/plugin.json`；组件目录通常位于插件根
 
 只完成静态校验只能报告静态通过。平台行为必须记录宿主版本、核验日期和证据；未知字段或实验特性先核验再采用。
 
-## 7. 架构决策记录
+## 8. 架构决策记录
 
 插件拆分/合并、核心依赖、公开能力契约、版本兼容或 Marketplace 结构变化时，记录轻量 ADR：背景事实、决策、备选方案、影响、验证与未验证项。普通文案或补丁级元数据修改不必单独建 ADR。
 
-## 8. 反模式与自检
+## 9. 反模式与自检
 
 反模式：一个插件包揽无关能力；只做转发的空壳插件；复制专业规范；把目录当能力边界；把 Bundle 当专业能力插件；把知识引用写成安装依赖；在规范中硬编码过期平台行为。
 
