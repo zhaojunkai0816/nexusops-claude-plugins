@@ -2,12 +2,12 @@
 
 > **文档版本：架构设计基线 v1.2（职责归属重构中）**
 > **设计状态：当前架构基线；本轮职责归属与执行链路重构尚未全部完成，运行时能力尚未验证。本文档版本不代表 Harness 产品实现版本。**
-> **适用范围：** NexusOps Better Harness 插件；后续插件可复用原则，但必须按各自任务重新裁剪。
+> **适用范围：** Better Harness 自身架构实现及其维护的通用 Harness 协作原则；用于分析项目级、插件级和混合 Harness。文中涉及 Claude Code 的机制属于平台适配决策。
 > **目标宿主：** Claude Code。
 > **架构核验基线：** 2026-12-21；平台能力以实际安装版本及运行测试为准。
 > **决策原则：** 以真实用户任务组织组件，以可验证的协作链路证明架构有效；不以组件数量、目录对称或文档完整度作为成功标准。
 
-> **实施修订（2026-12-21）：** 本文档原有“首期只建立一个审查入口”“首期不新增 Agent”等规划性表述，已由 [Command 与 Agent 编排设计](command-agent-architecture.md) 和当前实现取代。当前首批入口为 `/better-harness:harness-audit`（只读审计）与 `/better-harness:harness-optimize`（受控优化）；新增 `plugin-architecture-reviewer` 作为可选只读独立复核者。两者按风险边界拆分，不按阶段拆分。宿主发现、调用和权限行为仍待目标版本实测。
+> **实施修订（2026-12-21）：** 本文档原有“首期只建立一个审查入口”“首期不新增 Agent”等规划性表述，已由 [Command 与 Agent 编排设计](command-agent-architecture.md) 和当前实现取代。当前首批入口为 `/better-harness:harness-audit`（只读审计）与 `/better-harness:harness-optimize`（受控优化）；新增 `harness-architecture-reviewer` 作为可选只读独立复核者。两者按风险边界拆分，不按阶段拆分。宿主发现、调用和权限行为仍待目标版本实测。
 
 ---
 
@@ -84,7 +84,7 @@ flowchart TD
 
 | Owner | 唯一负责范围 | 不负责 |
 | --- | --- | --- |
-| `better-harness` | 插件架构、插件级审计、Command 编排、组件组合和插件治理 | 项目本地规则细节、各组件专业字段的重复定义 |
+| `better-harness` | Harness 整体架构、跨组件协作、L1/L2/L3 评审路由、Command 编排和整体验收 | 项目上下文/Rules 的专业标准、各组件内部专业规范、插件交付规范的细节 |
 | `better-project:project-context` | 项目上下文、CLAUDE.md / AGENTS.md、Rules、项目级组件治理和工程质量门禁 | 插件 manifest、Marketplace 发布和插件目录发现 |
 | `better-skill` | Skill 的必要性、设计、触发、加载、Reference、平台兼容和验证 | 跨组件语言风格的唯一维护 |
 | `better-agent` | Agent 角色、委派、上下文、工具权限、预加载和验证 | 为每个 Skill 创建一个 Agent |
@@ -201,11 +201,12 @@ stateDiagram-v2
     BLOCKED --> EXPERT_REVIEW: 条件满足，恢复专家复核
     BLOCKED --> VALIDATION: 条件满足，从验证恢复
     ACCEPTED --> [*]
+    ACCEPTED_RISK --> [*]
     PARTIAL --> [*]
     FAILED --> [*]
 ```
 
-**工作流阶段、工作单元状态和证据结论是三个不同维度。** BASELINE 至 SYNTHESIS 是工作流阶段；ACCEPTED、PARTIAL、FAILED 是本次执行的终态结论；BLOCKED 是可恢复的暂停状态。单个工作单元的 PENDING / IN_PROGRESS / PASS / FAIL / BLOCKED / SKIPPED 及门禁结果 PASS / FAIL / BLOCKED / SKIP(reason) 由 `references/orchestration-architecture.md` 定义；SKIPPED 是工作单元状态，SKIP 是门禁决策，不得与工作流终态混用。VERIFIED / UNKNOWN 等只表示证据强度，不代表阶段或任务状态。
+**工作流阶段、工作单元状态和证据结论是三个不同维度。** BASELINE 至 SYNTHESIS 是工作流阶段；ACCEPTED、ACCEPTED_RISK、PARTIAL、FAILED 是本次执行的终态结论；BLOCKED 是可恢复的暂停状态。单个工作单元的 PENDING / IN_PROGRESS / PASS / FAIL / BLOCKED / SKIPPED 及门禁结果 PASS / FAIL / BLOCKED / SKIP(reason) 由 `references/orchestration-architecture.md` 定义；SKIPPED 是工作单元状态，SKIP 是门禁决策，不得与工作流终态混用。VERIFIED / UNKNOWN 等只表示证据强度，不代表阶段或任务状态。
 
 状态语义：
 - BASELINE：确认任务目标、对象、仓库、分支、提交、范围、授权和完成标准。
@@ -215,6 +216,7 @@ stateDiagram-v2
 - VALIDATION：运行适用的确定性检查和测试，记录退出码与原始结果。
 - SYNTHESIS：整合证据、分级问题、核对目标并形成结论。
 - ACCEPTED：范围内关键门禁全部通过，重要结论有足够证据支持。
+- ACCEPTED_RISK：达到验收条件，但存在已明确披露且由有权者接受的风险。
 - PARTIAL：存在未完成项、覆盖缺口或非关键 UNKNOWN，但仍能明确交付已验证部分。
 - FAILED：严重执行故障、证据链失效或关键前提不成立，无法形成可信交付。
 - BLOCKED：缺少必要输入、权限或外部条件；记录阻塞原因、恢复条件和最后有效阶段。
