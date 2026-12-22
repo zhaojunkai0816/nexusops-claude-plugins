@@ -2,6 +2,7 @@
 name: better-skill
 description: 当用户要求创建、编写、改写、审查或重构 Claude Code Skill，或优化 description、拆分 references、判断 Skill 是否必要时使用。
 user-invocable: false
+user-invocable: true
 ---
 
 # Better Skill（Skill 工程设计）

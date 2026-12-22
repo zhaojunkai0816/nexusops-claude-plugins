@@ -1,6 +1,7 @@
 ---
 name: better-writing
 description: 当用户要求审查、润色或统一 Claude Code 插件与项目 Harness 资产的表达质量，或提到中文技术表达、术语一致性、结构与可读性、README 与审查报告写法时使用。
+user-invocable: true
 ---
 
 # Better Writing（Harness 资产表达质量）

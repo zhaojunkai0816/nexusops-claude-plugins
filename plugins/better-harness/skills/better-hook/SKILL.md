@@ -2,6 +2,7 @@
 name: better-hook
 description: 当需要设计、实现、审查、优化或验证 Claude Code 生命周期 Hook 时使用，覆盖事件选择、matcher、处理器契约、注册、安全、性能与运行时行为。
 user-invocable: false
+user-invocable: true
 ---
 
 # Better Hook（生命周期钩子）
