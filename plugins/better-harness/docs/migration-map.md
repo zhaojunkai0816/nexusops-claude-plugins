@@ -86,6 +86,23 @@ Command 专属文件位置、frontmatter、可见性和调用方式主张，刻�
 | better-harness/references/command-design-gates.md | better-harness/references/command-design.md | 合并 Command 入口、交互、门控与交付规范 |
 | better-harness/references/component-review-evaluation.md、runtime-verification.md | better-harness/references/behavior-and-runtime-validation.md | 合并行为评测与运行时验证；证据结论保持独立于静态评分 |
 
-保留的专项 Reference：chinese-prose.md、english-prose.md、english-prose-patterns.md、component-orchestration-patterns.md、loading-model.md、plugin-audit-method.md、component-review-method.md、component-review-sweep.md、report-format.md。
+上述为 2026-12-22 早期收敛时的历史快照，不代表当前 Reference 清单。当前 Better Harness 的 Reference 以 `skills/better-harness/SKILL.md` 的路由表为准。
 
 本次变更只调整 Better Writing、Better Harness 与 Better Project Harness 的知识组织和引用；不改变 Agile Dev 的工作流、角色、状态机或门禁。
+
+
+## 2026-12-22：Harness 通用化与 Reference Owner 重整
+
+本轮将 Better Harness 的核心对象从“插件审计”调整为“跨组件 Harness 协作”。当前 Reference 及唯一知识域如下：
+
+| 当前 Reference | 唯一知识域 | 迁移说明 |
+| --- | --- | --- |
+| `harness-review-method.md` | L3 整体 Harness 审查、证据组织与报告规范 | 由原 `plugin-audit-method.md` 通用化重写；插件交付内容仅作为条件适配 |
+| `component-review-method.md` | L1 单组件结构与质量评审 | 不承担跨组件组合判断 |
+| `component-review-sweep.md` | L2 跨组件协作审查 | 覆盖项目上下文/Rules 与可执行组件之间的关系 |
+| `orchestration-architecture.md` | 组件职责、依赖、组合、交接、状态、门禁和恢复 | 由原编排协议通用化重写 |
+| `command-design.md` | Claude Code Slash Command 平台适配 | 不作为所有宿主通用 Command 规范 |
+| `loading-model.md` | Claude Code 加载行为与载体卫生 | 宿主外推必须重新验证 |
+| `behavior-and-runtime-validation.md` | 行为、运行时和证据验证 | 通用证据模型，平台执行器按宿主适配 |
+
+原 `plugin-audit-method.md` 退役，内容迁入 `harness-review-method.md`；原 `orchestration-protocol.md` 与 `component-orchestration-patterns.md` 的当前协作知识统一由 `orchestration-architecture.md` 承载。Reference 数量保持七份，不为目录对称新增资产。
