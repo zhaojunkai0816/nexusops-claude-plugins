@@ -47,12 +47,9 @@ Better Harness 分析项目上下文与 Rules 在整体 Harness 中的作用域�
 
 | Reference | 唯一知识域 | 加载时机 |
 | --- | --- | --- |
-| [harness-review-method.md](skills/better-harness/references/harness-review-method.md) | L3 整体审查、证据组织、严重程度与报告规范 | 完整 Harness 审查 |
-| [component-review-method.md](skills/better-harness/references/component-review-method.md) | L1 单组件结构与质量评审 | 单组件评审 |
-| [orchestration-architecture.md](skills/better-harness/references/orchestration-architecture.md) | 组件职责、依赖、组合、交接、状态与恢复与 L2 协作审查 | 设计、分析协作架构或多组件关系审查 |
-| [command-design.md](skills/better-harness/references/command-design.md) | Claude Code Slash Command 的平台适配设计 | 设计或评审该宿主的 Command |
-| [loading-model.md](skills/better-harness/references/loading-model.md) | Claude Code 加载模型与载体卫生 | 需要验证该宿主加载行为时 |
-| [behavior-and-runtime-validation.md](skills/better-harness/references/behavior-and-runtime-validation.md) | 行为、运行时和证据验证 | 完整审查默认读取；其他任务按需 |
+| [harness-architecture.md](skills/better-harness/references/harness-architecture.md) | 任务能力建模、组件选型、Owner、加载域、人工/自动调用与 Reference 分层 | 架构设计与能力拆分 |
+| [orchestration-and-coordination.md](skills/better-harness/references/orchestration-and-coordination.md) | 多 Skill 组合、执行顺序、并行、Agent 预载、交接、状态、门禁与 Command 入口 | 多组件协作与编排 |
+| [harness-validation.md](skills/better-harness/references/harness-validation.md) | L1/L2/L3 评审、证据组织、行为/运行时验证与验收 | 单组件、协作或整体审查 |
 
 Reference 不是组件清单，不要求全量加载。每份 Reference 只维护一个知识域；消费者引用权威 Owner，不复制完整方法。
 
