@@ -40,11 +40,11 @@
 | better-rule/SKILL.md | project-context | 整合规则准入、作用域、写作、所有权和集合治理 |
 | better-rule/references/rule-antipatterns.md | project-context/references/rule-antipatterns.md | 保留十四种反模式 |
 | better-harness/SKILL.md | project-context 与 better-harness | 项目级盘点、所有者、组合、审计和验收职责迁入 project-context；插件产品边界、能力地图、包架构和分发职责归 better-harness |
-| better-harness/references/report-format.md | better-harness/references/report-format.md；project-context/references/project-report-format.md | 两份报告模板分别保留插件/项目专属章节；严重程度与证据结论遵循系统级架构和通用运行时验证 Owner，不重复定义等级词汇 |
+| better-harness/references/report-format.md | better-harness/references/harness-review-method.md；project-context/references/project-report-format.md | 通用审查报告基线归 Harness Review；项目专属字段由 project-context 维护 |
 | better-harness/references/behavior-and-runtime-validation.md | better-harness/references/runtime-verification.md；project-context/references/project-runtime-verification.md | 六层验证模型与证据结论由通用 Reference 唯一维护；项目级 Reference 只保留项目上下文、规则继承、脚本、测试和 CI 的专项验证方法 |
 | better-plugin/SKILL.md | better-harness | 整合产品边界、能力地图、组件选择、所有权、组合和依赖接线 |
-| better-plugin/references/audit-method.md | better-harness/references/plugin-audit-method.md | 保留十二部分审计方法 |
-| better-plugin/references/contract-design.md | better-harness/references/orchestration-protocol.md | 保留阶段和交接契约 |
+| better-plugin/references/audit-method.md | better-harness/references/harness-review-method.md | 通用化为 L3 整体 Harness 审查方法；插件交付仅作条件适配 |
+| better-plugin/references/contract-design.md | better-harness/references/orchestration-architecture.md | 通用化组件协作、执行单元与交接契约 |
 
 ## 已退役的 Command 材料
 
@@ -82,7 +82,7 @@ Command 专属文件位置、frontmatter、可见性和调用方式主张，刻�
 | better-writing/references/user-facing-writing.md、readme-and-report-writing.md | better-writing/references/human-facing-writing.md | 合并用户可见文本、README 与报告表达；报告 schema 仍归领域 Owner |
 | better-writing/references/operational-writing-examples.md、user-facing-writing-examples.md、review-examples.md | better-writing/references/writing-examples.md | 合并案例，保留来源、边界和正反例 |
 | better-writing/references/project-context-writing.md | project-context/references/context-placement.md、carrier-placement.md、rules-writing.md | 项目上下文、载体和规则写作归项目 Harness；通用表达留在 Better Writing |
-| better-harness/references/component-orchestration.md、composition-contracts.md | better-harness/references/orchestration-protocol.md | 合并组件协同、工作单元、阶段交接、状态、门禁和恢复协议 |
+| better-harness/references/component-orchestration.md、composition-contracts.md | better-harness/references/orchestration-architecture.md | 合并并通用化组件协同、工作单元、交接、状态、门禁和恢复协议 |
 | better-harness/references/command-design-gates.md | better-harness/references/command-design.md | 合并 Command 入口、交互、门控与交付规范 |
 | better-harness/references/component-review-evaluation.md、runtime-verification.md | better-harness/references/behavior-and-runtime-validation.md | 合并行为评测与运行时验证；证据结论保持独立于静态评分 |
 
