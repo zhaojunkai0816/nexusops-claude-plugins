@@ -57,7 +57,7 @@ Reference 不是组件清单，不要求全量加载。每份 Reference 只维�
 
 ## Agent
 
-- `plugin-architecture-reviewer`：项目级、插件级或混合 Harness 的独立只读架构复核者。
+- `harness-architecture-reviewer`：项目级、插件级或混合 Harness 的独立只读架构复核者。
 - `component-reviewer`：单组件质量评审员；需要跨组件结论时追加 L2 方法。
 - `writing-reviewer`：大范围表达质量审查的只读专家。
 
