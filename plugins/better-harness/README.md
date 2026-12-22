@@ -24,11 +24,12 @@
 
 | 层级 | 关注点 | 方法 |
 | --- | --- | --- |
-| L1 单组件 | 单个组件是否必要、清晰、正确且可用 | [component-review-method.md](skills/better-harness/references/component-review-method.md) |
-| L2 组件协作 | 多个组件的职责、依赖、加载、交接、门禁和恢复是否合理 | [orchestration-architecture.md](skills/better-harness/references/orchestration-architecture.md) 的「L2 协作审查」 |
-| L3 整体 Harness | 完整系统是否围绕真实任务形成可验证的能力闭环 | [harness-review-method.md](skills/better-harness/references/harness-review-method.md) |
+| L1 单组件 | 单个组件是否必要、清晰、正确且可用 | [harness-validation.md](skills/better-harness/references/harness-validation.md) 的 L1 |
+| L2 组件协作 | 多个组件的职责、依赖、加载、交接、门禁和恢复是否合理 | [orchestration-and-coordination.md](skills/better-harness/references/orchestration-and-coordination.md) |
+| L3 整体 Harness | 完整系统是否围绕真实任务形成可验证的能力闭环 | [harness-validation.md](skills/better-harness/references/harness-validation.md) 的 L3 |
 
-三层是分析视角，不要求每次任务都执行三套完整流程。完整 Harness 审查默认读取 [behavior-and-runtime-validation.md](skills/better-harness/references/behavior-and-runtime-validation.md)。
+三层是分析视角，不要求每次任务都执行三套完整流程。静态、运行时和行为验证统一见 [harness-validation.md](skills/better-harness/references/harness-validation.md)。
+
 
 ## 能力体系与 Owner
 
@@ -52,6 +53,7 @@ Better Harness 分析项目上下文与 Rules 在整体 Harness 中的作用域�
 | [harness-validation.md](skills/better-harness/references/harness-validation.md) | L1/L2/L3 评审、证据组织、行为/运行时验证与验收 | 单组件、协作或整体审查 |
 
 Reference 不是组件清单，不要求全量加载。每份 Reference 只维护一个知识域；消费者引用权威 Owner，不复制完整方法。
+
 
 ## Agent
 

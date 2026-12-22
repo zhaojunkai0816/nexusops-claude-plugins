@@ -28,12 +28,11 @@ Claude Code 插件的产品架构与工程治理入口：负责插件从定位�
 
 | Reference | 唯一知识域 | 加载时机 |
 | --- | --- | --- |
-| [plugin-architecture.md](skills/better-plugin/references/plugin-architecture.md) | 插件定位、适用性、能力边界、拆分合并与内部架构 | 规划新插件或判断插件边界 |
-| [manifest-and-components.md](skills/better-plugin/references/manifest-and-components.md) | Manifest、目录模型、组件注册、路径与结构验证 | 设计或审查插件结构 |
-| [dependency-and-integration.md](skills/better-plugin/references/dependency-and-integration.md) | 运行时依赖、能力协作、知识引用、可选集成与 Bundle | 设计跨插件关系 |
-| [marketplace-and-release.md](skills/better-plugin/references/marketplace-and-release.md) | Marketplace、版本、发布、安装升级、兼容与故障处理 | 发布插件或验证分发 |
+| [plugin-ecosystem-architecture.md](skills/better-plugin/references/plugin-ecosystem-architecture.md) | 插件定位、能力边界、拆分合并、组件归属、Manifest 与平台结构 | 规划新插件或判断插件边界 |
+| [plugin-dependency-and-lifecycle.md](skills/better-plugin/references/plugin-dependency-and-lifecycle.md) | 依赖关系、能力协作、知识引用、可选集成、Bundle、Marketplace、版本与发布 | 设计跨插件关系或发布插件 |
 
 Reference 不要求全量加载；按当前任务读取对应知识域。
+
 
 ## 边界
 
