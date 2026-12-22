@@ -174,9 +174,9 @@ L3 必须能够回溯关键 L1 / L2 证据，但不要求对所有组件机械�
 | 单个组件质量评审、结构盘点、评分与硬门 | `references/component-review-method.md` | 按需调用对应专业 Owner Skill |
 | 同类组件横向评审或多类型组件协作审查 | `references/component-review-method.md` + `references/component-review-sweep.md` | 按需调用对应专业 Owner Skill |
 | 多组件职责、依赖、组合、交接、门禁、失败与恢复设计 | `references/orchestration-architecture.md` | 涉及系统级工作流阶段和终态时读取 `../../docs/orchestration-architecture.md` |
-| Command 入口、参数、交互、阶段、门控、委派与输出 | `references/command-design.md` | 需要跨组件协作协议时追加 `orchestration-architecture.md` |
+| Claude Code Slash Command 入口、参数、交互、阶段、门控、委派与输出 | `references/command-design.md` | 其他宿主先验证其入口机制，不直接套用本规范；需要跨组件协作协议时追加 `orchestration-architecture.md` |
 | Claude Code 组件加载层、加载域判重和载体卫生 | `references/loading-model.md` | 涉及具体组件专业标准时调用对应 Owner Skill |
-| Claude Code 发现、加载、触发、执行和行为评测 | `references/behavior-and-runtime-validation.md` | 完整 Harness 审查默认读取；按需追加对应组件专业方法 |
+| 宿主发现、加载、触发、执行和行为评测 | `references/behavior-and-runtime-validation.md` | 完整 Harness 审查默认读取；具体平台测试按目标宿主适配 |
 
 完整 Harness（L3）审查默认读取 `harness-review-method.md` 与 `behavior-and-runtime-validation.md`；需要分析组件之间的职责、依赖、交接和状态时追加 `component-review-sweep.md` 与 `orchestration-architecture.md`。单组件（L1）审查读取 `component-review-method.md`；多组件协作（L2）审查读取 `component-review-sweep.md` 与 `orchestration-architecture.md`。完整 Harness 审查必须具备运行时验证方法的知识，但不意味着每次都必须执行宿主测试。环境不可用或授权不足时，应说明验证边界并将相关结论标记为 UNKNOWN。
 
