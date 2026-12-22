@@ -10,7 +10,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, TodoWrite, AskUserQue
 
 项目演进后，项目物料（memory / rules / docs / AGENTS.md / 项目 skills、commands、agents）会漂移、过时、组织散乱。本命令幂等增量同步：比对现状只补差、修漂移，已对齐的跳过（冷启动全量建骨架用 `/better-project:project-new`）。
 
-设计判定加载 `better-harness:better-project-harness`（MANDATORY）；同步执行步骤、分类明细与产物落点在本命令。门禁、rules 填实、陷阱、模板与同步口径的明细在 `${CLAUDE_PLUGIN_ROOT}/references/sync/`，本命令只做执行与对账编排。
+设计判定加载 `better-project:better-project-harness`（MANDATORY）；同步执行步骤、分类明细与产物落点在本命令。门禁、rules 填实、陷阱、模板与同步口径的明细在 `${CLAUDE_PLUGIN_ROOT}/references/sync/`，本命令只做执行与对账编排。
 
 ## 开工约定
 

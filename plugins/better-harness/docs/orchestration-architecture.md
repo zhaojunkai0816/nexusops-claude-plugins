@@ -85,7 +85,7 @@ flowchart TD
 | Owner | 唯一负责范围 | 不负责 |
 | --- | --- | --- |
 | `better-harness` | 插件架构、插件级审计、Command 编排、组件组合和插件治理 | 项目本地规则细节、各组件专业字段的重复定义 |
-| `better-project-harness` | 项目上下文、CLAUDE.md / AGENTS.md、Rules、项目级组件治理和工程质量门禁 | 插件 manifest、Marketplace 发布和插件目录发现 |
+| `better-project:better-project-harness` | 项目上下文、CLAUDE.md / AGENTS.md、Rules、项目级组件治理和工程质量门禁 | 插件 manifest、Marketplace 发布和插件目录发现 |
 | `better-skill` | Skill 的必要性、设计、触发、加载、Reference、平台兼容和验证 | 跨组件语言风格的唯一维护 |
 | `better-agent` | Agent 角色、委派、上下文、工具权限、预加载和验证 | 为每个 Skill 创建一个 Agent |
 | `better-hook` | 生命周期事件、matcher、处理器、输入输出、安全、性能和运行时验证 | 把普通工作流改造成 Hook |
@@ -236,7 +236,7 @@ stateDiagram-v2
 
 按问题域选择，不进行“全量专家加载”。建议路由如下：
 - 插件目录、manifest、组件组合、插件级 Command 和插件发布：`better-harness`。
-- 项目 Rules、CLAUDE.md / AGENTS.md、项目上下文和工程门禁：`better-project-harness`。
+- 项目 Rules、CLAUDE.md / AGENTS.md、项目上下文和工程门禁：`better-project:better-project-harness`。
 - Skill 定义、触发、加载、Reference 或 Skill 兼容问题：`better-skill`。
 - Agent 角色、权限、上下文、委派和并行问题：`better-agent`。
 - Hook 事件、matcher、处理器、生命周期和自动化问题：`better-hook`。
@@ -372,7 +372,7 @@ Script 由 Command/主会话在确定性检查阶段调用；不通过 Agent 的
 
 ## 9. 运行时验证与证据等级
 
-详细六层验证模型、证据等级和宿主测试步骤由 `skills/better-harness/references/behavior-and-runtime-validation.md` 唯一维护；项目级验证复用该模型，并在 `better-project-harness/references/project-runtime-verification.md` 中定义项目上下文、规则继承和工程工具的专项测试。架构层只规定证据边界：静态校验通过不能升级为运行时 VERIFIED；Agent 未声明写入工具不能证明其绝对只读；Skill 被引用不能证明其已加载；脚本文件存在不能证明它已被 Command 调用。
+详细六层验证模型、证据等级和宿主测试步骤由 `skills/better-harness/references/behavior-and-runtime-validation.md` 唯一维护；项目级验证复用该模型，并在 `plugins/better-project/skills/better-project-harness/references/project-runtime-verification.md` 中定义项目上下文、规则继承和工程工具的专项测试。架构层只规定证据边界：静态校验通过不能升级为运行时 VERIFIED；Agent 未声明写入工具不能证明其绝对只读；Skill 被引用不能证明其已加载；脚本文件存在不能证明它已被 Command 调用。
 
 ## 10. 首期实现范围与验收标准
 

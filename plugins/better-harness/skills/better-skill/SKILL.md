@@ -16,7 +16,7 @@ user-invocable: false
 - Agent 的角色、权限与委派设计：交由 `better-agent`。
 - Hook 的生命周期和处理器设计：交由 `better-hook`。
 - 插件整体产品边界与多组件架构：交由 `better-harness`。
-- 项目常驻上下文和规则归属：交由 `better-project-harness`。
+- 项目常驻上下文和规则归属：交由 `better-project:better-project-harness`。
 - 跨组件语言、语气和格式审查：交由 `better-writing`。
 
 审查中发现越界问题时，只说明它对当前 Skill 的影响和需要转交的事项，不在本 Skill 中复制其他组件的方法论。

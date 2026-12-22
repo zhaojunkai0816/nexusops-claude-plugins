@@ -6,7 +6,7 @@
 /plugin install better-project@nexusops-plugins --scope project
 ```
 
-本插件把团队已经确定的工程标准应用到具体项目：项目初始化、存量迁移、技术栈脚手架、项目上下文与规则装配、验证门禁、知识库治理、观测报告与经验沉淀。规范定义与组件审查归 `better-harness`，成熟度模型在 `ainmm`，观测采集在 `observability`。
+本插件把团队已经确定的工程标准应用到具体项目：项目初始化、存量迁移、技术栈脚手架、项目上下文与规则装配、项目级 Harness 治理、验证门禁、知识库治理、观测报告与经验沉淀。插件级 Harness 架构与组件专业规范归 `better-harness`，成熟度模型在 `ainmm`，观测采集在 `observability`。
 
 ## 组件清单
 
@@ -25,6 +25,7 @@
 
 | skill | 作用 |
 | --- | --- |
+| `better-project:better-project-harness` | 项目级 Harness 专业方法：项目上下文、Rules、项目组件治理、载体分工、项目级审计、重构与运行时验证。 |
 | `better-project:project-scaffold` | 项目骨架标准方法论：部件、栈与版本基线、落骨架、冒烟、质量度量、git 门禁、对账；各栈标准在 references/<stack>.md。 |
 | `better-project:version-management` | 版本管理方法论（选装，禁自动加载）：SemVer、提交规范、功能点变更记录、发版与版本门禁；开关在 `project.yaml` 的 `nexusops.version.enabled`。 |
 | `better-project:project-knowledge` | 知识库建设与整理：结构与落点、内容写法、保鲜审计、todo 与 memory 载体；references 分结构、内容、审计三份。 |
@@ -91,7 +92,7 @@
 
 ## 规范来源
 
-- 项目级 Harness 目标形态、载体分工与协作契约：`better-harness:better-project-harness`。
+- 项目级 Harness 目标形态、载体分工与协作契约：`better-project:better-project-harness`。
 - 组件质量评审口径与评分：`better-harness:better-harness` 的组件评审方法。
 - 组件设计规范：`better-harness:better-skill`、`better-harness:better-agent`、`better-harness:better-hook`。
 

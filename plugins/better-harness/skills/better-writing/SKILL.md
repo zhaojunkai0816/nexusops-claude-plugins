@@ -36,7 +36,7 @@ description: 当用户的主要目标是审查、润色或统一 Claude Code 插
 | 所有中文技术资产 | references/writing-standard.md |
 | Skill / SKILL.md、Command 工作流文本、Agent、Hook 与 Script 使用说明 | references/harness-asset-writing.md 对应部分 |
 | Marketplace README、Plugin README、迁移文档、审计报告 | references/human-facing-writing.md |
-| CLAUDE.md、项目规则与上下文 | better-project-harness 的 context-placement.md、carrier-placement.md 与 rules-writing.md |
+| CLAUDE.md、项目规则与上下文 | `better-project:better-project-harness` 的 context-placement.md、carrier-placement.md 与 rules-writing.md |
 | AI 执行型文档、操作手册、判据与完成态 | references/harness-asset-writing.md；对照样例读 references/writing-examples.md |
 | 用户可见文本、报告、结论与术语翻译 | references/human-facing-writing.md；对照样例读 references/writing-examples.md |
 | 中文句子歧义与表达审查 | references/chinese-prose.md |

@@ -19,7 +19,7 @@
 
 | 插件 | 用途 |
 | --- | --- |
-| [better-harness](plugins/better-harness/README.md) | Harness 规范 Owner：设计、审查与改进插件级与项目级 Harness，提供组件评审、写作与设计方法。 |
-| [better-project](plugins/better-project/README.md) | 团队工程标准落地：项目初始化、迁移、脚手架、上下文与门禁装配、标准同步。 |
+| [better-harness](plugins/better-harness/README.md) | 插件级 Harness 规范 Owner：设计、审查与改进插件架构、组件规范与组合编排，提供组件评审、写作与设计方法。 |
+| [better-project](plugins/better-project/README.md) | 团队工程标准与项目级 Harness 落地：项目初始化、迁移、脚手架、上下文、项目组件治理、门禁装配与标准同步。 |
 
 市场目录位于 `.claude-plugin/marketplace.json`。可独立安装的插件位于 `plugins/` 目录。

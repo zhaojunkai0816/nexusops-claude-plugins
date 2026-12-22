@@ -85,7 +85,7 @@
 - 每个事实只有一个 owner：owner 写事实本身，不登记副本清单；消费侧在决策点写一句指针指向 owner。
 - 禁双向所有权环：A 说「单源是 B」、B 又说「规则在 A」即环，改成一个 owner 加单向指针。
 - 投影句只在真有跨域副本时写；纯补充文件不写「单源是 X、本文件不复制」这类所有权声明。
-- 专业方法 Skill 默认不负责跨领域路由，不任意互相依赖。编排型 Skill（如 better-harness、better-project-harness）可以根据任务显式装配专家 Skill；该装配关系必须由编排 Owner 维护。跨角色组合也可以通过 Agent 的 `skills:` 预载与 Command 委派完成。文字提及不等于已加载或已调用。
+- 专业方法 Skill 默认不负责跨领域路由，不任意互相依赖。编排型 Skill（如 `better-harness:better-harness`、`better-project:better-project-harness`）可以根据任务显式装配专家 Skill；该装配关系必须由编排 Owner 维护。跨角色组合也可以通过 Agent 的 `skills:` 预载与 Command 委派完成。文字提及不等于已加载或已调用。
 - 引用方向单向：agent 与 command 加载 skill，skill 不反向点名消费它的组件。
 - reference 不回指自身 SKILL.md：读 reference 时主文已在上下文，回指是重复导航。
 - 机检：`scan.py --section xref` 报双向引用、reference 回指与 reference 单源声明，命中逐条复核后再改。

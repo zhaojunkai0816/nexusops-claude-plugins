@@ -43,7 +43,7 @@ Command 只拥有：
 ## 4. Skill 的边界
 
 - `better-harness`：插件级产品、组件架构和整体质量。
-- `better-project-harness`：项目级上下文、规则和工程 Harness。
+- `better-project:better-project-harness`：项目级上下文、规则和工程 Harness（专业方法由 better-project 插件持有）。
 - `better-skill`：Skill 专项设计与验证。
 - `better-agent`：Agent 角色、权限、上下文与委派。
 - `better-hook`：生命周期 Hook 专项设计与验证。

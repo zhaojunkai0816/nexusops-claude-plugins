@@ -1,6 +1,6 @@
 # Better Harness
 
-用于设计、审查和改进 Claude Code 插件级与项目级 Harness 的专业工具集，是插件与项目 Harness 规范的唯一 Owner。
+用于设计、审查和改进 Claude Code 插件级 Harness 的专业工具集，负责插件级架构与 Harness 组件规范。项目级 Harness 由 `better-project` 负责。
 
 ## 安装
 
@@ -26,11 +26,12 @@ Better Harness 采用编排式架构：Command 面向用户提供显式启动的
 | --- | --- |
 | Command | 用户主动发起复杂任务的入口，组织阶段、专业能力装配、必要委派和结果验收 |
 | better-harness | 插件产品边界、组件架构、Command 编排、组合关系、审计、打包与运行时效果 |
-| better-project-harness | 项目上下文、规则、Skills、Agents、Hooks、脚本、自动化与项目级治理 |
 | better-writing | 跨组件写作风格审查；不判断专业内容正确性 |
 | better-skill | Skill 的必要性、触发、方法、参考资料、加载与平台兼容性 |
 | better-agent | Agent 的必要性、角色契约、工具权限、上下文、Skill 装配与委派 |
 | better-hook | Hook 的必要性、生命周期设计、处理器契约、实现、优化与验证 |
+
+项目级 Harness 专业方法不再由本插件持有，统一位于 `better-project:better-project-harness`。本插件的审计与优化入口可按目标类型装配该 Skill；它不是 `better-harness` 的内置资产，也不构成反向插件依赖。
 
 ## Agent
 

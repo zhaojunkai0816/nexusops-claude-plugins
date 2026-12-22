@@ -8,7 +8,7 @@ user-invocable: false
 
 ## 场景路由
 
-新建项目走 `/better-project:project-new`，执行「新建」。存量对账与迁移走 `/better-project:project-migrate`，执行「对账」并按栈读 `references/<stack>.md`。项目上下文初始化先走 `/better-project:project-new`，再交给 `better-harness:better-project-harness`。
+新建项目走 `/better-project:project-new`，执行「新建」。存量对账与迁移走 `/better-project:project-migrate`，执行「对账」并按栈读 `references/<stack>.md`。项目上下文初始化先走 `/better-project:project-new`，再交给 `better-project:better-project-harness`。
 
 每栈一个文件：`references/<stack>.md` 内含基线、必配清单、对账扫描面、冒烟验证、专属红线、版本迁移与陷阱清单。只读当前栈。所有步骤幂等：已绿的项跳过，跑多次结果一致。
 
@@ -81,7 +81,7 @@ architecture 或 diagramming 未装、加载失败时，不硬写纯文字清单
 
 ### 步骤 7：交接
 
-编码时加载对应栈 skill。上下文初始化交 `better-harness:better-project-harness`；从 `/better-project:project-new` 进入时入口已执行，不重复。后续交付走 `/agile-dev:director`。完成判据：交接报告含栈 skill、上下文入口与后续交付入口。
+编码时加载对应栈 skill。上下文初始化交 `better-project:better-project-harness`；从 `/better-project:project-new` 进入时入口已执行，不重复。后续交付走 `/agile-dev:director`。完成判据：交接报告含栈 skill、上下文入口与后续交付入口。
 
 ## 对账：按预设补齐存量
 

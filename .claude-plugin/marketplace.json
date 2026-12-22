@@ -97,7 +97,7 @@
     {
       "name": "better-project",
       "source": "./plugins/better-project",
-      "description": "团队工程标准的落地者：新项目初始化、存量项目迁移、技术栈脚手架、上下文与规则装配、质量门禁与标准增量同步",
+      "description": "团队工程标准与项目级 Harness 的落地者：新项目初始化、存量项目迁移、技术栈脚手架、项目上下文与规则装配、项目组件治理、质量门禁与标准增量同步",
       "version": "4.0.0"
     },
     {
@@ -391,7 +391,7 @@
     {
       "name": "better-harness",
       "source": "./plugins/better-harness",
-      "description": "Harness 规范 Owner：定义插件级与项目级 Harness 的设计标准，提供组件评审、写作规范与组件设计方法。",
+      "description": "插件级 Harness 规范 Owner：定义插件架构、组件设计与组合编排标准，提供组件评审、写作规范和运行时验证方法。",
       "version": "0.4.0",
       "category": "development",
       "tags": [
