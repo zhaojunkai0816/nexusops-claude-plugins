@@ -29,7 +29,7 @@ description: 对 Claude Code 插件或项目 Harness 执行完整只读审计，
 - `plugins/better-project/skills/project-context/SKILL.md`
 - `plugins/better-project/skills/project-context/references/project-review.md`
 
-报告结构读取对应 `report-format.md`；运行时证据读取对应 `behavior-and-runtime-validation.md`。只读取本次命中问题域的其他专家方法。
+报告结构与审计方法统一读取 `skills/better-harness/references/plugin-audit-method.md`；运行时证据读取 `skills/better-harness/references/behavior-and-runtime-validation.md`。只读取本次命中问题域的其他专家方法。
 
 ## 执行策略
 
@@ -96,7 +96,7 @@ description: 对 Claude Code 插件或项目 Harness 执行完整只读审计，
 7. 目标架构与分阶段整改顺序；
 8. 已执行验证、未执行验证、UNKNOWN 和恢复条件。
 
-报告格式按对应 Harness Skill 的权威 `report-format.md` 执行。报告使用 Markdown，写入目标项目 `.claude/reports/`；写入前检查目录和文件名，禁止覆盖。若目录不可写，直接在对话交付并说明限制。
+报告结构按插件级 `plugin-audit-method.md` 的“报告结构与输出要求”执行；项目级报告遵循 `better-project:project-context` 的权威报告规范。报告使用 Markdown，写入目标项目 `.claude/reports/`；写入前检查目录和文件名，禁止覆盖。若目录不可写，直接在对话交付并说明限制。
 
 ## 停止条件
 
