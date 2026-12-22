@@ -1,12 +1,12 @@
 ---
-description: 已有项目的标准初始化（手动触发）：扫现状、按装配决策生成 AGENTS.md / docs / MEMORY / 机制 rules / project-workspace，装验证门禁。设计判定加载 better-project:better-project-harness；执行步骤在本命令。新项目先走 /better-project:project-new（骨架 + 本流程）。
+description: 已有项目的标准初始化（手动触发）：扫现状、按装配决策生成 AGENTS.md / docs / MEMORY / 机制 rules / project-workspace，装验证门禁。设计判定加载 better-project:project-context；执行步骤在本命令。新项目先走 /better-project:project-new（骨架 + 本流程）。
 argument-hint: '<初始化范围，如：只建上下文 / 老项目上车 / 只扫描看方案>'
 allowed-tools: Read, Write, Edit, Grep, Glob, TodoWrite, AskUserQuestion, Skill, Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/*), Bash(python ${CLAUDE_PLUGIN_ROOT}/scripts/*), Bash(nexusops-knowledge *), Bash(nexusops-plugins config *), Bash(claude plugin *), Bash(git *)
 ---
 
 # /better-project:project-init —— 已有项目标准初始化
 
-加载 `better-project:better-project-harness`（MANDATORY）取目标形态与设计判定；执行步骤在本命令。新项目先跑 `/better-project:project-new` 落工程骨架。机械检查用 `${CLAUDE_PLUGIN_ROOT}/scripts/scan.py` 与 `validate.py`。
+加载 `better-project:project-context`（MANDATORY）取目标形态与设计判定；执行步骤在本命令。新项目先跑 `/better-project:project-new` 落工程骨架。机械检查用 `${CLAUDE_PLUGIN_ROOT}/scripts/scan.py` 与 `validate.py`。
 
 ## 开工
 

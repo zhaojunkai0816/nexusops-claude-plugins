@@ -8,7 +8,7 @@ description: 基于 Harness 审计结果设计并实施分阶段优化，治理�
 
 ## 任务边界与授权
 
-- 目标可以是插件级 Harness 或项目级 Harness；先明确对象，分别显式调用 `better-harness:better-harness` 或 `better-project:better-project-harness`。项目级方法由 `better-project` 插件提供；若 Skill 调用不可用，仅当当前仓库包含 `plugins/better-project/skills/better-project-harness/` 时才可读取该路径作为方法材料，否则标记方法不可用与装配 UNKNOWN，不得回退到旧插件路径。
+- 目标可以是插件级 Harness 或项目级 Harness；先明确对象，分别显式调用 `better-harness:better-harness` 或 `better-project:project-context`。项目级方法由 `better-project` 插件提供；若 Skill 调用不可用，仅当当前仓库包含 `plugins/better-project/skills/project-context/` 时才可读取该路径作为方法材料，否则标记方法不可用与装配 UNKNOWN，不得回退到旧插件路径。
 - 用户提出“优化”不等于授权任意删除、覆盖、提交、发布或修改外部系统。明确本次允许修改的仓库、分支、目录和动作。
 - 默认只在用户指定分支工作。若指定分支不存在或基线无法确认，暂停，不得自行改到默认分支。
 - 修改前确认当前分支、HEAD、工作区状态和目标文件的现状。远程仓库通过 API 操作时，写入必须使用最新 blob SHA / expected SHA，拒绝强制覆盖。

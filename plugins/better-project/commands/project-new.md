@@ -24,7 +24,7 @@ allowed-tools: Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, AskUserQue
 
 ## 上下文（按 `/better-project:project-init` 步骤执行）
 
-- Read `${CLAUDE_PLUGIN_ROOT}/commands/project-init.md`（变量不可用时 Glob 定位 `**/better-project/commands/project-init.md`），按其步骤执行；方法论由它加载 `better-project:better-project-harness`。带上项目根、新旧项目、骨架是否已落、用户原始描述。
+- Read `${CLAUDE_PLUGIN_ROOT}/commands/project-init.md`（变量不可用时 Glob 定位 `**/better-project/commands/project-init.md`），按其步骤执行；方法论由它加载 `better-project:project-context`。带上项目根、新旧项目、骨架是否已落、用户原始描述。
 - 扫描、AskUserQuestion 收决策、按决策落盘都在主会话按该流程完成，入口不代替它提问。已有项目也可直接跑 `/better-project:project-init`（同款流程，免骨架判定）。
 - 用户明说「只扫描 / 先看方案」时按其「扫描」模式只出装配方案，不写盘；「待确认」项问清后按其「执行」模式补跑，仍缺的列为遗留，不阻塞其余产物。
 

@@ -19,7 +19,7 @@
 | 类型 | 当前数量 | 决策 | 理由 |
 | --- | ---: | --- | --- |
 | Command | 2 | 保留 | `harness-audit` 是只读审计入口；`harness-optimize` 有写入副作用，必须独立授权和分批验收 |
-| Skill | 6 | 保留 | 插件级/项目级 Harness、Skill、Agent、Hook 和跨资产写作各有独立专业任务 |
+| Skill | 5 | 保留 | 插件级/项目级 Harness、Skill、Agent、Hook 和跨资产写作各有独立专业任务 |
 | Agent | 3 | 保留 | 架构复核、写作复核与组件评审各有独立隔离价值；尚无测量证据证明新增执行型 Agent 有净收益 |
 | Script | 6 | 保留 | 资产盘点、静态检查和验证有确定性消费者 |
 | Hook | 0 | 保持 0 | 当前核心任务由用户主动启动，没有必须生命周期自动发生的行为 |
@@ -43,7 +43,7 @@ Command 只拥有：
 ## 4. Skill 的边界
 
 - `better-harness`：插件级产品、组件架构和整体质量。
-- `better-project:better-project-harness`：项目级上下文、规则和工程 Harness（专业方法由 better-project 插件持有）。
+- `better-project:project-context`：项目级上下文、规则和工程 Harness（专业方法由 better-project 插件持有）。
 - `better-skill`：Skill 专项设计与验证。
 - `better-agent`：Agent 角色、权限、上下文与委派。
 - `better-hook`：生命周期 Hook 专项设计与验证。

@@ -78,7 +78,7 @@
 | 组件或工作流 | 预期行为 | 观察证据 | 结论 | 限制 |
 | --- | --- | --- | --- | --- |
 
-使用 `project-runtime-verification.md` 中的项目专项测试方法，以及 `../../better-harness/references/runtime-verification.md` 中的统一验证层级和证据结论。静态有效、宿主发现、加载、触发和结果是不同主张。缺少证据时标记 UNKNOWN。
+使用 `project-runtime-verification.md` 中的项目专项测试方法，以及 `better-harness:better-harness` 的 `references/behavior-and-runtime-validation.md` 中的统一验证层级和证据结论。静态有效、宿主发现、加载、触发和结果是不同主张。缺少证据时标记 UNKNOWN。
 
 ## 8. 根因分析
 

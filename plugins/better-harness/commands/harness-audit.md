@@ -13,21 +13,21 @@ description: 对 Claude Code 插件或项目 Harness 执行完整只读审计，
 - 先识别目标类型：
   - **插件级 Harness**：可分发插件、manifest、Marketplace、Commands、Skills、Agents、Hooks、Scripts、References、外部集成、测试、CI 和发布材料。
   - **项目级 Harness**：软件仓库本地上下文、Rules、Skills、Agents、Hooks、Scripts、工程工具、测试和 CI。
-- 插件级主方法：`better-harness:better-harness`；项目级主方法：`better-project:better-project-harness`。
+- 插件级主方法：`better-harness:better-harness`；项目级主方法：`better-project:project-context`。
 - 专家方法按实际问题选择：`better-skill`、`better-agent`、`better-hook`、`better-writing`。不得为形式完整而全量装配。
 - `plugin-architecture-reviewer` 仅在大范围或高风险跨组件问题需要独立只读复核时委派；`writing-reviewer` 仅用于大规模表达审查。Agent 输出不是最终验收。
 
 ## 方法装配规则
 
-需要加载 Skill 时，优先使用 Claude Code 提供的 Skill 调用机制显式调用对应 Skill。若当前宿主未提供该机制、调用失败或无法观察是否加载成功，则读取对应 `SKILL.md` 和本任务所需 Reference 作为方法材料，并将运行时 Skill 装配标记为 UNKNOWN；不得把名称提及、Markdown 链接或路径存在描述成已加载。项目级方法由 `better-project` 插件提供：只有在当前仓库包含 `plugins/better-project/skills/better-project-harness/` 时，才可用该仓库路径作为读取回退；其他环境无法读取时应标记方法不可用，不得回退到旧插件路径。
+需要加载 Skill 时，优先使用 Claude Code 提供的 Skill 调用机制显式调用对应 Skill。若当前宿主未提供该机制、调用失败或无法观察是否加载成功，则读取对应 `SKILL.md` 和本任务所需 Reference 作为方法材料，并将运行时 Skill 装配标记为 UNKNOWN；不得把名称提及、Markdown 链接或路径存在描述成已加载。项目级方法由 `better-project` 插件提供：只有在当前仓库包含 `plugins/better-project/skills/project-context/` 时，才可用该仓库路径作为读取回退；其他环境无法读取时应标记方法不可用，不得回退到旧插件路径。
 
 插件级完整审计必须读取：
 - `skills/better-harness/SKILL.md`
 - `skills/better-harness/references/plugin-audit-method.md`
 
 项目级完整审计必须读取：
-- `plugins/better-project/skills/better-project-harness/SKILL.md`
-- `plugins/better-project/skills/better-project-harness/references/project-review.md`
+- `plugins/better-project/skills/project-context/SKILL.md`
+- `plugins/better-project/skills/project-context/references/project-review.md`
 
 报告结构读取对应 `report-format.md`；运行时证据读取对应 `behavior-and-runtime-validation.md`。只读取本次命中问题域的其他专家方法。
 

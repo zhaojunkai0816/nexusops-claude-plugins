@@ -1,13 +1,27 @@
 ---
-name: better-project-harness
-description: 当需要设计、审计、重构或改进软件仓库完整的项目级 AI Harness 时使用，涵盖 CLAUDE.md 或 AGENTS.md 上下文、规则、Skills、Agents、Hooks、脚本、CI 和工程自动化。
+name: project-context
+description: 当需要初始化、设计、审计、重构或治理软件项目的 AI 上下文与项目级 Harness 时使用，涵盖 CLAUDE.md / AGENTS.md、Rules、项目组件、加载关系、脚本、CI 和运行时验证。
 ---
 
-# Better Project Harness（项目级 Harness）
+# Project Context（项目上下文与 Harness 治理）
 
 负责软件项目**本地 AI Harness**的架构与质量。审查完整系统，而不是孤立的某个文件：项目上下文、作用域规则、任务方法、委派角色、生命周期自动化、确定性脚本、测试、CI，以及它们与真实仓库的匹配情况。
 
 ## 范围
+
+## 归属边界
+
+本 Skill 是 `better-project` 中项目上下文与项目级 Harness 的唯一统一治理入口；不再维护独立的 `better-project-harness` 专家 Skill。
+
+| 相邻能力 | 唯一职责 | 本 Skill 的边界 |
+| --- | --- | --- |
+| `project-scaffold` | 工程骨架、技术栈、版本基线、工程工具链与质量门禁 | 只治理 AI 上下文、Rules 与项目级 Harness，不接管工程脚手架 |
+| `project-knowledge` | 长期项目知识库的结构、内容、审计与保鲜 | 只定义上下文与 Harness 的载体边界；不接管 docs 知识库生命周期 |
+| `better-harness` | 插件级 Harness 架构、Skill / Agent / Hook 专业规范及跨组件组合编排 | 需要组件专项设计时调用其专业 Skill；本 Skill 不复制组件规范 |
+| `project-init` / `project-new` / `project-sync` | 项目初始化、增量同步和流程编排 | Command 执行具体流程；本 Skill 提供设计判据、治理方法和验收标准 |
+
+项目级 Harness 的初始化、组织、迁移与持续治理均归 `better-project`。本 Skill 维护方法论，Commands 负责用户触发的执行流程；不得另建平行的项目 Harness 专家入口。
+
 
 本 Skill 吸收原 `better-agent-md` 和 `better-rule` 的职责。它们关于内容放置、优化和反模式的详细指导仍保留在专门 references 中；不要重新创建独立入口 Skill。
 

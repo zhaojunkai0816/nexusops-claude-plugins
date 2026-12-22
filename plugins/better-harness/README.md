@@ -31,7 +31,7 @@ Better Harness 采用编排式架构：Command 面向用户提供显式启动的
 | better-agent | Agent 的必要性、角色契约、工具权限、上下文、Skill 装配与委派 |
 | better-hook | Hook 的必要性、生命周期设计、处理器契约、实现、优化与验证 |
 
-项目级 Harness 专业方法不再由本插件持有，统一位于 `better-project:better-project-harness`。本插件的审计与优化入口可按目标类型装配该 Skill；它不是 `better-harness` 的内置资产，也不构成反向插件依赖。
+项目上下文与项目级 Harness 治理由 `better-project:project-context` 统一负责；本插件只提供插件级架构与组件专业规范。本插件的审计与优化入口可按目标类型装配该 Skill；它不是 `better-harness` 的内置资产，也不构成反向插件依赖。
 
 ## Agent
 

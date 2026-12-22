@@ -6,7 +6,7 @@
 
 ## 1. 通用验证模型与证据结论
 
-本文件复用 `../../better-harness/references/runtime-verification.md` 中唯一维护的六层验证模型、结论等级和证据记录要求。项目级检查不得另行定义一套层级或状态词。
+本文件复用 `better-harness:better-harness` 的 `references/behavior-and-runtime-validation.md` 中唯一维护的六层验证模型、结论等级和证据记录要求。项目级检查不得另行定义一套层级或状态词。
 
 项目场景的判定补充：
 - 对项目上下文和规则，分别检查内容正确性、宿主加载正确性和代表性任务中的行为有效性。

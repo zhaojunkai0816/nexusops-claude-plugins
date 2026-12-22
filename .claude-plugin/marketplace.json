@@ -97,7 +97,7 @@
     {
       "name": "better-project",
       "source": "./plugins/better-project",
-      "description": "团队工程标准与项目级 Harness 的落地者：新项目初始化、存量项目迁移、技术栈脚手架、项目上下文与规则装配、项目组件治理、质量门禁与标准增量同步",
+      "description": "团队工程标准与项目级 Harness 的落地者：新项目初始化、存量项目迁移、技术栈脚手架、项目上下文与 Harness 统一治理、项目组件治理、质量门禁与标准增量同步",
       "version": "4.0.0"
     },
     {

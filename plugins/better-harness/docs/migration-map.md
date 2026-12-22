@@ -34,14 +34,14 @@
 
 | 旧来源 | 当前归属 | 处理方式 |
 | --- | --- | --- |
-| better-agent-md/SKILL.md | better-project-harness | 整合上下文所有权、作用域和优化 |
-| better-agent-md/references/content-placement.md | better-project-harness/references/context-placement.md | 保留 |
-| better-agent-md/references/optimization-method.md | better-project-harness/references/context-optimization.md | 保留 |
-| better-rule/SKILL.md | better-project-harness | 整合规则准入、作用域、写作、所有权和集合治理 |
-| better-rule/references/rule-antipatterns.md | better-project-harness/references/rule-antipatterns.md | 保留十四种反模式 |
-| better-harness/SKILL.md | better-project-harness 与 better-harness | 项目级盘点、所有者、组合、审计和验收职责迁入 better-project-harness；插件产品边界、能力地图、包架构和分发职责归 better-harness |
-| better-harness/references/report-format.md | better-harness/references/report-format.md；better-project-harness/references/project-report-format.md | 两份报告模板分别保留插件/项目专属章节；严重程度与证据结论遵循系统级架构和通用运行时验证 Owner，不重复定义等级词汇 |
-| better-harness/references/behavior-and-runtime-validation.md | better-harness/references/runtime-verification.md；better-project-harness/references/project-runtime-verification.md | 六层验证模型与证据结论由通用 Reference 唯一维护；项目级 Reference 只保留项目上下文、规则继承、脚本、测试和 CI 的专项验证方法 |
+| better-agent-md/SKILL.md | project-context | 整合上下文所有权、作用域和优化 |
+| better-agent-md/references/content-placement.md | project-context/references/context-placement.md | 保留 |
+| better-agent-md/references/optimization-method.md | project-context/references/context-optimization.md | 保留 |
+| better-rule/SKILL.md | project-context | 整合规则准入、作用域、写作、所有权和集合治理 |
+| better-rule/references/rule-antipatterns.md | project-context/references/rule-antipatterns.md | 保留十四种反模式 |
+| better-harness/SKILL.md | project-context 与 better-harness | 项目级盘点、所有者、组合、审计和验收职责迁入 project-context；插件产品边界、能力地图、包架构和分发职责归 better-harness |
+| better-harness/references/report-format.md | better-harness/references/report-format.md；project-context/references/project-report-format.md | 两份报告模板分别保留插件/项目专属章节；严重程度与证据结论遵循系统级架构和通用运行时验证 Owner，不重复定义等级词汇 |
+| better-harness/references/behavior-and-runtime-validation.md | better-harness/references/runtime-verification.md；project-context/references/project-runtime-verification.md | 六层验证模型与证据结论由通用 Reference 唯一维护；项目级 Reference 只保留项目上下文、规则继承、脚本、测试和 CI 的专项验证方法 |
 | better-plugin/SKILL.md | better-harness | 整合产品边界、能力地图、组件选择、所有权、组合和依赖接线 |
 | better-plugin/references/audit-method.md | better-harness/references/plugin-audit-method.md | 保留十二部分审计方法 |
 | better-plugin/references/contract-design.md | better-harness/references/orchestration-protocol.md | 保留阶段和交接契约 |
@@ -61,7 +61,7 @@ Command 专属文件位置、frontmatter、可见性和调用方式主张，刻�
 
 ## 新增材料
 
-- better-project-harness：统一项目级治理入口，包含独立审计报告和运行时验证。
+- project-context：统一项目级治理入口，包含独立审计报告和运行时验证。
 - better-writing：跨组件写作风格审查，与领域正确性分离。
 - agents/writing-reviewer.md：用于大范围风格审查的隔离只读执行角色。
 - 确定性脚本和测试：资产盘点、Agent 检查、插件整体检查、Hook 配置结构检查，以及 frontmatter/引用验证。
@@ -81,7 +81,7 @@ Command 专属文件位置、frontmatter、可见性和调用方式主张，刻�
 | better-writing/references/component-writing.md、operational-writing.md | better-writing/references/harness-asset-writing.md | 合并组件资产写法与 AI 执行型文档规范；文体偏好不作为全局硬门 |
 | better-writing/references/user-facing-writing.md、readme-and-report-writing.md | better-writing/references/human-facing-writing.md | 合并用户可见文本、README 与报告表达；报告 schema 仍归领域 Owner |
 | better-writing/references/operational-writing-examples.md、user-facing-writing-examples.md、review-examples.md | better-writing/references/writing-examples.md | 合并案例，保留来源、边界和正反例 |
-| better-writing/references/project-context-writing.md | better-project-harness/references/context-placement.md、carrier-placement.md、rules-writing.md | 项目上下文、载体和规则写作归项目 Harness；通用表达留在 Better Writing |
+| better-writing/references/project-context-writing.md | project-context/references/context-placement.md、carrier-placement.md、rules-writing.md | 项目上下文、载体和规则写作归项目 Harness；通用表达留在 Better Writing |
 | better-harness/references/component-orchestration.md、composition-contracts.md | better-harness/references/orchestration-protocol.md | 合并组件协同、工作单元、阶段交接、状态、门禁和恢复协议 |
 | better-harness/references/command-design-gates.md | better-harness/references/command-design.md | 合并 Command 入口、交互、门控与交付规范 |
 | better-harness/references/component-review-evaluation.md、runtime-verification.md | better-harness/references/behavior-and-runtime-validation.md | 合并行为评测与运行时验证；证据结论保持独立于静态评分 |
