@@ -6,7 +6,7 @@
 /plugin install better-project@nexusops-plugins --scope project
 ```
 
-本插件把团队已经确定的工程标准应用到具体项目：项目初始化、存量迁移、技术栈脚手架、项目上下文与规则装配、项目上下文与 Harness 统一治理、验证门禁、知识库治理、观测报告与经验沉淀。插件级 Harness 架构与组件专业规范归 `better-harness`，成熟度模型在 `ainmm`，观测采集在 `observability`。
+本插件把团队已经确定的工程标准应用到具体项目：项目初始化、存量迁移、技术栈脚手架、项目上下文与 Harness 统一治理、验证门禁、知识库治理、观测报告与经验沉淀。插件级 Harness 架构与组件专业规范归 `better-harness`，成熟度模型在 `ainmm`，观测采集在 `observability`。
 
 ## 组件清单
 
