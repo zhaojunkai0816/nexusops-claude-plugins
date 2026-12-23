@@ -136,7 +136,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, To
 3. 每条 AC 都要映射到断言层与断言。没有映射就不进编码。
 4. 不可验 AC 或未定义交互态，退回需求侧补，不带病进编码。
 5. 纯后端 API 或 UNIT 类 story 不前置测试设计，记「不触发：覆盖率反推」。
-6. UI story 同批要求 `ui-states.json` 已产，并通过 `ui:ui-states` 校验。缺失或失败不进编码；没有设计规格时先回「产品与设计」派 designer。
+6. UI story 同批要求 `ui-states.json` 已产，并通过 `agile-dev:ui-states` 校验。缺失或失败不进编码；没有设计规格时先回「产品与设计」派 designer。
 
 ## 派开发与并行波次
 

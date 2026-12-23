@@ -1,14 +1,14 @@
-# UI 状态契约
+# UI 状态契约（Agile Dev Feature 级契约）
 
-> 契约是 UI 专业资产：按 screen 列出状态、触发条件、期望界面、节点锚点与流转，并用固定清单强制逐项表态。
+> 契约是 Agile Dev UI 交付节点的正式契约：按 screen 列出状态、触发条件、期望界面、节点锚点与流转，并用固定清单强制逐项表态。
 > 它解决的是「agent 只写 happy path」：状态不是想起来才写，而是按清单填空、编码前校验。
-> `feature` / `stories` / `source` / `ac` 是可选的调用方集成字段（Agile Dev 追溯用），独立使用时可以全部省略。
+> `feature` / `stories` / `source` / `ac` 为 Agile Dev 追溯字段，可按项目约定选用；独立页面任务可省略。
 
 > 字段 schema 见 [ui-states.schema.json](../schemas/ui-states.schema.json)，示例见 [ui-states.example.json](../examples/ui-states.example.json)。
 
 ## 组织与拆分
 
-- 路径由调用方指定：独立使用默认项目根 `ui-states.json`；Agile Dev 流程落 `features/<epic>/<feature>/ui-states.json`。
+- 正式位置：`features/<epic>/<feature>/ui-states.json`（Feature 级，一个 Feature 一份，多 Story 共享）；草稿放 `.claude/delivery/<id>/design/ui-states.json`。独立页面任务可由调用方指定路径，默认项目根 `ui-states.json`。
 - 一份契约覆盖一个页面组或一个功能；路径不同不留第二份内容。
 - screen 太多（>8 个）或文件 >300 行，再按 screen 组拆子文件，不要一上来就拆。
 
@@ -82,9 +82,7 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/ui-states/scripts/ui-states.mjs" report   --s
 - `--json`：机器可读输出。
 - 退出码：0 通过、1 校验失败、2 用法错误、3 读取 / 解析失败。
 
-## 产消分工（Agile Dev 集成约定）
-
-以下只在被 Agile Dev 流程调用时生效；独立使用时无这些约束。
+## 产消分工
 
 - uiux-designer：按调用方给定路径维护契约（新增/修改 screen 状态与流转、13 项 coverage），按需填 `feature` / `stories` / `source` / `ac`。
   - story 只声明涉及哪些 screen。

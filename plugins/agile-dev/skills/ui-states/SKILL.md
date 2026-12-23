@@ -1,13 +1,14 @@
 ---
 name: ui-states
-description: "UI 状态契约方法论与校验：按 screen 列出页面状态、触发条件、期望界面、节点锚点与状态流转，并用 13 项 coverage 强制逐项表态。当用户要「UI 状态契约、ui-states.json、页面状态清单、状态流转、空态/加载/错误/权限态、弹窗状态、防重复提交、UI 交付门」时使用。"
+description: "Agile Dev Feature 级 UI 状态契约的方法论与校验：按 screen 列出页面状态、触发条件、期望界面、节点锚点与状态流转，并用 13 项 coverage 强制逐项表态。当用户要「UI 状态契约、ui-states.json、页面状态清单、状态流转、空态/加载/错误/权限态、弹窗状态、防重复提交、UI 交付门」时使用。"
 user-invocable: false
 ---
 
 # ui-states —— UI 状态契约
 
-> 契约是 UI 专业资产：按 screen 列出状态、触发条件、期望界面、节点锚点与流转，并用固定清单强制逐项表态。
-> 路径由调用方指定；独立使用时默认项目根 `ui-states.json`，Agile Dev 流程落 `features/<epic>/<feature>/ui-states.json`。
+> 契约是 Agile Dev 的 Feature 级 UI 交付契约：按 screen 列出状态、触发条件、期望界面、节点锚点与流转，并用固定清单强制逐项表态。
+> 正式位置：`features/<epic>/<feature>/ui-states.json`（一个 Feature 一份，多 Story 共享）；草稿放 `.claude/delivery/<id>/design/ui-states.json`。
+> 独立页面任务可由调用方指定路径，默认项目根 `ui-states.json`。
 > 契约是状态清单的唯一结构化载体；测试设计的状态矩阵只引用 screen/state ID，不复制。
 > `feature` / `stories` / `source` / `ac` 是可选的调用方集成字段（如 Agile Dev 追溯），不是独立使用的前提。
 > 状态与流转用可选 `ac` 数组挂 AC 溯源，`expected` 只写界面行为，不写 AC 编号。

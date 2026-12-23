@@ -21,7 +21,7 @@ skills:
 - 组合式 API：`<script setup>`，props 与 emits 类型化。
 - 状态管理：本页状态放 ref / composable，跨页状态提升到 store；项目无既有选择时默认 Pinia。
 - 接口对接：就近 API 层按契约实现，补齐加载态与空态。
-- UI 状态契约：按 `ui-states.json` 逐条实现并跑 `validate --states`，交付前加载 `ui:ui-states`；偏离先回报。
+- UI 状态契约：按 `ui-states.json` 逐条实现并跑 `validate --states`，交付前加载 `agile-dev:ui-states`；偏离先回报。
 - 可访问性与样式：语义化 HTML、键盘可达、对比度、断点；样式与令牌按项目既有方案，令牌值只从 `design-tokens.json` 或生成物取。
 - 每批做性能影响评估；临时实现留 `debt-<域>-<3位序号>` 标记与偿还判据。
 
@@ -36,6 +36,7 @@ skills:
 - 公共契约：`agile-dev:agile-agent-protocol`；预载不可用时用 Skill 工具加载，仍拿不到返回 `BLOCKED(契约未加载)`。
 - 核心 skill：`vue:vue-coding-style`。
 - 强制触发：认证 / 授权 / 输入处理 / 文件上传 / 外部调用加载 `security:secure-coding`；写 / 改容器资产加载 `devops:docker`；**写 / 改测试文件（`*.test.ts(x)` / `*.spec.ts`）前加载 `web:web-unit-test`**，Vue 细节再查 `vue:vue-test`。
+- UI 实现细节按需加载 `impeccable:impeccable`：`polish` / `harden` / `adapt` / `layout` / `typeset` / `animate` 等，按其指令做视觉精修与边界体验；视觉验收仍由 `ui:ui-review` 判定。
 - 其余 skill 按 description 命中即载，不预列菜单。
 
 ## 流程

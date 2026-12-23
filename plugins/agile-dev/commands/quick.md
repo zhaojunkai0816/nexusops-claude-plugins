@@ -77,7 +77,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, To
 - 门控与 SKIP 分档按 `agile-delivery-flow` 的门控结论执行；所有 SKIP 在汇总里列出。
 - 触达 UI 视觉或交互的批次：
   - 按 `ui:ui-review` 的判据过 P0 八条，并渲染真实页面检查。P0 零命中再进收尾审查。截图和未跑项写进交付说明。
-  - 触达 UI 状态，比如弹窗、提交、空态、权限、跳转：按 `ui:ui-states` 产状态清单并跑 `validate`。纯样式或文案微调免。
+  - 触达 UI 状态，比如弹窗、提交、空态、权限、跳转：按 `agile-dev:ui-states` 产状态清单并跑 `validate`。纯样式或文案微调免。
 - 踩坑对照项目 `known-bad-patterns`。命中就返工。
 - 临时实现和兼容绕行可以做，但不允许无账。现场留 `debt-<域>-<3位序号>` 标记。
   - 项目有 `docs/debt/` 台账时，用 `nexusops-knowledge docs new debt` 建详情文件。文件头和小节由 CLI 生成，不手写。

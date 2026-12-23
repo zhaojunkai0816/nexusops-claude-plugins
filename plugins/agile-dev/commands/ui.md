@@ -13,7 +13,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 先用 Skill 工具加载 `agile-dev:agile-delivery-flow`。
 
 1. 用 TodoWrite 建阶段清单。
-2. 向用户预告要拍板的点：设计资产现状与是否初始化、参考板用哪几个产品、规格要不要确认、实现后视觉验收由谁做。
+2. 向用户预告要拍板的点：设计资产现状与是否先跑设计系统专项、参考板用哪几个产品、规格要不要确认、实现后视觉验收由谁做。
 3. 收尾给下一步：规格确认后 `/agile-dev:director` 落码；用户要求直接落码时，落码后必须补实现后视觉验收。
 
 ## 流程总览
@@ -21,7 +21,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 | 阶段 | 产物 | 完成标准 |
 | --- | --- | --- |
 | 摸现状 | 项目设计资产现状 | 令牌、组件库、设计资产与目标页面都看过；缺需求就问 |
-| 设计资产准备 | `PRODUCT.md`、`DESIGN.md`、`design-tokens.json` | 由 UI 能力判断补齐或如实标注跳过 |
+| 设计资产核对 | `PRODUCT.md`、`DESIGN.md`、`design-tokens.json` 现状 | 已有沿用；缺设计系统转 `/agile-dev:design-system` 或如实标注跳过 |
 | 参考板 | `REFERENCE.md`（按 `ui:ui-design` 判据需要时） | 新设计/重设计满足 `ui:ui-design` 参考板条件 |
 | 定范围与落点 | 范围、落点、真相落点 | 明确新建 / 重设计 / 单点改造；只出规格 |
 | 派 designer | 设计规格与状态契约 | 满足 `ui:ui-design` 交付判据与 `agile-dev:uiux-designer` 产出契约 |
@@ -42,17 +42,15 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 
 ## 摸现状
 
-读上下文，摸现状：令牌、组件库、设计资产与目标页面都看过；缺需求就问用户。
+读上下文，摸现状：令牌、组件库、设计资产与目标页面都看过；缺需求就问用户。状态契约的落点、增量与产消分工见 `agile-dev:agile-delivery-flow` 的 `references/ui-artifact-integration.md`。
 
-## 设计资产准备
+## 设计资产核对
 
-规范化设计资产由 `ui:design-system` 负责（现状识别、bootstrap 判据、是否初始化与降级回退）。本入口只做流程判断：
-
-- 开工问用户要不要补齐缺失的设计资产，推荐补；用户跳过时按现状继续并如实标注。
 - 项目已有 `PRODUCT.md`、`DESIGN.md`、`design-tokens.json` 就沿用，不重复初始化。
-- UI 能力不可用或引擎缺失时，如实标注跳过与原因，不阻断流程、不伪造产物。
+- 缺设计系统或需要重构时，提示先跑 `/agile-dev:design-system` 专项；用户要求带着现状继续时，如实标注缺口并继续，不阻断。
+- 设计系统建设/重构不在本链内执行。
 
-完成标准：用户确认补或跳过；缺的如实标注。
+完成标准：已有资产已读；缺口与跳过项如实标注。
 
 ## 参考板
 
@@ -77,7 +75,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 
 - 令牌：放项目根 `design-tokens.json`。`DESIGN.md` 不复制值。
 - 版式骨架：决策与理由写 `DESIGN.md` 的「版式骨架」节；数值落 `design-tokens.json` 的 `layout` / `density` 组。
-- 状态契约：默认放 `features/<epic>/<feature>/ui-states.json`，由调用方把路径传给 `ui:ui-states`；草稿放 `.claude/delivery/<id>/design/ui-states.json`。
+- 状态契约：正式位置 `features/<epic>/<feature>/ui-states.json`（Feature 级，一个 Feature 一份，多 Story 共享）；草稿放 `.claude/delivery/<id>/design/ui-states.json`。由 designer 返回契约内容，主会话验收后用 `agile-dev:ui-states` 校验并落盘。
 - 可执行约束：每条硬约束标成 `lintable`、`testable` 或 `review-only`。
 
 ## 派 designer
@@ -87,7 +85,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 - 设计对象、目标、范围。
 - 参考板路径与参考点（按需）。
 - 项目上下文：`PRODUCT.md`、`DESIGN.md`、`design-tokens.json`、既有 `ui-states.json`、组件库、品牌约束、页面现状。
-- 状态契约落点路径。
+- 状态契约落点路径与本次涉及的 Screen 范围；Feature 已有契约时说明只做增量。
 - 重设计时，附现状评审结论（如有）。
 
 验收按 `agile-dev:uiux-designer` 的「产出」与 `ui:ui-design` 的完成判据逐项核。浮层和确认必须给规格，禁原生浏览器弹窗。
@@ -121,13 +119,13 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, TodoWrite, Ask
 
 逐条过，任一不过就返工。
 
-- 设计资产已按 UI 能力判断补齐，或已如实标注跳过。
+- 设计资产已核对；缺设计系统已转 `/agile-dev:design-system` 或如实标注跳过。
 - 参考板满足 `ui:ui-design` 的参考板条件（新设计/重设计）。
 - designer 产出满足 `ui:ui-design` 的完成判据（含所需版式骨架决策表与参考依据）。
 - 风格锚定已分析：有 `preset:` 锚，或按方向法定向。令牌来自 `design-tokens.json`。
 - 可执行约束清单每条有执行方式。没有「只有文档没有门」的硬约束。
 - 令牌已落 `design-tokens.json`，`DESIGN.md` 没有令牌值副本。
-- `ui-states.json` 的 13 项 coverage 逐项 covered 或 n-a 加理由。按 `ui:ui-states` 校验通过，位置正确。
+- `ui-states.json` 的 13 项 coverage 逐项 covered 或 n-a 加理由。按 `agile-dev:ui-states` 校验通过，位置正确；增量修改未重写其他 Screen。
 - 规格评审 verdict 已记；CONDITIONAL_PASS 没有进入落码，除非用户显式接受并记录。
 - 本会话写了 UI 代码时，实现后视觉验收已做，PASS 或明确记未验。
 - 没臆造业务规则。站内文件用相对链接，禁绝对路径。

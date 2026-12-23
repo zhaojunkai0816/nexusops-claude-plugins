@@ -91,7 +91,7 @@ node scripts/design-tokens.mjs check    --tokens design-tokens.json --out src/st
 
 - `DESIGN.md` 保留：视觉母题、方向、`preset:` 锚定理由、组件语义说明，以及「版式骨架」决策（页面宽度、列表形态、页头形态、密度档位）；不写具体令牌值。
 - 版式骨架的数值落 `layout` / `density` 组；DESIGN.md 只写决策与理由，值以 JSON / 生成物为准。
-- 预设卡（`ui-style-presets`）只提供视觉值：颜色、字体层级、圆角、组件形态。营销面卡的 Layout、节距与容器宽不转写进 JSON。
+- 预设卡只提供视觉值：颜色、字体层级、圆角、组件形态。营销面卡的 Layout、节距与容器宽不转写进 JSON。
 - 令牌值只认 JSON / 生成物，前端代码、评审、测试不读 DESIGN.md 取值。
 
 ## 存量迁移

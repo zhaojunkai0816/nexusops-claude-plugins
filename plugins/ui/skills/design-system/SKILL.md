@@ -1,6 +1,6 @@
 ---
 name: design-system
-description: "前端设计系统标准：设计令牌单一真相（根 design-tokens.json）、生成物漂移门、设计红线 eslint。当用户要「设计令牌、design tokens、主题变量、令牌漂移、设计红线、eslint 设计规则、DESIGN.md 与代码不一致、前端设计系统接入」时使用。"
+description: "前端设计系统标准：设计系统初始化、重构与治理，设计令牌单一真相（根 design-tokens.json）、生成物漂移门、设计红线 eslint。当用户要「设计系统建设、设计系统重构、设计令牌、design tokens、主题变量、令牌漂移、设计红线、eslint 设计规则、DESIGN.md 与代码不一致、前端设计系统接入」时使用。"
 user-invocable: false
 ---
 
@@ -16,7 +16,7 @@ user-invocable: false
    - `density` 放产品密度（表行 / 表头 / 单元格 / 控件高度）。
    - 组件用 `{colors.primary}` 这类跨键引用基础令牌，不重复写裸值。
    - `DESIGN.md` 只留视觉母题 / 方向 / preset 锚 / 版式骨架决策，不复制令牌值。
-   - 预设卡（`ui-style-presets`）与参考板只作视觉值来源：选定值一律写进 `design-tokens.json`，由本 skill 生成消费产物，不把令牌值写进 `DESIGN.md`。
+   - 预设卡与参考板只作视觉值来源：选定值一律写进 `design-tokens.json`，由本 skill 生成消费产物，不把令牌值写进 `DESIGN.md`。
    - 版式骨架写页面宽度、列表形态、页头形态与密度档位；数值落 `layout` / `density` 组。
    - 结构与必填键在决策点读 [references/design-tokens.md](references/design-tokens.md)。
 2. 拷脚本到项目 `scripts/design-tokens.mjs`。
@@ -53,14 +53,14 @@ user-invocable: false
 
 ## 设计资产现状识别（bootstrap）
 
-开始设计任务前先识别项目已有设计资产，缺什么按任务规模决定是否补，不强制：
+设计系统建设、重构或治理任务（含缺资产时的初始化）按本节识别项目现状；日常页面设计只读取已有资产，不重复初始化：
 
 - 读 `PRODUCT.md`、`DESIGN.md`、`design-tokens.json`、组件库与页面现状，已有就沿用，不重复初始化。
 - 缺 `PRODUCT.md`：问 1 到 3 个产品问题后补，不臆造产品定位。
 - 缺 `DESIGN.md` 且有既有 UI：新项目或已有好基线时提炼视觉系统入文档；重设计不做提炼，改用现状评审结论 + 参考板。
 - 全新项目还没有 UI：跳过文档提炼，直接从设计规格开始。
 - 缺视觉锚：选预设卡或视觉方向法；产品内版式的密度与结构按参考板与骨架决策，不继承营销卡 Layout；选定值落 `design-tokens.json`，`DESIGN.md` 记 `preset:` 锚与版式决策。
-- 已装 `impeccable` 时可按其 init / document / critique / audit 执行；引擎或技能不可用时按本节继续并如实标注，不阻断任务。
+- 项目已有设计现状识别或视觉提炼工具时按本节流程使用；工具不可用时按本节继续并如实标注，不阻断任务。
 
 ## 存量迁移
 

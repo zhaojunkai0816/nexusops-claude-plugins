@@ -20,7 +20,7 @@ skills:
 
 - 测试设计：编码前产 `TEST-DESIGN.md`，六节结构与判定按 `autotest:test-design`。
 - 不可验 AC 与未定义交互态设计期上抛需求侧，不带病进入编码。
-- UI 契约门：UI story 先核对 `ui-states.json` 存在并通过 `ui:ui-states` 的 `validate`；缺失或校验失败不进编码。
+- UI 契约门：UI story 先核对 `ui-states.json` 存在并通过 `agile-dev:ui-states` 的 `validate`；缺失或校验失败不进编码。
 - 文案断言：以 `ui-states.json` / 项目文案常量为唯一期望源；无表先上抛。
 - 验收：链尾逐条 AC 对应用例，标覆盖 / 缺口 / 冗余；UI、E2E 型 AC 不得只被 API 用例覆盖。
 - 验收核对：先跑项目契约工具的 trace（如 `scripts/features.py trace`）拿机器清单；有 `TEST-DESIGN.md` 时对照设计核验，无设计产物做整体覆盖核对，AC 全覆盖不强行造用例。
