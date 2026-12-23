@@ -1,17 +1,18 @@
 #!/usr/bin/env node
 /**
- * ui-states.mjs —— 每个 feature 的 UI 状态契约校验与汇总 CLI（随 ui 插件分发）。
+ * ui-states.mjs —— UI 状态契约校验与汇总 CLI（随 ui 插件分发）。
  *
- * 契约是 feature 交付设计的机器可读伴生文件：列出页面状态、触发条件、期望界面、节点锚点、
- * 状态流转，并用固定 coverage 清单强制逐项表态（covered / n-a + 理由），防止 agent 只写
- * happy path。一个 feature 一份，文件内按 screens[] 组织；story 引用 screen/state ID。
+ * 契约是 UI 专业资产：列出页面状态、触发条件、期望界面、节点锚点、状态流转，
+ * 并用固定 coverage 清单强制逐项表态（covered / n-a + 理由），防止 agent 只写
+ * happy path。路径由调用方指定（独立使用默认项目根 ui-states.json）；文件内按
+ * screens[] 组织；feature / stories / source / ac 是可选调用方集成字段。
  *
  * 本脚本只做机械动作：结构校验 → 引用校验（source 文件、状态、跨页目标、AC 编号）→
  * 可达性检查 → coverage 完整性检查。Schema 见 ../schemas/ui-states.schema.json。
  *
  * 用法：
- *   node skills/ui-states/scripts/ui-states.mjs validate --states <feature>/ui-states.json [--json]
- *   node skills/ui-states/scripts/ui-states.mjs report   --states <feature>/ui-states.json [--json]
+ *   node skills/ui-states/scripts/ui-states.mjs validate [--states <ui-states.json>] [--json]
+ *   node skills/ui-states/scripts/ui-states.mjs report   [--states <ui-states.json>] [--json]
  *
  * 退出码：0 通过；1 校验失败；2 用法错误；3 读取 / 解析失败。
  */
@@ -21,10 +22,10 @@ import { dirname, isAbsolute, join, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const HELP = `用法:
-  node skills/ui-states/scripts/ui-states.mjs validate --states <feature>/ui-states.json [--json]
-  node skills/ui-states/scripts/ui-states.mjs report   --states <feature>/ui-states.json [--json]
+  node skills/ui-states/scripts/ui-states.mjs validate [--states <ui-states.json>] [--json]
+  node skills/ui-states/scripts/ui-states.mjs report   [--states <ui-states.json>] [--json]
 
-契约为 per-feature：features/<epic>/<feature>/ui-states.json。
+路径由调用方指定，未传 --states 默认读当前目录 ui-states.json。
 字段见 skills/ui-states/references/ui-states.md，schema 见 skills/ui-states/schemas/ui-states.schema.json。`
 
 const SCHEMA_FILE = fileURLToPath(new URL('../schemas/ui-states.schema.json', import.meta.url))
@@ -194,15 +195,15 @@ function findProjectRoot(startDir) {
 }
 
 /**
- * 校验 feature、source 与 stories 三个顶层字段。
+ * 校验可选集成字段 feature、stories 与 source。
  * @param {object} doc - 契约对象。
  * @param {string} baseDir - 契约文件所在目录，用于校验 source 相对路径。
  * @param {string[]} errors - 错误收集数组。
  * @returns {void}
  */
 function validateHeader(doc, baseDir, errors) {
-  if (!isNonEmptyString(doc.feature) || !ID_NAME.test(doc.feature)) {
-    errors.push('feature: 必填且为 kebab-case（如 dispatch-ui）')
+  if (doc.feature !== undefined && (!isNonEmptyString(doc.feature) || !ID_NAME.test(doc.feature))) {
+    errors.push('feature: 可选集成字段，填写时须为 kebab-case（如 dispatch-ui）')
   }
   if (doc.stories !== undefined) {
     if (!Array.isArray(doc.stories)) {
@@ -220,17 +221,19 @@ function validateHeader(doc, baseDir, errors) {
       })
     }
   }
-  if (!isNonEmptyString(doc.source)) {
-    errors.push('source: 必填（feature 基线或代表性需求 story 路径）')
-  } else if (isAbsolute(doc.source)) {
-    errors.push('source: 必须用相对路径，禁止绝对路径')
-  } else {
-    const absolute = resolve(baseDir, doc.source)
-    const projectRoot = findProjectRoot(baseDir)
-    if (projectRoot && !absolute.startsWith(`${projectRoot}${sep}`) && absolute !== projectRoot) {
-      errors.push(`source: 不能逃出项目根 ${projectRoot}`)
-    } else if (!existsSync(absolute)) {
-      errors.push(`source: 文件不存在 ${doc.source}`)
+  if (doc.source !== undefined) {
+    if (!isNonEmptyString(doc.source)) {
+      errors.push('source: 可选集成字段，填写时须为非空相对路径')
+    } else if (isAbsolute(doc.source)) {
+      errors.push('source: 必须用相对路径，禁止绝对路径')
+    } else {
+      const absolute = resolve(baseDir, doc.source)
+      const projectRoot = findProjectRoot(baseDir)
+      if (projectRoot && !absolute.startsWith(`${projectRoot}${sep}`) && absolute !== projectRoot) {
+        errors.push(`source: 不能逃出项目根 ${projectRoot}`)
+      } else if (!existsSync(absolute)) {
+        errors.push(`source: 文件不存在 ${doc.source}`)
+      }
     }
   }
 }
@@ -793,7 +796,7 @@ function requireValue(argv, index, flag) {
  */
 function renderReport(summary) {
   const lines = [
-    `ui-states: feature ${summary.feature ?? '?'} / ${summary.screens} 个页面 / ${summary.states} 个状态 / ${summary.transitions} 条流转 / ${summary.annotations} 条批注 / ${summary.stories} 个 story / ${summary.acRefs} 条 AC 引用`,
+    `ui-states: feature ${summary.feature ?? '（未填）'} / ${summary.screens} 个页面 / ${summary.states} 个状态 / ${summary.transitions} 条流转 / ${summary.annotations} 条批注 / ${summary.stories} 个 story / ${summary.acRefs} 条 AC 引用`,
     `coverage：covered ${summary.coverage.covered}，n-a ${summary.coverage['n-a']}`,
   ]
   for (const row of summary.rows) {

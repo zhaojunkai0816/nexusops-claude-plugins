@@ -177,7 +177,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, To
 2. 机器门：按项目 `verification-gates` 的 UI 门命令跑；项目未配置时回退 `pnpm tokens:check`。零漂移、设计红线 lint 通过。不过先返工。`tokens:check` 只报漂移，不保版式；版式由第 3 步拓扑硬检负责。
 3. 视觉评审：调 `agile-dev:uiux-reviewer` 的视觉模式，用 playwright-cli 或 chrome-devtools 截 after 图，断点 1440 / 1024 / 768 / 390，亮暗两套；传 after 截图、参考板、规格与项目令牌。
    - 截图工具没装时，人工核对过的记 `SKIP(替代补验: 人工核对)`，没核对的记 `SKIP(未验: 截图工具未装)`。
-   - 按 `ui:ui-design` 的 P0 八条、版式拓扑硬检和 `ui-states.json` 逐状态、逐流转审计。P0 命中、缺状态或拓扑硬检不过就 FAIL。
+   - 按 `ui:ui-review` 的评审方法与判据（P0 八条、版式拓扑硬检以该 skill 引用的判据为准）和 `ui-states.json` 逐状态、逐流转审计。P0 命中、缺状态或拓扑硬检不过就 FAIL。
 4. 还原度：基准是参考板 + `DESIGN.md` + `design-tokens.json` + 规格。规格错时，还原度 100% 也是错。
    - 参考板缺失：最高 CONDITIONAL_PASS，不算实现视觉 PASS。
    - 密度或骨架改动：先 Grep 测试里的类名与结构断言，把受影响用例列入本工作项影响面。

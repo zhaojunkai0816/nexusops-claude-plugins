@@ -2,13 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:nexusops:ui-states:v1",
   "title": "UI States Contract",
-  "description": "Per-feature UI state and transition contract. Schema version 1. One file per feature under features/<epic>/<feature>/ui-states.json; stories reference screen/state IDs. The validator enforces cross-field rules the schema cannot express: unique coverage items, exactly one entry state per screen, reachable states, existing source/transition targets.",
+  "description": "UI state and transition contract. Schema version 1. One file per screen group or feature; the file path is chosen by the caller (standalone default ui-states.json at project root; agile-dev flow uses features/<epic>/<feature>/ui-states.json). feature/stories/source and ac are optional caller integration fields. The validator enforces cross-field rules the schema cannot express: unique coverage items, exactly one entry state per screen, reachable states, existing transition targets and existing source when provided.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schemaVersion",
-    "feature",
-    "source",
     "screens"
   ],
   "properties": {
@@ -22,7 +20,7 @@
     },
     "feature": {
       "$ref": "#/$defs/id",
-      "description": "Feature ID this contract belongs to, e.g. dispatch-ui."
+      "description": "Optional caller integration field: feature ID this contract belongs to, e.g. dispatch-ui."
     },
     "stories": {
       "type": "array",
@@ -36,7 +34,7 @@
       "type": "string",
       "minLength": 1,
       "pattern": "^(?!/)(?![A-Za-z]:[\\\\/]).+$",
-      "description": "Relative path to the feature's contract.json or a representative story-*.md; must exist at validation time."
+      "description": "Optional caller integration field: relative path to the requirement/spec source (e.g. contract.json or a representative story-*.md); when provided it must exist at validation time."
     },
     "screens": {
       "type": "array",

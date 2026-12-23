@@ -8,7 +8,7 @@
 | --- | --- |
 | `/agile-dev:director` | 一站式交付：判任务性质、选派角色、编排需求到验收全链，大批量拆批并行 |
 | `/agile-dev:design` | 需求设计：调度 product-manager 产需规，过 product-reviewer 评审后定稿 |
-| `/agile-dev:ui` | UI 设计：bootstrap 设计上下文，调度 uiux-designer 产设计规格，按需评审 |
+| `/agile-dev:ui` | UI 设计：经 ui 能力准备设计资产，调度 uiux-designer 产设计规格，按需评审 |
 | `/agile-dev:quick` | 小改动直做：主会话按架构 / 实现 / 测试三节点执行，不派角色 |
 | `/agile-dev:status` | 只读查交付卡进度与对账结论，给下一步命令 |
 
@@ -26,8 +26,8 @@
 | --- | --- | --- |
 | [product-manager](agents/product-manager.md) | 产品经理 | 脑暴需求方案、写需求文档（epic / feature / story 三层） |
 | [product-reviewer](agents/product-reviewer.md) | 产品评审员 | 独立评审需求质量与规范 |
-| [uiux-designer](agents/uiux-designer.md) | UI / 交互设计师 | 交互、线框、令牌、组件规格、状态契约，不写码 |
-| [uiux-reviewer](agents/uiux-reviewer.md) | UI / UX 评审员 | 视觉与还原度评审、WCAG a11y 深审 |
+| [uiux-designer](agents/uiux-designer.md) | UI / 交互设计师 | 调 `ui` 能力出交互、线框、令牌、组件规格、状态契约，不写码 |
+| [uiux-reviewer](agents/uiux-reviewer.md) | UI / UX 评审员 | 调 `ui` 能力做视觉与还原度评审、WCAG a11y 深审 |
 | [architect](agents/architect.md) | 架构师 | 技术方案、接口契约、数据模型、技术决策 |
 | [java-developer](agents/java-developer.md) | Java 后端开发 | DDD 四层实现、API 与 DB 落地 |
 | [python-developer](agents/python-developer.md) | Python 后端开发 | FastAPI 分层、pydantic、SQLAlchemy / Alembic |
@@ -54,7 +54,7 @@
 
 - 安全：写安全代码与修漏洞归 `security-developer`；例行核验归 `security:verifier`，渗透归 `security:pentester`。发现的问题都交 `security-developer` 修。
 - 评审：合规门 `spec-compliance-reviewer` 先行，质量门 `code-reviewer` 随后。合规没过，质量评审白做。
-- UI 与 a11y：设计工艺归 `uiux-designer`，还原度与 a11y 深审归 `uiux-reviewer`；`code-reviewer` 不审这两项。
+- UI 与 a11y：设计方法与判据归 `ui` 插件（`ui:ui-design` / `ui:ui-review` / `ui:a11y`）；流程角色 `uiux-designer` 派发设计、`uiux-reviewer` 派发评审并映射阶段门；`code-reviewer` 不审这两项。
 - 性能：`architect` 定目标与热点，developer 每批做影响评估，`code-reviewer` 核编码层纪律；压测量化归 `performance` 插件。
 - 技术债：`architect` 出索引，developer 现场留 `debt-<域>-<序号>` 标记，主会话登记 `docs/debt/`，`code-reviewer` 对账。
 - 文档：交付内变更审查归 `docs-reviewer`；项目级知识库治理归 `/better-project:knowledge`。
@@ -62,9 +62,9 @@
 ## 安装与依赖
 
 - 安装：`claude plugin install agile-dev@nexusops-plugins --scope project`。本插件带 hook，项目级启用，不在用户级全局开。
-- 核心依赖在 `plugin.json` 的 `dependencies` 声明，随安装带入：autotest、code-quality、devops、security、ui、code-review、tdd、product-design、harness、architecture、diagramming、db。
+- 核心依赖在 `plugin.json` 的 `dependencies` 声明，随安装带入：autotest、code-quality、devops、security、ui、code-review、tdd、product-design、better-project、architecture、diagramming、db。
 - 语言栈插件（java / python / go / react / vue）按项目实际栈单独安装，装完 `/reload-plugins`。
-- 可选增强：`ui-ux-pro-max`、`frontend-design`、`impeccable`、`vercel-composition-patterns`、`vercel-react-best-practices`、`ui:a11y` 与 chrome-devtools MCP。未装按通用方法做，不报错。
+- 可选增强：`ui-ux-pro-max`、`frontend-design`、`impeccable`、`vercel-composition-patterns`、`vercel-react-best-practices` 与 chrome-devtools MCP。未装按通用方法做，不报错。
 - 质量三库 crapper / dryer / mutator 缺失时，评审与补测停止给结论。
 
 ## 机制

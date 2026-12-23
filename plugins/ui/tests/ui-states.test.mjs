@@ -183,11 +183,20 @@ test('legacy kind field is rejected', () => {
   assert.ok(errorsOf(doc, dir).some((error) => error.includes('.kind: 未知字段')))
 })
 
-test('feature is required and kebab-case', () => {
+test('standalone contract without feature, stories and source passes', () => {
+  const dir = makeWorkspace()
+  const doc = baseDoc()
+  delete doc.feature
+  delete doc.stories
+  delete doc.source
+  assert.deepEqual(errorsOf(doc, dir), [])
+})
+
+test('feature is optional but must be kebab-case when provided', () => {
   const dir = makeWorkspace()
   const doc = baseDoc()
   doc.feature = 'Dispatch_UI'
-  assert.ok(errorsOf(doc, dir).some((error) => error.includes('feature: 必填且为 kebab-case')))
+  assert.ok(errorsOf(doc, dir).some((error) => error.includes('feature: 可选集成字段')))
 })
 
 test('duplicate screen id is rejected', () => {
@@ -334,10 +343,16 @@ test('cross-screen transition validates target screen and state', () => {
   assert.ok(errorsOf(doc, dir).some((error) => error.includes('状态不存在 missing')))
 })
 
-test('missing source file is rejected', () => {
+test('missing source file is rejected when source is provided', () => {
   const dir = makeWorkspace()
   const doc = baseDoc('docs/missing.md')
   assert.ok(errorsOf(doc, dir).some((error) => error.includes('文件不存在 docs/missing.md')))
+})
+
+test('empty source is rejected when provided', () => {
+  const dir = makeWorkspace()
+  const doc = baseDoc('')
+  assert.ok(errorsOf(doc, dir).some((error) => error.includes('source: 可选集成字段')))
 })
 
 test('absolute source path is rejected', () => {

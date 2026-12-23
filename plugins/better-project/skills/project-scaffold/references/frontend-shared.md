@@ -34,7 +34,7 @@
 
 ## 设计系统接线
 
-前端部件必做。先确认 `ui:design-system` 可用；不可用就停下，提示用户在项目 `.claude/settings.json` 启用 `ui` 插件后重跑，不静默跳过。加载 `ui:design-system`，按其「接入设计令牌（四步）」落根 `design-tokens.json` 与拷贝脚本，生成 `src/styles/generated/`，令牌值来自 DESIGN.md 或预设卡。预设卡只提供视觉值；产品版式与密度按 DESIGN.md 的版式骨架落 `layout` / `density` 组，不从营销卡的 Layout 继承。DESIGN.md 不复制值；再按其「设计红线」落 `eslint.design-rules.mjs` 并接入 `eslint.config.js`。全程只落骨架与必配基础组件，不写业务代码。
+前端部件必做。先确认 `ui:design-system` 可用；不可用就停下，提示用户在项目 `.claude/settings.json` 启用 `ui` 插件后重跑，不静默跳过。加载 `ui:design-system`，按其「接入设计令牌（四步）」落根 `design-tokens.json` 与拷贝脚本，生成 `src/styles/generated/`；令牌值来自预设卡、参考板或既有 `DESIGN.md`，只写进 `design-tokens.json`。预设卡只提供视觉值；产品版式与密度按 DESIGN.md 的版式骨架落 `layout` / `density` 组，不从营销卡的 Layout 继承。DESIGN.md 不复制值；再按其「设计红线」落 `eslint.design-rules.mjs` 并接入 `eslint.config.js`。全程只落骨架与必配基础组件，不写业务代码。
 
 - shadcn/ui 项目：`components.json` 的 `aliases.ui` / `aliases.utils` 必须解析到真实组件目录与 `cn()` 文件（单应用 `@/components/ui` / `@/lib/utils`；workspace 共享 UI 包用 `@<pkg>/components/ui` / `@<pkg>/lib/utils`，并在 tsconfig `paths` 或包 `exports` 暴露子路径）。在应用根跑 `pnpm dlx shadcn@latest info --json` 对账：`components` 非空且 `resolvedPaths.ui` 指向组件目录才算接好；`components: []` 或路径错位先修 aliases，再跑 `add`。
 - shadcn/ui 的设计系统组件规则按 `ui:design-system`「设计红线」节接 `@shadcn/lint`（应用侧 / 组件库侧两套档位），在同一个 `eslint.config.js` 声明（不同规则块并行，不与手写颜色正则重复）；原生组件的 token 别名与 `cn` 边界也按该节处理。
