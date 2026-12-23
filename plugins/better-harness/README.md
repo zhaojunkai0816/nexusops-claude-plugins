@@ -42,6 +42,15 @@
 - 组件内部标准由 `better-skill`、`better-agent`、`better-hook`、`better-writing` 维护。
 - `better-writing` 的资产写法与案例参考 Anthropic 官方 plugin-dev 插件的 Skill、Command、Agent、Hook 组织实践。
 
+### 外部实践来源
+
+`better-writing` 资产级案例参考以下外部实践（只记录出处，不复制原文）：
+
+- 来源仓库：`claude-plugins-official`，插件 `plugin-dev@0.1.2`，仓库提交 `c9308d8`。
+- Command 正文写给 Claude、审查型 Command：`skills/command-development/SKILL.md`「Critical: Commands are Instructions FOR Claude」。
+- 分析型 Agent 标准章节结构：`skills/agent-development/references/system-prompt-design.md`「Core Structure」与「Pattern 1: Analysis Agents」。
+- Skill 结构与按需加载：`skills/skill-development/SKILL.md`「Skill Structure」「References」。
+
 ## Reference 体系
 
 | Reference | 唯一知识域 | 加载时机 |
