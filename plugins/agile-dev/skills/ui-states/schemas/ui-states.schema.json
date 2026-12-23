@@ -314,11 +314,10 @@
         },
         "coverage": {
           "type": "array",
-          "minItems": 13,
-          "maxItems": 13,
           "items": {
             "$ref": "#/$defs/coverage"
-          }
+          },
+          "description": "Applicable coverage items for this screen. The 13 items in coverageItem are the reference checklist; list only items applicable to this screen (covered or n-a with reason)."
         },
         "annotations": {
           "type": "array",

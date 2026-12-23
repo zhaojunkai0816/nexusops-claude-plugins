@@ -89,7 +89,7 @@
 /plugin install go@nexusops-plugins --scope project       # Go
 ```
 
-**为什么要 `--scope project`**：带 hook 的插件（java / react / vue / autotest / agile-dev / security / impeccable / guardian）如果全局启用，会在**所有项目**的每次编辑、Bash、Stop 上触发。静默退出不等于零成本。适合用户级常开的是无 hook 的 `better-harness` 与纯 skill 收录插件（如 `code-review-graph`，无 hook）。
+**为什么要 `--scope project`**：带 hook 的插件（java / react / vue / autotest / agile-dev / security / guardian）如果全局启用，会在**所有项目**的每次编辑、Bash、Stop 上触发。静默退出不等于零成本。适合用户级常开的是无 hook 的 `better-harness` 与纯 skill 收录插件（如 `code-review-graph`，无 hook）。
 
 ### 1.4 让项目记住（推荐）
 
@@ -173,12 +173,12 @@ claude plugin update better-project@nexusops-plugins -s project
 | Go 后端 | go、autotest、db、devops、code-review、agile-dev、better-project、better-harness、code-review-graph |
 | React 前端 | react、web、ui、antd、shadcn、vercel-composition-patterns、vercel-react-best-practices、autotest、code-review、agile-dev、better-project、better-harness |
 | Vue 前端 | vue、web、ui、autotest、code-review、agile-dev、better-project、better-harness |
-| 偏设计的前端 | 上面再加 ui-ux-pro-max、frontend-design、ui-style-presets、impeccable、lucide-icons |
+| 偏设计的前端 | 上面再加 ui-ux-pro-max、frontend-design、ui-style-presets、lucide-icons |
 | 纯文档 / 知识库 | ainmm（成熟度模型）+ better-project + better-harness；按需加 tdd、debug、architecture、diagramming |
 | 要查库 / 要部署 | 加 mysql、db、devops |
 | 安全敏感 | 加 security |
 
-> 知识库建设与整理的能力在 better-project 插件内（project-knowledge 等 skill）；可访问性清单是 ui 插件的 a11y skill。两者都不是独立插件，抄作业时别找错安装名。
+> 知识库建设与整理的能力在 better-project 插件内（project-knowledge 等 skill）；可访问性清单在 ui 插件的 `ui` skill 里。两者都不是独立插件，抄作业时别找错安装名。
 
 ### 2.2 按角色装
 
@@ -187,7 +187,7 @@ claude plugin update better-project@nexusops-plugins -s project
 | 后端开发 | 栈插件 + autotest + db + code-review + agile-dev + better-project |
 | 前端开发 | react/vue + web + a11y + antd + shadcn + autotest + code-review + agile-dev |
 | 测试 | autotest + jacoco + performance + webapp-testing + playwright-cli |
-| 设计 | ui-ux-pro-max + frontend-design + ui-style-presets + impeccable + ui |
+| 设计 | ui-ux-pro-max + frontend-design + ui-style-presets + ui |
 | 架构 / TL | architecture + diagramming + db + code-review + code-review-graph + better-project |
 | 产品 | product-design + agile-dev（design 入口）+ better-project |
 | 全员底座 | better-project + better-harness + code-review + guardian |
@@ -246,7 +246,6 @@ claude plugin update better-project@nexusops-plugins -s project
     "ui-ux-pro-max@nexusops-plugins": true,
     "frontend-design@nexusops-plugins": true,
     "ui-style-presets@nexusops-plugins": true,
-    "impeccable@nexusops-plugins": true,
     "antd@nexusops-plugins": true,
     "shadcn@nexusops-plugins": true,
     "vercel-composition-patterns@nexusops-plugins": true,
@@ -304,7 +303,7 @@ claude plugin update better-project@nexusops-plugins -s project
 /agile-dev:ui 把设备详情页重做一版，信息密度高一点
 ```
 
-先 bootstrap 设计上下文（PRODUCT.md / DESIGN.md），再出可落地设计规格（线框、令牌、状态、文案、a11y），不写代码。要动手改界面时配合 `impeccable` 的 critique / audit / polish。
+先对齐项目设计资产（`PRODUCT.md` / `DESIGN.md` / `design-tokens.json`），再出可落地设计规格（线框、令牌、状态、文案、a11y），不写代码；视觉评审与实测走 `/ui:critique` 与 `/ui:audit`。
 
 ### 3.5 纯写代码
 
@@ -647,11 +646,10 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 
 | 插件 | 管什么 |
 | --- | --- |
-| ui | UI 设计方法论与资产：设计工艺 / 规格、设计系统（tokens / 红线）、UI 状态契约、a11y 清单与读屏走查 |
+| ui | UI 专业能力：一个自包含 `ui` skill（设计规格、体验架构、视觉与交互、专项界面、设计系统、评审与 a11y）+ 13 个日常命令（init/tokens/document/extract/design/shape/polish/distill/harden/critique/audit/verify/adapt） |
 | ui-ux-pro-max | 可搜索的设计知识库：风格、配色、字体、UX 准则 |
 | frontend-design | 大胆美学方向：字体、主色、动效、破格构图 |
 | ui-style-presets | 84 个品牌官网风格卡，按气质选卡并灌注视觉值（产品版式走 ui-ux-pro-max） |
-| impeccable | 24 命令设计迭代与 62 条 anti-slop 机械检测 |
 | lucide-icons | Lucide 图标搜索 / 下载 / 定制 |
 
 ### 安全

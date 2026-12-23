@@ -13,11 +13,9 @@ import {
   renderTs,
   validateTokens,
   writeArtifacts,
-} from '../skills/design-system/scripts/design-tokens.mjs'
+} from '../skills/ui/scripts/design-tokens.mjs'
 
-const script = fileURLToPath(
-  new URL('../skills/design-system/scripts/design-tokens.mjs', import.meta.url),
-)
+const script = fileURLToPath(new URL('../skills/ui/scripts/design-tokens.mjs', import.meta.url))
 
 function baseTokens() {
   return {

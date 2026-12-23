@@ -368,11 +368,11 @@ test('invalid state type is rejected', () => {
   assert.ok(errorsOf(doc, dir).some((error) => error.includes('只支持')))
 })
 
-test('coverage must contain every fixed item', () => {
+test('coverage may list only applicable items', () => {
   const dir = makeWorkspace()
   const doc = baseDoc()
   doc.screens[0].coverage = doc.screens[0].coverage.filter((row) => row.item !== 'unsaved-leave')
-  assert.ok(errorsOf(doc, dir).some((error) => error.includes('缺少覆盖项 unsaved-leave')))
+  assert.deepEqual(errorsOf(doc, dir), [])
 })
 
 test('duplicate coverage item is rejected', () => {
@@ -424,7 +424,7 @@ test('CLI validate returns 0 for a valid contract', () => {
 test('CLI validate returns 1 for an invalid contract', () => {
   const dir = makeWorkspace()
   const doc = baseDoc()
-  doc.screens[0].coverage.pop()
+  doc.screens[0].states[0].expected = ''
   writeFileSync(join(dir, 'ui-states.json'), JSON.stringify(doc))
   const result = spawnSync(
     process.execPath,

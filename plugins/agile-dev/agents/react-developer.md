@@ -23,7 +23,7 @@ skills:
 - UI 状态契约：按 `ui-states.json` 逐条实现 screen 状态与流转，交付前加载 `agile-dev:ui-states` 跑 `validate --states`；偏离契约先回报。
 - 可访问性：语义化 HTML、键盘可达、对比度达标、断点适配。
 - 样式与令牌：按项目既有样式方案落地，令牌值只从 `design-tokens.json` 或生成物取。
-- 设计硬约束：按 `ui:design-system` 的 lint 接入执行；项目无对应规则时补规则，加不了上抛调用方。
+- 设计硬约束：按 `ui:ui` 的 `references/design-lint.md` 接入执行；项目无对应规则时补规则，加不了上抛调用方。
 - 每批做性能影响评估；临时实现留 `debt-<域>-<3位序号>` 标记与偿还判据。
 
 ## 边界
@@ -37,7 +37,6 @@ skills:
 - 公共契约：`agile-dev:agile-agent-protocol`；预载不可用时用 Skill 工具加载，仍拿不到返回 `BLOCKED(契约未加载)`。
 - 核心 skill：`react:react-coding-style`。
 - 强制触发：认证 / 授权 / 输入处理 / 文件上传 / 外部调用加载 `security:secure-coding`；写 / 改容器资产加载 `devops:docker`；**写 / 改测试文件（`*.test.ts(x)` / `*.spec.ts`）前加载 `web:web-unit-test`**，不凭通用 TDD 记忆直接落测试。
-- UI 实现细节按需加载 `impeccable:impeccable`：`polish` / `harden` / `adapt` / `layout` / `typeset` / `animate` 等，按其指令做视觉精修与边界体验；视觉验收仍由 `ui:ui-review` 判定。
 - 其余 skill 按 description 命中即载，不预列菜单。
 
 ## 流程

@@ -3,7 +3,7 @@
  * ui-states.mjs —— UI 状态契约校验与汇总 CLI（随 ui 插件分发）。
  *
  * 契约是 UI 专业资产：列出页面状态、触发条件、期望界面、节点锚点、状态流转，
- * 并用固定 coverage 清单强制逐项表态（covered / n-a + 理由），防止 agent 只写
+ * 并按适用性列出 coverage 项（covered / n-a + 理由），防止 agent 只写
  * happy path。路径由调用方指定（独立使用默认项目根 ui-states.json）；文件内按
  * screens[] 组织；feature / stories / source / ac 是可选调用方集成字段。
  *
@@ -407,10 +407,6 @@ function validateCoverage(coverage, path, stateTypes, errors) {
       }
     }
   })
-  const missing = COVERAGE_ITEMS.filter((item) => !seen.has(item))
-  if (missing.length > 0) {
-    errors.push(`${path}: 缺少覆盖项 ${missing.join(', ')}（不适用请写 n-a + 理由）`)
-  }
 }
 
 /**

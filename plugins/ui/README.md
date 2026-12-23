@@ -1,24 +1,40 @@
 # ui —— UI 专业能力包
 
-UI 专业能力插件：四个独立专业能力 skill（日常 UI 设计标准、设计系统治理、独立 UI 评审、无障碍）。不依赖其他插件即可使用，也可被其他插件或流程按需加载；不提供面向用户的 command 或路由入口。
+面向产品研发的 UI 专业能力插件：一个自包含的 `ui` skill 承载全部 UI 专业知识与判断，13 个日常命令作为工作入口。可独立使用，也可被研发流程直接加载；不管理 Feature/Story 或状态契约的生命周期。
 
-## skill
+## 命令
 
-| Skill | 管什么 |
+| 命令 | 场景 |
 | --- | --- |
-| `ui-design`（hidden） | 日常 UI 设计标准：母题、版式骨架、交互面清单、浮层/响应式/状态设计/UX 文案、设计交接 |
-| `design-system`（hidden） | 设计系统初始化、重构与治理：根 `design-tokens.json` 单一真相 + 生成物漂移门（`design-tokens.mjs`）+ 设计红线 eslint + 存量迁移 |
-| `ui-review`（hidden） | 独立 UI 评审：视觉、交互、还原度、状态覆盖与渲染取证、分级判定；只审不改；质量判据在 `references/design-criteria.md` |
-| `a11y`（hidden） | WCAG 2.2 A/AA 审查清单 + 读屏走查 + 缺陷三级分级 + 常见组件改法 |
+| `/ui:init` | 建立或更新 UI 工作上下文（`PRODUCT.md`） |
+| `/ui:tokens` | 初始化、重构或治理设计令牌与漂移门 |
+| `/ui:document` | 把现有设计系统记录成 `DESIGN.md` |
+| `/ui:extract` | 从现有界面提取可复用组件、令牌与模式 |
+| `/ui:design` | 新页面/功能设计或完整重设计 |
+| `/ui:shape` | 先规划体验结构与设计方向，出 Brief 不写码 |
+| `/ui:polish` | 精修现有界面，保留既有视觉身份 |
+| `/ui:distill` | 简化复杂度、去冗余与多余步骤 |
+| `/ui:harden` | 加固极端数据、异常、国际化与交互中断 |
+| `/ui:critique` | 专业设计评审：层级、体验、认知负荷与启发式 |
+| `/ui:audit` | 确定性质量审计：无障碍、响应式、性能、主题、实现完整性 |
+| `/ui:verify` | 验证实现与设计的一致性 |
+| `/ui:adapt` | 跨设备、屏幕与输入方式适配 |
+
+## Skill
+
+唯一 skill：`ui`（`ui:ui`，`user-invocable: false`，由命令或流程加载）。它按任务模式路由到自包含的 references：
+
+- 设计原则与判断框架、产品理解与体验架构、设计交付物与完成判据
+- 视觉设计（布局/排版/色彩/动效/响应式/平台）、交互设计与界面文案
+- 专项界面模式（表单、数据表格、数据可视化、权限审批、AI/Agent 界面、AI 交付验收）
+- 设计系统与令牌/红线、无障碍清单与读屏走查、评审与质量验证
 
 ## 职责边界
 
-- **日常 UI 设计**：`ui-design`，使用项目已有设计系统与组件库；不做设计系统初始化/重构。
-- **设计系统建设与治理**：`design-system`；由调用方按其专项流程触发，不作为日常页面设计的必经步骤。
-- **质量评审与判定**：`ui-review`；独立判断设计与实现是否通过。
-- **无障碍专项**：`a11y`。
-- **状态契约**：属于调用方交付流程，本插件不定义其 schema、存储与校验。
-- **令牌真相**：项目根 `design-tokens.json` 是唯一值真相；`DESIGN.md` 只留视觉母题、方向、`preset:` 锚与版式决策，不复制令牌值。
+- **设计系统**：`design-tokens.json` 是令牌唯一值真相；`DESIGN.md` 只留视觉母题、方向、`preset:` 锚与版式骨架决策，不复制令牌值。
+- **状态契约**：属于调用方交付流程，本插件只提供状态专业设计信息，不定义其 schema、存储与校验。
+- **外部能力**：预设卡、知识库、视觉灵感工具只作候选输入；选定值经本插件归一化进入项目正式资产，不构成第二套标准。
+- 每个命令只定义场景、对象、范围与交付物；专业方法全部由 `ui` skill 拥有。
 
 ## 依赖
 
@@ -29,15 +45,11 @@ UI 专业能力插件：四个独立专业能力 skill（日常 UI 设计标准�
 ```
 ui/
 ├── .claude-plugin/plugin.json
+├── commands/          # 13 个日常命令
 ├── skills/
-│   ├── ui-design/
-│   ├── design-system/
-│   │   ├── references/design-tokens.md / design-lint.md
-│   │   └── scripts/design-tokens.mjs
-│   ├── ui-review/
-│   │   └── references/design-criteria.md
-│   └── a11y/
-│       └── references/wcag-aa-checklist.md / screen-reader-walkthrough.md
-└── tests/
-    └── design-tokens.test.mjs
+│   └── ui/
+│       ├── SKILL.md
+│       ├── references/  # 自包含 UI 专业知识
+│       └── scripts/design-tokens.mjs
+└── tests/design-tokens.test.mjs
 ```

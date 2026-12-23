@@ -117,7 +117,7 @@ findings: <审计发现>
 | `services/**` | `better-project:project-knowledge` + 架构方法论 | Controller/Facade、OpenAPI、代码 |
 | `domain/**` | `better-project:project-knowledge` + 架构证据模型 | 枚举/状态机、需求、ADR |
 | `sop/**`、`troubleshooting/**` | `devops:docker` / `better-project:project-scaffold` | deploy/compose、脚本、CI、故障现场 |
-| `ui/**` | `impeccable:impeccable`（document） | 路由/页面/组件、截图 |
+| `ui/**` | `ui:ui` | 路由/页面/组件、截图 |
 | `decisions/**` | `better-project:project-knowledge` ADR 节 + 架构法 | git 历史、代码、既有 ADR |
 
 - 路由增强：`architecture` 与 `flows` 画图加 `diagramming:diagramming`；`services`、`domain`、`decisions` 在 `architecture:architecture` 可用时加其边界与证据模型（`services` 只产契约语义，不抄端点与字段清单）；`ui` 深查设计系统加 `ui-ux-pro-max:design-system`。

@@ -36,7 +36,6 @@ skills:
 - 公共契约：`agile-dev:agile-agent-protocol`；预载不可用时用 Skill 工具加载，仍拿不到返回 `BLOCKED(契约未加载)`。
 - 核心 skill：`vue:vue-coding-style`。
 - 强制触发：认证 / 授权 / 输入处理 / 文件上传 / 外部调用加载 `security:secure-coding`；写 / 改容器资产加载 `devops:docker`；**写 / 改测试文件（`*.test.ts(x)` / `*.spec.ts`）前加载 `web:web-unit-test`**，Vue 细节再查 `vue:vue-test`。
-- UI 实现细节按需加载 `impeccable:impeccable`：`polish` / `harden` / `adapt` / `layout` / `typeset` / `animate` 等，按其指令做视觉精修与边界体验；视觉验收仍由 `ui:ui-review` 判定。
 - 其余 skill 按 description 命中即载，不预列菜单。
 
 ## 流程

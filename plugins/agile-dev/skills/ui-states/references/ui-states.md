@@ -27,9 +27,9 @@
 - `$schema` 可选，填写 `urn:nexusops:ui-states:v1` 供编辑器识别。
 - CLI 以本地 schema 为准。
 
-## coverage 清单（每个 screen 13 项）
+## coverage 参考清单（按 Screen 适用性）
 
-每个 screen 必须写满 13 项。覆盖写 `covered` + 指向的状态 ID，不适用写 `n-a` + 理由，缺项即校验失败。
+下列 13 项是检查参考，不要求每个 screen 机械填满：按 screen 类型、业务场景与交互行为列出适用项。适用项写 `covered` + 指向的状态 ID；不适用项可写 `n-a` + 理由，也可不列。适用状态是否遗漏由评审判断。
 
 | 项                    | 覆盖什么                    | covered 状态的 type |
 | --------------------- | --------------------------- | ------------------- |
@@ -51,6 +51,7 @@
 - 校验只保证非空，评审会看质量。
 - `responsive-overflow` 不限定 type，但要求状态里写清断点与降级方式。
 - 单次会话的临时交互不直接写成通用状态，按对应功能确认后写入。
+- 校验只检查已列项的结构、引用与类型一致性；不强制补齐未列项。
 
 ## 跨字段校验
 
@@ -77,17 +78,17 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/ui-states/scripts/ui-states.mjs" validate --s
 node "${CLAUDE_PLUGIN_ROOT}/skills/ui-states/scripts/ui-states.mjs" report   --states features/<epic>/<feature>/ui-states.json
 ```
 
-- `validate`：结构 / schemaVersion / 可选字段 / 引用 / AC 编号与归属 / 可达性 / coverage 完整性 / coverage-type 一致性。
+- `validate`：结构 / schemaVersion / 可选字段 / 引用 / AC 编号与归属 / 可达性 / coverage 项合法性 / coverage-type 一致性。
 - `report`：feature（可选）、screen、状态、流转、story 数、AC 引用数、coverage 数量与状态类型分布。
 - `--json`：机器可读输出。
 - 退出码：0 通过、1 校验失败、2 用法错误、3 读取 / 解析失败。
 
 ## 产消分工
 
-- uiux-designer：按调用方给定路径维护契约（新增/修改 screen 状态与流转、13 项 coverage），按需填 `feature` / `stories` / `source` / `ac`。
+- uiux-designer：按调用方给定路径维护契约（新增/修改 screen 状态与流转、按适用性列 coverage 项），按需填 `feature` / `stories` / `source` / `ac`。
   - story 只声明涉及哪些 screen。
   - 契约内容交主会话落盘。
-- qa-designer：测试设计门读取 feature 契约，校验当前 story 涉及的 screen/state 是否存在、coverage 是否完整。
+- qa-designer：测试设计门读取 feature 契约，校验当前 story 涉及的 screen/state 是否存在、适用 coverage 项是否完整。
   - 按状态与流转转用例。
   - 契约缺失或 `validate` 不过不进编码。
 - director：测试设计门要求 feature 契约通过校验，并核对当前 story 的 screen 覆盖。

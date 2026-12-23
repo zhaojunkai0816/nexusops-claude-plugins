@@ -53,7 +53,7 @@
 - 禁止手搓基础组件：按钮、输入框、下拉、弹窗、表格、Toast、日期选择等，不允许用裸 `div` + CSS 自行拼一套。库缺的组件先用 Radix primitives 组合，仍缺再自研，并在代码注释记录理由。
 - shadcn/ui（源码级组件，不是依赖包）：在应用根（monorepo 在应用目录）跑 `pnpm dlx shadcn@latest init` 生成 `components.json`，`pnpm dlx shadcn@latest add <component>` 按需加入；代码落 `src/components/ui/`，允许按项目需要修改（这是它的设计，不视为改上游）。
 - shadcn/ui 配置对账：`components.json` 的 `aliases.ui` 指组件目录、`aliases.utils` 指 `cn()` 文件（单应用 `@/components/ui` / `@/lib/utils`）；pnpm workspace 共享 UI 包落 `packages/ui/src/components/ui/`，aliases 用包名子路径（`@<pkg>/components/ui` / `@<pkg>/lib/utils`）并在 tsconfig `paths` 或包 `exports` 暴露子路径。新增组件前先在应用根跑 `pnpm dlx shadcn@latest info --json` 对账：`components` 非空且 `resolvedPaths.ui` 指向真实组件目录；`components: []` 或路径错位先修 aliases，再跑 `add`。
-- shadcn add 生成物落地：原生组件按 shadcn 默认 token 名写类，与项目语义 token 词表不一致时按 `ui:design-system`「shadcn 原生组件 token 词表」处理（推荐主题 `@theme inline` 别名映射）；`cn` 统一走 `cn` 包 + 用 `cn/config` 的 `createCn` 注册项目刻度的本地包装（通过 tsconfig paths / Vite alias 把裸 `cn` 指过去），不直接调未注册刻度的默认 `cn`；Radix 统一从 `radix-ui` 包导入；add 后再跑 `shadcn info --json` 与 `@shadcn/lint` 的 `no-raw-colors` 验证未声明 token。
+- shadcn add 生成物落地：原生组件按 shadcn 默认 token 名写类，与项目语义 token 词表不一致时按 `ui:ui`「shadcn 原生组件 token 词表」处理（推荐主题 `@theme inline` 别名映射）；`cn` 统一走 `cn` 包 + 用 `cn/config` 的 `createCn` 注册项目刻度的本地包装（通过 tsconfig paths / Vite alias 把裸 `cn` 指过去），不直接调未注册刻度的默认 `cn`；Radix 统一从 `radix-ui` 包导入；add 后再跑 `shadcn info --json` 与 `@shadcn/lint` 的 `no-raw-colors` 验证未声明 token。
 - shadcn/ui 前置：Tailwind 4 + `@` alias + `cn()`（`clsx` + `tailwind-merge`）；图标用 `lucide-react`。组件库只选一套，不与另一套混用。
 - antd 形态：日期用自带 dayjs（不引 moment）；Tailwind preflight 与 antd 样式冲突时用 `@layer` 归位，不全局覆盖 antd 类。
 
@@ -63,8 +63,8 @@
 
 - `vite.config.ts`：react 插件 + tailwindcss 插件（`@tailwindcss/vite`）+ `@` alias（`src/`）+ dev 代理（`/api` → 后端，端口对齐后端 SERVER_PORT）。
 - Tailwind 4：CSS 入口一行 `@import "tailwindcss";` 即生效；与 antd 共存注意样式优先级（antd 的组件样式与 preflight 冲突时用 `@layer` 归位，不全局覆盖 antd 类）。
-- 设计令牌（必配）：根 `design-tokens.json` 是唯一真相；按 `ui:design-system` 拷 `scripts/design-tokens.mjs`、生成 `src/styles/generated/`（CSS 主题变量 + TS 常量）；组件只用语义类（`bg-primary` / `text-ink` / `border-line` / `font-body` / `text-body`），值不从 Markdown 手抄。
-- 设计红线（必配）：按 `ui:design-system` 落 `eslint.design-rules.mjs` 并在 `eslint.config.js` 引入（shadcn/ui 项目同时接 `@shadcn/lint`，组件使用规则档位见 `ui:design-system`「设计红线」节），禁非选定组件库、禁令牌外色值、禁原生弹窗、禁整页跳转、图标只走项目图标层；`pnpm lint`（Gate2）强制。
+- 设计令牌（必配）：根 `design-tokens.json` 是唯一真相；按 `ui:ui` 拷 `scripts/design-tokens.mjs`、生成 `src/styles/generated/`（CSS 主题变量 + TS 常量）；组件只用语义类（`bg-primary` / `text-ink` / `border-line` / `font-body` / `text-body`），值不从 Markdown 手抄。
+- 设计红线（必配）：按 `ui:ui` 落 `eslint.design-rules.mjs` 并在 `eslint.config.js` 引入（shadcn/ui 项目同时接 `@shadcn/lint`，组件使用规则档位见 `ui:ui`「设计红线」节），禁非选定组件库、禁令牌外色值、禁原生弹窗、禁整页跳转、图标只走项目图标层；`pnpm lint`（Gate2）强制。
 - 通用技术红线（Snowflake ID 等）由 `nexusops-plugins lint --stack react` 兜底，与项目 eslint 并行。
 - `project.yaml` 的 `nexusops.rules.css_prefix`（团队共享入库，读取用 `nexusops-plugins config rules.css_prefix`）配 `css_prefix: <命名空间>`，scoped css 类前缀，lint R07 B 档校验，缺失即拦。
 - `tsconfig.json`：strict、`jsx: react-jsx`、paths alias 与 vite 一致。
@@ -162,7 +162,7 @@ Lint 基线（flat config，照抄即用）：
 - [ ] Tailwind 4 经 vite 插件接入，CSS 入口 `@import "tailwindcss"`。
 - [ ] 设计令牌：根 `design-tokens.json` 存在，`scripts/design-tokens.mjs` 已拷，`src/styles/generated/` 已生成且 `pnpm tokens:check` 零漂移；DESIGN.md 无令牌值副本。
 - [ ] 设计红线：`eslint.design-rules.mjs` 已落并接入 `eslint.config.js`；禁非选定组件库 / 令牌外色值 / 原生弹窗 / 整页跳转 / 直引图标库零命中。
-- [ ] shadcn/ui 配置已对账：`pnpm dlx shadcn@latest info --json` 的 `components` 非空、`resolvedPaths.ui` 指向真实组件目录；workspace 共享包形态的 `ui` / `utils` aliases 与 tsconfig paths / exports 已配；`@shadcn/lint` 已按 `ui:design-system` 接入。
+- [ ] shadcn/ui 配置已对账：`pnpm dlx shadcn@latest info --json` 的 `components` 非空、`resolvedPaths.ui` 指向真实组件目录；workspace 共享包形态的 `ui` / `utils` aliases 与 tsconfig paths / exports 已配；`@shadcn/lint` 已按 `ui:ui` 接入。
 - [ ] `project.yaml` 已配 `nexusops.rules.css_prefix`（随项目提交）。
 - [ ] vitest + testing-library + jsdom 配好，`pnpm test` 空跑绿。
 - [ ] 契约生成接线（全栈项目）：`scripts/gen-api-endpoints.mjs` 已从 `assets/frontend/` 复制，`openapi:gen` 出 `src/api/schema.gen.ts` 与 `src/api/endpoints.gen.ts` 且契约过期门绿。
