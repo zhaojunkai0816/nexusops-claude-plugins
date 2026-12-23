@@ -55,7 +55,7 @@ Reference 不是组件清单，不要求全量加载。每份 Reference 只维�
 
 - `harness-architecture-reviewer`：项目级、插件级或混合 Harness 的独立只读架构复核者。
 - `component-reviewer`：单组件质量评审员；只返回报告文本，由调用方落盘；需要跨组件结论时追加 L2 方法。
-- `writing-reviewer`：大范围表达质量审查的只读专家；日常审查与润色直接用 `better-writing`。
+- `writing-reviewer`：大范围写作质量审查与优化收益复核的只读专家；日常审查与润色直接用 `better-writing`。
 
 主会话承担整体编排和最终验收。不为每个 Skill 配置 Agent，不为每个阶段创建 Agent。
 
