@@ -40,6 +40,7 @@
 
 - 本插件负责 Harness 架构、组件协作、整体评审与验收。
 - 组件内部标准由 `better-skill`、`better-agent`、`better-hook`、`better-writing` 维护。
+- `better-writing` 的资产写法与案例参考 Anthropic 官方 plugin-dev 插件的 Skill、Command、Agent、Hook 组织实践。
 
 ## Reference 体系
 
