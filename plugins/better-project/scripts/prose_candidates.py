@@ -299,7 +299,7 @@ def scan_document(path, rel, root, docs_root, tombstone_cfg):
     paragraph = []
     paragraph_start = 0
     exempt_heading = re.compile(
-        "^(?:%s)(?:[（(：:·\\s]|$)" % "|".join(re.escape(name) for name in tombstone_cfg["headings"])
+        "^(?:{})(?:[（(：:·\\s]|$)".format("|".join(re.escape(name) for name in tombstone_cfg["headings"]))
     )
     skip_tombstone = False
     for offset in range(start, len(lines)):
@@ -307,7 +307,7 @@ def scan_document(path, rel, root, docs_root, tombstone_cfg):
         stripped = raw.strip()
         line_no = offset + 1
 
-        def flush_paragraph():
+        def flush_paragraph(start):
             if not paragraph:
                 return
             body = " ".join(paragraph)
@@ -316,30 +316,30 @@ def scan_document(path, rel, root, docs_root, tombstone_cfg):
                 add(
                     "long-block",
                     "docs-prose-structure",
-                    paragraph_start,
+                    start,
                     f"正文块 {chars} 字 > {BLOCK_CHARS}，确认是否该拆小节或列表",
                 )
             if chars >= INLINE_ENUM_MIN and (body.count("；") >= 3 or len(CIRCLED.findall(body)) >= 2):
                 add(
                     "inline-enum",
                     "docs-prose-layout",
-                    paragraph_start,
+                    start,
                     "段落内联枚举，确认是否该改成列表",
                 )
             paragraph.clear()
 
         if stripped.startswith("```") or stripped.startswith("~~~"):
-            flush_paragraph()
+            flush_paragraph(paragraph_start)
             in_fence = not in_fence
             continue
         if in_fence:
             continue
         if stripped == "":
-            flush_paragraph()
+            flush_paragraph(paragraph_start)
             continue
         heading = HEADING.match(stripped)
         if heading is not None:
-            flush_paragraph()
+            flush_paragraph(paragraph_start)
             title = heading.group(2).strip()
             skip_tombstone = exempt_heading.match(title) is not None
             if len(title) > HEADING_CHARS or re.search(r"[。！？]$", title):
@@ -360,7 +360,7 @@ def scan_document(path, rel, root, docs_root, tombstone_cfg):
 
         item = LIST_ITEM.match(raw)
         if item is not None:
-            flush_paragraph()
+            flush_paragraph(paragraph_start)
             continue
 
         if has_nested_paren(raw):
@@ -395,13 +395,13 @@ def scan_document(path, rel, root, docs_root, tombstone_cfg):
                     )
 
         if stripped.startswith(">"):
-            flush_paragraph()
+            flush_paragraph(paragraph_start)
             continue
         if not paragraph:
             paragraph_start = line_no
         paragraph.append(stripped)
 
-    flush_paragraph()
+    flush_paragraph(paragraph_start)
     return candidates
 
 

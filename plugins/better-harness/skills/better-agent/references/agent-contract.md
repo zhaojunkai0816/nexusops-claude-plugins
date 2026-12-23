@@ -1,6 +1,6 @@
-# Agent 契约与团队口径
+# Agent 契约与委派纪律
 
-本参考维护 Agent 的团队契约细节：系统提示结构与写法、输入六项、停止条件、输出契约、description 正反例与试派。
+本参考维护 Agent 的角色契约与委派纪律：系统提示结构、输入六项、停止条件、输出契约、返回纪律、机检与试派。平台字段、工具权限与 skills 预载机制由 `agent-configuration.md` 维护。
 
 ## 系统提示结构与写法
 
@@ -15,14 +15,10 @@
 7. 边界情况：不做什么，范围外怎么办，失败怎么报。
 8. 记忆：启用 memory 时写清何时读、何时写、写什么。
 
-写作约束：
-
 - 只写模型不知道的程序性知识：团队裁定、内部流程、字段契约、真实踩坑。项目专属信息不写死，运行时用 Grep 或 Read 取现状。
 - 必载方法论用 frontmatter `skills:` 预载。跨工具兜底句写完整 `插件名:skill名`，不写裸名。
-- 禁形容词式要求。写「输出字段 X，取值枚举 A、B、C」，不写「认真检查」。
-- 角色段用一段完整句子，职责、流程和质量标准用完整句子列表。禁标签加清单、禁无主句、禁斜杠加号焊接；条件、例外和完成标准写进主句。
-- 禁十几行的 skill 加载大表；加载条件写成短段落条件句。
-- 自查门只写可观测的产物状态，不复述流程步骤。
+- 预载 skill 的内容不在正文重复；共享预载 skill 只放所有预载角色都适用的契约；某类角色专属的方法、阈值、自查项放角色正文，不下沉 skill 或 skill reference。
+- 预载之外不再运行时自行找方法论。跨工具不认 `skills` 字段时，用 Skill 工具加载 frontmatter 声明的 skill，不加载其他方法论。
 - 委派信息自包含：子代理拿不到主会话历史，正文里出现的每个外部资源都要有它能定位的方式。脚本写完整命令行并附一句变量不可用时用 Glob 定位；reference 用预载内容自带的 Base directory 拼相对路径，不靠搜索；任一资源找不到就返回 `BLOCKED(缺什么)`，不换版本，不猜路径。
 
 ## 输入契约与停止条件
@@ -50,60 +46,6 @@
 - 声称通过但明细含失败项，按契约违约处理，退回重报。
 - 只做请求范围内的事，顺带改动视为越界，交回主会话裁定。
 
-## 工具面与预载
-
-- 必载方法论用 `skills:` 预载，不让 agent 运行时自己找。
-- 预载之外不再运行时自行找方法论。跨工具不认 `skills` 字段时，用 Skill 工具加载 frontmatter 声明的 skill，不加载其他方法论。
-- 共享预载 skill 只放所有预载角色都适用的契约；某类角色专属的方法、阈值、自查项放角色正文，不下沉 skill 或 skill reference。
-- 审查型走拒绝列表时连 Agent 一起禁。只禁 Edit 与 Write 挡不住写入，Bash 能改文件，Agent 还能派一个有全部工具的子代理。
-- 权限边界落工具层，不靠提示词。「不要改生产代码」写在提示词里，高负荷下会漂移。
-- 子代理从空上下文开始，看不到主会话历史与已读文件。委派信息必须自包含，正文里用到的每个外部资源都要写出它能定位的路径。
-- 简单角色控制在 500 至 3000 字符。超出先看能否拆角色，或把跨角色条件性知识移进 skill；只属于该角色的内容留正文。
-
-## frontmatter 团队口径
-
-字段以官方文档为准，下列只写团队口径与高频坑。
-
-| 字段 | 口径 |
-| --- | --- |
-| `name` | kebab-case，3 至 50 字符，与文件名一致 |
-| `description` | 只写触发，不写流程总结与否定边界 |
-| `model` | 缺省 `inherit`，能力或延迟确有差异才指定 |
-| `tools` | 允许列表，省略即继承全部工具 |
-| `disallowedTools` | 拒绝列表，先于 `tools` 应用 |
-| `skills` | 启动时预载完整 skill 内容，最多 32 个 |
-| `memory` | 可选，不设即无记忆，启用时 project 是推荐作用域 |
-| `omitClaudeMd` | `true` 时不加载 CLAUDE.md 与 AGENTS.md |
-| `maxTurns` | 停止前的最大轮次，长任务按需设 |
-
-- 插件子代理会忽略 `permissionMode`、`hooks`、`mcpServers`、`initialPrompt`，写了不生效也不报错。权限边界用 `tools` 与 `disallowedTools` 表达，hook 放插件级 `hooks/hooks.json`。
-- `tools` 允许列表全部无法解析时子代理启动失败。写 `Bash(git push *)` 这类说明符仍会移除整个 Bash，要拦单条命令走项目 `permissions.deny`。
-- `disallowedTools` 与 `tools` 重复的条目会被移除。两个字段都写时，先算拒绝再算允许。
-- 需要保留 MCP 又要最小权限时，允许列表写整台服务器通配 `mcp__<server>__*`。服务器名含双下划线时写全名加 `__*`。
-- `skills` 注入的是全文，不是描述。只有每轮都要用的方法论才预载，预载之外不再运行时自行找方法论。预载拿不到 `disable-model-invocation: true` 的 skill。
-- 预载内容自带 `Base directory for this skill`，skill 引用的 references 用该目录拼相对路径直接读，不必再调 Skill 工具或搜全仓。改 agent 的 `skills` 列表后，新派生的子代理即按新定义预载，不必等整会话重启。
-- 预载与引用单向：agent 指向 skill 或 reference；skill 不反向点名 agent，reference 不回指 agent。共享契约抽到公共 reference，两侧都单向指向它。
-- 目标宿主不识别 `skills` 字段时，未知字段可能被静默忽略。工具面保留 Skill，正文写一句「不认该字段的运行时用 Skill 工具加载」。
-- `memory` 依赖自动记忆。自动记忆关闭时该字段不生效，子代理也拿不到记忆工具。启用后 Read、Write、Edit 自动开启，只读审查角色要么不设 memory，要么接受这个写面。
-- `omitClaudeMd: true` 会丢项目规则与 AGENTS.md，托管策略文件仍加载。独立审查想避开锚定时使用，但要在委派提示里补齐需要的规则。
-- 未识别字段被静默忽略。怀疑拼错时跑 `claude --debug`，搜 `does not recognize or apply`。
-
-## description 正反例
-
-正例：
-
-```yaml
-description: 代码审查执行者。当用户要「审查这段代码、过一遍变更、合并前把关」或提到 code review、变更审查时使用。Use AFTER 实现完成、测试通过。
-```
-
-反例：
-
-```yaml
-description: 先读 diff，再按清单逐项检查，末尾输出报告。不要用于写代码，写代码归 developer。
-```
-
-反例总结了流程，主会话会直接照做而不派发；否定句与归属路由都不参与调度。篇幅压到一两句，超长描述挤占调度列表预算。
-
 ## 机检与试派
 
 ```bash
@@ -112,19 +54,13 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/component-check/check.py" <agent.md 或�
 
 变量不可用时用 Glob 定位 `**/better-harness/scripts/component-check/check.py`。退出码 0 表示无 ERROR，1 表示有 ERROR，WARN 只报不计败。机检覆盖 frontmatter 必填与命名、字段面与取值、工具面、硬编码绝对路径、跨插件引用可解析。
 
-试派四步：
+试派与验证：
 
 1. 用两三种典型说法派发，全部命中才算过。
 2. 用一种不相干的说法派发，命中说明描述过泛。
-3. 给一个真实任务，核对流程、输出契约与边界情形。
-4. 发版前跑 `claude plugin validate <插件目录>`。
-
-## 验证
-
-- 触发验证：两三种典型说法都能派发，一种不相干说法不派发。
-- 真实任务：给一个完整任务，核对流程、输出契约、停止条件与边界情形。
-- 隔离验证：确认正文里出现的路径、脚本、reference 在子代理空上下文里都能定位。
-- 发版前跑 `claude plugin validate <插件目录>`。
+3. 给一个真实任务，核对流程、输出契约、停止条件与边界情形。
+4. 隔离验证：确认正文里出现的路径、脚本、reference 在子代理空上下文里都能定位。
+5. 发版前跑 `claude plugin validate <插件目录>`。
 
 ## 自检
 

@@ -1,6 +1,6 @@
 # antd
 
-Ant Design 组件知识 CLI skill——vendor 收录自**官方** [ant-design/ant-design-cli](https://github.com/ant-design/ant-design-cli)（MIT），原样收录零适配，`scripts/upstream.py` 管上游同步。
+Ant Design 组件知识 CLI skill——vendor 收录自**官方** [ant-design/ant-design-cli](https://github.com/ant-design/ant-design-cli)（MIT），原样收录零适配，`scripts/sync-external-plugins.py` 管上游同步。
 
 ## 是什么
 
@@ -39,9 +39,9 @@ Ant Design 组件知识 CLI skill——vendor 收录自**官方** [ant-design/an
 ## 上游同步
 
 ```bash
-python3 scripts/upstream.py check antd      # 查上游是否有新版本
-python3 scripts/upstream.py diff antd       # 核对内容 = 上游（查未登记手改）
-python3 scripts/upstream.py update antd     # 整目录替换 skills/antd/ + 重放 replacements
+python3 scripts/sync-external-plugins.py check antd      # 查上游是否有新版本
+python3 scripts/sync-external-plugins.py diff antd       # 核对内容 = 上游（查未登记手改）
+python3 scripts/sync-external-plugins.py update antd     # 整目录替换 skills/antd/ + 重放 replacements
 ```
 
 收录边界见 `.claude/rules/plugin-authoring.md` 的第三方开源 skill 收录：skill 目录内容禁改（LICENSE 随 `copy_extra` 落在 `skills/antd/`，update 时同步刷新）；插件层文件（README / plugin.json）不参与上游替换。

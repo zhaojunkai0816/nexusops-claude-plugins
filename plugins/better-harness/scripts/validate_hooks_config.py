@@ -2,6 +2,7 @@
 """对 Claude Code Hooks JSON 执行保守的结构检查；不验证宿主语义。"""
 
 from __future__ import annotations
+
 import argparse
 import json
 import sys

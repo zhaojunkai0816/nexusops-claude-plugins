@@ -7,7 +7,6 @@
   "license": "Apache-2.0",
   "vendored_sha": "83368cb3bfc0b2bd8ff8af4ade8e0107461ed421",
   "vendored_date": "2026-10-15",
-  "mirror": "https://gh-proxy.com",
   "copy_extra": [
     "LICENSE"
   ],

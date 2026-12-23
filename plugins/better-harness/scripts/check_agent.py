@@ -2,6 +2,7 @@
 """检查 Agent Markdown 的 frontmatter 结构及明显的契约矛盾。"""
 
 from __future__ import annotations
+
 import argparse
 import importlib.util
 import sys

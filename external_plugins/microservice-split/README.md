@@ -6,7 +6,7 @@
 
 - 来源：Qoder 技能市场 [`microservice-split`](https://qoder.com/zh/marketplace/skill?id=ac43976d-8dc9-425a-8ebf-58868faa079c) v2.2.0（Alibaba EDAS）。上游未附许可证文件，本插件仅供本仓团队内部使用。
 - 改为通用环境：`SKILL_DIR` 由 `.qoder/skills/microservice-split` 改为 `${CLAUDE_PLUGIN_ROOT}/skills/microservice-split`；子代理统一为通用 `general-purpose`，说明书从技能目录上移到插件根 `agents/`（5 个）；移除 Qoder 专属的备用 agent 安装物（`install_custom_agents.py`、`generic-subagent.md`）及对应门禁说明；技能正文与脚本核心逻辑不变。
-- 无公开 git 上游，不参与 `scripts/upstream.py` 同步；升级时按 Qoder 市场版本人工比对后同步。
+- 无公开 git 上游，不参与 `scripts/sync-external-plugins.py` 同步；升级时按 Qoder 市场版本人工比对后同步。
 
 ## 何时用
 

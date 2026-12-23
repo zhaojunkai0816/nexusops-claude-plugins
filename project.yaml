@@ -1,6 +1,6 @@
 # project.yaml —— 团队共享配置（入库）；机器私有值另建 project.local.yaml（gitignore，深合并覆盖）。
 # 顶层键 nexusops 分节；载体规范见 .claude/rules/plugin-development.md，schema 见 project.example.yaml。
-# 规则豁免由 scripts/repo-lint.py 读取。
+# 规则豁免由 nexusops-plugins CLI 与 nexusops-knowledge docs check 读取。
 
 nexusops:
   # guardian 主工作区写门：本仓直接在 dev 分支修改；需要并行隔离时可在 project.local.yaml 设 deny
@@ -15,87 +15,8 @@ nexusops:
       tool_signature_map:
         claude-code: "Claude Code <noreply@anthropic.com>"
   exemptions:
-    # 统一豁免（规则 + 路径 glob；CLI lint / repo-lint 共读）
+    # 统一豁免（规则 ID + 路径 glob；CLI lint / docs check 共读）
     ignore: []
-    repo_lint:
-      # 相对仓库根路径 → 允许的命中子串（命中行含任一子串即跳过）
-      allow:
-        plugins/autotest/skills/pytest-api-autotest/references/field-contract-consistency.md:
-          - 语义待定
-          - 风险待定
-        plugins/better-project/skills/project-scaffold/SKILL.md:
-          - 暂缓该部件
-          - deprecated
-        # 同插件 skill 派发自家只读盲审子代理，非反向引用
-        plugins/better-project/skills/self-improving/references/high-risk-review.md:
-          - "better-project:gate-reviewer"
-        plugins/security/skills/pentest-techniques/SKILL.md:
-          - "agile-dev:security-developer"
-        plugins/security/skills/pentest-techniques/references/web-vuln-testing.md:
-          - "agile-dev:security-developer"
-        .claude/rules/decision-hygiene.md:
-          - （原
-          - 原插件已删除
-          - deprecated
-        # 反模式二十六定义墓碑句字面量，规则文本非演进史
-        .claude/rules/known-bad-patterns.md:
-          - （原
-        # 规则文件正文引用 docs-deprecated-word 规则 ID，非演进史表述
-        .claude/rules/plugin-development.md:
-          - docs-deprecated-word
-        # 外部世界弃用知识 / 领域字段语义 / 消费项目迁移指令（非本仓演进史）：
-        plugins/ui/skills/a11y/references/wcag-aa-checklist.md:
-          - WCAG 2.2 已废弃
-        plugins/better-project/skills/project-knowledge/references/content.md:
-          - deprecated
-        plugins/better-project/skills/project-knowledge/references/audit.md:
-          - deprecated
-        plugins/better-project/skills/project-knowledge/references/structure.md:
-          - deprecated
-        plugins/autotest/skills/autotest-loop/references/project-dir.md:
-          - 已废弃
-        plugins/component-cli/skills/component-cli/SKILL.md:
-          - deprecated
-        plugins/component-cli/skills/component-cli/references/source-adapters.md:
-          - deprecated
-        plugins/component-cli/skills/component-cli/references/data-contract.md:
-          - deprecated
-        plugins/component-cli/skills/component-cli/references/command-surface.md:
-          - deprecated
-          - 已废弃
-        plugins/component-cli/skills/component-cli/references/extraction-pipeline.md:
-          - deprecated
-          # 变更条目 emoji→类型映射是上游提交约定数据，非判定符号（repo-output-badge 文档面）
-          - 🐞
-          - 🛠
-          - 🔥
-          - 💄
-          - ⚡
-          - 🗑
-          - 💥
-        # 外部工具文档用符号标注 API 权限属性，属数据非判定（repo-output-badge 文档面）
-        external_plugins/ima/skills/ima-skill/references/notes-api.md:
-          - 🔒
-        external_plugins/ima/skills/ima-skill/references/knowledge-base.md:
-          - ✓
-        external_plugins/ima/skills/ima-skill/references/knowledge-base-api.md:
-          - 🔒
-          - 🌐
-        plugins/java/skills/java-coding-style/references/java-pitfalls.md:
-          - deprecated
-          - Deprecated
-        plugins/java/skills/java-api-design/SKILL.md:
-          - Deprecated
-        plugins/mysql/skills/mysql-query/SKILL.md:
-          - 不再使用
-        AGENTS.md:
-          - deprecated
-      # repo-skill-wiring-orphan 直驱型/工具型方法论 skill 装配豁免
-      skill_wiring_exempt:
-        - [component-cli, component-cli]
-        - [skills, skill-design]
-        # 事故响应/复盘方法论由用户直接调用、Claude 按任务自动加载，不属交付链装配面（ADR-20261123）
-        - [incident, incident-response]
 
   # ② 机器私有 KEY→value 建议放 project.local.yaml；团队共享默认（failure mode 等）可在此声明：
   # env:

@@ -1,6 +1,6 @@
 # ui-ux-pro-max
 
-UI/UX 设计智能 skill，收录自 [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)（MIT）。**每个第三方开源 skill 单独一个插件**（本仓库约定），目录里的 `upstream.json` 记录"代码抄自哪个上游仓库、哪次提交"，上游同步由仓库根 `scripts/upstream.py` 管理。
+UI/UX 设计智能 skill，收录自 [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill)（MIT）。**每个第三方开源 skill 单独一个插件**（本仓库约定），目录里的 `upstream.json` 记录"代码抄自哪个上游仓库、哪次提交"，上游同步由仓库根 `scripts/sync-external-plugins.py` 管理。
 
 ## 它是什么
 
@@ -30,9 +30,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/skills/ui-ux-pro-max/scripts/search.py" "<query>"
 ## 上游同步（怎么更新这个插件）
 
 ```bash
-python3 scripts/upstream.py diff                  # 核对内容 = 上游 + 已声明改写（查未登记手改）
-python3 scripts/upstream.py check                 # 查所有收录插件的上游有没有新版本
-python3 scripts/upstream.py update ui-ux-pro-max  # 拉上游最新，整目录替换
+python3 scripts/sync-external-plugins.py diff                  # 核对内容 = 上游 + 已声明改写（查未登记手改）
+python3 scripts/sync-external-plugins.py check                 # 查所有收录插件的上游有没有新版本
+python3 scripts/sync-external-plugins.py update ui-ux-pro-max  # 拉上游最新，整目录替换
 ```
 
 - `upstream.json` 元数据：上游仓库/子目录、收录时的 commit SHA、路径改写规则

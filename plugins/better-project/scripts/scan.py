@@ -188,11 +188,10 @@ def scan_docs(root):
         if child.is_dir() and child.name not in DOC_TOP_ALLOWED:
             rows.append(finding("docs", "顶层目录不在规范集", "warn", path=str(child.relative_to(root))))
     for placeholder in docs.rglob(".gitkeep"):
-        if any(p.is_file() for p in placeholder.parent.iterdir() if p.name != ".gitkeep"):
-            if any(
-                p.is_file() for p in placeholder.parent.iterdir() if p.name != ".gitkeep" and not p.name.startswith(".")
-            ):
-                rows.append(finding("docs", "残留 .gitkeep", "warn", path=str(placeholder.relative_to(root))))
+        if any(
+            p.is_file() for p in placeholder.parent.iterdir() if p.name != ".gitkeep" and not p.name.startswith(".")
+        ):
+            rows.append(finding("docs", "残留 .gitkeep", "warn", path=str(placeholder.relative_to(root))))
     return rows
 
 

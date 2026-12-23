@@ -4,7 +4,7 @@
 数据源：presets/*.md（平铺预设卡，文件名即预设名）的 frontmatter（name / description，均为单行）。
 在线预览链接按上游规律确定性生成：https://getdesign.md/<预设名>/design-md（对应上游被 exclude
 剔除的占位桩 README 里的外链，不改动收录内容本身）。
-上游同步（scripts/upstream.py update ui-style-presets）后必跑本脚本刷新目录表；
+上游同步（scripts/sync-external-plugins.py update ui-style-presets）后必跑本脚本刷新目录表；
 本文件是生成物，勿手改。
 
 用法：python3 external_plugins/ui-style-presets/scripts/gen_catalog.py
@@ -62,7 +62,7 @@ def summarize(desc: str | None) -> str:
 def main():
     """生成预设卡目录。"""
     if not PRESETS_DIR.is_dir():
-        sys.exit(f"错误：缺 {PRESETS_DIR}，先跑 python3 scripts/upstream.py update ui-style-presets")
+        sys.exit(f"错误：缺 {PRESETS_DIR}，先跑 python3 scripts/sync-external-plugins.py update ui-style-presets")
     rows = []
     for card in sorted(PRESETS_DIR.glob("*.md")):
         name, desc = parse_frontmatter(card)

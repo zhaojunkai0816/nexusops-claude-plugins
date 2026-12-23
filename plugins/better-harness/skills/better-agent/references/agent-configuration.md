@@ -1,6 +1,6 @@
 # Agent 配置审查
 
-审查 Claude Code Agent/子 Agent 的 frontmatter 与执行配置。支持字段及行为可能随版本变化；不确定时应对照当前官方文档和目标宿主核实。
+审查 Claude Code Agent/子 Agent 的 frontmatter 与执行配置。平台字段与基础行为加载 `plugin-dev:agent-development` 并按目标版本官方文档核验；本文件维护审查判据、插件/项目作用域差异和官方基线未覆盖或经实测校正的事实。
 
 ## 1. 身份与路由
 
@@ -65,6 +65,7 @@ Agent 的 skills 字段会在子 Agent 启动时，将列出的 Skill 完整内�
 - `permissionMode`
 - `mcpServers`
 - `hooks`
+- `initialPrompt`
 
 不要未经核实就把项目级/用户级 Agent 配置复制到插件 Agent。插件级生命周期 Hook 使用插件的 `hooks/hooks.json`；插件级 MCP 服务使用插件的 `.mcp.json`。这些是插件级能力，不是单个 Agent 的配置。如果任务确实需要每 Agent 独立 Hook、内联 MCP 服务或单独权限模式，应重新考虑 Agent 是否应放在项目或用户作用域，而不是插件中。
 
@@ -118,6 +119,35 @@ Agent 的专业说明必须与真实配置形成同一份角色契约，不能�
 - **协作与写入：**共享产物指定唯一最终写入负责人；其他 Agent 的审查或建议不自动获得修改权限。
 
 这些是 Agent 专业设计和配置一致性要求，不是通用文风偏好。
+
+## 10. 实测校正与高频坑
+
+字段口径以官方文档为准，下列是官方基线未覆盖或经实测确认的口径与高频坑。
+
+| 字段 | 口径 |
+| --- | --- |
+| `name` | kebab-case，3 至 50 字符，与文件名一致 |
+| `description` | 只写触发，不写流程总结与否定边界 |
+| `model` | 缺省 `inherit`，能力或延迟确有差异才指定 |
+| `tools` | 允许列表，省略即继承全部工具 |
+| `disallowedTools` | 拒绝列表，先于 `tools` 应用 |
+| `skills` | 启动时预载完整 skill 内容，最多 32 个 |
+| `memory` | 可选，不设即无记忆，启用时 project 是推荐作用域 |
+| `omitClaudeMd` | `true` 时不加载 CLAUDE.md 与 AGENTS.md |
+| `maxTurns` | 停止前的最大轮次，长任务按需设 |
+
+- 插件子代理会忽略 `permissionMode`、`hooks`、`mcpServers`、`initialPrompt`，写了不生效也不报错。权限边界用 `tools` 与 `disallowedTools` 表达，hook 放插件级 `hooks/hooks.json`。
+- `tools` 允许列表全部无法解析时子代理启动失败。写 `Bash(git push *)` 这类说明符仍会移除整个 Bash，要拦单条命令走项目 `permissions.deny`。
+- `disallowedTools` 与 `tools` 重复的条目会被移除。两个字段都写时，先算拒绝再算允许。
+- 需要保留 MCP 又要最小权限时，允许列表写整台服务器通配 `mcp__<server>__*`。服务器名含双下划线时写全名加 `__*`。
+- `skills` 注入的是全文，不是描述。只有每轮都要用的方法论才预载，预载之外不再运行时自行找方法论。预载拿不到 `disable-model-invocation: true` 的 skill。
+- 预载内容自带 `Base directory for this skill`，skill 引用的 references 用该目录拼相对路径直接读，不必再调 Skill 工具或搜全仓。改 agent 的 `skills` 列表后，新派生的子代理即按新定义预载，不必等整会话重启。
+- 预载与引用单向：agent 指向 skill 或 reference；skill 不反向点名 agent，reference 不回指 agent。共享契约抽到公共 reference，两侧都单向指向它。
+- 目标宿主不识别 `skills` 字段时，未知字段可能被静默忽略。工具面保留 Skill，正文写一句「不认该字段的运行时用 Skill 工具加载」。
+- 权限边界落工具层，不靠提示词。「不要改生产代码」写在提示词里，高负荷下会漂移。审查型走拒绝列表时连 Agent 一起禁。
+- `memory` 依赖自动记忆。自动记忆关闭时该字段不生效，子代理也拿不到记忆工具。启用后 Read、Write、Edit 自动开启，只读审查角色要么不设 memory，要么接受这个写面。
+- `omitClaudeMd: true` 会丢项目规则与 AGENTS.md，托管策略文件仍加载。独立审查想避开锚定时使用，但要在委派提示里补齐需要的规则。
+- 未识别字段被静默忽略。怀疑拼错时跑 `claude --debug`，搜 `does not recognize or apply`。
 
 ## 官方参考
 

@@ -12,9 +12,10 @@ import json
 import os
 import re
 import subprocess
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any
 
 SCHEMA_VERSION = 1
 DELIVERY_STATUS = ("in_progress", "blocked", "done")
@@ -48,7 +49,7 @@ class Issue:
     message: str
     hint: str = ""
 
-    def as_dict(self) -> Dict[str, str]:
+    def as_dict(self) -> dict[str, str]:
         """转成 JSON 可序列化的字典。"""
         return {"level": self.level, "rule": self.rule, "message": self.message, "hint": self.hint}
 
@@ -67,7 +68,7 @@ def card_path(root: Path, directory: str) -> Path:
     return Path(root) / ".claude" / "delivery" / directory
 
 
-def load_card(path: Path) -> Optional[Dict[str, Any]]:
+def load_card(path: Path) -> dict[str, Any] | None:
     """读 delivery.json；不存在返回 None，JSON 非法抛 ValueError。"""
     if not path.is_file():
         return None
@@ -80,7 +81,7 @@ def load_card(path: Path) -> Optional[Dict[str, Any]]:
     return data
 
 
-def save_card(path: Path, data: Dict[str, Any]) -> None:
+def save_card(path: Path, data: dict[str, Any]) -> None:
     """原子写 delivery.json（同目录临时文件 + rename）。"""
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_suffix(path.suffix + ".tmp")
@@ -88,7 +89,7 @@ def save_card(path: Path, data: Dict[str, Any]) -> None:
     os.replace(temp, path)
 
 
-def git(root: Path, args: Sequence[str]) -> Tuple[bool, str]:
+def git(root: Path, args: Sequence[str]) -> tuple[bool, str]:
     """执行 git，返回 (成功, stdout)；失败或 git 缺失返回 (False, "")。"""
     try:
         result = subprocess.run(
@@ -119,7 +120,7 @@ def git_tracked(root: Path, path: Path) -> bool:
     return ok
 
 
-def commit_reachable(root: Path, sha: str) -> Tuple[bool, str]:
+def commit_reachable(root: Path, sha: str) -> tuple[bool, str]:
     """判断完整 sha 的提交对象存在且被 HEAD 或任一分支包含。"""
     ok, _ = git(root, ["cat-file", "-e", f"{sha}^{{commit}}"])
     if not ok:
@@ -133,7 +134,7 @@ def commit_reachable(root: Path, sha: str) -> Tuple[bool, str]:
     return False, "不在任何分支上"
 
 
-def resolve_reference(root: Path, card: Path, value: str) -> Optional[Path]:
+def resolve_reference(root: Path, card: Path, value: str) -> Path | None:
     """把引用解析成真实路径：先卡内，再仓库根；越界或不存在返回 None。"""
     raw = Path(value)
     if raw.is_absolute() or ".." in raw.parts:
@@ -149,7 +150,7 @@ def resolve_reference(root: Path, card: Path, value: str) -> Optional[Path]:
     return None
 
 
-def open_items(data: Dict[str, Any]) -> List[Dict[str, Any]]:
+def open_items(data: dict[str, Any]) -> list[dict[str, Any]]:
     """交付卡里所有未完成工作项。"""
     items = data.get("items")
     if not isinstance(items, list):
@@ -157,9 +158,9 @@ def open_items(data: Dict[str, Any]) -> List[Dict[str, Any]]:
     return [item for item in items if isinstance(item, dict) and item.get("status") in OPEN_STATES]
 
 
-def validate_card(data: Dict[str, Any], card: Path, root: Path) -> List[Issue]:
+def validate_card(data: dict[str, Any], card: Path, root: Path) -> list[Issue]:
     """按 delivery.json 契约校验一张卡，返回 ERROR / WARN 列表。"""
-    issues: List[Issue] = []
+    issues: list[Issue] = []
 
     def error(rule: str, message: str, hint: str = "") -> None:
         issues.append(Issue("ERROR", rule, message, hint))
@@ -327,7 +328,7 @@ def validate_card(data: Dict[str, Any], card: Path, root: Path) -> List[Issue]:
     return issues
 
 
-def render_tasks(data: Dict[str, Any]) -> str:
+def render_tasks(data: dict[str, Any]) -> str:
     """把 delivery.json 渲染成 TASKS.md 人读视图。"""
     title = str(data.get("title") or data.get("directory") or "交付")
     status = str(data.get("status") or "?")
@@ -380,7 +381,7 @@ def render_tasks(data: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def read_frontmatter(path: Path) -> Dict[str, str]:
+def read_frontmatter(path: Path) -> dict[str, str]:
     """读取 handoff 的标量 frontmatter；读不到返回空字典。"""
     try:
         text = path.read_text(encoding="utf-8")
@@ -389,7 +390,7 @@ def read_frontmatter(path: Path) -> Dict[str, str]:
     lines = text.lstrip("\ufeff").splitlines()
     if not lines or lines[0].strip() != "---":
         return {}
-    meta: Dict[str, str] = {}
+    meta: dict[str, str] = {}
     for line in lines[1:]:
         if line.strip() == "---":
             break
@@ -399,12 +400,12 @@ def read_frontmatter(path: Path) -> Dict[str, str]:
     return meta
 
 
-def scan_handoffs(root: Path, directory: str) -> List[Dict[str, str]]:
+def scan_handoffs(root: Path, directory: str) -> list[dict[str, str]]:
     """只读扫描 .claude/handoff/ 里指向这张卡的交接。"""
     handoff_dir = Path(root) / ".claude" / "handoff"
     if not handoff_dir.is_dir():
         return []
-    found: List[Dict[str, str]] = []
+    found: list[dict[str, str]] = []
     for path in sorted(handoff_dir.glob("handoff-*.md")):
         meta = read_frontmatter(path)
         if meta.get("delivery") == directory:

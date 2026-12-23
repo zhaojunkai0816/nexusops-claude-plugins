@@ -33,9 +33,9 @@ external_plugins/ui-style-presets/
 ## 维护
 
 ```bash
-python3 scripts/upstream.py update ui-style-presets      # 拉上游替换 presets/ + 回填 sha
+python3 scripts/sync-external-plugins.py update ui-style-presets      # 拉上游替换 presets/ + 回填 sha
 python3 external_plugins/ui-style-presets/scripts/gen_catalog.py  # update 后必跑，刷新选卡目录表
-python3 scripts/upstream.py diff ui-style-presets        # 核对零手改
+python3 scripts/sync-external-plugins.py diff ui-style-presets        # 核对零手改
 ```
 
 上游卡 frontmatter 存在拼写瑕疵（如 Stripi/Supabaze）——原样收录禁修；发现内容有误到[上游仓库](https://github.com/VoltAgent/awesome-design-md)修，再走同步。上游新增品牌自动进 presets/，但 SKILL.md 的别名表需人工补常用项。

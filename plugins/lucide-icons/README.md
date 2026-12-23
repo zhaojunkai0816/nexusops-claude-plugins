@@ -35,7 +35,7 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/lucide-icons/scripts/lucide.js" download hear
 ## 来源与同步
 
 - 复制自 CodeBuddy cb_teams marketplace 的 modern-webapp 插件（lucide-icons skill），已清理 CodeBuddy 路径/措辞（`~/.codebuddy` → `${CLAUDE_PLUGIN_ROOT}`、User-Agent、package.json 描述），并适配 SKILL.md frontmatter（allowed-tools 换 Claude Code 语法、补触发描述）。
-- 上游无公开 git 仓库，**不参与 `scripts/upstream.py` 同步**（无 upstream.json）；如需更新，人工比对 cb_teams 新版后复制 + 重放上述清理。
+- 上游无公开 git 仓库，**不参与 `scripts/sync-external-plugins.py` 同步**（无 upstream.json）；如需更新，人工比对 cb_teams 新版后复制 + 重放上述清理。
 - 图标本体来自 [lucide-icons/lucide](https://github.com/lucide-icons/lucide)（脚本运行时按 lucide-static → GitHub Raw → GitHub API 顺序取数）；脚本代码 MIT（见 skills/lucide-icons/scripts/package.json 与 README License 节）。
 
 ## 与其他插件分工

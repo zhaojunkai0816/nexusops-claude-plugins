@@ -66,9 +66,9 @@ Claude Code 会按插件依赖解析规则安装依赖。官方 Marketplace 标�
 - Better Plugin：插件产品架构、端到端工作流和生命周期治理。
 - Better Harness：Harness 组件模型、加载、协作、编排和整体验收。
 - Anthropic 官方 plugin-dev：Claude Code 平台知识、组件实现方法、官方创建辅助 Agent 和 Validator。
-- Better Harness 内的 `better-skill`、`better-agent`、`better-hook`、`better-writing`：对应团队专业标准。
+- Better Harness 内的 `better-skill`、`better-agent`、`better-hook`、`better-writing`：对应组件设计与质量标准。
 
-官方平台能力与 Better 团队标准是互补关系，不得相互替代。每个任务只加载涉及的官方 Skill 和 Better 专业 Skill；插件结构判断始终以官方平台事实为准。
+官方平台能力与 Better 设计质量标准是互补关系，不得相互替代。每个任务只加载涉及的官方 Skill 和 Better 专业 Skill；插件结构判断始终以官方平台事实为准。
 
 ## 官方上游
 

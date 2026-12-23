@@ -7,7 +7,6 @@
   "license": "MIT",
   "vendored_sha": "f3e7de11752b087b1c4bf61f4035a866f3a4f9ed",
   "vendored_date": "2026-12-07",
-  "mirror": "https://gh-proxy.com",
   "copy_extra": [
     "LICENSE.md"
   ],

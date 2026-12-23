@@ -11,7 +11,7 @@ allowed-tools: Bash, Read, Grep, Glob, TodoWrite, AskUserQuestion
 ## 1. 环境体检
 
 ```bash
-bash scripts/setup.sh --check
+bash scripts/setup-repo.sh --check
 ```
 
 体检项：git / Node ≥ 24 / npm / Python 3.11+ 与 PyYAML / jq / uv 或 ruff / nexusops-plugins / nexusops-host / nexusops-insight；可选 claude / code-review-graph / docker。
@@ -32,14 +32,14 @@ bash scripts/setup.sh --check
 | nexusops-knowledge | `command -v nexusops-knowledge` | 团队 CLI 分发 |
 | nexusops-observability | `command -v nexusops-observability` | 团队 CLI 分发 |
 | nexusops-autotest | `command -v nexusops-autotest` | 团队 CLI 分发 |
-| claude CLI（可选） | `command -v claude` | 安装 Claude Code；没有时 `verify.sh --skip-official` |
+| claude CLI（可选） | `command -v claude` | 安装 Claude Code；没有时 `check-repo.sh --skip-official` |
 | code-review-graph（可选） | `command -v code-review-graph` 或 `uvx code-review-graph --version` | `uv tool install code-review-graph` |
 | docker（可选） | `command -v docker` | Docker Desktop / Engine |
 
 ## 3. 开发依赖与 git hooks
 
 ```bash
-bash scripts/setup.sh
+bash scripts/setup-repo.sh
 ```
 
 装仓库根 devDeps（eslint / prettier）并挂 git hooks：
@@ -48,7 +48,7 @@ bash scripts/setup.sh
 git config core.hooksPath .githooks
 ```
 
-setup.sh 已包含两步；重复执行幂等。
+setup-repo.sh 已包含两步；重复执行幂等。
 
 ## 4. 规则预设
 
@@ -86,8 +86,8 @@ claude plugin install guardian@nexusops-plugins --scope user
 ## 6. 收尾复核
 
 ```bash
-bash scripts/setup.sh --check
-python3 scripts/manifest-check.py
+bash scripts/setup-repo.sh --check
+python3 scripts/check-manifests.py
 ```
 
 - 报「已就绪」或「仍缺 N 项」；仍缺项逐项给安装命令与影响。

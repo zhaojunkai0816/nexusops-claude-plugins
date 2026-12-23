@@ -29,23 +29,17 @@ nexusops:
     scenario: {}                  # nexusops-autotest scenario 覆盖（enabled / spec）；缺省扫 features/**/spec.md 的「业务链路覆盖矩阵」节，旧 docs/spec 下 _baseline.md 不再支持
     css_prefix: ""                # scoped css 类前缀（react R07 校验口径，如 superone）
 
-  # ② 规则豁免：nexusops-knowledge docs check 与 scripts/repo-lint.py 共读同一份
+  # ② 规则豁免：nexusops-plugins CLI 与 nexusops-knowledge docs check 共读同一份
   exemptions:
-    # 统一豁免（规则 ID + 路径 glob；CLI lint / docs check / repo-lint 各自消费本域规则）。
+    # 统一豁免（规则 ID + 路径 glob；CLI lint / docs check 各自消费本域规则）。
     # 例：
-    #   - rule: repo-hook-log-guardian-only
+    #   - rule: <规则 ID>
     #     paths: [plugins/agile-dev/**]
     #     reason: 上游同步期间临时放行
     ignore: []
     docs:                         # 知识库正文审计候选（better-project:project-knowledge 的 prose-audit）
       tombstone:
         exempt_headings: []       # 豁免节标题，如 [来源, 来源与致谢, 迁移说明, 演进史]
-    repo_lint:                    # scripts/repo-lint.py
-      allow: {}                   # 相对仓库根路径 → 允许的命中子串列表
-      tombstone:
-        exempt_headings: []
-        skip_commands: []         # 跳过检查的命令目录，如 [better-project]
-      skill_wiring_exempt: []     # 直驱型/工具型 skill 装配豁免，如 [[component-cli, component-cli]]
 
   # ③ 知识库：保鲜 / 审计与整理（/better-project:knowledge organize）
   knowledge:

@@ -44,7 +44,7 @@ def _placeholders(body):
 def cmd_list():
     """列出模板目录下所有 .tmpl 模板名。"""
     if not os.path.isdir(TPL_DIR):
-        sys.stderr.write("模板目录缺失：%s\n" % TPL_DIR)
+        sys.stderr.write("模板目录缺失：{}\n".format(TPL_DIR))
         return 2
     for name in sorted(f for f in os.listdir(TPL_DIR) if f.endswith(".tmpl")):
         print(name)
@@ -53,15 +53,15 @@ def cmd_list():
 
 def cmd_copy(name, target, force):
     """把模板复制到 target（已存在且未 force 时拒绝；兼容省略 .tmpl 后缀），并报告待填占位符数。"""
-    resolved = name if name.endswith(".tmpl") else "%s.tmpl" % name
+    resolved = name if name.endswith(".tmpl") else "{}.tmpl".format(name)
     src = os.path.join(TPL_DIR, name)
     if not os.path.isfile(src):
         src = os.path.join(TPL_DIR, resolved)
     if not os.path.isfile(src):
-        sys.stderr.write("模板不存在：%s（用 list 看可用模板）\n" % name)
+        sys.stderr.write("模板不存在：{}（用 list 看可用模板）\n".format(name))
         return 2
     if os.path.exists(target) and not force:
-        sys.stderr.write("目标已存在：%s（确认覆盖加 --force）\n" % target)
+        sys.stderr.write("目标已存在：{}（确认覆盖加 --force）\n".format(target))
         return 1
     with open(src, encoding="utf-8") as f:
         body = f.read()
@@ -70,7 +70,7 @@ def cmd_copy(name, target, force):
     with open(target, "w", encoding="utf-8", newline="\n") as f:
         f.write(body)
     left = len(_placeholders(body))
-    sys.stdout.write("已复制 %s → %s（%d 处占位符待填）\n" % (os.path.basename(src), target, left))
+    sys.stdout.write(f"已复制 {os.path.basename(src)} → {target}（{left} 处占位符待填）\n")
     return 0
 
 
@@ -80,18 +80,18 @@ def cmd_check(path):
         with open(path, encoding="utf-8") as f:
             body = f.read()
     except OSError as e:
-        sys.stderr.write("读取失败：%s\n" % e)
+        sys.stderr.write("读取失败：{}\n".format(e))
         return 2
     hits, manual = _scan_placeholders(body)
     if hits:
-        sys.stderr.write("仍有 %d 处占位符未填：\n" % len(hits))
+        sys.stderr.write(f"仍有 {len(hits)} 处占位符未填：\n")
         for h in hits[:20]:
-            sys.stderr.write("  %s\n" % h)
+            sys.stderr.write("  {}\n".format(h))
         return 1
     if manual:
-        sys.stdout.write("无未填模板占位符：%s（含 %d 处 <按项目实际填> 待人工补齐）\n" % (path, manual))
+        sys.stdout.write(f"无未填模板占位符：{path}（含 {manual} 处 <按项目实际填> 待人工补齐）\n")
     else:
-        sys.stdout.write("无占位符残留：%s\n" % path)
+        sys.stdout.write("无占位符残留：{}\n".format(path))
     return 0
 
 
@@ -120,5 +120,5 @@ if __name__ == "__main__":
     except SystemExit:
         raise
     except Exception as e:  # noqa: BLE001 —— 工具脚本如实报错，给排查方向
-        sys.stderr.write("templates.py 执行失败：%s\n" % e)
+        sys.stderr.write("templates.py 执行失败：{}\n".format(e))
         sys.exit(2)

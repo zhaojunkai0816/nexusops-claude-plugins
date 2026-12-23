@@ -8,7 +8,7 @@ user-invocable: true
 
 负责 Claude Code 生命周期 Hook 的工程方法：设计、实现、审查、优化和验证。Hook 是**由生命周期驱动的确定性自动化**。只有当某项行为必须在宿主生命周期的特定时点发生，且不能依赖模型主动记住时，才应使用 Hook。
 
-不要将 Claude Code 的 `hooks/hooks.json` 生命周期机制与其他宿主的事件系统或进程内插件模块混为一谈。必须确认目标产品和版本。
+不要将 Claude Code 的 `hooks/hooks.json` 生命周期机制与其他宿主的事件系统或进程内插件模块混为一谈。必须确认目标产品和版本。平台机制（事件清单与语义、matcher 语法、`hooks.json` 结构、stdin/stdout 字段与退出码）加载 `plugin-dev:hook-development` 并以当前官方文档核对；本 Skill 维护设计、优化、评审、验证方法与官方基线的实测增量。
 
 ## 不可妥协的原则
 
@@ -26,14 +26,14 @@ user-invocable: true
 | 模式 | 目的 | 阅读资料 |
 | --- | --- | --- |
 | 设计 | 必要性、事件、matcher、处理器与副作用边界 | `references/design.md` |
-| 实现 | 输入/输出契约、注册和脚本工程 | `references/implementation.md` |
+| 实现 | 装配口径、失败语义与脚本工程 | `references/events-and-matchers.md`、`references/protocol-and-fail-open.md` |
 | 审查 | 还原行为；评估必要性、生命周期、契约、安全和证据 | `references/review.md` |
 | 优化 | 测量成本、减少无效工作、管理状态与并发 | `references/optimization.md` |
 | 验证 | 静态、单元、集成和真实宿主测试 | `references/verification.md` |
 
 只加载当前工作模式需要的参考资料。
 
-事件表、matcher 规则与 `hooks.json` 结构读 `references/events-and-matchers.md`；stdin/stdout 协议、退出码、失败静默、解释器解析与测试读 `references/protocol-and-fail-open.md`。只涉及通用设计判断时不读。
+装配增量、matcher 修正与合并规则读 `references/events-and-matchers.md`；失败静默、解释器解析、输出预算与协议校正读 `references/protocol-and-fail-open.md`。只涉及通用设计判断时不读。
 
 ## 设计
 
@@ -41,7 +41,7 @@ user-invocable: true
 
 ## 实现
 
-定义宿主/版本、注册位置、事件/matcher、处理器类型、输入 schema、输出/退出语义、超时、权限、副作用和失败行为。支持时使用 `${CLAUDE_PLUGIN_ROOT}` 定位插件自带脚本；不要假设进程从仓库根目录启动。修改共享设置时，先读取并保留其他无关配置；绝不要为了添加一个 Hook 就覆盖整个设置文件。
+按 `plugin-dev:hook-development` 核对事件、matcher 与配置结构，再定义宿主/版本、注册位置、处理器类型、输入 schema、输出/退出语义、超时、权限、副作用和失败行为。支持时使用 `${CLAUDE_PLUGIN_ROOT}` 定位插件自带脚本；不要假设进程从仓库根目录启动。修改共享设置时，先读取并保留其他无关配置；绝不要为了添加一个 Hook 就覆盖整个设置文件。
 
 ## 审查
 

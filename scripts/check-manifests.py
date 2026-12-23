@@ -1,21 +1,8 @@
 #!/usr/bin/env python3
-"""marketplace.json ↔ plugins/ 与 external_plugins/ 下 plugin.json 一致性校验。
+"""校验 marketplace.json 与 plugins/、external_plugins/ 下 plugin.json 一致，并查必载 skill 的插件是否在 dependencies。
 
-校验四项（防漂移硬约束，见 .claude/rules/plugin-development.md）：
-  1. 每个插件 plugin.json 的 name/version/description 与 marketplace.json 对应项逐字一致
-  2. marketplace 无僵尸条目（注册了但磁盘无插件目录/清单）
-  3. 磁盘无漏注册插件（有 plugin.json 但 marketplace 未注册）
-  4. 已用 userConfig 的插件，描述不得再声称凭据放 ~/.claude/.env（描述过期即报）
-
-另有一条不阻塞提醒（不影响退出码）：
-  正文把别的插件的 skill 写成必载 / MANDATORY，该插件却不在本插件 dependencies 里——
-  消费项目按清单安装时必载 skill 缺失，角色按「失败静默」降级成通用方法。行内写明「已装」「可选」的不算。
-
-用法：python3 scripts/manifest-check.py   （仓库根执行）
-退出码：0 全部一致；1 有问题（输出明细）。
-
-背景：2026-10 曾因发版时盲替换版本字符串（pytest 0.6.0→0.7.0 连带改掉同为 0.6.0 的
-react 条目）造成 react 版本漂移两版，此脚本就是发版后提交前的机械复验。
+用法：python3 scripts/check-manifests.py（仓库根执行）
+退出码：0 一致；1 有问题。
 """
 
 import glob

@@ -6,9 +6,9 @@ allowed-tools: Read, Grep, Glob, Skill, Agent, Edit, Write, TodoWrite, AskUserQu
 
 # Better Plugin：创建插件
 
-本 Command 是 NexusOps 新插件创建的唯一工作流入口。它吸收官方 `/plugin-dev:create-plugin` 的八阶段创建主线，并增加 Better 插件边界、依赖治理、Harness 编排、团队专业标准和独立架构验收。
+本 Command 是 NexusOps 新插件创建的唯一工作流入口。它吸收官方 `/plugin-dev:create-plugin` 的八阶段创建主线，并增加 Better 插件边界、依赖治理、Harness 编排、组件设计与质量标准和独立架构验收。
 
-主会话是工作流 Owner、唯一集成者和最终验收者。官方 Skills 提供平台实现方法，Better Skills 提供团队标准，Better Harness 负责复杂组件编排。不要把专业规范复制到本 Command。
+主会话是工作流 Owner、唯一集成者和最终验收者。官方 Skills 提供平台实现方法，Better Skills 提供设计与质量标准，Better Harness 负责复杂组件编排。不要把专业规范复制到本 Command。
 
 ## 开工门禁
 
@@ -26,7 +26,7 @@ allowed-tools: Read, Grep, Glob, Skill, Agent, Edit, Write, TodoWrite, AskUserQu
 | 1. Discovery | 发现用户问题与插件目标 | 需求基线、成功结果、非目标 | 用户价值和范围明确 |
 | 2. Product Architecture | 判断插件边界和 Owner | 插件定位、拆分/合并决策、能力边界 | 独立插件价值成立，Owner 唯一 |
 | 3. Component Planning | 规划 Skill / Agent / Command / Hook / MCP / Settings | 组件清单、官方与 Better 能力映射 | 每个组件有必要性、Owner 和消费者 |
-| 4. Detailed Design | 设计契约和协作方式 | 目录、Manifest、依赖图、输入输出、权限、门禁 | 平台约束与团队标准无冲突 |
+| 4. Detailed Design | 设计契约和协作方式 | 目录、Manifest、依赖图、输入输出、权限、门禁 | 平台约束与设计与质量标准无冲突 |
 | 5. Structure Creation | 创建插件骨架 | 目录、Manifest、最小 README | 结构可解析，路径和名称一致 |
 | 6. Component Implementation | 实现组件 | 组件文件、脚本、配置和资源 | 组件逐项符合官方与 Better 标准 |
 | 7. Validation & Testing | 验证结构、依赖、加载和行为 | 官方 Validator、专项检查、宿主测试证据 | 适用门禁通过，未知项已披露 |

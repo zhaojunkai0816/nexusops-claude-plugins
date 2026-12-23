@@ -27,7 +27,7 @@ import io
 import json
 import os
 import sys
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKIP_DIRS = {"node_modules", ".git", "__pycache__", "tests", "fixtures"}
@@ -41,11 +41,11 @@ MODULE_FILES = {
 }
 
 
-def load_modules() -> Dict[str, Any]:
+def load_modules() -> dict[str, Any]:
     """按文件名加载同目录的五个机检模块，键是 MODULE_FILES 的标签。"""
     if HERE not in sys.path:
         sys.path.insert(0, HERE)
-    mods: Dict[str, Any] = {}
+    mods: dict[str, Any] = {}
     for tag, file_name in MODULE_FILES.items():
         spec = importlib.util.spec_from_file_location(file_name, os.path.join(HERE, f"{file_name}.py"))
         if spec is None or spec.loader is None:
@@ -57,7 +57,7 @@ def load_modules() -> Dict[str, Any]:
     return mods
 
 
-def captured(fn: Any, *args: Any) -> Tuple[List[str], List[str]]:
+def captured(fn: Any, *args: Any) -> tuple[list[str], list[str]]:
     """调用会自行打印的机检函数，吞掉它的输出，只返回 (errors, warnings)。
 
     单个机检模块崩溃不拖垮整轮：崩溃折成该目标的 ERROR，其余模块与其余目标照常检查。
@@ -89,7 +89,7 @@ def detect_kind(path: str) -> str:
     return "doc"
 
 
-def collect(arg: str) -> List[Tuple[str, str]]:
+def collect(arg: str) -> list[tuple[str, str]]:
     """把一个命令行参数解析成 (路径, 类型) 列表；文件按名判，目录递归找三类组件。"""
     path = os.path.abspath(arg)
     if os.path.isfile(path):
@@ -100,7 +100,7 @@ def collect(arg: str) -> List[Tuple[str, str]]:
     skill_md = os.path.join(path, "SKILL.md")
     if os.path.isfile(skill_md):
         return [(skill_md, "skill")]
-    found: List[Tuple[str, str]] = []
+    found: list[tuple[str, str]] = []
     for current, dirs, files in os.walk(path):
         dirs[:] = sorted(
             d
@@ -118,12 +118,12 @@ def collect(arg: str) -> List[Tuple[str, str]]:
     return found
 
 
-def check_skill(skill_md: str, mods: Dict[str, Any]) -> Tuple[List[str], List[str]]:
+def check_skill(skill_md: str, mods: dict[str, Any]) -> tuple[list[str], list[str]]:
     """检查一个 skill：description 硬限、references 回指与引用经济性、跨文件重复。"""
     skill_dir = os.path.dirname(skill_md)
     name = os.path.basename(skill_dir)
-    errors: List[str] = []
-    warnings: List[str] = []
+    errors: list[str] = []
+    warnings: list[str] = []
     files = [skill_md] + sorted(glob.glob(os.path.join(skill_dir, "references", "**", "*.md"), recursive=True))
     for path in files:
         # reference 的命中带上文件名，否则看不出命中落在 SKILL.md 还是哪份 reference。
@@ -141,8 +141,8 @@ def check_skill(skill_md: str, mods: Dict[str, Any]) -> Tuple[List[str], List[st
         eco_errors, eco_warnings = captured(mods["xref"].check_reference_economy, path, content)
         errors += [f"[xref] {label}{m}" for m in eco_errors]
         warnings += [f"[xref] {label}{m}" for m in eco_warnings]
-        xref_errors: List[str] = []
-        xref_warnings: List[str] = []
+        xref_errors: list[str] = []
+        xref_warnings: list[str] = []
         check_xref = getattr(mods["xref"], "check_xref", None)
         if callable(check_xref):
             try:
@@ -158,7 +158,7 @@ def check_skill(skill_md: str, mods: Dict[str, Any]) -> Tuple[List[str], List[st
     return errors, warnings
 
 
-def check_one(path: str, kind: str, mods: Dict[str, Any]) -> Dict[str, Any]:
+def check_one(path: str, kind: str, mods: dict[str, Any]) -> dict[str, Any]:
     """检查单个目标，返回带类型、ERROR 与 WARN 明细的结果。"""
     if kind == "skill":
         try:
@@ -190,9 +190,9 @@ def display(path: str) -> str:
     return path if rel.startswith("..") else rel
 
 
-def run(targets: List[str]) -> Tuple[List[Dict[str, Any]], int, int]:
+def run(targets: list[str]) -> tuple[list[dict[str, Any]], int, int]:
     """检查一组命令行参数，返回 (逐目标结果, ERROR 总数, WARN 总数)。"""
-    collected: List[Tuple[str, str]] = []
+    collected: list[tuple[str, str]] = []
     for arg in targets:
         collected += collect(arg)
     unique = list(dict.fromkeys(collected))
@@ -203,7 +203,7 @@ def run(targets: List[str]) -> Tuple[List[Dict[str, Any]], int, int]:
     return results, error_count, warning_count
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     """跑机检总入口；返回 0（无 ERROR）/ 1（有 ERROR 或没找到目标）。"""
     parser = argparse.ArgumentParser(description="机检总入口：按路径判类型，只统计目标范围内的命中。")
     parser.add_argument("targets", nargs="*", help="SKILL.md、command.md、agent.md 或目录")

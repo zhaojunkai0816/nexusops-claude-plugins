@@ -79,11 +79,9 @@ user-invocable: true
 
 按当前判断读取 reference，读完按其判据给出结论：
 
-- 创建或大幅重写：读 `references/authoring-workflow.md`，产出编写步骤与改写保留清单。
-- 判断职责和内容去留：读 `references/design-criteria.md`，产出保留、压缩、删除、迁移决策。
-- 写 description、正文骨架、拆分、scripts/assets 与验证：读 `references/team-authoring-criteria.md`，产出符合硬口径的写法与验收清单。
-- 选择内部结构：读 `references/loading-and-patterns.md`，产出分层与结构方案。
-- 核对 Claude Code 字段和加载行为：读 `references/platform.md`，产出字段核验结论。
+- 判断职责、内容去留、触发边界、资源准入与结构选型：读 `references/design-criteria.md`，产出保留、压缩、删除、迁移与结构方案。
+- 创建、大幅改写与验收：读 `references/authoring-workflow.md`，产出符合硬口径的写法、改写保留清单与验收结果。
+- 核对 Claude Code 字段和加载行为：读 `plugin-dev:skill-development` 与 `references/platform.md`（平台增量与核验口径），产出字段核验结论。
 - 判断典型设计错误：读 `references/review-cases.md`，用案例校准处置。
 
 ## 核心设计判据

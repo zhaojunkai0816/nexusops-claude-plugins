@@ -1,20 +1,13 @@
 #!/usr/bin/env bash
-# 单提交发版：内容改动 + plugin.json/marketplace.json 版本落在同一个提交
-#
-# 用法:
-#   git add <内容改动>
-#   bash scripts/release.sh --patch|--minor|--major <插件...> --message "<提交信息>"
-#   bash scripts/release.sh --dry-run --patch <插件...> --message "<提交信息>"   # 只看计划
-#
-# 前置: 内容改动已 git add；插件清单无未提交改动；收录插件（有 upstream.json）不手工发版。
-# 流程: 写版本号 → 内容 + 清单一次提交。
-# 出参: 单提交 sha；stdout 打印各插件旧→新版本。
-# 退出码: 0 成功；1 参数/前置/校验失败。
+# release-plugins.sh —— 内容改动 + plugin.json / marketplace.json 版本打进同一个提交
+# 用法：bash scripts/release-plugins.sh [--dry-run] --patch|--minor|--major <插件...> --message "<信息>"
+# 前置：内容改动已 git add；收录插件（有 upstream.json）不手工发版。
+# 退出码：0 成功；1 参数/前置/校验失败。
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
 usage() {
-  sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 die() { echo "错误：$*" >&2; exit 1; }
@@ -94,7 +87,7 @@ if ! git diff --quiet -- "$marketplace" "${manifest_paths[@]}" ||
   die "插件清单有未提交改动，先处理再发版"
 fi
 
-# 内容改动必须已暂存：release.sh 把内容与版本打进同一个提交
+# 内容改动必须已暂存：release-plugins.sh 把内容与版本打进同一个提交
 if git diff --cached --quiet; then
   die "没有已暂存的内容改动。先 git add <内容改动>，再跑本脚本"
 fi
@@ -115,7 +108,7 @@ for idx in "${!plugins[@]}"; do
     '(.plugins[] | select(.name == $n) | .version) = $v' "$marketplace" > "$tmp" && mv "$tmp" "$marketplace"
 done
 
-if ! python3 scripts/manifest-check.py >/dev/null 2>&1; then
+if ! python3 scripts/check-manifests.py >/dev/null 2>&1; then
   restore_manifests
   die "清单校验失败，已回滚版本号"
 fi

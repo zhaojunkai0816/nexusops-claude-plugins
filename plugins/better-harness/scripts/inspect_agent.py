@@ -2,6 +2,7 @@
 """检查 Agent Markdown frontmatter，并输出结构化配置特征。"""
 
 from __future__ import annotations
+
 import argparse
 import json
 import re

@@ -33,20 +33,14 @@ nexusops:
   version:
     enabled: false                # true = SemVer 发版流程 + version-freeze 门禁（Maven 字面布局叠加 pom-sync）；false / 省略 = 不启用，不检查、不阻塞。不生成 rules/versioning.md
 
-  # ③ 规则豁免：scripts/repo-lint.py 读取
+  # ③ 规则豁免：nexusops-plugins CLI 读取
   exemptions:
-    # 统一豁免（规则 ID + 路径 glob；CLI lint / repo-lint 各自消费本域规则）。
+    # 统一豁免（规则 ID + 路径 glob；CLI lint / docs check 各自消费本域规则）。
     # 例：
-    #   - rule: repo-hook-log-guardian-only
+    #   - rule: <规则 ID>
     #     paths: [plugins/agile-dev/**]
     #     reason: 上游同步期间临时放行
     ignore: []
-    repo_lint:                    # scripts/repo-lint.py
-      allow: {}                   # 相对仓库根路径 → 允许的命中子串列表
-      tombstone:
-        exempt_headings: []
-        skip_commands: []         # 跳过检查的命令目录，如 [better-project]
-      skill_wiring_exempt: []     # 直驱型/工具型 skill 装配豁免，如 [[component-cli, component-cli]]
 
   # ④ refactor 插件项目级配置（scope / commands / baseline 策略；机器私有值本节放 project.local.yaml）
   refactor: {}

@@ -1,6 +1,6 @@
 # shadcn
 
-shadcn/ui 官方 AI skill——vendor 收录自**官方** [shadcn-ui/ui](https://github.com/shadcn-ui/ui)（MIT），原样收录零适配，`scripts/upstream.py` 管上游同步。
+shadcn/ui 官方 AI skill——vendor 收录自**官方** [shadcn-ui/ui](https://github.com/shadcn-ui/ui)（MIT），原样收录零适配，`scripts/sync-external-plugins.py` 管上游同步。
 
 ## 是什么
 
@@ -32,9 +32,9 @@ skill 经项目包管理器直调 shadcn CLI（`npx shadcn@latest` / `pnpm dlx s
 ## 上游同步
 
 ```bash
-python3 scripts/upstream.py check shadcn      # 查上游是否有新版本
-python3 scripts/upstream.py diff shadcn       # 核对内容 = 上游（查未登记手改）
-python3 scripts/upstream.py update shadcn     # 整目录替换 skills/shadcn/ + 重放 replacements
+python3 scripts/sync-external-plugins.py check shadcn      # 查上游是否有新版本
+python3 scripts/sync-external-plugins.py diff shadcn       # 核对内容 = 上游（查未登记手改）
+python3 scripts/sync-external-plugins.py update shadcn     # 整目录替换 skills/shadcn/ + 重放 replacements
 ```
 
 skill 目录内容禁改（LICENSE 随 `copy_extra` 落在 `skills/shadcn/`，update 时同步刷新）；插件层文件（README / plugin.json / upstream.json）不参与上游替换。收录插件版本跟上游走，不手工发版。

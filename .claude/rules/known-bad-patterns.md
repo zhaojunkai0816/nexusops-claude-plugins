@@ -20,7 +20,7 @@
 
 ## 五、skill description 必须有触发词（P0）
 
-写用户会自然说的关键词；写法见 `better-harness:better-skill` 的 `team-authoring-criteria.md`「description 硬口径」。
+写用户会自然说的关键词；写法见 `better-harness:better-skill` 的 `authoring-workflow.md`「description 硬口径」。
 
 ## 七、hook 脚本静默、不阻塞 Claude（P0）
 
@@ -28,7 +28,7 @@
 
 ## 八、description 只写正向触发（P0）
 
-不写否定边界与归属路由；跨引用只允许顺序前置与必须换入口的语义区分；判据见 `better-harness:better-skill` 的 `team-authoring-criteria.md`「description 硬口径」。
+不写否定边界与归属路由；跨引用只允许顺序前置与必须换入口的语义区分；判据见 `better-harness:better-skill` 的 `authoring-workflow.md`「description 硬口径」。
 
 ## 九、反模式/规范条目分级（P1）
 
@@ -71,7 +71,7 @@ description 一句话（≤150 字）；表格只做索引、单格 ≤1 句；�
 
 ## 十九、skill description 短、祈使、正向触发在前（P0）
 
-只写触发不写工作流总结；1–1024 字符（+ `when_to_use` 合计 1536 截断），触发短语 ≤10、关键词 ≤8。判据见 `better-harness:better-skill` 的 `team-authoring-criteria.md`「description 硬口径」。
+只写触发不写工作流总结；1–1024 字符（+ `when_to_use` 合计 1536 截断），触发短语 ≤10、关键词 ≤8。判据见 `better-harness:better-skill` 的 `authoring-workflow.md`「description 硬口径」。
 
 ## 二十一、command 正文不写跨入口边界矩阵（P0）
 
@@ -79,7 +79,7 @@ description 一句话（≤150 字）；表格只做索引、单格 ≤1 句；�
 
 ## 二十二、reference 按消费者拆分（P1）
 
-一份 reference 服务 ≥3 种互不相干工作流就按消费者拆文件；跨文件引用写文件名 + 节名。判据见 `better-harness:better-skill` 的 `team-authoring-criteria.md`「正文与 reference 边界」与「结构模式与拆分」。
+一份 reference 服务 ≥3 种互不相干工作流就按消费者拆文件；跨文件引用写文件名 + 节名。判据见 `better-harness:better-skill` 的 `authoring-workflow.md`「正文与 reference 边界」与 `design-criteria.md`「结构模式与拆分」。
 
 ## 二十三、配置 schema 只写一处（P0）
 

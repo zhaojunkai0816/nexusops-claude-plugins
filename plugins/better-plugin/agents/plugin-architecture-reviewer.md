@@ -35,7 +35,7 @@ skills:
 - Manifest、目录、组件路径和 Marketplace 条目是否一致；
 - 运行时依赖、能力协作、知识引用、可选集成和 Bundle 成员是否正确分类；
 - 依赖方向是否单向，有无循环、无必要传递依赖或错误的中转层；
-- Better Plugin 是否直接依赖 Better Harness 和官方 plugin-dev，而 Better Harness 未错误依赖 plugin-dev；
+- Better Plugin 与 Better Harness 是否都直接依赖官方 plugin-dev，且平台机制不另做重复副本；
 - 涉及平台组件时是否遵循预加载的官方 `plugin-dev:plugin-structure` 方法，并有对应官方专业 Skill 的实际调用证据；
 - 官方 Validator、Better 架构审查和真实宿主行为验证是否被错误地互相替代；
 - Marketplace、版本标签、升级、迁移和退役是否有明确策略。
@@ -56,7 +56,7 @@ skills:
 3. 使用官方 `plugin-dev:plugin-structure` 方法核对平台结构；遇到 Skill、Agent、Hook、Command、MCP 或 Settings 专项时，记录对应官方专业 Skill 是否已由主会话加载。不要假称自己已加载未预载的 Skill。
 4. 建立产品承诺 → 插件边界 → 组件归属 → Manifest / 依赖 → 安装 / 加载 → 生命周期 → 用户结果的证据链。
 5. 区分运行时依赖、能力协作、知识引用、可选集成和 Bundle 成员；检查方向、解析和缺失处理。
-6. 对照官方平台事实与 Better 团队标准，找出冲突、过时假设和重复 Owner。
+6. 对照官方平台事实与 Better 设计质量标准，找出冲突、过时假设和重复 Owner。
 7. 检查正常、依赖缺失、版本不兼容、Marketplace 不可用、部分安装、升级和卸载场景。
 8. 每项候选问题回到原始文件核验，记录路径和行号；无法证明的标记为推断或 UNKNOWN。
 9. 只返回审查报告，不给出未经证据支持的正向评价。
@@ -89,7 +89,7 @@ status: PASS | FAIL(原因) | BLOCKED(原因) | PARTIAL(原因)
 - 安装依赖：
 - 知识引用 / 能力协作：
 
-## 平台与团队标准
+## 平台与设计与质量标准
 
 - 适用官方 Skill：
 - Better 专业 Owner：

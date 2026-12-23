@@ -21,9 +21,9 @@ import os
 import re
 import subprocess
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import delivery_model  # noqa: E402
@@ -57,7 +57,7 @@ class Finding:
     message: str
     hint: str = ""
 
-    def as_dict(self) -> Dict[str, str]:
+    def as_dict(self) -> dict[str, str]:
         """转成 JSON 可序列化的字典。"""
         return {"level": self.level, "rule": self.rule, "message": self.message, "hint": self.hint}
 
@@ -67,9 +67,9 @@ class Audit:
     """单张交付卡的审计结果。"""
 
     card: str
-    errors: List[Finding] = field(default_factory=list)
-    warnings: List[Finding] = field(default_factory=list)
-    stats: Dict[str, int] = field(default_factory=dict)
+    errors: list[Finding] = field(default_factory=list)
+    warnings: list[Finding] = field(default_factory=list)
+    stats: dict[str, int] = field(default_factory=dict)
     next: str = ""
 
     def add(self, level: str, rule: str, message: str, hint: str = "") -> None:
@@ -84,7 +84,7 @@ class Audit:
             return "FAIL"
         return "WARN" if self.warnings else "PASS"
 
-    def as_dict(self) -> Dict[str, object]:
+    def as_dict(self) -> dict[str, object]:
         """转成 JSON 可序列化的字典。"""
         return {
             "card": self.card,
@@ -113,7 +113,7 @@ def find_root(start: Path) -> Path:
     return current
 
 
-def list_cards(root: Path) -> List[Path]:
+def list_cards(root: Path) -> list[Path]:
     """列出交付卡目录，按名称倒序（时间序）。"""
     delivery = root / ".claude" / "delivery"
     if not delivery.is_dir():
@@ -121,7 +121,7 @@ def list_cards(root: Path) -> List[Path]:
     return sorted((item for item in delivery.iterdir() if item.is_dir()), key=lambda item: item.name, reverse=True)
 
 
-def resolve_card(root: Path, raw: str) -> Optional[Path]:
+def resolve_card(root: Path, raw: str) -> Path | None:
     """把用户输入解析成交付卡目录；找不到返回 None。"""
     if not raw:
         cards = list_cards(root)
@@ -132,7 +132,7 @@ def resolve_card(root: Path, raw: str) -> Optional[Path]:
     return candidate if candidate.is_dir() else None
 
 
-def git(root: Path, args: Sequence[str]) -> Tuple[bool, str]:
+def git(root: Path, args: Sequence[str]) -> tuple[bool, str]:
     """执行 git，返回 (成功, stdout)；失败或 git 缺失返回 (False, "")。"""
     try:
         result = subprocess.run(
@@ -153,7 +153,7 @@ def git_available(root: Path) -> bool:
     return ok
 
 
-def parse_frontmatter(text: str) -> Optional[Dict[str, object]]:
+def parse_frontmatter(text: str) -> dict[str, object] | None:
     """解析 markdown 顶层 frontmatter；支持标量、内联列表与块列表。"""
     lines = text.lstrip("﻿").splitlines()
     if not lines or lines[0].strip() != "---":
@@ -161,7 +161,7 @@ def parse_frontmatter(text: str) -> Optional[Dict[str, object]]:
     end = next((index for index in range(1, len(lines)) if lines[index].strip() == "---"), None)
     if end is None:
         return None
-    meta: Dict[str, object] = {}
+    meta: dict[str, object] = {}
     index = 1
     while index < end:
         match = re.match(r"^([A-Za-z0-9_-]+):\s*(.*)$", lines[index])
@@ -174,7 +174,7 @@ def parse_frontmatter(text: str) -> Optional[Dict[str, object]]:
         elif value:
             meta[key] = value.strip("'\"")
         else:
-            items: List[str] = []
+            items: list[str] = []
             probe = index + 1
             while probe < end:
                 item = re.match(r"^\s+-\s*(.+)$", lines[probe])
@@ -189,7 +189,7 @@ def parse_frontmatter(text: str) -> Optional[Dict[str, object]]:
     return meta
 
 
-def split_row(line: str) -> List[str]:
+def split_row(line: str) -> list[str]:
     """拆一行 markdown 表格。"""
     body = line.strip()
     if body.startswith("|"):
@@ -199,7 +199,7 @@ def split_row(line: str) -> List[str]:
     return [cell.strip() for cell in body.split("|")]
 
 
-def parse_table(text: str) -> List[Dict[str, str]]:
+def parse_table(text: str) -> list[dict[str, str]]:
     """解析第一张 markdown 表格，返回按表头映射的行。"""
     lines = text.splitlines()
     for index, line in enumerate(lines):
@@ -209,7 +209,7 @@ def parse_table(text: str) -> List[Dict[str, str]]:
         if not re.match(r"^\|?[\s:-]+\|[\s:|-]*$", separator):
             continue
         headers = split_row(line)
-        rows: List[Dict[str, str]] = []
+        rows: list[dict[str, str]] = []
         probe = index + 2
         while probe < len(lines) and lines[probe].strip().startswith("|"):
             cells = split_row(lines[probe])
@@ -219,7 +219,7 @@ def parse_table(text: str) -> List[Dict[str, str]]:
     return []
 
 
-def pick_column(headers: Sequence[str], names: Sequence[str]) -> Optional[str]:
+def pick_column(headers: Sequence[str], names: Sequence[str]) -> str | None:
     """按关键词找表头列名。"""
     for header in headers:
         lowered = header.lower()
@@ -228,14 +228,14 @@ def pick_column(headers: Sequence[str], names: Sequence[str]) -> Optional[str]:
     return None
 
 
-def clean(cell: Optional[str]) -> str:
+def clean(cell: str | None) -> str:
     """去掉单元格里的反引号、加粗与首尾空白。"""
     return (cell or "").replace("`", "").replace("**", "").strip()
 
 
-def extract_shas(text: str) -> List[str]:
+def extract_shas(text: str) -> list[str]:
     """提取文本里的短 sha / 完整 sha，保持出现顺序并去重。"""
-    seen: List[str] = []
+    seen: list[str] = []
     for match in SHA.finditer(text or ""):
         value = match.group(0)
         if value not in seen:
@@ -256,7 +256,7 @@ def section_text(text: str, title: str) -> str:
             break
     if start is None:
         return ""
-    collected: List[str] = []
+    collected: list[str] = []
     for line in lines[start:]:
         match = re.match(r"^(#{1,6})\s+", line)
         if match and len(match.group(1)) <= level:
@@ -265,10 +265,10 @@ def section_text(text: str, title: str) -> str:
     return "\n".join(collected)
 
 
-def parse_plan_scope(text: str) -> List[str]:
+def parse_plan_scope(text: str) -> list[str]:
     """取 PLAN「文件范围」节里的路径与 glob。"""
     body = section_text(text, "文件范围")
-    scope: List[str] = []
+    scope: list[str] = []
     for line in body.splitlines():
         tokens = re.findall(r"`([^`]+)`", line)
         if not tokens:
@@ -298,7 +298,7 @@ def attachments_ignored(root: Path) -> bool:
     return bool(ATTACHMENTS_IGNORE.search(read_text(ignore)))
 
 
-def commit_reachable(root: Path, sha: str) -> Tuple[bool, str]:
+def commit_reachable(root: Path, sha: str) -> tuple[bool, str]:
     """判断提交对象存在且被 HEAD 或任一分支包含。"""
     ok, _ = git(root, ["cat-file", "-e", f"{sha}^{{commit}}"])
     if not ok:
@@ -312,7 +312,7 @@ def commit_reachable(root: Path, sha: str) -> Tuple[bool, str]:
     return False, "不在任何分支上"
 
 
-def audit_tasks(audit: Audit, card: Path, root: Path) -> List[str]:
+def audit_tasks(audit: Audit, card: Path, root: Path) -> list[str]:
     """核对 TASKS 表，返回表内提交 sha。"""
     tasks = card / "TASKS.md"
     if not tasks.is_file():
@@ -334,7 +334,7 @@ def audit_tasks(audit: Audit, card: Path, root: Path) -> List[str]:
     evidence_col = pick_column(headers, ("证据", "evidence"))
     if not unit_col or not status_col:
         audit.add("WARN", "tasks-header", "TASKS 表缺单元或状态列", "表头补「单元」「状态」，其余列按模板。")
-    shas: List[str] = []
+    shas: list[str] = []
     for row in rows:
         audit.stats["units"] += 1
         unit = clean(row.get(unit_col or "", "")) or "?"
@@ -379,14 +379,14 @@ def audit_tasks(audit: Audit, card: Path, root: Path) -> List[str]:
     return shas
 
 
-def audit_summary(audit: Audit, card: Path, root: Path) -> List[str]:
+def audit_summary(audit: Audit, card: Path, root: Path) -> list[str]:
     """核对 SUMMARY 证据指针，返回声明的提交 sha。"""
     summary = card / "SUMMARY.md"
     if not summary.is_file():
         return []
     text = read_text(summary)
     meta = parse_frontmatter(text)
-    shas: List[str] = []
+    shas: list[str] = []
     if meta is None:
         audit.add("WARN", "summary-frontmatter", "SUMMARY.md 缺 frontmatter", "补 commits: [<sha>, ...]。")
     else:
@@ -424,7 +424,7 @@ def xml_attr(tag: str, name: str) -> int:
     return int(match.group(1)) if match else 0
 
 
-def parse_junit_totals(card: Path) -> Optional[Dict[str, int]]:
+def parse_junit_totals(card: Path) -> dict[str, int] | None:
     """从 attachments 下的 JUnit XML 汇总用例数；没有可解析文件返回 None。"""
     attachments = card / "attachments"
     if not attachments.is_dir():
@@ -449,10 +449,10 @@ def parse_junit_totals(card: Path) -> Optional[Dict[str, int]]:
     return totals if parsed else None
 
 
-def claimed_test_counts(text: str) -> Dict[str, int]:
+def claimed_test_counts(text: str) -> dict[str, int]:
     """取 SUMMARY「测试」节声明的用例 / 通过 / 失败数。"""
     section = section_text(text, "测试")
-    claims: Dict[str, int] = {}
+    claims: dict[str, int] = {}
     for key, label in (("tests", "用例"), ("passed", "通过"), ("failed", "失败"), ("skipped", "跳过")):
         match = re.search(rf"{label}\s*[:：]?\s*(\d+)", section)
         if match:
@@ -567,7 +567,7 @@ def audit_staleness(audit: Audit, card: Path) -> None:
             audit.add("WARN", "summary-stale", f"SUMMARY 早于 {name}", "收尾改动后重写 SUMMARY，别拿旧结论交付。")
 
 
-def audit_item_scope(audit: Audit, card: Path, root: Path, data: Dict[str, object]) -> None:
+def audit_item_scope(audit: Audit, card: Path, root: Path, data: dict[str, object]) -> None:
     """按工作项声明的 scope 核对提交改动。"""
     items = data.get("items")
     if not isinstance(items, list):
@@ -613,7 +613,7 @@ def audit_json_card(root: Path, card: Path, has_git: bool) -> Audit:
     audit.stats["open_units"] = sum(
         1 for item in items if isinstance(item, dict) and item.get("status") in {"todo", "in_progress", "blocked"}
     )
-    commits: List[str] = []
+    commits: list[str] = []
     for item in items:
         if isinstance(item, dict) and item.get("commit") and item["commit"] not in commits:
             commits.append(str(item["commit"]))
@@ -753,7 +753,7 @@ def audit_card(root: Path, card: Path, has_git: bool) -> Audit:
     task_shas = audit_tasks(audit, card, root)
     summary_shas = audit_summary(audit, card, root)
     audit_test_counts(audit, card)
-    shas: List[str] = []
+    shas: list[str] = []
     for value in [*summary_shas, *task_shas]:
         if value not in shas:
             shas.append(value)
@@ -816,7 +816,7 @@ def pick_next(audits: Sequence[Audit]) -> str:
     return audits[0].next if audits else "/agile-dev:director <任务>"
 
 
-def build_result(root: Path, audits: Sequence[Audit]) -> Dict[str, object]:
+def build_result(root: Path, audits: Sequence[Audit]) -> dict[str, object]:
     """汇总多张卡的审计结果。"""
     if any(item.errors for item in audits):
         verdict = "FAIL"
@@ -832,7 +832,7 @@ def build_result(root: Path, audits: Sequence[Audit]) -> Dict[str, object]:
     }
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """命令行入口。"""
     parser = argparse.ArgumentParser(description="交付卡确定性对账")
     parser.add_argument("card", nargs="?", help="交付卡目录名；省略取最近一张")

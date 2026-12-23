@@ -1,16 +1,5 @@
 #!/usr/bin/env bash
-# setup.sh —— 新 clone / 新机器一次到位：本地依赖 + git hooks + 环境体检。
-#
-# 做什么：
-#   1. 检查 git / node / npm / python / PyYAML / jq / nexusops-plugins / nexusops-host / nexusops-insight / uv（或 ruff）
-#   2. 仓库根 npm install（eslint / prettier devDeps；--check 跳过）
-#   3. git config core.hooksPath .githooks（--check 只验证）
-#   4. 报告可选依赖（claude CLI / code-review-graph / docker）
-#
-# 不做：不全局安装工具（只给安装命令，由人决定）、不改 ~/.claude 配置。
-#
-# 用法: bash scripts/setup.sh [--check]
-# 退出码: 0 就绪；1 缺关键依赖；2 用法错误。
+# setup-repo.sh —— 新 clone / 新机器初始化：检查依赖 + npm install + 挂 .githooks（只检查不改动用 --check）
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -18,7 +7,7 @@ cd "$ROOT"
 
 usage() {
   cat <<'EOF'
-用法: bash scripts/setup.sh [--check]
+用法: bash scripts/setup-repo.sh [--check]
 
   --check   只体检，不 npm install、不改 git 配置
   -h        看用法
@@ -115,7 +104,7 @@ fi
 if command -v jq >/dev/null 2>&1; then
   ok "jq $(jq --version)"
 else
-  missing "jq 不可用——brew install jq（update-plugins 解析 JSON 需要）"
+  missing "jq 不可用——brew install jq（release-plugins.sh 改写 JSON 需要）"
 fi
 
 # nexusops-plugins
@@ -152,7 +141,7 @@ fi
 if command -v claude >/dev/null 2>&1; then
   ok "claude CLI 可用"
 else
-  optional_missing "claude CLI 不可用——官方插件校验需要；没有时跑 bash scripts/verify.sh --skip-official"
+  optional_missing "claude CLI 不可用——官方插件校验需要；没有时跑 bash scripts/check-repo.sh --skip-official"
 fi
 if command -v code-review-graph >/dev/null 2>&1 || command -v uvx >/dev/null 2>&1; then
   ok "code-review-graph 运行链可用（CLI / uvx）"
@@ -207,7 +196,7 @@ fi
 
 echo
 if [ "$fail" -ne 0 ]; then
-  echo "[FAIL] 环境未就绪——按上面缺项安装后重跑 bash scripts/setup.sh" >&2
+  echo "[FAIL] 环境未就绪——按上面缺项安装后重跑 bash scripts/setup-repo.sh" >&2
   exit 1
 fi
 if [ "$warn" -ne 0 ]; then
@@ -215,4 +204,4 @@ if [ "$warn" -ne 0 ]; then
 else
   echo "[PASS] 环境就绪"
 fi
-echo "下一步：bash scripts/verify.sh（提交/推送前总检）"
+echo "下一步：bash scripts/check-repo.sh（提交/推送前总检）"

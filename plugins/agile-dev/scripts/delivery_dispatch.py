@@ -15,9 +15,9 @@ import argparse
 import json
 import re
 import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence
 
 VALUE = re.compile(r"`[^`]+`|[A-Za-z0-9_./-]+\.[A-Za-z0-9]+|[A-Za-z0-9_./-]+/[A-Za-z0-9_./-]+")
 SKILL = re.compile(r"[a-z0-9-]+:[a-z0-9-]+")
@@ -32,7 +32,7 @@ class Missing:
     message: str
     hint: str
 
-    def as_dict(self) -> Dict[str, str]:
+    def as_dict(self) -> dict[str, str]:
         """转成 JSON 可序列化的字典。"""
         return {"rule": self.rule, "message": self.message, "hint": self.hint}
 
@@ -60,9 +60,9 @@ def has_value(text: str) -> bool:
     return "无" in text or bool(VALUE.search(text))
 
 
-def validate(prompt: str, parallel: bool = False) -> List[Missing]:
+def validate(prompt: str, parallel: bool = False) -> list[Missing]:
     """按派工契约校验 prompt，返回缺失项。"""
-    missing: List[Missing] = []
+    missing: list[Missing] = []
     card = field_value(prompt, "交付卡")
     if not re.search(r"\.claude/delivery/|无", card):
         missing.append(
@@ -152,7 +152,7 @@ def hook_main() -> int:
         return 0
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """命令行入口。"""
     parser = argparse.ArgumentParser(description="派工 prompt 完整性校验")
     parser.add_argument("--check", action="store_true", help="校验模式（默认）")

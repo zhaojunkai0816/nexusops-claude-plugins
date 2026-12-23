@@ -6,17 +6,17 @@ user-invocable: true
 
 # Better Plugin（插件端到端工程）
 
-Better Plugin 是 Claude Code 插件产品架构、端到端开发工作流和生命周期治理的统一入口。它将 Anthropic 官方 plugin-dev 的平台专业能力、NexusOps 团队标准与 Better Harness 编排能力组织为一个可执行流程。
+Better Plugin 是 Claude Code 插件产品架构、端到端开发工作流和生命周期治理的统一入口。它将 Anthropic 官方 plugin-dev 的平台专业能力、NexusOps 设计与质量标准与 Better Harness 编排能力组织为一个可执行流程。
 
 ## 职责与 Owner
 
 - **Better Plugin**：插件产品定位、边界、组件归属、Manifest、插件间关系、工作流调度、生命周期与最终交付。
 - **Anthropic 官方 plugin-dev**：Claude Code 插件平台知识、组件实现规范、官方创建辅助 Agent 与 Validator。平台事实以上游官方能力为准。
 - **Better Harness**：Harness 任务建模、组件选型、Skill 组合、加载、协作、交接和整体验收。
-- **Better Harness 内的专业 Skills**：`better-skill`、`better-agent`、`better-hook` 和 `better-writing` 分别维护团队组件标准与表达质量。
+- **Better Harness 内的专业 Skills**：`better-skill`、`better-agent`、`better-hook` 和 `better-writing` 分别维护组件设计与质量标准、表达质量。
 - **项目 Owner / Better Project**：项目初始化、项目级工程骨架和项目标准落地，不归 Better Plugin 接管。
 
-Better Plugin 对 Better Harness 和官方 plugin-dev 声明必需安装依赖。Better Harness 不依赖 plugin-dev；官方平台开发能力由 Better Plugin 直接装配。专业 Better Skills 是 Better Harness 插件内的 Skill，不是独立插件依赖。
+Better Plugin 对 Better Harness 和官方 plugin-dev 声明必需安装依赖；Better Harness 同样直接依赖 plugin-dev，平台机制由官方 plugin-dev 提供，设计与质量标准由 Better Harness 内的专业 Skills 提供。专业 Better Skills 是 Better Harness 插件内的 Skill，不是独立插件依赖。
 
 ## 五种工作模式
 
@@ -92,4 +92,4 @@ Better 专业能力与官方平台能力必须分别参与对应任务：前者�
 
 ## 完成标准
 
-目标、边界和 Owner 明确；相关官方 Skill 已实际加载；团队专业标准已按组件装配；Manifest 和依赖方向正确；实现、验证与交付证据可追溯；所有未验证行为明确标记 UNKNOWN；无必需能力缺失却继续执行的静默降级。
+目标、边界和 Owner 明确；相关官方 Skill 已实际加载；组件设计与质量标准已按组件装配；Manifest 和依赖方向正确；实现、验证与交付证据可追溯；所有未验证行为明确标记 UNKNOWN；无必需能力缺失却继续执行的静默降级。

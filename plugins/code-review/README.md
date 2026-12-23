@@ -20,7 +20,7 @@
 
 `references/` 衍生自 [awesome-skills/code-review-skill](https://github.com/awesome-skills/code-review-skill)（MIT 出处声明保留，LICENSE 全文未随目录）。收录时上游 1.7 万行 / 20+ 语言，瘦身为语言无关横切清单。
 
-与上游断链，无 upstream.json，不走 `scripts/upstream.py` 同步。
+与上游断链，无 upstream.json，不走 `scripts/sync-external-plugins.py` 同步。
 
 ## 安装
 

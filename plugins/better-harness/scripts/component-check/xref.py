@@ -21,7 +21,6 @@ import glob
 import os
 import re
 from collections import Counter
-from typing import Dict, List, Optional, Tuple
 
 SKILL_REF_RE = re.compile(r"(?<![A-Za-z0-9_/.:\-])([a-z][a-z0-9-]*):([a-z][a-z0-9-]*)(?![\w*])")
 FILE_TOKEN_RE = re.compile(
@@ -80,10 +79,10 @@ MAX_REPORT = 20
 # 与插件名同形但不是 skill 引用的记号（Go 指令、Maven goal 前缀）
 NON_SKILL_TOKENS = {"go:embed", "go:generate", "jacoco:check", "jacoco:report", "jacoco:prepare-agent"}
 
-_INDEX: Dict[str, Dict[str, object]] = {}
+_INDEX: dict[str, dict[str, object]] = {}
 
 
-def find_plugins_root(path: str) -> Optional[str]:
+def find_plugins_root(path: str) -> str | None:
     """从被检文件向上找含 plugins/ 子目录的仓根；找不到返回 None（本仓外使用）。"""
     current = os.path.dirname(os.path.abspath(path))
     for _ in range(10):
@@ -96,7 +95,7 @@ def find_plugins_root(path: str) -> Optional[str]:
     return None
 
 
-def self_plugin(path: str, root: str) -> Optional[str]:
+def self_plugin(path: str, root: str) -> str | None:
     """取被检文件所属的插件名；不在 plugins/ 或 external_plugins/ 下返回 None。"""
     rel = os.path.relpath(os.path.abspath(path), root).replace(os.sep, "/")
     parts = rel.split("/")
@@ -105,11 +104,11 @@ def self_plugin(path: str, root: str) -> Optional[str]:
     return None
 
 
-def build_index(root: str) -> Dict[str, object]:
+def build_index(root: str) -> dict[str, object]:
     """索引本仓全部插件：插件名、`插件:组件` 名、按插件分组的文档文件名。"""
     plugins = set()
     components = set()
-    files_by_plugin: Dict[str, set] = {}
+    files_by_plugin: dict[str, set] = {}
     files_all = set()
     for base in ("plugins", "external_plugins"):
         for plugin_root in sorted(glob.glob(os.path.join(root, base, "*"))):
@@ -130,9 +129,7 @@ def build_index(root: str) -> Dict[str, object]:
                     files_all.add(name)
                 if rel.startswith("skills/") and name == "SKILL.md":
                     components.add(f"{plugin}:{rel.split('/')[1]}")
-                elif rel.startswith("agents/") and name.endswith(".md"):
-                    components.add(f"{plugin}:{name[:-3]}")
-                elif rel.startswith("commands/") and name.endswith(".md"):
+                elif name.endswith(".md") and (rel.startswith("agents/") or rel.startswith("commands/")):
                     components.add(f"{plugin}:{name[:-3]}")
     return {
         "plugins": plugins,
@@ -142,14 +139,14 @@ def build_index(root: str) -> Dict[str, object]:
     }
 
 
-def get_index(root: str) -> Dict[str, object]:
+def get_index(root: str) -> dict[str, object]:
     """取缓存索引；仓根变化时重建。"""
     if root not in _INDEX:
         _INDEX[root] = build_index(root)
     return _INDEX[root]
 
 
-def _dir_variants(token: str) -> List[str]:
+def _dir_variants(token: str) -> list[str]:
     """references/ 与 reference/ 两种写法互换，文件在哪种目录下都能解析到。"""
     for prefix in PLUGIN_DIR_PREFIXES:
         if not token.startswith(prefix):
@@ -163,7 +160,7 @@ def _dir_variants(token: str) -> List[str]:
     return [token]
 
 
-def _file_exists(root: str, plugins: List[str], token: str) -> bool:
+def _file_exists(root: str, plugins: list[str], token: str) -> bool:
     """判断 token（插件内相对路径或裸文件名）在给定插件下是否存在。"""
     files_by_plugin = get_index(root)["files_by_plugin"]
     for plugin in plugins:
@@ -181,9 +178,9 @@ def _file_exists(root: str, plugins: List[str], token: str) -> bool:
     return False
 
 
-def prose_rows(text: str) -> List[str]:
+def prose_rows(text: str) -> list[str]:
     """去掉代码围栏内的行，返回「行号 + NUL + 行文本」列表。"""
-    rows: List[str] = []
+    rows: list[str] = []
     in_fence = False
     for lineno, line in enumerate(text.splitlines(), 1):
         if line.lstrip().startswith(("```", "~~~")):
@@ -194,7 +191,7 @@ def prose_rows(text: str) -> List[str]:
     return rows
 
 
-def check_xref(path: str, text: str, errors: List[str], warnings: List[str]) -> None:
+def check_xref(path: str, text: str, errors: list[str], warnings: list[str]) -> None:
     """检查一份 agent / command 正文里的跨插件引用是否可解析，结果追加到 errors / warnings。"""
     root = find_plugins_root(path)
     if not root:
@@ -212,7 +209,7 @@ def check_xref(path: str, text: str, errors: List[str], warnings: List[str]) -> 
             for match in SKILL_REF_RE.finditer(line)
             if match.group(0) not in NON_SKILL_TOKENS
         ]
-        candidates: List[str] = [own] if own else []
+        candidates: list[str] = [own] if own else []
         for _, plugin, component in refs:
             if plugin not in known_plugins:
                 continue
@@ -262,9 +259,9 @@ def check_xref(path: str, text: str, errors: List[str], warnings: List[str]) -> 
         warnings.append(f"另有 {reported - MAX_REPORT} 处引用问题未逐条列出")
 
 
-def check_reference_backlinks(path: str, text: str) -> Tuple[List[str], List[str]]:
+def check_reference_backlinks(path: str, text: str) -> tuple[list[str], list[str]]:
     """Reference 回指自身 SKILL.md：读 reference 时主文已在上下文，回指是重复导航。"""
-    errors: List[str] = []
+    errors: list[str] = []
     parts = os.path.abspath(path).split(os.sep)
     if "references" not in parts:
         return errors, []
@@ -283,15 +280,15 @@ def check_reference_backlinks(path: str, text: str) -> Tuple[List[str], List[str
     return errors, []
 
 
-def check_reference_economy(path: str, text: str) -> Tuple[List[str], List[str]]:
+def check_reference_economy(path: str, text: str) -> tuple[list[str], list[str]]:
     """引用经济性：自指、正文同一处重复链接、插件链 docs、行内回指 SKILL.md、AI 内容用 markdown 链接。
 
     判据出处：known-bad-patterns 反模式十；pitfalls 二十九「引用」15/16/18/19/20。
     索引节（References / 参考文件 / 何时读 reference 等）是 skill 关联 reference 的主入口，
     其中的链接不计重复。自指与重复指针给 WARN；插件内容链仓库 docs 给 ERROR（装到消费项目是死链）。
     """
-    errors: List[str] = []
-    warnings: List[str] = []
+    errors: list[str] = []
+    warnings: list[str] = []
     root = find_plugins_root(path)
     here = os.path.abspath(path)
     rel_path = os.path.relpath(here, root).replace(os.sep, "/") if root else path

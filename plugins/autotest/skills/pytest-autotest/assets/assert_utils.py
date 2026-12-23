@@ -195,7 +195,7 @@ class ResponseChecker:
             try:
                 actual = _resolve_path(self.body, path)
             except AssertionFailure as exc:
-                assert False, f"字段 {path} 断言失败：{exc}"
+                raise AssertionError(f"字段 {path} 断言失败：{exc}") from exc
             else:
                 assert actual == expected, f"字段 {path} 异常：期望 {expected!r}，实际 {actual!r}"
         return self
@@ -206,7 +206,7 @@ class ResponseChecker:
             try:
                 _resolve_path(self.body, path)
             except AssertionFailure as exc:
-                assert False, f"字段 {path} 断言失败：{exc}"
+                raise AssertionError(f"字段 {path} 断言失败：{exc}") from exc
         return self
 
     def check_list_length(self, path: str, expected: int) -> ResponseChecker:
@@ -215,7 +215,7 @@ class ResponseChecker:
             try:
                 actual = _resolve_path(self.body, path)
             except AssertionFailure as exc:
-                assert False, f"字段 {path} 断言失败：{exc}"
+                raise AssertionError(f"字段 {path} 断言失败：{exc}") from exc
             else:
                 assert isinstance(actual, list), f"字段 {path} 不是列表：{actual!r}"
                 assert len(actual) == expected, f"字段 {path} 长度异常：期望 {expected}，实际 {len(actual)}"

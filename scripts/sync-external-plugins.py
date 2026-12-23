@@ -1,50 +1,9 @@
 #!/usr/bin/env python3
-"""上游同步工具：管理 external_plugins/ 下带 upstream.json 的第三方收录插件。
+"""external_plugins/ 上游同步：list / check / update / diff（元数据见各插件 upstream.json）。
 
-每个第三方收录插件目录放一个 upstream.json，回答"这插件的代码抄自哪个上游仓库
-哪个子目录、哪次提交"，并声明唯一的本地适配（路径改写规则），例如：
-
-    {
-      "name": "ui-ux-pro-max",
-      "upstream_url": "https://github.com/owner/repo",
-      "upstream_repo": "owner/repo",
-      "upstream_ref": "main",
-      "upstream_path": ".claude/skills/xxx",
-      "vendored_sha": "<收录时上游该子目录最新 commit>",
-      "vendored_date": "2026-10-14",
-      "mirror": "https://gh-proxy.com",
-      "copy_extra": ["LICENSE"],
-      "exclude": ["*/README.md"],
-      "replacements": [
-        {"glob": "**/*.md", "find": "${A}/x", "replace": "${B}/y"}
-      ]
-    }
-
-约定：每个第三方 skill 单独一个插件；更新 = 整目录替换（不做手工patch），
-本地适配只允许 replacements 这种机械改写，保证随时可无损重放。exclude 声明
-"收录时剔除的文件"（glob，相对收录目录），update 删除后落盘、diff 对上游副本
-同样应用——同属声明的机械操作，非手改。include 声明白名单（glob，相对收录目录）：
-声明后只保留匹配文件，用于从大目录里只收少数子集（与 exclude 可并用，先剔除后保留）。
-flatten_files 声明"拍平的文件名"：收录目录的直接子目录里同名单文件上提为
-<子目录名>.<扩展名>（如 1win/DESIGN.md → 1win.md）并移除空目录，update/diff 两侧对称应用。
-
-三种收录形态（由 upstream.json 表达）：
-  默认         一个插件收录一个 skill：upstream_path 指向上游某 skill 子目录
-               （如 .claude/skills/xxx），替换到本插件 skills/<子目录名>/。
-  skills_root  上游是 skill 家族仓库且全家收录：upstream_path 指向含全部 skill
-               的目录（如 .claude/skills）并声明 "skills_root": true，替换到本插件
-               skills/ 整目录——上游新增 skill 随 update 自动带上，插件内仍禁混装自研内容。
-  target       数据收录：上游是非 skill 的数据/资产库（如风格卡库），upstream_path
-               指向数据目录并声明 "target": "<插件内目录>"（如 presets），update 只整目录
-               替换该处——插件层 skills/（自研接线 skill）、README 不受影响，同样禁手改数据目录。
-
-子命令：
-    list                  本地清单（不联网）
-    check [name ...]      联网查上游子目录最新 commit，对比本地记录（有更新 exit 1）
-    update name...|--all  拉上游整目录替换 + 重放 replacements + 刷新 upstream.json
-    diff [name ...]       核对内容 ?= 上游 + 已声明改写（查未登记手改，有差异 exit 1）
-    通用选项：--no-mirror 绕过镜像直连克隆
-    环境变量：NEXUSOPS_UPSTREAM_CLONE_TIMEOUT 覆盖克隆超时秒数（默认 300，大仓镜像慢时调大）
+update 整目录替换并重放 replacements；exclude / include / flatten_files 是声明的机械裁剪；
+三种形态（默认 skill 子目录 / skills_root 全家 / target 数据目录）由 upstream.json 表达。
+环境变量：NEXUSOPS_UPSTREAM_CLONE_TIMEOUT 覆盖克隆超时秒数（默认 300）。
 """
 
 import argparse
@@ -129,11 +88,11 @@ def cmd_list():
     rows = []
     for plugin_dir, meta in discover():
         plugin_json = plugin_dir / ".claude-plugin" / "plugin.json"
-        version = (
-            json.load(open(plugin_json, encoding="utf-8")).get("version", "?")
-            if plugin_json.exists()
-            else "缺plugin.json"
-        )
+        if plugin_json.exists():
+            with open(plugin_json, encoding="utf-8") as f:
+                version = json.load(f).get("version", "?")
+        else:
+            version = "缺plugin.json"
         rows.append(
             (
                 meta["name"],
@@ -155,7 +114,7 @@ def cmd_list():
 def cmd_check(names):
     """联网核对收录插件是否落后上游；有更新退出码 1，全部最新 0。"""
     outdated = 0
-    for plugin_dir, meta in discover(names):
+    for _plugin_dir, meta in discover(names):
         local_sha = meta.get("vendored_sha", "")
         latest_sha, latest_date, latest_msg = upstream_latest_for_path(meta)
         if local_sha == latest_sha:
@@ -165,16 +124,13 @@ def cmd_check(names):
             print(f"↑ {meta['name']}：有更新")
             print(f"    本地  {local_sha[:8] or '（未记录）'}（{meta.get('vendored_date', '?')}）")
             print(f"    上游  {latest_sha[:8]}（{latest_date[:10]}）{latest_msg}")
-            print(f"    执行：python3 scripts/upstream.py update {meta['name']}")
+            print(f"    执行：python3 scripts/sync-external-plugins.py update {meta['name']}")
     sys.exit(1 if outdated else 0)
 
 
-def clone_upstream(meta, no_mirror):
+def clone_upstream(meta):
     """浅克隆上游仓库到临时目录并校验 HEAD 与 GitHub API 一致；返回临时根路径。"""
-    mirror = meta.get("mirror")
-    clone_url = upstream_url = meta["upstream_url"]
-    if mirror and not no_mirror:
-        clone_url = f"{mirror.rstrip('/')}/{upstream_url}"
+    clone_url = meta["upstream_url"]
     tmp = Path(tempfile.mkdtemp(prefix="upstream-sync-"))
     clone_url = clone_url + ".git" if not clone_url.endswith(".git") else clone_url
     print(f"    克隆 {clone_url}")
@@ -186,11 +142,10 @@ def clone_upstream(meta, no_mirror):
             timeout=CLONE_TIMEOUT,
         )
     except subprocess.CalledProcessError as e:
-        hint = "（镜像失败可试 --no-mirror 直连）" if mirror and not no_mirror else ""
-        sys.exit(f"错误：克隆失败{hint}\n{e.stderr.decode(errors='replace').strip()}")
+        sys.exit(f"错误：克隆失败\n{e.stderr.decode(errors='replace').strip()}")
     except subprocess.TimeoutExpired:
         sys.exit("错误：克隆超时")
-    # 权威校验：克隆到的 HEAD 必须与 GitHub API 一致（防镜像篡改/缓存滞后）
+    # 权威校验：克隆到的 HEAD 必须与 GitHub API 一致（防缓存滞后/中间层篡改）
     head = subprocess.run(
         ["git", "-C", str(tmp), "rev-parse", "HEAD"], check=True, capture_output=True, text=True
     ).stdout.strip()
@@ -305,14 +260,14 @@ def local_target(plugin_dir, meta):
     return plugin_dir / "skills" / Path(meta["upstream_path"]).name
 
 
-def cmd_update(names, no_mirror):
+def cmd_update(names):
     """拉上游整目录替换插件内落点并回写 upstream.json（vendored_sha / 日期等）。"""
     targets = discover([] if names == ["--all"] else names)
     if not targets:
         sys.exit("错误：没有指定要更新的插件（用 update <name>... 或 update --all）")
     for plugin_dir, meta in targets:
         print(f"== 更新 {meta['name']} ← {meta['upstream_repo']}")
-        src_root = clone_upstream(meta, no_mirror)
+        src_root = clone_upstream(meta)
         src = src_root / meta["upstream_path"]
         if not src.is_dir():
             shutil.rmtree(src_root, ignore_errors=True)
@@ -361,7 +316,7 @@ def validate_manifests():
     """更新后自检：plugin.json 可解析 + 与 marketplace.json 注册项逐字一致（防漂移）。"""
     with open(REPO_ROOT / ".claude-plugin" / "marketplace.json", encoding="utf-8") as f:
         registry = {p["name"]: p for p in json.load(f)["plugins"]}
-    for plugin_dir, meta in discover():
+    for plugin_dir, _meta in discover():
         with open(plugin_dir / ".claude-plugin" / "plugin.json", encoding="utf-8") as f:
             plugin = json.load(f)
         name = plugin["name"]
@@ -372,7 +327,7 @@ def validate_manifests():
     print("[PASS] 清单自检完成")
 
 
-def cmd_diff(names, no_mirror):
+def cmd_diff(names):
     """核对插件内容是否 = 上游原版 + 已声明改写（replacements 重放到上游副本再比对）。
 
     报差异即存在未登记的手改（下次 update 会冲掉）或上游已更新（该跑 update）。
@@ -385,7 +340,7 @@ def cmd_diff(names, no_mirror):
             bad += 1
             continue
         print(f"== 核对 {meta['name']}：内容 ?= 上游 {meta.get('vendored_sha', '?')[:8]} + 已声明改写")
-        src_root = clone_upstream(meta, no_mirror)
+        src_root = clone_upstream(meta)
         src = src_root / meta["upstream_path"]
         for extra in meta.get("copy_extra", []):  # copy_extra 并进上游副本，不算差异
             p = src_root / extra
@@ -419,10 +374,8 @@ def main():
     p_check.add_argument("names", nargs="*", help="插件名，缺省查全部")
     p_update = sub.add_parser("update", help="拉上游整目录替换")
     p_update.add_argument("names", nargs="+", help="插件名，或 --all")
-    p_update.add_argument("--no-mirror", action="store_true", help="绕过镜像直连克隆")
     p_diff = sub.add_parser("diff", help="核对内容 ?= 上游 + 已声明改写（查未登记手改）")
     p_diff.add_argument("names", nargs="*", help="插件名，缺省查全部")
-    p_diff.add_argument("--no-mirror", action="store_true", help="绕过镜像直连克隆")
     args = parser.parse_args()
 
     if args.cmd == "list":
@@ -430,9 +383,9 @@ def main():
     elif args.cmd == "check":
         cmd_check(set(args.names))
     elif args.cmd == "update":
-        cmd_update(args.names, args.no_mirror)
+        cmd_update(args.names)
     elif args.cmd == "diff":
-        cmd_diff(args.names, args.no_mirror)
+        cmd_diff(args.names)
 
 
 if __name__ == "__main__":

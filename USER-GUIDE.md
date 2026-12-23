@@ -570,11 +570,11 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 ## 9. 维护者备忘
 
 - 默认分支 `main`，日常开发在 `dev`；开发完合 `main`，**两个分支都要 push**。
-- 发版即一次提交：`git add` 内容后跑 `bash scripts/release.sh --patch|--minor|--major <插件...> --message "<信息>"`，自动 bump、同步 marketplace、提交。
+- 发版即一次提交：`git add` 内容后跑 `bash scripts/release-plugins.sh --patch|--minor|--major <插件...> --message "<信息>"`，自动 bump、同步 marketplace、提交。
 - 只有 `version` 变化消费方才能收到更新；改内容不 bump = 白推。
-- 收录的第三方插件不手工改内容，用 `python3 scripts/upstream.py update <插件名>` 同步。
+- 收录的第三方插件不手工改内容，用 `python3 scripts/sync-external-plugins.py update <插件名>` 同步。
 - 本机即时调试：把 `extraKnownMarketplaces` 临时改成 `file` 源指向本仓 `marketplace.json`，不用 push。
-- 提交前总检：`bash scripts/verify.sh`；单插件校验：`claude plugin validate plugins/<name>`。
+- 提交前总检：`bash scripts/check-repo.sh`；单插件校验：`claude plugin validate plugins/<name>`。
 
 ## 附录：插件全表
 
@@ -587,7 +587,6 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | code-review-graph | 官方代码图谱 skill 集（7 个场景）：探索、变更 / PR 审查、调试、重构、建图；接入走 CLI |
 | guardian | 过程守卫：失败循环、并发写冲突、上下文水位、交接、hook 观测 |
 | dashboard | 项目驾驶舱：`/dashboard` 启动本地网页（总览、覆盖率、门禁流水、观测） |
-| multica | Multica 平台操作契约与接入建模 |
 
 ### 交付编排与通用方法论
 

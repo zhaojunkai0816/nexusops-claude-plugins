@@ -6,8 +6,7 @@
 // 开关与目录重定向；跨进程短锁（acquireLock / releaseLock / withLock）串行化同一状态文件的读-改-写。
 // 红线：本库任何异常一律静默吞掉（fail-open），调用方 hook 不因日志失败受影响；
 // GUARDIAN_LOG=off 全关。日志目录 gitignore，目录 700、文件 600（本地可读，不外泄）。
-// 边界：其他插件不复制本库——写日志走 `nexusops-host`（lint / commit / signal 内置日志写入），
-// 机检 repo-hook-log-guardian-only 拦截插件侧副本。
+// 边界：其他插件不复制本库——写日志走 `nexusops-host`（lint / commit / signal 内置日志写入）。
 import {
   appendFileSync,
   closeSync,

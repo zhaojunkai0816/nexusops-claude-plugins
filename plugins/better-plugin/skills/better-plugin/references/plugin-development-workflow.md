@@ -4,9 +4,9 @@
 
 ## 1. 架构原则
 
-Better Plugin 是唯一工作流集成 Owner。官方 plugin-dev 是 Claude Code 平台专业知识与开发能力上游；Better Harness 是跨组件 Harness 架构和编排 Owner；Better Harness 内的 better-skill / better-agent / better-hook / better-writing 是团队专业标准 Owner。
+Better Plugin 是唯一工作流集成 Owner。官方 plugin-dev 是 Claude Code 平台专业知识与开发能力上游；Better Harness 是跨组件 Harness 架构和编排 Owner；Better Harness 内的 better-skill / better-agent / better-hook / better-writing 是组件设计与质量标准 Owner。
 
-不要把三者串成 `better-plugin → better-harness → plugin-dev`。Better Plugin 直接依赖 Better Harness 和官方 plugin-dev；Better Harness 不依赖 plugin-dev。工作流根据任务直接装配所需能力。
+Better Plugin 与 Better Harness 都直接依赖官方 plugin-dev：平台机制由官方 plugin-dev 提供，Better Harness 负责设计、优化、评审与写作质量。工作流根据任务直接装配所需能力，不为形式全量加载。
 
 ## 2. 官方 plugin-dev 资产映射
 

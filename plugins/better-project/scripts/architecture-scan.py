@@ -92,7 +92,8 @@ def add(assets, findings, root, path, kind, layer):
 def scan_skill_refs(root, skill_md, findings):
     """检查 skill 的 references 是否在正文中链达。"""
     skill_dir = os.path.dirname(skill_md)
-    text = open(skill_md, encoding="utf-8", errors="ignore").read()
+    with open(skill_md, encoding="utf-8", errors="ignore") as f:
+        text = f.read()
     refs = sorted(glob.glob(os.path.join(skill_dir, "references", "**", "*.md"), recursive=True))
     for ref in refs:
         rel_ref = os.path.relpath(ref, skill_dir).replace(os.sep, "/")

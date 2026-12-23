@@ -22,8 +22,9 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Dict, Optional, Sequence
+from typing import Any
 
 from delivery_model import (
     CARD_NAME,
@@ -56,7 +57,7 @@ def print_issues(issues: Sequence[Issue]) -> None:
             print(f"    修法：{item.hint}")
 
 
-def write_card(card: Path, data: Dict[str, Any], root: Path, render: bool = True) -> bool:
+def write_card(card: Path, data: dict[str, Any], root: Path, render: bool = True) -> bool:
     """校验后写 delivery.json，并按需重生成 TASKS.md。"""
     issues = validate_card(data, card, root)
     print_issues(issues)
@@ -69,7 +70,7 @@ def write_card(card: Path, data: Dict[str, Any], root: Path, render: bool = True
     return True
 
 
-def new_card(directory: str) -> Dict[str, Any]:
+def new_card(directory: str) -> dict[str, Any]:
     """新卡初始结构。"""
     return {
         "schema": 1,
@@ -83,7 +84,7 @@ def new_card(directory: str) -> Dict[str, Any]:
     }
 
 
-def load_or_create(root: Path, directory: str) -> Dict[str, Any]:
+def load_or_create(root: Path, directory: str) -> dict[str, Any]:
     """读取卡；不存在时创建初始结构，但拒绝在新老模式之间偷渡。"""
     if not CARD_NAME.match(directory):
         raise ValueError(f"交付目录名必须是 14 位时间戳开头：{directory}")
@@ -99,7 +100,7 @@ def load_or_create(root: Path, directory: str) -> Dict[str, Any]:
     return new_card(directory)
 
 
-def find_item(data: Dict[str, Any], sequence: str) -> Optional[Dict[str, Any]]:
+def find_item(data: dict[str, Any], sequence: str) -> dict[str, Any] | None:
     """按编号找工作项。"""
     items = data.get("items")
     if not isinstance(items, list):
@@ -110,9 +111,9 @@ def find_item(data: Dict[str, Any], sequence: str) -> Optional[Dict[str, Any]]:
     return None
 
 
-def parse_gates(values: Optional[Sequence[str]]) -> Dict[str, str]:
+def parse_gates(values: Sequence[str] | None) -> dict[str, str]:
     """解析 --gate name=value。"""
-    gates: Dict[str, str] = {}
+    gates: dict[str, str] = {}
     for value in values or []:
         name, sep, verdict = value.partition("=")
         if not sep or not name.strip() or not verdict.strip():
@@ -346,7 +347,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """命令行入口。"""
     parser = build_parser()
     args = parser.parse_args(argv)

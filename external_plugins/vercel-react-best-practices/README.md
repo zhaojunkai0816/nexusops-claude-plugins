@@ -1,6 +1,6 @@
 # vercel-react-best-practices
 
-React/Next.js 性能优化 skill——vendor 收录自 **Vercel 官方** [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)（MIT），原样收录零适配，`scripts/upstream.py` 管上游同步。
+React/Next.js 性能优化 skill——vendor 收录自 **Vercel 官方** [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)（MIT），原样收录零适配，`scripts/sync-external-plugins.py` 管上游同步。
 
 ## 是什么
 
@@ -37,9 +37,9 @@ Vercel Engineering 维护的性能优化指南，70 条规则 8 类、按影响�
 ## 上游同步
 
 ```bash
-python3 scripts/upstream.py check vercel-react-best-practices
-python3 scripts/upstream.py diff vercel-react-best-practices
-python3 scripts/upstream.py update vercel-react-best-practices
+python3 scripts/sync-external-plugins.py check vercel-react-best-practices
+python3 scripts/sync-external-plugins.py diff vercel-react-best-practices
+python3 scripts/sync-external-plugins.py update vercel-react-best-practices
 ```
 
 收录边界见 `.claude/rules/plugin-authoring.md` 的第三方开源 skill 收录：skill 目录内容禁改；上游同仓库还有 composition-patterns / web-design-guidelines / vercel-optimize 等 skill，如需引入各自新建独立插件，不混装。

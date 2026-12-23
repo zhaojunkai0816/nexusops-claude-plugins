@@ -1,13 +1,5 @@
 #!/usr/bin/env bash
-# worktree-setup.sh —— 给隔离 worktree 补齐不随 git 检出的环境。
-#
-# git worktree 只共享对象库与 refs；gitignore 的 node_modules 与 project.local.yaml 不会跟过来。
-# 缺 node_modules 跑不了提交门（eslint / prettier / ruff），缺 project.local.yaml 会丢机器私有配置，
-# 缺 .claude/logs 会让 provenance 台账落进 worktree 并在删除时丢失。
-# 三件都用 symlink 指回主检出（同一台机器、同一份文件），幂等：已存在就跳过。
-#
-# 用法: bash scripts/worktree-setup.sh [-h]
-# 退出码: 0 已就绪或当前是主检出；1 主工作区缺失或 symlink 失败；2 用法错误。
+# worktree-setup.sh —— 把 node_modules / project.local.yaml / .claude/logs 从主检出 symlink 到当前 worktree（幂等）
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

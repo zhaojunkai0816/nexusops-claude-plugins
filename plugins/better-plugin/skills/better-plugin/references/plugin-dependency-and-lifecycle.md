@@ -77,7 +77,7 @@ Bundle 治理：
 
 ## 5. Better Plugin 的必需能力依赖
 
-Better Plugin 的端到端产品承诺包括插件架构、组件实现、团队标准装配、协作编排和官方平台验证。因此它直接声明两个硬安装依赖：
+Better Plugin 的端到端产品承诺包括插件架构、组件实现、设计与质量标准装配、协作编排和官方平台验证。因此它直接声明两个硬安装依赖：
 
 | 消费者 | 提供者 | 关系 | 理由 |
 | --- | --- | --- | --- |
@@ -88,7 +88,7 @@ Better Plugin 的端到端产品承诺包括插件架构、组件实现、团队
 
 - `better-plugin → better-harness`：必需。
 - `better-plugin → plugin-dev@claude-plugins-official`：必需。
-- `better-harness → plugin-dev`：不声明。Better Harness 不是官方插件开发工具链的代理层。
+- `better-harness → plugin-dev@claude-plugins-official`：必需。Claude Code 平台机制由官方 plugin-dev 提供，Better Harness 只维护设计、优化、评审与写作质量标准。
 - Better Harness 内的 `better-skill`、`better-agent`、`better-hook`、`better-writing` 是该插件内部的专业 Skills，不是独立插件依赖。
 
 ### 5.1 Manifest 声明

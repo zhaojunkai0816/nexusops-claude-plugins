@@ -33,7 +33,6 @@ import glob
 import os
 import re
 import sys
-from typing import Dict, List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import xref  # noqa: E402
@@ -70,7 +69,7 @@ MEMORY_SCOPES = {"user", "project", "local"}
 EFFORT_LEVELS = {"low", "medium", "high", "xhigh", "max"}
 
 
-def find_plugins_dir() -> Optional[str]:
+def find_plugins_dir() -> str | None:
     """从脚本位置向上找本仓根（含 plugins/ 子目录）；本仓外使用返回 None。"""
     d = os.path.dirname(os.path.abspath(__file__))
     for _ in range(8):
@@ -83,7 +82,7 @@ def find_plugins_dir() -> Optional[str]:
     return None
 
 
-def split_frontmatter(text: str) -> Tuple[str, str]:
+def split_frontmatter(text: str) -> tuple[str, str]:
     """按首尾 `---` 切出 frontmatter 与正文；无 frontmatter 时返回空串与原正文。"""
     text = text.lstrip("﻿")
     if not text.startswith("---"):
@@ -113,10 +112,10 @@ def parse_scalar(value: str):
     return strip_quotes(value)
 
 
-def parse_frontmatter(frontmatter: str) -> Dict[str, object]:
+def parse_frontmatter(frontmatter: str) -> dict[str, object]:
     """轻量解析顶层 YAML 键；只支持标量、内联数组、短横线列表与折叠块。"""
-    data: Dict[str, object] = {}
-    current: Optional[str] = None
+    data: dict[str, object] = {}
+    current: str | None = None
     fold = False
     for raw in frontmatter.splitlines():
         if not raw.strip() or raw.lstrip().startswith("#"):
@@ -145,7 +144,7 @@ def parse_frontmatter(frontmatter: str) -> Dict[str, object]:
     return data
 
 
-def as_list(data: Dict[str, object], key: str) -> List[str]:
+def as_list(data: dict[str, object], key: str) -> list[str]:
     """取字段为字符串列表；逗号分隔字符串与内联数组都归一为列表。"""
     value = data.get(key)
     if isinstance(value, list):
@@ -172,7 +171,7 @@ def is_plugin_agent(path: str) -> bool:
     return bool(re.search(r"/(?:plugins|external_plugins)/[^/]+/agents/[^/]+\.md$", normalized))
 
 
-def check_frontmatter(data: Dict[str, object], path: str, errors: List[str], warnings: List[str]) -> None:
+def check_frontmatter(data: dict[str, object], path: str, errors: list[str], warnings: list[str]) -> None:
     """检查 frontmatter 必填、命名、描述与字段面。"""
     name = str(data.get("name", "")).strip()
     if not name:
@@ -230,7 +229,7 @@ def check_frontmatter(data: Dict[str, object], path: str, errors: List[str], war
         warnings.append(f"未知字段「{key}」会被静默忽略")
 
 
-def check_tools(data: Dict[str, object], body: str, errors: List[str], warnings: List[str]) -> None:
+def check_tools(data: dict[str, object], body: str, errors: list[str], warnings: list[str]) -> None:
     """检查工具面：空允许列表、重复条目。"""
     tools = as_list(data, "tools")
     disallowed = as_list(data, "disallowedTools")
@@ -241,19 +240,19 @@ def check_tools(data: Dict[str, object], body: str, errors: List[str], warnings:
         warnings.append(f"tools 与 disallowedTools 重复条目 {', '.join(overlap)}（重复条目会被移除）")
 
 
-def check_body(body: str, errors: List[str], warnings: List[str]) -> None:
+def check_body(body: str, errors: list[str], warnings: list[str]) -> None:
     """检查正文结构事实：硬编码绝对路径。"""
     if ABS_PATH_RE.search(body):
         warnings.append("正文含硬编码绝对路径，改用相对路径或运行时取证")
 
 
-def check_agent(path: str) -> Tuple[List[str], List[str]]:
+def check_agent(path: str) -> tuple[list[str], list[str]]:
     """检查单个 agent 文件，返回 (errors, warnings)。"""
     with open(path, encoding="utf-8", errors="ignore") as handle:
         text = handle.read()
     frontmatter, body = split_frontmatter(text)
-    errors: List[str] = []
-    warnings: List[str] = []
+    errors: list[str] = []
+    warnings: list[str] = []
     if not frontmatter:
         errors.append("缺少 YAML frontmatter")
         return errors, warnings
@@ -268,7 +267,7 @@ def check_agent(path: str) -> Tuple[List[str], List[str]]:
     return errors, warnings
 
 
-def collect_targets(args: List[str], plugins_dir: Optional[str]) -> List[str]:
+def collect_targets(args: list[str], plugins_dir: str | None) -> list[str]:
     """解析命令行参数为 agent 文件列表；无参数时回收全量自研插件 agent。"""
     if not args:
         if not plugins_dir:
@@ -301,7 +300,7 @@ def collect_targets(args: List[str], plugins_dir: Optional[str]) -> List[str]:
     return list(dict.fromkeys(targets))
 
 
-def report(path: str, errors: List[str], warnings: List[str]) -> None:
+def report(path: str, errors: list[str], warnings: list[str]) -> None:
     """输出单文件检查结果。"""
     rel = os.path.relpath(path)
     if errors:

@@ -37,7 +37,7 @@ Agent 正文只放角色专属内容。不要复制 Skills 中的测试方法、
 
 ## 配置与权限审查
 
-仅在目标版本支持且配置实际存在时，审查 `name`、`description`、`tools`、`disallowedTools`、`permissionMode`、`model`、`maxTurns`、`skills`、`mcpServers`、`hooks`、上下文包含/排除、worktree 隔离、memory 和后台执行。
+平台字段与基础语义加载 `plugin-dev:agent-development` 核对；以下只列审查判据和实测差异。仅在目标版本支持且配置实际存在时，审查 `name`、`description`、`tools`、`disallowedTools`、`permissionMode`、`model`、`maxTurns`、`skills`、`mcpServers`、`hooks`、上下文包含/排除、worktree 隔离、memory 和后台执行。
 
 关键检查：
 - 只读承诺必须有工具边界支撑。检查 Shell 等间接写入路径；仅排除 Edit/Write 未必能保证只读。

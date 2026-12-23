@@ -1,6 +1,6 @@
 # code-review-graph
 
-code-review-graph 官方 skill 集——vendor 收录自 [tirth8205/code-review-graph](https://github.com/tirth8205/code-review-graph)（MIT），`skills/` 整目录原样收录零适配，`scripts/upstream.py` 管上游同步（`skills_root: true`）。
+code-review-graph 官方 skill 集——vendor 收录自 [tirth8205/code-review-graph](https://github.com/tirth8205/code-review-graph)（MIT），`skills/` 整目录原样收录零适配，`scripts/sync-external-plugins.py` 管上游同步（`skills_root: true`）。
 
 ## 是什么
 

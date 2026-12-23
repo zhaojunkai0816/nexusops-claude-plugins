@@ -70,7 +70,7 @@ paths:
 
 ### 验证
 
-- 仓库脚本须过 `bash scripts/verify.sh` 的 `bash -n` + 跨平台扫描（CRLF / GNU-only / bash 4+ 模式）。
+- 仓库脚本须过 `bash scripts/check-repo.sh` 的 `bash -n` + 跨平台扫描（CRLF / GNU-only / bash 4+ 模式）。
 - 新增脚本须在本机（macOS / Linux）跑通；Windows 侧按本文件 Git Bash / PowerShell 降级规则处理，禁在脚本里写两套平台逻辑。
 
 ## mod 型团队约束
@@ -97,8 +97,8 @@ paths:
 - 非 skill 数据 / 资产库用 `target` 声明插件内落点，`exclude` / `flatten_files` 做机械变换。
 - 收录 = 整目录原样拷贝，内容禁改；适配只走 `upstream.json` 的 `replacements` 或插件层（plugin.json / README / 插件级 hooks），禁手改 skill 目录内文件又不登记。
 - 可见性默认保持上游原样，禁自作主张加 `user-invocable` 等字段。
-- `upstream.json` 必备：`upstream_repo` / `upstream_ref` / `upstream_path` / `vendored_sha`（path 级）/ `vendored_date` / `mirror` / `copy_extra`（LICENSE 必收）/ `replacements`。
-- 上游同步只用 `scripts/upstream.py`（check / update / diff），禁手工下载覆盖；更新后 bump + marketplace 逐字同步。
+- `upstream.json` 必备：`upstream_repo` / `upstream_ref` / `upstream_path` / `vendored_sha`（path 级）/ `vendored_date` / `copy_extra`（LICENSE 必收）/ `replacements`。
+- 上游同步只用 `scripts/sync-external-plugins.py`（check / update / diff），禁手工下载覆盖；更新后 bump + marketplace 逐字同步。
 - `author` 署上游作者（附 URL），LICENSE 随目录保留；README + plugin.json description 写明管什么、与哪些自研插件分工。
 
 ## 上下文注入预算
@@ -114,8 +114,8 @@ hook 脚本绝不阻塞 Claude：`set -uo pipefail` + `|| true` 兜底 + stderr 
 
 - 禁 hook command 写死绝对路径；禁 hook / mod 阻塞事件链。
 - 禁 frontmatter 列表用内联数组。
-- 脚本 / CLI 判定行只用两类徽章：结论 `[PASS]` / `[WARN]` / `[FAIL]`，发现 `[ERROR]` / `[WARN]`；说明行不戴徽章，用语义前缀；表格状态项用对齐状态列（`PASS` / `FAIL` / `WARN` / `NOTE`）。禁 `[INFO]` 徽章、emoji 与对勾 / 叉号 / 三角（`repo-output-badge` 机检）。
-- 禁第三方收录插件手改上游内容或手工下载覆盖（只走 `upstream.py` + `replacements`）。
+- 脚本 / CLI 判定行只用两类徽章：结论 `[PASS]` / `[WARN]` / `[FAIL]`，发现 `[ERROR]` / `[WARN]`；说明行不戴徽章，用语义前缀；表格状态项用对齐状态列（`PASS` / `FAIL` / `WARN` / `NOTE`）。禁 `[INFO]` 徽章、emoji 与对勾 / 叉号 / 三角。
+- 禁第三方收录插件手改上游内容或手工下载覆盖（只走 `sync-external-plugins.py` + `replacements`）。
 - 禁栈 / UI / 测试插件把 Gate 编号写进正文：门禁理论只属 `better-harness:better-harness` 与 `better-project:project-scaffold`，其他插件用通用语义（编译门、lint 门、单测门、接口门）。
 - 禁为兼容性在脚本里写两套平台分支——优先可移植写法；确需分叉才用 `uname` 检测，并只分叉必要的一行。
 - 禁脚本硬编码绝对路径——用 `${CLAUDE_PLUGIN_ROOT}` 或脚本自定位。

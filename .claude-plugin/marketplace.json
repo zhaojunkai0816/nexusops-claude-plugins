@@ -371,12 +371,6 @@
       "version": "1.14.3"
     },
     {
-      "name": "multica",
-      "source": "./plugins/multica",
-      "description": "Multica 平台双 skill：平台操作契约 + 按用户需求采访建模的接入设计（交付/台账项目、issue 层级、workflow、编排器、上下文水位与续跑、集成踩坑）",
-      "version": "0.3.1"
-    },
-    {
       "name": "ima",
       "source": "./external_plugins/ima",
       "description": "IMA 腾讯知识库与笔记 skill：搜索、创建、追加笔记，上传文件/网页到知识库并读原文。管个人知识库与笔记存取；项目文档沉淀归 better-project",

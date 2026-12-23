@@ -17,7 +17,6 @@ import glob
 import os
 import re
 import sys
-from typing import List, Optional, Set, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -27,7 +26,7 @@ DESC_RE = re.compile(r"^description:\s*(.*)$")
 QUOTE_RE = re.compile(r"「[^」]*」|《[^》]*》|\"[^\"]*\"|“[^”]*”|‘[^’]*’")
 
 
-def find_plugins_dir() -> Optional[str]:
+def find_plugins_dir() -> str | None:
     """从脚本位置向上找本仓根（含 plugins/ 子目录）；随插件分发到消费项目时返回 None。"""
     d = os.path.dirname(os.path.abspath(__file__))
     for _ in range(8):
@@ -40,7 +39,7 @@ def find_plugins_dir() -> Optional[str]:
     return None
 
 
-def _frontmatter_lines(path: str) -> Optional[List[str]]:
+def _frontmatter_lines(path: str) -> list[str] | None:
     """只取文件开头的 frontmatter 块；不存在返回 None。"""
     try:
         with open(path, encoding="utf-8", errors="ignore") as handle:
@@ -55,7 +54,7 @@ def _frontmatter_lines(path: str) -> Optional[List[str]]:
     return None
 
 
-def extract_description(path: str) -> Optional[str]:
+def extract_description(path: str) -> str | None:
     """读 frontmatter 的 description 值（支持单行与折叠块）；缺失返回 None。"""
     fm = _frontmatter_lines(path)
     if fm is None:
@@ -81,7 +80,7 @@ ENTRY_RE = re.compile(r"(?<![\w/])/[a-z][a-z0-9-]*:[a-z][a-z0-9-]+(?![\w-])")
 CROSS_RE = re.compile(r"(?<![\w/:-])([a-z][a-z0-9-]+):([a-z][a-z0-9-]+)(?![\w-])")
 
 
-def plugin_names() -> Set[str]:
+def plugin_names() -> set[str]:
     """本仓 plugins/ 下的插件名集合；本仓外返回空集。"""
     plugins_dir = find_plugins_dir()
     if not plugins_dir:
@@ -89,7 +88,7 @@ def plugin_names() -> Set[str]:
     return {os.path.basename(path) for path in glob.glob(os.path.join(plugins_dir, "*")) if os.path.isdir(path)}
 
 
-def component_index() -> Tuple[Set[str], Set[str]]:
+def component_index() -> tuple[set[str], set[str]]:
     """返回本仓插件名与 `插件:组件` 集合；本仓外返回空集。"""
     plugins_dir = find_plugins_dir()
     if not plugins_dir:
@@ -104,7 +103,7 @@ def component_index() -> Tuple[Set[str], Set[str]]:
         return plugin_names(), set()
 
 
-def self_plugin_name(path: str) -> Optional[str]:
+def self_plugin_name(path: str) -> str | None:
     """被检文件所属插件名；不在 plugins/ 或 external_plugins/ 下返回 None。"""
     parts = os.path.abspath(path).split(os.sep)
     for idx, part in enumerate(parts):
@@ -115,11 +114,11 @@ def self_plugin_name(path: str) -> Optional[str]:
 
 def reference_hits(
     path: str,
-    names: Set[str],
-    components: Set[str],
-    own_plugin: Optional[str],
+    names: set[str],
+    components: set[str],
+    own_plugin: str | None,
     own_skill: str,
-) -> List[Tuple[int, str, str]]:
+) -> list[tuple[int, str, str]]:
     """扫正文（代码块外）命令入口与跨 skill 引用，返回 (行号, 类型, token)。"""
     hits = []
     in_fence = False
@@ -164,7 +163,7 @@ def reference_hits(
     return hits
 
 
-def check_skill(skill_dir: str, skill_name: str) -> Tuple[List[str], List[str]]:
+def check_skill(skill_dir: str, skill_name: str) -> tuple[list[str], list[str]]:
     """检查单个 skill 的 description 硬限与跨 skill 引用，返回 (errors, warnings)。"""
     skill_md = os.path.join(skill_dir, "SKILL.md")
     errors = []
@@ -200,7 +199,7 @@ def check_skill(skill_dir: str, skill_name: str) -> Tuple[List[str], List[str]]:
     return errors, warnings
 
 
-def collect_skill_dirs(plugins_dir: str) -> List[str]:
+def collect_skill_dirs(plugins_dir: str) -> list[str]:
     """收集全部自研插件 skill 目录（有 SKILL.md 的目录；收录插件跳过）。"""
     dirs = []
     for d in sorted(os.listdir(plugins_dir)):
@@ -210,7 +209,7 @@ def collect_skill_dirs(plugins_dir: str) -> List[str]:
     return [x for x in dirs if os.path.isfile(os.path.join(x, "SKILL.md"))]
 
 
-def resolve_targets(args: List[str], plugins_dir: Optional[str]) -> List[str]:
+def resolve_targets(args: list[str], plugins_dir: str | None) -> list[str]:
     """把命令行参数解析为 skill 目录列表；无参数时回全量。
 
     参数可以是 SKILL.md 文件、skill 目录（直含 SKILL.md）或其父目录（递归收集）。

@@ -100,9 +100,9 @@ paths:
 ## 维护（上游同步）
 
 ```bash
-python3 scripts/upstream.py update ui-style-presets
+python3 scripts/sync-external-plugins.py update ui-style-presets
 python3 external_plugins/ui-style-presets/scripts/gen_catalog.py
-python3 scripts/upstream.py diff ui-style-presets && python3 scripts/upstream.py check ui-style-presets
+python3 scripts/sync-external-plugins.py diff ui-style-presets && python3 scripts/sync-external-plugins.py check ui-style-presets
 ```
 
 上游新增品牌会随 update 自动进 presets/，目录表和别名表要靠第二步刷新或人工补。

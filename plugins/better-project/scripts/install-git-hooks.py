@@ -15,6 +15,7 @@ provenance.mjs 随本脚本一并落项目 scripts/，供 check-ai-signature.sh
 """
 
 import argparse
+import contextlib
 import os
 import subprocess
 import sys
@@ -83,28 +84,26 @@ def _provenance_enabled(root):
 def _write_exec(path, body, dry_run):
     """写文件（LF）+ 尽力 chmod +x；dry_run 只打印。"""
     if dry_run:
-        print("  [dry-run] 写入 %s" % path)
+        print("  [dry-run] 写入 {}".format(path))
         return
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(body)
-    try:
+    with contextlib.suppress(OSError):  # Windows 上 chmod 受限，Git Bash 下 sh 仍可执行
         os.chmod(path, 0o755)
-    except OSError:
-        pass  # Windows 上 chmod 受限，Git Bash 下 sh 仍可执行
 
 
 def _copy_script(src, name, project_scripts, force, dry_run):
     """复制脚本到项目 scripts/（已存在且未 force 跳过）。返回 True=写入/已就位。"""
     if not os.path.isfile(src):
-        print("  [FAIL] 门禁脚本缺失：%s" % src)
+        print("  [FAIL] 门禁脚本缺失：{}".format(src))
         return False
     dst = os.path.join(project_scripts, name)
     if os.path.exists(dst) and not force:
-        print("  - 跳过已有脚本（--force 覆盖）：%s" % dst)
+        print("  - 跳过已有脚本（--force 覆盖）：{}".format(dst))
         return True
     _write_exec(dst, _read(src), dry_run)
-    print("  + 门禁脚本：%s" % dst)
+    print("  + 门禁脚本：{}".format(dst))
     return True
 
 
@@ -126,7 +125,7 @@ def _render_hook(tpl_name, hook_dir, extra, force, dry_run):
     """渲染薄转发 hook 到 hook_dir（生成物可覆盖；非本工具生成且未 force 跳过）。"""
     tpl = os.path.join(GITHOOKS_TPL, tpl_name + ".tmpl")
     if not os.path.isfile(tpl):
-        print("  [FAIL] hook 模板缺失：%s" % tpl)
+        print("  [FAIL] hook 模板缺失：{}".format(tpl))
         return False
     hook_name = tpl_name
     dst = os.path.join(hook_dir, hook_name)
@@ -134,14 +133,14 @@ def _render_hook(tpl_name, hook_dir, extra, force, dry_run):
     if os.path.exists(dst) and not force:
         try:
             if not _looks_generated(_read(dst), tpl_body):
-                print("  - 跳过既有 hook（非本工具生成，加 --force 覆盖）：%s" % dst)
+                print("  - 跳过既有 hook（非本工具生成，加 --force 覆盖）：{}".format(dst))
                 return False
         except OSError:
             return False
     marker = "{{PRE_COMMIT_EXTRA}}" if "{{PRE_COMMIT_EXTRA}}" in tpl_body else "{{POST_COMMIT_EXTRA}}"
     body = tpl_body.replace(marker, extra)
     _write_exec(dst, body, dry_run)
-    print("  + hook：%s" % dst)
+    print("  + hook：{}".format(dst))
     return True
 
 
@@ -156,7 +155,7 @@ def main(argv):
 
     root = _git_root(ns.project)
     if not root:
-        print("[FAIL] 前置错误：%s 不是 git 仓库或路径不存在，无处安装 git hook。" % ns.project)
+        print("[FAIL] 前置错误：{} 不是 git 仓库或路径不存在，无处安装 git hook。".format(ns.project))
         return 2
     project_scripts = os.path.join(root, "scripts")
     if ns.husky:
@@ -165,15 +164,15 @@ def main(argv):
     else:
         hook_dir = _hooks_dir(root)
         if not _inside(root, hook_dir):
-            print("[FAIL] 前置错误：hooks 目录不在项目内：%s" % hook_dir)
+            print("[FAIL] 前置错误：hooks 目录不在项目内：{}".format(hook_dir))
             print(
                 "  core.hooksPath 来自全局或上层配置。在本项目执行 "
                 "git config --local core.hooksPath <项目内目录>，或传 --husky <目录>；本工具不向项目外写 hook。"
             )
             return 2
-    print("项目根：%s" % root)
-    print("门禁脚本：%s" % project_scripts)
-    print("hook 目录：%s" % hook_dir)
+    print("项目根：{}".format(root))
+    print("门禁脚本：{}".format(project_scripts))
+    print("hook 目录：{}".format(hook_dir))
 
     ok = True
     for name in GATE_SCRIPTS:
@@ -208,5 +207,5 @@ if __name__ == "__main__":
     except SystemExit:
         raise
     except Exception as e:  # noqa: BLE001 —— 工具脚本如实报错给排查方向
-        sys.stderr.write("install-git-hooks.py 失败：%s\n" % e)
+        sys.stderr.write("install-git-hooks.py 失败：{}\n".format(e))
         sys.exit(2)

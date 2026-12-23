@@ -19,5 +19,11 @@
     "writing",
     "architecture",
     "review"
+  ],
+  "dependencies": [
+    {
+      "name": "plugin-dev",
+      "marketplace": "claude-plugins-official"
+    }
   ]
 }

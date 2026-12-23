@@ -84,7 +84,7 @@ allowed-tools: Read, Grep, Glob, Skill, Agent, Write, TodoWrite, AskUserQuestion
 - 对 Better Harness 自身可使用：
   - `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/component-check/check.py" "<plugin-root>"`
   - `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check_agent.py" "<plugin-root>/agents"`
-  - `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/validate.py" --root "<plugin-root>" --marketplace-root "<repository-root>"`
+  - `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/validate.py" --root "<plugin-root>"`
   - 对实际存在的 Hook 配置逐个运行 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/validate_hooks_config.py" "<hook-config>"`。
 - 测试、构建和宿主验证只有在获得相应授权且环境可用时才执行。否则读取与当前快照匹配的 CI 证据，或标记 UNKNOWN。
 - 每项验证记录目标、方法、快照、宿主版本（适用时）、实际结果、退出码/证据和限制。静态通过不得升级为运行时 VERIFIED。

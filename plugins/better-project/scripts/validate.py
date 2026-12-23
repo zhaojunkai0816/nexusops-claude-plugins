@@ -90,20 +90,20 @@ def cmd_agents(path, min_lines, max_lines):
     errors = []
     missing = _missing_sections(body, AGENTS_SECTIONS)
     if missing:
-        errors.append("缺必填节：%s" % " / ".join(missing))
+        errors.append("缺必填节：{}".format(" / ".join(missing)))
     hits = _placeholders(body)
     if hits:
-        errors.append("仍有 %d 处占位符未填：%s" % (len(hits), " / ".join(hits[:20])))
+        errors.append(f"仍有 {len(hits)} 处占位符未填：{' / '.join(hits[:20])}")
     lines = _line_count(body)
     if lines > max_lines:
-        errors.append("行数 %d 超上限 %d（地图而非手册）" % (lines, max_lines))
+        errors.append(f"行数 {lines} 超上限 {max_lines}（地图而非手册）")
     elif lines < min_lines:
-        print("提示：行数 %d 低于目标 %d，检查是否漏填" % (lines, min_lines))
+        print(f"提示：行数 {lines} 低于目标 {min_lines}，检查是否漏填")
     for err in errors:
-        sys.stderr.write("ERROR %s\n" % err)
+        sys.stderr.write("ERROR {}\n".format(err))
     if errors:
         return 1
-    print("AGENTS.md 通过：行数 %d，必填节齐，无占位符残留" % lines)
+    print(f"AGENTS.md 通过：行数 {lines}，必填节齐，无占位符残留")
     return 0
 
 
@@ -116,15 +116,15 @@ def cmd_workspace(path):
     front = body.split("---", 2)[1] if body.startswith("---") else ""
     missing_keys = [k for k in WORKSPACE_FRONTMATTER if k not in front]
     if missing_keys:
-        errors.append("frontmatter 缺键：%s" % " / ".join(missing_keys))
+        errors.append("frontmatter 缺键：{}".format(" / ".join(missing_keys)))
     missing = _missing_sections(body, WORKSPACE_SECTIONS)
     if missing:
-        errors.append("缺步骤：%s（未用到的步骤写「无」，不删步骤）" % " / ".join(missing))
+        errors.append("缺步骤：{}（未用到的步骤写「无」，不删步骤）".format(" / ".join(missing)))
     hits = _placeholders(body)
     if hits:
-        errors.append("仍有 %d 处占位符未填：%s" % (len(hits), " / ".join(hits[:20])))
+        errors.append(f"仍有 {len(hits)} 处占位符未填：{' / '.join(hits[:20])}")
     for err in errors:
-        sys.stderr.write("ERROR %s\n" % err)
+        sys.stderr.write("ERROR {}\n".format(err))
     if errors:
         return 1
     print("project-workspace 通过：步骤 1-7 齐，frontmatter 键齐，无占位符残留")
@@ -160,11 +160,11 @@ def cmd_config(root):
             print("提示：nexusops-plugins 不可用，跳过 project.yaml 配置校验（装团队 CLI 后重跑）")
             return 0
         if status == "ok":
-            print("OK %s = %s" % (key, value))
+            print("OK {} = {}".format(key, value))
         else:
-            errors.append("缺配置：%s（在 project.yaml 补该键）" % key)
+            errors.append("缺配置：{}（在 project.yaml 补该键）".format(key))
     for err in errors:
-        sys.stderr.write("ERROR %s\n" % err)
+        sys.stderr.write("ERROR {}\n".format(err))
     if errors:
         return 1
     print("project.yaml 通过：必落键齐")
@@ -191,7 +191,7 @@ def main(argv):
             return cmd_config(ns.root)
         return cmd_workspace(ns.path)
     except OSError as e:
-        sys.stderr.write("读取失败：%s\n" % e)
+        sys.stderr.write("读取失败：{}\n".format(e))
         return 2
 
 
@@ -201,5 +201,5 @@ if __name__ == "__main__":
     except SystemExit:
         raise
     except Exception as e:  # noqa: BLE001 —— 工具脚本如实报错，给排查方向
-        sys.stderr.write("validate.py 执行失败：%s\n" % e)
+        sys.stderr.write("validate.py 执行失败：{}\n".format(e))
         sys.exit(2)

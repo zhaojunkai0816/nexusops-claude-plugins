@@ -1,6 +1,6 @@
 # playwright-cli
 
-Playwright CLI 浏览器自动化 skill——vendor 收录自**微软官方** [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli)（Apache-2.0），原样收录零适配，`scripts/upstream.py` 管上游同步。
+Playwright CLI 浏览器自动化 skill——vendor 收录自**微软官方** [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli)（Apache-2.0），原样收录零适配，`scripts/sync-external-plugins.py` 管上游同步。
 
 ## 是什么
 
@@ -35,9 +35,9 @@ agent 经 `playwright-cli` 命令直接驱动浏览器：导航/点击/填表/�
 ## 上游同步
 
 ```bash
-python3 scripts/upstream.py check playwright-cli
-python3 scripts/upstream.py diff playwright-cli
-python3 scripts/upstream.py update playwright-cli
+python3 scripts/sync-external-plugins.py check playwright-cli
+python3 scripts/sync-external-plugins.py diff playwright-cli
+python3 scripts/sync-external-plugins.py update playwright-cli
 ```
 
 收录边界见 `.claude/rules/plugin-authoring.md` 的第三方开源 skill 收录：skill 目录内容禁改；上游同仓库的 `.claude/skills/dev`（上游自身发布流程 skill）不收。

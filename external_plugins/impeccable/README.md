@@ -1,6 +1,6 @@
 # impeccable
 
-前端设计迭代与检测 skill，收录自 [pbakaus/impeccable](https://github.com/pbakaus/impeccable)（Apache-2.0）。**每个第三方开源 skill 单独一个插件**（本仓库约定），`upstream.json` 记录代码来源与同步基线，上游同步由仓库根 `scripts/upstream.py` 管理。
+前端设计迭代与检测 skill，收录自 [pbakaus/impeccable](https://github.com/pbakaus/impeccable)（Apache-2.0）。**每个第三方开源 skill 单独一个插件**（本仓库约定），`upstream.json` 记录代码来源与同步基线，上游同步由仓库根 `scripts/sync-external-plugins.py` 管理。
 
 ## 管什么
 
@@ -64,9 +64,9 @@ export IMPECCABLE_DOWNLOAD_BASE="https://gh-proxy.com/https://github.com/pbakaus
 ## 上游同步
 
 ```bash
-python3 scripts/upstream.py check impeccable    # 查上游是否有更新
-python3 scripts/upstream.py diff impeccable     # 核对内容 = 上游 + 已声明改写
-python3 scripts/upstream.py update impeccable   # 整目录替换并刷新 vendored_sha
+python3 scripts/sync-external-plugins.py check impeccable    # 查上游是否有更新
+python3 scripts/sync-external-plugins.py diff impeccable     # 核对内容 = 上游 + 已声明改写
+python3 scripts/sync-external-plugins.py update impeccable   # 整目录替换并刷新 vendored_sha
 ```
 
 上游内容禁改；本地适配只走 `upstream.json` 的 `replacements` 或插件层文件。

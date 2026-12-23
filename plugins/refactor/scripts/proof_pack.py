@@ -56,6 +56,7 @@ NOT PROVEN）。**脚本算判定，不信模型口算**：测试计数从 JUnit
 纯 stdlib。工具脚本（主动调用），失败如实报错，不适用 hook 静默红线。
 """
 
+import contextlib
 import json
 import os
 import re
@@ -156,10 +157,8 @@ def junit_dir_stats(path: Path):
 def mask_text(text: str, masks):
     """按给定正则遮罩文本中的噪声片段（非法正则跳过，不中断）。"""
     for m in masks or []:
-        try:
+        with contextlib.suppress(re.error):
             text = re.sub(m, MASK_TOKEN, text)
-        except re.error:
-            pass
     return text
 
 

@@ -1,23 +1,5 @@
 #!/usr/bin/env bash
-# verify.sh —— push / 发版前总检：一致性 + 测试 + 脚本语法 + 官方插件校验。
-#
-# 覆盖：
-#   1. scripts/precommit-check.py   清单 + docs 索引/规范 + repo-lint
-#   2. shell 脚本语法               git tracked 的 scripts / hooks / .githooks
-#   3. scripts/test.sh              Node + Python 测试
-#   4. claude plugin validate       自研插件（收录插件有 upstream.json 的跳过）
-#      自研 mod 型另跑 claude plugin test
-#   5. 组件机检                   agent-check + command-check（--changed 只门变更插件；全量口径全仓扫）
-#
-# 用法:
-#   bash scripts/verify.sh                 全量自研插件
-#   bash scripts/verify.sh --changed       只校验 git 变更涉及的插件
-#   bash scripts/verify.sh --changed --base origin/dev
-#   bash scripts/verify.sh --strict        官方校验带 --strict
-#   bash scripts/verify.sh --skip-official 跳过官方 CLI 校验（无 claude 时可跑）
-#   bash scripts/verify.sh -h              看用法
-#
-# 退出码: 0 全绿；1 任一失败；2 用法错误。
+# check-repo.sh —— push / 发版前总检：清单 + docs + 测试 + 脚本语法 + 官方校验 + 组件机检
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -25,7 +7,7 @@ cd "$ROOT"
 
 usage() {
   cat <<'EOF'
-用法: bash scripts/verify.sh [--all | --changed] [--base <ref>] [--strict] [--skip-official]
+用法: bash scripts/check-repo.sh [--all | --changed] [--base <ref>] [--strict] [--skip-official]
 
   --all             校验全部自研插件（默认）
   --changed         只校验 git 变更涉及的插件（基线默认 origin/master → master）
@@ -90,6 +72,7 @@ run() {
 collect_scripts() {
   local f name
   while IFS= read -r f; do
+    [ -f "$f" ] || continue
     case "$f" in
       plugins/*/*)
         name="${f#plugins/}"
@@ -130,7 +113,7 @@ check_script_portability() {
   }
   for f in "${files[@]}"; do
     # 本脚本正文包含检测模式自身，跳过自检避免误报。
-    [ "$f" = "scripts/verify.sh" ] && continue
+    [ "$f" = "scripts/check-repo.sh" ] && continue
     checked=$((checked + 1))
     if grep -q $'\r' "$f"; then
       echo "[FAIL] CRLF：$f" >&2
@@ -301,8 +284,22 @@ py="$(find_python)" || {
   echo "[FAIL] python 不可用——先安装 Python 3.11+" >&2
   exit 1
 }
-run "$py" scripts/precommit-check.py
-run bash scripts/test.sh
+run "$py" scripts/check-manifests.py
+run "$py" plugins/better-harness/scripts/validate.py
+if [ ! -d docs ]; then
+  echo
+  echo "跳过 docs 规范检查：当前检出没有 docs/ 目录"
+elif command -v nexusops-knowledge >/dev/null 2>&1; then
+  run nexusops-knowledge docs check
+elif [ -n "${NEXUSOPS_KNOWLEDGE_BIN:-}" ]; then
+  run "$NEXUSOPS_KNOWLEDGE_BIN" docs check
+else
+  echo
+  echo "== docs 规范检查"
+  echo "[FAIL] 缺 nexusops-knowledge CLI（需 ≥ 0.1.0，含 docs 命令）——安装团队 CLI" >&2
+  fail=1
+fi
+run bash scripts/test-repo.sh
 run check_script_syntax
 run check_script_portability
 check_component_rules

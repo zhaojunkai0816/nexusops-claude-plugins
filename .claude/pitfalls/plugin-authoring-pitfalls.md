@@ -497,7 +497,7 @@ python3 <skill目录>/scripts/classify_migrations.py src/main/resources/db/migra
 - SKILL.md 本体保留：主流程 + 判定标准/阈值/分级 + 交付物骨架 + 关键命令；reference 只放部分场景才需要的扩展（完整长清单、大模板、栈专属细节）。
 - 每个 reference 链接放在**决策点**，写清触发与反触发：「设计 schema 前必读 X；只做迁移、不动 schema 时不读」。
 - 判据：拿掉 references 后，SKILL.md 仍能正确完成核心任务；reference 只做细化，不承载唯一版本的标准。
-- reference 不得是孤儿：`references/` 下每个文件必须能从 SKILL.md 链达（直接链接，或经已链达的 reference 一跳）；机检 `repo-skill-reference-linked`（ERROR）。
+- reference 不得是孤儿：`references/` 下每个文件必须能从 SKILL.md 链达（直接链接，或经已链达的 reference 一跳）。
 
 #### 边界
 
@@ -709,7 +709,7 @@ description: 某方法论：A、B、C、D、E、F、G……当用户要「触发
 - skill 列表还有**总预算**（默认上下文窗口的 1%）；全量加载超出时，从调用最少的 skill 开始删描述——关键用例不前置，会先被裁掉。
 - **写工作流 = 送走正文**：description 里写步骤/编排，agent 可能直接按 description 执行、不再读 SKILL.md，正文的约束、反例、验证步骤全部失效。判例：`Use when executing plans - dispatches subagent per task with code review between tasks`（流程型 → 走捷径）vs `Use when executing implementation plans with independent tasks in the current session`（只写触发 → 会读正文）。
 - 官方写法：plugin description 35–405 字符，多数一句话；skill description 多数 400–900 字符，第三人称「This skill should be used when the user asks to …」，正向触发短语在前，最后一句概括能力；**不堆几十个触发词 + 一长串「不要用于」**。
-- 把工作流写进 description 还有额外风险：agent 可能照 description 走捷径、跳过正文（见 `better-harness:better-skill` 的 `team-authoring-criteria.md`「description 硬口径」）。
+- 把工作流写进 description 还有额外风险：agent 可能照 description 走捷径、跳过正文（见 `better-harness:better-skill` 的 `authoring-workflow.md`「description 硬口径」）。
 
 ### 正例
 
@@ -723,7 +723,7 @@ description: 本 skill 用于<能力一句话>。当用户要<关键用例1>、<
 
 ### 边界
 
-- 操作型 skill（跑脚本/发通知/部署）触发率与 description 质量无关，价值在内容，用显式命令/点名承载（见 `better-harness:better-skill` 的 `team-authoring-criteria.md`「description 硬口径」）。
+- 操作型 skill（跑脚本/发通知/部署）触发率与 description 质量无关，价值在内容，用显式命令/点名承载（见 `better-harness:better-skill` 的 `authoring-workflow.md`「description 硬口径」）。
 - 官方 400–900 是观察值不是硬上限；判据是「关键用例在前、无工作流总结、无长负向清单」，不是逐字卡数字。
 
 ### 判据

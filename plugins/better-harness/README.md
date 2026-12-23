@@ -39,7 +39,8 @@
 ## 专业能力范围
 
 - 本插件负责 Harness 架构、组件协作、整体评审与验收。
-- 组件内部标准由 `better-skill`、`better-agent`、`better-hook`、`better-writing` 维护。
+- Claude Code 平台机制由官方 `plugin-dev` 提供，本插件声明依赖；平台基线（组件格式、字段、事件与协议）按 `plugin-dev:*` 与当前官方文档核验。
+- 组件设计、优化、评审与验收质量标准由 `better-skill`、`better-agent`、`better-hook`、`better-writing` 维护，只保留官方基线未覆盖或经实测校正的平台增量。
 - `better-writing` 的资产写法与案例参考 Anthropic 官方 plugin-dev 插件的 Skill、Command、Agent、Hook 组织实践。
 
 ### 外部实践来源
@@ -86,6 +87,7 @@ Reference 不是组件清单，不要求全量加载。每份 Reference 只维�
 python3 plugins/better-harness/scripts/component-check/check.py plugins/better-harness
 python3 plugins/better-harness/scripts/validate.py
 python3 -m unittest discover -s plugins/better-harness/scripts/component-check/tests -v
+python3 -m unittest discover -s plugins/better-harness/scripts/tests -v
 ```
 
 脚本输出只证明其覆盖的静态检查；不代表宿主已发现、加载或执行 Command / Agent。

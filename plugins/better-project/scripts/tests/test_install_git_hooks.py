@@ -102,7 +102,7 @@ class InstallerPathGuardTests(_RepoCase):
         """全局 hooksPath 指向项目外时退出 2，且不向该目录写任何 hook。"""
         outside = self.base / "global-hooks"
         outside.mkdir()
-        self.global_cfg.write_text("[core]\n\thooksPath = %s\n" % outside, encoding="utf-8")
+        self.global_cfg.write_text("[core]\n\thooksPath = {}\n".format(outside), encoding="utf-8")
         rc, out = run_installer("--project", str(self.project), cwd=self.base, env=self.env)
         self.assertEqual(rc, 2, out)
         self.assertIn("不在项目内", out)
@@ -133,9 +133,9 @@ class PreCommitTemplateTests(_RepoCase):
         """落两个退出码可控的门禁桩脚本。"""
         scripts = self.root / "scripts"
         scripts.mkdir(exist_ok=True)
-        write_exec(scripts / "commit-gate.sh", "#!/bin/sh\nexit %d\n" % gate_rc)
+        write_exec(scripts / "commit-gate.sh", f"#!/bin/sh\nexit {gate_rc}\n")
         if version_rc is not None:
-            write_exec(scripts / "version-gate.sh", "#!/bin/sh\nexit %d\n" % version_rc)
+            write_exec(scripts / "version-gate.sh", f"#!/bin/sh\nexit {version_rc}\n")
 
     def _run_hook(self, extra):
         """按安装器同款规则渲染 pre-commit 并执行，返回退出码。"""

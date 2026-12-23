@@ -1,6 +1,6 @@
 # frontend-design
 
-前端设计美学 skill，收录自 [anthropics/skills](https://github.com/anthropics/skills)（Apache-2.0，官方出品）。**每个第三方开源 skill 单独一个插件**（本仓库约定），目录里的 `upstream.json` 记录"代码抄自哪个上游仓库、哪次提交"，上游同步由仓库根 `scripts/upstream.py` 管理。
+前端设计美学 skill，收录自 [anthropics/skills](https://github.com/anthropics/skills)（Apache-2.0，官方出品）。**每个第三方开源 skill 单独一个插件**（本仓库约定），目录里的 `upstream.json` 记录"代码抄自哪个上游仓库、哪次提交"，上游同步由仓库根 `scripts/sync-external-plugins.py` 管理。
 
 ## 它是什么
 
@@ -28,9 +28,9 @@ Claude 做前端 UI（组件/页面/海报/美化）时会自动引用；也可 
 ## 上游同步（怎么更新这个插件）
 
 ```bash
-python3 scripts/upstream.py diff              # 核对内容 = 上游 + 已声明改写
-python3 scripts/upstream.py check             # 查上游有没有新版本
-python3 scripts/upstream.py update frontend-design  # 拉上游最新，整目录替换
+python3 scripts/sync-external-plugins.py diff              # 核对内容 = 上游 + 已声明改写
+python3 scripts/sync-external-plugins.py check             # 查上游有没有新版本
+python3 scripts/sync-external-plugins.py update frontend-design  # 拉上游最新，整目录替换
 ```
 
 上游 anthropics/skills 同仓库还有 docx/pdf/pptx/xlsx 等官方 skill，如需引入各自新建独立插件，`upstream_path` 指过去即可。

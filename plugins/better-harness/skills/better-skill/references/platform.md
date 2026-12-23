@@ -1,6 +1,6 @@
-# Claude Code Skill 平台机制参考
+# Skill 平台增量与核验口径
 
-本文件用于审查 Claude Code Skill 的平台兼容性。平台字段、目录发现、调用控制和加载行为会随版本演进；不要把本文件当成永久 schema。每次审查都应记录目标 Claude Code 版本、核验日期和官方文档依据。
+本文件用于审查 Claude Code Skill 的平台兼容性。平台基线（Skill 目录结构、frontmatter 字段与语义、发现与加载机制）加载 `plugin-dev:skill-development` 并按目标版本官方文档核验；本文件只维护核验方法与官方基线未覆盖或经实测校正的事实。每次审查记录目标 Claude Code 版本、核验日期和官方文档依据。
 
 官方文档：<https://code.claude.com/docs/en/skills>
 
@@ -16,37 +16,14 @@ Claude Code Skills 基于 Agent Skills 开放标准，并提供额外的 Claude 
 
 ## 2. Frontmatter 核验
 
-Frontmatter 必须位于 `SKILL.md` 文件开头，使用 YAML 分隔线包围。字段名必须与平台文档一致；未知字段可能被忽略，YAML 解析失败也可能导致元数据不按预期生效。
+字段名与基本语义以 `plugin-dev:skill-development` 与官方文档为准；未知字段可能被忽略，YAML 解析失败也可能导致元数据不按预期生效。审查时逐项核对的是语义与作用，不是能否解析。
 
-当前 Claude Code 官方文档列出的字段包括：
-
-| 字段 | 主要作用 | 审查重点 |
-| --- | --- | --- |
-| `name` | Skill 命令名称；未设置时可由目录名提供 | 检查命名、目录和插件命名空间 |
-| `description` | 说明能力和适用任务，供模型判断何时使用 | 任务具体、触发边界清楚、避免过宽 |
-| `when_to_use` | 补充触发场景和示例请求 | 与 description 合并后的展示长度和语义一致性 |
-| `argument-hint` | 提示调用时需要的参数 | 与实际参数和调用方式一致 |
-| `arguments` | 声明具名位置参数，供正文变量替换 | 参数顺序、名称和引用位置一致 |
-| `disable-model-invocation` | 禁止模型自动调用 | 不要误认为它只是隐藏菜单入口 |
-| `user-invocable` | 控制是否显示为用户可调用的斜杠入口 | 不要误认为它会禁止模型调用 |
-| `allowed-tools` | Skill 调用后可预先授权使用的工具 | 不要将其描述成完整安全沙箱 |
-| `disallowed-tools` | Skill 活跃期间禁止调用的工具 | 核验作用范围和当前版本行为 |
-| `model`、`effort` | 指定模型或推理力度 | 检查目标版本和模型是否支持 |
-| `context`、`agent`、`background` | 控制分叉上下文和 Agent 执行方式 | 仅在对应执行模式下核验 |
-| `hooks` | 在 Skill frontmatter 中定义 Hook | 按 Hook 官方文档核验事件、格式和限制 |
-| `paths` | 指定与文件路径相关的激活范围 | 检查 glob、工作目录和适用版本 |
-| `shell` | 指定动态命令注入使用的 shell | 核验操作系统、shell 和工具可用性 |
-| `metadata` | 项目或作者自定义的键值元数据 | 不要假设 Claude Code 会解释自定义值 |
-| `license`、`compatibility` | 许可证和环境兼容信息 | 区分标准字段与 Claude Code 实际执行行为 |
-
-以上是核验入口，不是要求每个 Skill 都填写的字段清单。字段是否必需、支持哪些值、是否仅对特定模式有效，必须以目标版本官方文档为准。
+官方基线较旧时，按目标版本官方文档复核这些高版本扩展字段是否可用、是否仅对特定模式生效：`when_to_use`、`disable-model-invocation`、`user-invocable`、`allowed-tools`、`disallowed-tools`、`model`、`effort`、`context`、`agent`、`background`、`hooks`、`paths`、`shell`、`metadata`、`license`、`compatibility`。
 
 ## 3. 调用控制不能混淆
 
-重点区分以下行为：
-
 - `user-invocable: false`：隐藏用户斜杠菜单入口；不等于禁止模型自动使用。
-- `disable-model-invocation: true`：阻止模型自动调用，保留用户显式调用；适用于有副作用或需用户决定启动时机的 Skill。手动 Slash Command 不使用该字段。
+- `disable-model-invocation: true`：官方文档说明阻止模型自动调用、保留用户显式调用；v2.1.332 实测加到手动 Slash Command 上会连用户 `/` 菜单一并隐藏，所以手动入口不带该字段，改用在需要禁自动调用的位置并逐版本复测。
 - 默认调用方式：根据描述和任务匹配情况，模型可能自动使用；用户也可能显式调用。
 
 选择时先问：是否希望用户手动启动？是否允许模型在任务匹配时主动调用？是否有副作用或必须由用户发起的步骤？不要把“是否显示在菜单”和“是否允许模型调用”混为一谈。
@@ -57,7 +34,7 @@ Agent 预加载、显式调用、模型自动匹配、运行时读取 reference 
 
 Description 应先表达最重要的任务和触发场景，避免把整个工作流塞进元数据。多个 Skill 的描述过于相似时，应检查职责重叠和路由竞争。
 
-Claude Code 官方文档说明 `description` 与 `when_to_use` 会合并进入 Skill 列表，并受展示长度限制；单条与合计硬限以当前官方文档与目标版本实测为准。该预算和截断行为属于平台实现细节，可能变化；不要将历史数字写成永久保证。核验时记录目标版本和官方文档。
+官方文档说明 `description` 与 `when_to_use` 会合并进入 Skill 列表，并受展示长度限制；单条与合计硬限以当前官方文档与目标版本实测为准。
 
 版本敏感事实（v2.1.x 观察，按目标版本复核）：所有 skill 的 name 与 description 常驻上下文，默认总量约占上下文窗口 1%；超出时保留 name，从调用最少的 skill 开始删 description。设计侧对策：description 只写触发、关键用例前置；项目按栈启用插件；低频 skill 用 `skillOverrides` 的 `name-only` 只留名字；用 `/context` 看 Skills 占用、`/doctor` 看预算告警；`skillListingBudgetFraction` 按需调整，不默认调高。
 
@@ -120,6 +97,7 @@ Skill 可包含 `references/`、`scripts/`、`assets/` 等支持文件。审查�
 
 ## 9. 官方资料
 
+- 平台基线：`plugin-dev:skill-development`
 - Claude Code Skills：<https://code.claude.com/docs/en/skills>
 - Claude Code Hooks：<https://code.claude.com/docs/en/hooks>
 - Claude Code Subagents：<https://code.claude.com/docs/en/sub-agents>

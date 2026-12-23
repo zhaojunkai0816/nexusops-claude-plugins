@@ -33,7 +33,6 @@ import glob
 import os
 import re
 import sys
-from typing import Dict, List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import xref  # noqa: E402
@@ -48,7 +47,7 @@ FENCE_RE = re.compile(r"^(```|~~~)")
 QUOTE_SPAN_RE = re.compile(r"「[^」]*」")
 
 
-def find_plugins_dir() -> Optional[str]:
+def find_plugins_dir() -> str | None:
     """从脚本位置向上找本仓根（含 plugins/ 子目录）；本仓外使用返回 None。"""
     d = os.path.dirname(os.path.abspath(__file__))
     for _ in range(8):
@@ -61,7 +60,7 @@ def find_plugins_dir() -> Optional[str]:
     return None
 
 
-def split_frontmatter(text: str) -> Tuple[str, str]:
+def split_frontmatter(text: str) -> tuple[str, str]:
     """按首尾 `---` 切出 frontmatter 与正文；无 frontmatter 时返回空串与原正文。"""
     text = text.lstrip("﻿")
     if not text.startswith("---"):
@@ -91,10 +90,10 @@ def parse_scalar(value: str):
     return strip_quotes(value)
 
 
-def parse_frontmatter(frontmatter: str) -> Dict[str, object]:
+def parse_frontmatter(frontmatter: str) -> dict[str, object]:
     """轻量解析顶层 YAML 键；只支持标量、内联数组、短横线列表与折叠块。"""
-    data: Dict[str, object] = {}
-    current: Optional[str] = None
+    data: dict[str, object] = {}
+    current: str | None = None
     fold = False
     for raw in frontmatter.splitlines():
         if not raw.strip() or raw.lstrip().startswith("#"):
@@ -123,7 +122,7 @@ def parse_frontmatter(frontmatter: str) -> Dict[str, object]:
     return data
 
 
-def as_list(data: Dict[str, object], key: str) -> List[str]:
+def as_list(data: dict[str, object], key: str) -> list[str]:
     """取字段为字符串列表；逗号分隔字符串与内联数组都归一为列表。"""
     value = data.get(key)
     if isinstance(value, list):
@@ -133,9 +132,9 @@ def as_list(data: Dict[str, object], key: str) -> List[str]:
     return []
 
 
-def prose_lines_with_lineno(body: str, start_lineno: int) -> List[Tuple[int, str]]:
+def prose_lines_with_lineno(body: str, start_lineno: int) -> list[tuple[int, str]]:
     """返回（文件行号, 行文本）列表；剔掉围栏代码块，保留标题行。"""
-    pairs: List[Tuple[int, str]] = []
+    pairs: list[tuple[int, str]] = []
     in_fence = False
     for offset, line in enumerate(body.splitlines(), start_lineno):
         if re.match(r"^(```|~~~)", line.strip()):
@@ -147,7 +146,7 @@ def prose_lines_with_lineno(body: str, start_lineno: int) -> List[Tuple[int, str
     return pairs
 
 
-def check_frontmatter(data: Dict[str, object], errors: List[str], warnings: List[str]) -> None:
+def check_frontmatter(data: dict[str, object], errors: list[str], warnings: list[str]) -> None:
     """检查 frontmatter 字段存在性与合法取值。"""
     desc = str(data.get("description", "")).strip()
     if not desc:
@@ -176,7 +175,7 @@ def check_frontmatter(data: Dict[str, object], errors: List[str], warnings: List
             warnings.append(f"未知字段「{key}」（宿主静默忽略）")
 
 
-def check_body(path: str, body: str, start_lineno: int, errors: List[str], warnings: List[str]) -> None:
+def check_body(path: str, body: str, start_lineno: int, errors: list[str], warnings: list[str]) -> None:
     """检查正文结构事实：命名、目录、其他入口名与绝对路径。"""
     stem = os.path.splitext(os.path.basename(path))[0]
     if not NAME_RE.match(stem):
@@ -200,13 +199,13 @@ def check_body(path: str, body: str, start_lineno: int, errors: List[str], warni
             break
 
 
-def check_command(path: str) -> Tuple[List[str], List[str]]:
+def check_command(path: str) -> tuple[list[str], list[str]]:
     """检查单个 command 文件，返回（ERROR 列表, WARN 列表）。"""
     with open(path, encoding="utf-8") as f:
         text = f.read()
     frontmatter, body = split_frontmatter(text)
-    errors: List[str] = []
-    warnings: List[str] = []
+    errors: list[str] = []
+    warnings: list[str] = []
     if not frontmatter:
         errors.append("缺 frontmatter（--- 包裹的 description 等字段）")
     else:
@@ -225,7 +224,7 @@ def is_external_plugin(path: str) -> bool:
     return "/external_plugins/" in normalized
 
 
-def collect_targets(args: List[str], plugins_dir: Optional[str]) -> List[str]:
+def collect_targets(args: list[str], plugins_dir: str | None) -> list[str]:
     """收集待检文件：无参数扫本仓自研插件 commands/*.md；有参数按文件或目录收集。"""
     if not args:
         if not plugins_dir:
@@ -257,7 +256,7 @@ def collect_targets(args: List[str], plugins_dir: Optional[str]) -> List[str]:
     return list(dict.fromkeys(targets))
 
 
-def report(path: str, errors: List[str], warnings: List[str]) -> None:
+def report(path: str, errors: list[str], warnings: list[str]) -> None:
     """输出单文件检查结果。"""
     rel = os.path.relpath(path)
     if errors:
