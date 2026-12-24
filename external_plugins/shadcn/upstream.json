@@ -5,8 +5,8 @@
   "upstream_ref": "main",
   "upstream_path": "skills/shadcn",
   "license": "MIT",
-  "vendored_sha": "05e734641b76aec67a1bed32b0ef9fee28a02047",
-  "vendored_date": "2026-12-06",
+  "vendored_sha": "1ce6afd323885eb1844bf4812f1555ca9dba01fc",
+  "vendored_date": "2026-12-24",
   "copy_extra": [
     "LICENSE.md"
   ],

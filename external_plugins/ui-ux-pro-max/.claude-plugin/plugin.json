@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "ui-ux-pro-max",
-  "version": "0.2.0",
-  "description": "UI/UX 设计 skill 家族：本地可搜索设计数据库——风格/配色/字体搭配/UX 准则 ×22 技术栈，可产完整设计系统或按维度深查。管设计知识查询与视觉决策",
+  "version": "0.2.1",
+  "description": "UI/UX 设计 skill 家族：本地可搜索设计数据库——风格/配色/字体搭配/UX 准则 ×23 技术栈，可产完整设计系统或按维度深查。管设计知识查询与视觉决策",
   "author": {
     "name": "nextlevelbuilder",
     "url": "https://github.com/nextlevelbuilder"

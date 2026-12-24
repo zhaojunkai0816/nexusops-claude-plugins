@@ -71,7 +71,7 @@ def main():
                      f"https://getdesign.md/{preset}/design-md"))
 
     lines = [
-        "# 预设卡目录（84 品牌）",
+        f"# 预设卡目录（{len(rows)} 品牌）",
         "",
         "> 生成物，勿手改；由 `external_plugins/ui-style-presets/scripts/gen_catalog.py` "
         "从 `presets/*.md` frontmatter 生成；",

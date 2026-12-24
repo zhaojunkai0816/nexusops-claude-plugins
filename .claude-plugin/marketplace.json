@@ -277,8 +277,8 @@
     {
       "name": "ui-ux-pro-max",
       "source": "./external_plugins/ui-ux-pro-max",
-      "description": "UI/UX 设计 skill 家族：本地可搜索设计数据库——风格/配色/字体搭配/UX 准则 ×22 技术栈，可产完整设计系统或按维度深查。管设计知识查询与视觉决策",
-      "version": "0.2.0"
+      "description": "UI/UX 设计 skill 家族：本地可搜索设计数据库——风格/配色/字体搭配/UX 准则 ×23 技术栈，可产完整设计系统或按维度深查。管设计知识查询与视觉决策",
+      "version": "0.2.1"
     },
     {
       "name": "frontend-design",
@@ -289,8 +289,8 @@
     {
       "name": "ui-style-presets",
       "source": "./external_plugins/ui-style-presets",
-      "description": "84 张品牌官网 DESIGN.md 预设卡 + 选卡 skill：按点名选品牌视觉值（颜色、字族、圆角、组件形态），把选定视觉值写入项目根 DESIGN.md；只供品牌/营销与视觉锚",
-      "version": "0.1.3"
+      "description": "134 张品牌官网 DESIGN.md 预设卡 + 选卡 skill：按点名选品牌视觉值（颜色、字族、圆角、组件形态），把选定视觉值写入项目根 DESIGN.md；只供品牌/营销与视觉锚",
+      "version": "0.2.0"
     },
     {
       "name": "antd",
@@ -302,7 +302,7 @@
       "name": "shadcn",
       "source": "./external_plugins/shadcn",
       "description": "shadcn/ui 官方 skill：读 components.json 注入项目上下文（框架/底座/图标库/已装组件），直调 shadcn CLI 查装组迁组件、查文档与注册表、做主题定制与 preset 应用。管 shadcn 组件操作。",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "name": "migrate-radix-to-base",
@@ -314,7 +314,7 @@
       "name": "playwright-cli",
       "source": "./external_plugins/playwright-cli",
       "description": "Playwright CLI 浏览器自动化 skill：agent 经命令直接驱动浏览器（导航/点击/填表/截图/提取），快照落文件不灌上下文，token 效率优于 MCP 形态。管「agent 操作浏览器干活」。",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "name": "lucide-icons",

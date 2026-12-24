@@ -6,8 +6,8 @@
   "upstream_path": "design-md",
   "target": "presets",
   "license": "MIT",
-  "vendored_sha": "c7c1bada4eda972236d124e06ee58df129a9266b",
-  "vendored_date": "2026-11-14",
+  "vendored_sha": "dd50aa80080529ed23ef8e5a908e3fbd298ce625",
+  "vendored_date": "2026-12-24",
   "copy_extra": [
     "LICENSE"
   ],

@@ -5,8 +5,8 @@
   "upstream_ref": "main",
   "upstream_path": "skills/playwright-cli",
   "license": "Apache-2.0",
-  "vendored_sha": "83368cb3bfc0b2bd8ff8af4ade8e0107461ed421",
-  "vendored_date": "2026-10-15",
+  "vendored_sha": "9baf0b19667cb368f5703707711b4c73a9203b85",
+  "vendored_date": "2026-12-24",
   "copy_extra": [
     "LICENSE"
   ],

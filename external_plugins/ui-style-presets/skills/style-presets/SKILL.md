@@ -1,6 +1,6 @@
 ---
 name: style-presets
-description: 品牌视觉值锚定与灌注：从 84 张品牌官网 DESIGN.md 预设卡（Linear/Vercel/Stripe/Notion/Supabase/Claude/Raycast 等）按点名或审美选卡，把颜色、字体层级、圆角与组件形态灌进项目根 DESIGN.md。当用户要「来一份 Linear 风/Vercel 风/Stripe 风/Notion 风/Supabase 风的界面」、点名某产品风格或审美、要选风格预设、要把风格卡灌进 DESIGN.md 时使用。卡来自品牌官网/营销面，只供视觉值；企业产品内版式与密度走 ui-ux-pro-max dense 与项目设计链，不来自本库。
+description: 品牌视觉值锚定与灌注：从 134 张品牌官网 DESIGN.md 预设卡（Linear/Vercel/Stripe/Notion/Supabase/Claude/Raycast 等）按点名或审美选卡，把颜色、字体层级、圆角与组件形态灌进项目根 DESIGN.md。当用户要「来一份 Linear 风/Vercel 风/Stripe 风/Notion 风/Supabase 风的界面」、点名某产品风格或审美、要选风格预设、要把风格卡灌进 DESIGN.md 时使用。卡来自品牌官网/营销面，只供视觉值；企业产品内版式与密度走 ui-ux-pro-max dense 与项目设计链，不来自本库。
 argument-hint: "[风格名，如 linear / vercel；不传按产品气质推荐]"
 allowed-tools: Read, Glob, Grep, Write
 user-invocable: false
@@ -24,7 +24,7 @@ paths:
 
 产品项目的版式与密度由项目设计链的骨架决策决定，不从营销卡继承。
 
-本库全部 84 张卡来自品牌官网/营销面（含产品公司卡：in-app 面只部分捕捉、表单错误态缺失）。企业产品内 UI 的版式、密度、表格/表单/状态规格**不从本库继承**：
+本库全部 134 张卡来自品牌官网/营销面（含产品公司卡：in-app 面只部分捕捉、表单错误态缺失）。企业产品内 UI 的版式、密度、表格/表单/状态规格**不从本库继承**：
 
 - 产品内 UI 核心走 `ui-ux-pro-max`（`--design-system --density 8` 生成产品类型、dense 间距、配色与 UX 准则）与 `ui` 插件的设计能力，版式再按项目参考板定。
 - 本 skill 只提供品牌色、字族、圆角、组件形态的视觉值；调用方要产品内版式时，先转上述两项能力，不用本库凑。

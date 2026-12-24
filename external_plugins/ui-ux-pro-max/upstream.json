@@ -5,8 +5,8 @@
   "upstream_ref": "main",
   "upstream_path": ".claude/skills",
   "license": "MIT",
-  "vendored_sha": "616663179c5f9b5e2b3e07cab23ac9cad76378f3",
-  "vendored_date": "2026-10-15",
+  "vendored_sha": "ac914674f125a7db527ce23a5070269ba045ad3f",
+  "vendored_date": "2026-12-24",
   "copy_extra": [
     "LICENSE"
   ],
