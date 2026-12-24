@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-plugin-manifest.json",
-  "name": "migrate-radix-to-base",
+  "name": "shadcn-migrate-radix-to-base",
   "version": "0.1.0",
   "description": "shadcn/ui 官方迁移 skill：Radix UI 底座整体迁 Base UI——CLI golden-pair 三方合并重放项目定制、组件级 props/class 对照表、干净树逐组件迁移铁律。管 radix→base 迁移执行。",
   "author": {
