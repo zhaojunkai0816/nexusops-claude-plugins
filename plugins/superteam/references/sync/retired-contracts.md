@@ -6,7 +6,7 @@
 
 ## 用法
 
-- 扫描面：项目内全部 tracked Markdown（含子项目 README，如 `web/README.md` / `autotest/README.md`）、`.claude/rules/`、`.claude/pitfalls/`、`scripts/`、git hook 与 `.husky/`。不要只扫根 README。
+- 扫描面：项目内全部 tracked Markdown（含子项目 README，如 `web/README.md` / `autotest/README.md`）、`.claude/rules/`、`scripts/`、git hook 与 `.husky/`。不要只扫根 README。
 - 豁免历史与过程载体：`docs/decisions/`（ADR 裁定）、`docs/review/`（带日期的评审快照）、`CHANGELOG.md`、文档文末状态段、`.claude/delivery/`、`.claude/specs/`、`.claude/plans/`、`.claude/todo/`、`.claude/handoff/`。命中只标记，不改写。
 - 分组处置：现行文档（必修）/ 规划稿如 `docs/backlog/`（可延后）/ 历史快照（不改）。
 - 项目自有退役契约：本表只收跨项目共享政策；项目自己的旧组件库、旧目录、旧服务名、旧 skill 名，从项目 `AGENTS.md`、`docs/decisions/`、`.claude/delivery/*/DECISIONS.md`、`.claude/specs/DECISIONS.md` 提取，扫 living 文档残留引用。ADR 与交付卡本身不改。
@@ -21,7 +21,7 @@
 
 - 旧口径：禁一切 AI 署名 trailer，commit-msg 硬门剥注入并拦残留（`signature-ai-trailer` / `signature-identity` / `signature-generated`）。
 - 现行口径：AI 署名与会话 id 自动注入，不剥除（`check-ai-signature.sh`）。
-- 检测点：`AGENTS.md` / `.claude/rules/` / `.claude/pitfalls/` / `docs/` 的署名条目；`scripts/check-ai-signature.sh` 与 commit-msg hook 是否仍是旧版剥离逻辑。
+- 检测点：`AGENTS.md` / `.claude/rules/` / `docs/` 的署名条目；`scripts/check-ai-signature.sh` 与 commit-msg hook 是否仍是旧版剥离逻辑。
 - 处置：文案改现行口径；旧脚本重拷 [check-ai-signature.sh](../../assets/scripts/check-ai-signature.sh)；hook 改接薄入口；删除 `project.yaml` 里退役规则 ID 的豁免。
 - 本仓机检签名：
 

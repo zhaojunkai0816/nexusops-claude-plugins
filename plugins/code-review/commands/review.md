@@ -55,7 +55,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 - ${CLAUDE_PLUGIN_ROOT}/skills/code-review/references/findings-evidence-guide.md
 栈节：<按 diff 栈别指定：前端读 common-bugs 的 React/Vue 节，后端读对应语言节>
 证据轴（确定性收集，存在才读，缺失不阻塞）：
-- convention：AGENTS.md、.claude/rules/、.claude/pitfalls/
+- convention：AGENTS.md、.claude/rules/
 - spec：features/<epic>/<feature>/ 中与改动模块相关的 spec.md / story-*.md（Glob 按模块名定位）
 - module_knowledge：docs/ 与 .claude/memory/ 中该模块历史知识（Grep 模块关键词，≤3 篇）
 ```

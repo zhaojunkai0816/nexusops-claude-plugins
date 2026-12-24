@@ -2,7 +2,7 @@
 """跨插件引用解析：agent / command 正文里的 `插件:skill`、reference 文件、节号引用是否还能解析。
 
 判据出处（本模块只做机械复验）：
-  .claude/pitfalls/plugin-authoring-pitfalls.md 反模式二十二（禁节号脆引用）
+  引用可解析与节号脆引用约定
   .claude/rules/decision-hygiene.md 红线（删后不修正引用它的文档链接）
 
 供 agent-check.py / command-check.py 调用，不单独运行。
@@ -283,7 +283,7 @@ def check_reference_backlinks(path: str, text: str) -> tuple[list[str], list[str
 def check_reference_economy(path: str, text: str) -> tuple[list[str], list[str]]:
     """引用经济性：自指、正文同一处重复链接、插件链 docs、行内回指 SKILL.md、AI 内容用 markdown 链接。
 
-    判据出处：known-bad-patterns 反模式十；pitfalls 二十九「引用」15/16/18/19/20。
+    判据出处：known-bad-patterns 反模式十与二十九。
     索引节（References / 参考文件 / 何时读 reference 等）是 skill 关联 reference 的主入口，
     其中的链接不计重复。自指与重复指针给 WARN；插件内容链仓库 docs 给 ERROR（装到消费项目是死链）。
     """

@@ -1,6 +1,6 @@
 ---
 name: project-harness
-description: 当需要初始化、设计、审计、重构或治理软件项目的 AI 上下文与项目级 Harness 时使用，涵盖 CLAUDE.md / AGENTS.md、Rules、项目组件、加载关系、脚本、CI 和运行时验证。
+description: 当需要设计、评估、审计、重构或治理软件项目的 AI 上下文与项目级 Harness 时使用，涵盖 CLAUDE.md / AGENTS.md、Rules、项目组件、加载关系、脚本、CI 和运行时验证。
 ---
 
 # Project Harness（项目上下文与 Harness 治理）
@@ -14,20 +14,21 @@ description: 当需要初始化、设计、审计、重构或治理软件项目�
 | 相邻能力 | 唯一职责 | 本 Skill 的边界 |
 | --- | --- | --- |
 | `better-plugin` | 插件产品架构、Manifest、组件组织、依赖、Bundle、Marketplace 与版本发布 | 需要插件设计或审查时使用其规范，不复制插件产品知识 |
-| `better-harness` | 项目级、插件级与混合 Harness 的系统架构、组件协作、加载与整体评审 | 使用其协作架构和审查方法；不把 Skill / Agent / Hook 专业标准归给 Harness |
+| `better-harness` | 插件级与混合 Harness 的系统架构、组件协作、加载与整体评审 | 项目级 Harness 的设计、审计与治理由本 Skill 负责；使用其插件级架构方法、协作模型和审查方法，不把项目级职责转交出去 |
 | `better-skill` / `better-agent` / `better-hook` | Skill、Agent、Hook 各自内部的专业设计标准 | 按需调用，不维护各自标准副本 |
 | `better-writing` | Harness 资产表达质量 | 按需调用，不负责项目专业内容判断 |
+| `superteam:collaboration-contract` | 团队人机协作契约正典与项目 `.claude/rules/collaboration-contract.md` 模板 | 审查项目协作契约时以其正典为准；本 Skill 只审项目承载、一致性与运行时证据 |
 
-本 Skill 维护项目级 Harness 的设计、治理与审计方法论；初始化、同步与迁移等执行流程由调用方负责。
+本 Skill 负责项目级 Harness 的设计、审计、重构与治理；初始化、同步与迁移等执行流程由调用方负责。
 
 ## 范围
 
 负责：
 - 根目录和目录级项目上下文，例如 CLAUDE.md 与 AGENTS.md。
 - 规则准入、全局/项目作用域、优先级、所有权、冲突和加载。
-- 项目级 Harness 的目标形态、载体分工、协作契约与置信度路由。
+- 项目级 Harness 的目标形态、载体分工，以及协作契约在项目上下文与 rules 中的承载与一致性。
 - 项目资产架构诊断、维度审查、重构动作与迁移策略。
-- 知识载体准入、加载域判重与投影声明。
+- 项目控制面载体准入、加载域判重与投影声明；docs/、ADR、memory、todo 的知识库设计归 `superteam:project-knowledge`。
 - 将项目 Skills、Agents、Hooks 和 Scripts 作为一个组合系统审查。
 - 自动化优先决策，以及与实际构建、测试、lint、格式化和 CI 工具的对齐。
 - 项目整体审计、整改和验收验证。
@@ -50,7 +51,7 @@ description: 当需要初始化、设计、审计、重构或治理软件项目�
 
 ## 工作流程
 
-1. 明确仓库、分支/提交、技术栈、宿主及版本、目标 AI 任务和修改授权。
+1. 明确仓库、分支/提交、技术栈、宿主及版本、目标 AI 任务和修改授权。项目级整体架构设计、审计、重构与治理由本 Skill 负责；初始化、同步、迁移的执行流程在调用方命令。
 2. 盘点所有上下文文件、规则、Skills、Agents、Hooks、脚本、包/构建配置、格式化器、lint、类型检查器、测试、CI、生成器和相关自动化。确定性资产盘点用 `${CLAUDE_PLUGIN_ROOT}/scripts/inventory.py`。
 3. 建立资产职责表：路径、目的、使用者、作用域、加载/触发方式、负责人、独有事实、依赖和处置意见。
 4. 将指令与当前源码、配置、可执行脚本、测试和 CI 对照。文档写了不代表事实成立。
@@ -111,9 +112,7 @@ Rules 负责在适用任务中持续生效的约束。新增前先问：
 ## 知识路由
 
 - 项目 Harness 目标形态、载体分工与设计判定：`references/project-harness-target.md`。
-- 协作契约、置信度路由、8 阶段 SOP 与自我提升：`references/collaboration-contract.md`。
 - 架构诊断八维、重复与缺口归档：`references/project-architecture-audit.md`。
 - 重构动作目录、迁移顺序、回滚与报告写法：`references/project-redesign-playbook.md`。
 - 载体准入门、加载域判重、投影与引用方向：`references/carrier-placement.md`。
-- Rules 写法、frontmatter 与 rules/pitfalls/ADR 分工：`references/rules-writing.md`。
-- 加载分层与加载域判重的唯一 Owner 在 `better-harness:better-harness` 的 `harness-architecture.md`「4. 加载与上下文分层」；本 Skill 不复制。
+- Rules 写法、frontmatter 与 rules/references/AGENTS 分工：`references/rules-writing.md`。

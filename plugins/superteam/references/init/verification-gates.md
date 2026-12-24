@@ -12,7 +12,7 @@
 
 归属分层：判定口径只在本底稿；某类测试的执行方法论在域插件（接口与 UI 走 `autotest`，性能走 `performance`，样例变异走 `autotest:test-design`）；项目真实命令在项目 rules；门序与放行策略在 `superteam` 编排侧。单独使用域插件不需要上游门禁上下文，域插件按自己的判定口径执行；只有编排侧按交付链决定跑哪些门、何时放行。
 
-配合陷阱清单（init seed 的 `.claude/pitfalls/` 底稿）时，门禁报错应能回答「违反了什么规则、错在哪、怎么修」。
+门禁报错应能回答「违反了什么规则、错在哪、怎么修」。
 
 ## 可执行入口（项目侧硬约定）
 
@@ -48,7 +48,7 @@ Java 构建脚本必须内置坏桩防护：build 前 clean（失败重试加强
 
 ## Gate 3 · 架构与约束
 
-查分层与组织合规、无循环依赖、不违反陷阱清单。手段是静态分析、栈规范自检与踩坑逐条对照。有分层边界机器门的项目（前端 eslint boundaries、Python import-linter）随 lint 一并跑，零命中才算过。
+查分层与组织合规、无循环依赖、不违反 known-bad-patterns 红线。手段是静态分析、栈规范自检与红线逐条对照。有分层边界机器门的项目（前端 eslint boundaries、Python import-linter）随 lint 一并跑，零命中才算过。
 
 ## Gate 4 · 单元测试（受影响优先）
 

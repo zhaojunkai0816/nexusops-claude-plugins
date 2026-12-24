@@ -9,7 +9,7 @@
 - 项目常驻 rules 红线（`.claude/rules/*.md`）。
 - `known-bad-patterns` 条目。
 - SKILL.md 的核心判据、触发边界、description。
-- 插件库 pitfalls 底稿（`references/<stack>.md`）。
+- 插件库 references 底稿（`references/<stack>.md`）。
 
 不设门：memory、todo、结果记录、一次性报告、草稿、纯格式调整。判不准按高风险处理。
 
@@ -18,14 +18,14 @@
 派审只给：
 
 1. 草稿正文，不含写作者的推理、结论与自我辩护。
-2. 目标载体类型：`rules` / `known-bad-patterns` / `skill-body` / `reference` / `adr` / `pitfalls`。
+2. 目标载体类型：`rules` / `known-bad-patterns` / `skill-body` / `reference` / `adr`。
 3. 目标路径；新建文件给所在目录，用于查重。
 
 缺草稿正文或目标类型，盲审直接 `BLOCKED`，不凭空评审。
 
 ## 派审步骤
 
-1. 用 Agent 调 `superteam:gate-reviewer`；该代理只读、`omitClaudeMd`、最多 10 轮。
+1. 用 Agent 调 `better-project:gate-reviewer`；该代理只读、`omitClaudeMd`、最多 10 轮。
 2. prompt 只放三样输入，不夹带自己的判断。
 3. 等返回，不一边派审一边自己下结论。
 4. `PASS` 落盘；`FAIL` 按逐门证据改稿；`BLOCKED` 补料或留 todo。
@@ -37,7 +37,7 @@
 | --- | --- |
 | 常驻 rules / known-bad-patterns | 决策性、跨项目成立、非代码可推 |
 | SKILL.md 正文 | 跨项目成立、非代码可推、有边界可证伪 |
-| references / pitfalls 底稿 | 跨项目成立、非代码可推 |
+| references 底稿 | 跨项目成立、非代码可推 |
 | docs/decisions ADR | 决策性、跨项目成立、有边界可证伪 |
 
 五道门的含义：

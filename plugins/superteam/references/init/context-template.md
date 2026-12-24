@@ -1,6 +1,6 @@
 # AGENTS.md / docs/ / MEMORY.md 上下文模板
 
-本文件是初始化 command 生成 ML1 起点骨架时参照的纯模板骨架，不含生成判定；占位符 `<...>` 按项目实际填，不臆造，扫到真实信息就替换。判定与方法（docs 结构选型、陷阱分层、装配流程）在本插件其余 reference 与命令正文。载体分层只写地图与「AI 不知道就会写错」的事实，机制约束在 `.claude/rules/`，完整陷阱在 `.claude/pitfalls/`，why 与长尾在 `docs/`，同一事实只留一处、其他载体写指针，判据见 `better-harness:better-harness` 的 `harness-architecture.md`「4. 加载与上下文分层」。
+本文件是初始化 command 生成 ML1 起点骨架时参照的纯模板骨架，不含生成判定；占位符 `<...>` 按项目实际填，不臆造，扫到真实信息就替换。判定与方法（docs 结构选型、装配流程）在本插件其余 reference 与命令正文，docs 设计归 `superteam:project-knowledge`。载体分层只写地图与「AI 不知道就会写错」的事实，机制约束在 `.claude/rules/`，why 与长尾在 `docs/`，同一事实只留一处、其他载体写指针，判据见 `better-project:project-harness` 的 `carrier-placement.md`「加载分层与判重」。
 
 ## AGENTS.md 骨架（约 100-200 行，地图而非手册）
 
@@ -20,7 +20,7 @@ multi 工作区或 monorepo 多模块项目，在「目录结构」段后增设�
 
 `project.local.yaml` 是每台机器不一样的私有信息（仓外参考仓、基座仓绝对路径、连接信息、凭据）的唯一配置文件。纯 YAML，顶层 `nexusops.env` 分节（`KEY: value`），由 `nexusops-plugins` CLI 读取并深合并覆盖 `project.yaml`；shell 取值用 `nexusops-plugins env` 输出 `KEY=value` 供 `eval`，bash hook 不解析 YAML。本体 gitignore 不进仓，入库模板 `project.example.yaml` 跟 repo 走。
 
-生成物（AGENTS.md、docs、rules、pitfalls）涉及本机绝对路径或个人信息时一律引用 KEY，禁写实际值。KEY 用语义化大写名，不加组织或品牌前缀（`project.local.yaml` 是项目级单文件，不存在跨项目键名冲突）；按服务或组件归属加限定词（`MYSQL_HOST`），避免与通用环境变量（`HOST`、`PORT`、`USER`、`PATH`、`HOME`、`SHELL`、`TZ`）同名。
+生成物（AGENTS.md、docs、rules）涉及本机绝对路径或个人信息时一律引用 KEY，禁写实际值。KEY 用语义化大写名，不加组织或品牌前缀（`project.local.yaml` 是项目级单文件，不存在跨项目键名冲突）；按服务或组件归属加限定词（`MYSQL_HOST`），避免与通用环境变量（`HOST`、`PORT`、`USER`、`PATH`、`HOME`、`SHELL`、`TZ`）同名。
 
 `project.example.yaml` 可复制模板是 [project.example.yaml.tmpl](../../assets/templates/project.example.yaml.tmpl)（只放占位符）。`project.local.yaml` 本体按实情填实、不进 git（项目 `.gitignore` 补 `project.local.yaml`），已存在则只补缺失 KEY、不覆盖，不依赖 Claude Code 的 settings 注入。
 

@@ -409,7 +409,7 @@ code-review-graph status      # 查看图谱状态
 
 ```text
 /superteam:project-sync       # 代码演进后，把文档 / rules / memory 对齐
-/better-harness:harness-audit       # 插件或项目 Harness 完整只读审计
+/better-harness:harness-audit       # 插件级或混合 Harness 完整只读审计
 /better-harness:harness-optimize    # 基于审计设计并实施分批优化
 /superteam:knowledge audit      # 知识库只诊断
 /superteam:knowledge organize   # 知识库整理到规范态
@@ -440,8 +440,8 @@ code-review-graph status      # 查看图谱状态
 | `/superteam:quick` | 小改动直做 | ≤10 文件、单栈、无新契约 |
 | `/superteam:project-new` | 项目初始化（骨架 + 上下文） | 新项目 / 已有项目第一次接入 |
 | `/superteam:project-sync` | 团队标准增量同步 | 代码/文档漂移；老项目结构散乱 |
-| `/better-harness:harness-audit` | Harness 完整只读审计 | 插件 / 项目架构与组件体检 |
-| `/better-harness:harness-optimize` | 优化落地 | 基于审计改结构 / 上下文 / 组件 |
+| `/better-harness:harness-audit` | 插件级 / 混合 Harness 只读审计 | 插件架构与组件体检 |
+| `/better-harness:harness-optimize` | 插件级 / 混合 Harness 优化落地 | 基于审计改插件结构 / 上下文 / 组件 |
 | `/superteam:knowledge` | 知识库治理 | audit / organize / curate 三种模式 |
 | `/superteam:self-improve` | 经验沉淀与 skill 优化 | 观测台账 + 交付过程找可沉淀项 |
 | `/autotest:gaps` | 覆盖率驱动补测 | 覆盖率不足、关键路径没测 |
@@ -459,7 +459,7 @@ code-review-graph status      # 查看图谱状态
 | `/security:audit` | 项目安全审查 | 上线前 / 例行安全体检 |
 | `/security:pentest` | 授权渗透演练 | 仅限书面授权目标 |
 
-> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/superteam:project-new` 是 command，方法论在 `superteam:project-scaffold` / `better-project:project-harness` skill）。组件设计/审计/评分归 `better-harness`（入口 `/better-harness:harness-audit`、`/better-harness:harness-optimize`）。
+> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/superteam:project-new` 是 command，方法论在 `superteam:project-scaffold` / `better-project:project-harness` skill）。插件级 / 混合 Harness 与组件设计、审计、评分归 `better-harness`（入口 `/better-harness:harness-audit`、`/better-harness:harness-optimize`）；项目级 Harness 的设计、审计与治理按 `better-project:project-harness` skill 执行。
 
 ## 5. 配置放在哪
 

@@ -1,6 +1,6 @@
 # Harness 架构与能力建模
 
-本文件是 Harness 架构层的唯一规范入口，回答：围绕真实任务应选择哪些能力、由谁负责、如何组织上下文与加载。适用于项目级、插件级和混合 Harness。跨组件执行协议见 `orchestration-and-coordination.md`；评审与验证见 `harness-validation.md`。
+本文件是插件级与混合 Harness 架构层的唯一规范入口，回答：围绕真实任务应选择哪些能力、由谁负责、如何组织上下文与加载。范围是插件级 Harness 与混合 Harness 的插件部分；项目级 Harness 的设计、审计与治理归 `better-project:project-harness`。跨组件执行协议见 `orchestration-and-coordination.md`；评审与验证见 `harness-validation.md`。
 
 ## 1. 从任务而不是组件开始
 
@@ -48,7 +48,7 @@ Claude Code 中，Skill 描述用于发现，正文在调用时加载；Referenc
 
 判重单位是同一执行上下文中的加载域，而不是仓库文件数量。区分主会话常驻、主会话按需、子代理、消费项目、人类文档和脚本配置。相同事实在同一域只保留一份权威正文；跨域副本只有在消费者无法访问正典时才保留，并声明正典与投影关系。
 
-合法的不同载体可以表达不同职责：地图指路、规则给硬判定、Skill 讲方法、Command 讲本次流程、Reference 展开长尾、Pitfall 保存完整反例、脚本执行确定性检查。它们不是因为主题相同就必然重复。
+合法的不同载体可以表达不同职责：地图指路、规则给硬判定、Skill 讲方法、Command 讲本次流程、Reference 展开长尾与完整反例、脚本执行确定性检查。它们不是因为主题相同就必然重复。
 
 写入新载体前问：谁读、何时读、删掉它谁会缺什么、是否已有可访问的正典。答不出独立价值则不新增。
 
@@ -76,7 +76,7 @@ Reference 不是把主 Skill 拆成许多文件的容器。只有当知识有独
 
 ## 7. 任务形态适配
 
-项目级 Harness 关注项目上下文、Rules、工程标准和仓库生命周期；插件级 Harness 关注插件提供的组件、依赖能力与消费边界；混合仓库必须先划分项目资产、插件资产和示例/第三方资产，再建立跨域关系。项目级 Harness 的审计与治理归 Better Project；插件 Manifest、Marketplace 与安装依赖归 Better Plugin。
+插件级 Harness 关注插件提供的组件、依赖能力与消费边界；混合仓库必须划分项目资产、插件资产和示例/第三方资产，再建立跨域关系，本文件覆盖其中的插件部分。项目级 Harness（项目上下文、Rules、工程标准与仓库生命周期）的设计、审计与治理归 Better Project；插件 Manifest、Marketplace 与安装依赖归 Better Plugin。
 
 ## 8. 架构自检
 

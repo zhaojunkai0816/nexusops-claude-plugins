@@ -1,6 +1,6 @@
 # superteam
 
-团队实践体系：敏捷交付编排、项目初始化与团队工程标准落地、知识库治理、版本与 worktree 规范、观测与自改进闭环。
+团队实践体系：团队协作契约与协作 SOP、敏捷交付编排、项目初始化与团队工程标准落地、知识库治理、版本与 worktree 规范、观测与自改进闭环。
 
 ## 安装
 
@@ -14,6 +14,7 @@ claude plugin install superteam@nexusops-plugins --scope project
 
 | 域 | 内容 |
 | --- | --- |
+| 团队协作契约 | 人机信任协议、置信度路由、8 阶段协作 SOP、子代理协作、偏航检测与交付前核对 |
 | 交付编排 | 17 角色 agent、director / design / ui / quick 入口、只读 status、交付卡与阶段门控、原生 worktree 并行 |
 | 项目工程标准 | 项目初始化 / 同步 / 迁移、技术栈脚手架与版本基线、项目上下文与 Harness 约定、知识库治理 |
 | 自我改进 | 观测台账报告、学习事件沉淀与 skill 优化、版本与 worktree 规范 |
@@ -40,6 +41,7 @@ claude plugin install superteam@nexusops-plugins --scope project
 | --- | --- |
 | `superteam:agile-delivery-flow` | 敏捷交付流程：阶段门控、产物落点、受影响测试集、批量拆分与 UI 产物集成 |
 | `superteam:agile-agent-protocol` | 交付角色公共契约：输入输出、状态码、交接与失败处理 |
+| `superteam:collaboration-contract` | 团队人机协作契约正典与项目 rules 模板：任务即契约、置信度路由、8 阶段 SOP、偏航检测 |
 | `superteam:ui-states` | Feature 级 UI 状态契约（`ui-states.json`）的字段、校验与 coverage 清单 |
 | `superteam:project-scaffold` | 项目骨架标准：部件、栈与版本基线、落骨架、冒烟、质量度量、git 门禁、对账 |
 | `superteam:project-knowledge` | 知识库建设与整理：结构与落点、写法、保鲜审计、todo 与 memory 载体 |
@@ -72,15 +74,12 @@ claude plugin install superteam@nexusops-plugins --scope project
 | `auto-tester` | 自动化测试：按覆盖率 / AC 缺口补测 |
 | `devops-engineer` | DevOps：部署、健康验证、配置、回滚 |
 
-### 项目与自改进（6）
+### 知识与触发审查（3）
 
 | agent | 作用 |
 | --- | --- |
-| `scanner` | 项目 harness 资产盘点：资产清单、成本榜与确定性检查 JSON |
-| `context-auditor` | 常驻上下文与配置面审查：重复、陈旧、路径噪音、墓碑句与断链 |
 | `knowledge-auditor` | 知识库与文档面审查 |
 | `knowledge-author` | 知识文档只读起草与重写 |
-| `gate-reviewer` | 高风险知识载体独立盲审：知识该留项目还是进插件库 |
 | `trigger-reviewer` | 触发链路审查：description 抢位、调用链断开、漏触发或过度触发 |
 
 ## 交付链

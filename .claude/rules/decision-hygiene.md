@@ -7,7 +7,6 @@ paths:
   - "plugins/*/README.md"
   - ".claude-plugin/**"
   - ".claude/rules/**"
-  - ".claude/pitfalls/**"
 ---
 
 # 决策档案保鲜规范（过时即删）

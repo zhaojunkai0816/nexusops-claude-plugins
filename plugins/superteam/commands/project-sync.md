@@ -10,13 +10,13 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, TodoWrite, Ask
 
 项目演进后，项目物料（memory / rules / docs / AGENTS.md / 项目 skills、commands、agents）会漂移、过时、组织散乱。本命令幂等增量同步：比对现状只补差、修漂移，已对齐的跳过（冷启动全量建骨架用 `/superteam:project-new`）。
 
-设计判定加载 `better-project:project-harness`（MANDATORY）；同步执行步骤、分类明细与产物落点在本命令。门禁、rules 填实、陷阱、模板与同步口径的明细在 `${CLAUDE_PLUGIN_ROOT}/references/sync/`，本命令只做执行与对账编排。
+设计判定加载 `better-project:project-harness`（MANDATORY）；同步执行步骤、分类明细与产物落点在本命令。门禁、rules 填实、模板与同步口径的明细在 `${CLAUDE_PLUGIN_ROOT}/references/sync/`，本命令只做执行与对账编排。
 
 ## 开工约定
 
 - 进度跟踪：用 TodoWrite 按「第 0 步 → 扫现状 → 列清单 → 修正 → 输出」建任务清单，进入置 in_progress、完成置 completed。
-- 交互约定：开跑先预告人工决策点（第 0 步机械迁移直接落盘；MCP 删项与 rules/pitfalls 语义修改前必经用户确认）。
-  - 收尾必给「下一步精确命令」（默认 `/better-harness:harness-optimize`：update 只管保鲜，质量审查与分级优化交给它），可直接粘贴 + 一行理由。
+- 交互约定：开跑先预告人工决策点（第 0 步机械迁移直接落盘；MCP 删项与 rules 语义修改前必经用户确认）。
+  - 收尾必给「下一步建议」（项目级 Harness 的质量审查与分级优化加载 `better-project:project-harness`：update 只管保鲜，不承担质量优化），可直接粘贴 + 一行理由。
 
 ## 输入解析（不设参数语法）
 
@@ -31,19 +31,19 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, TodoWrite, Ask
 
 - 首次冷启动建上下文骨架 → `/superteam:project-new`；本命令只做已初始化项目的增量同步。
 - 文档生命周期治理 → `/superteam:knowledge curate`。
-- harness 质量审查与分级优化 → `/better-harness:harness-optimize`。
+- 项目级 Harness 质量审查与分级优化 → 加载 `better-project:project-harness`；插件级审计与优化 → `/better-harness:harness-audit`、`/better-harness:harness-optimize`。
 
 ## 门控与失败
 
 - 修正结果三态：修正并复验通过记 `PASS`；修正失败记 `FAIL(原因)`，修复后重跑该项；按范围或用户要求跳过记 `SKIP(原因)`，报告列明，不算通过。
 - 同一项返工上限 2 轮，超限列入未处理项并停下问用户，不无限重试。
-- 停下问人的条件：MCP 条目移除、rules / pitfalls 语义修改（逐项确认才落盘）；旧私有配置文件删除两道门任一不过（见第 0 步「旧机器私有配置收口」节），停下报告不删源文件；范围变化。
+- 停下问人的条件：MCP 条目移除、rules 语义修改（逐项确认才落盘）；旧私有配置文件删除两道门任一不过（见第 0 步「旧机器私有配置收口」节），停下报告不删源文件；范围变化。
 - 用户要只看报告时全程只列清单不写盘。
 
 ## 三类文件区分（不互搬）
 
 - 消费者项目上下文：项目根 `AGENTS.md` / `MEMORY.md` / `docs`、项目 `.claude/memory/` / `.claude/skills/` / `.claude/commands/` / `.claude/agents/`、`.claude/commands/project-workspace.md`。项目自己真实在用，update 做漂移检测 + 修正。
-- 消费者项目机制 rules：项目 `.claude/rules/`（三份基础机制规则 + 选装 `versioning`）与 `.claude/pitfalls/`。
+- 消费者项目机制 rules：项目 `.claude/rules/`（三份基础机制规则 + 选装 `versioning`）。
   - 增量同步加新、移除过时与合并重复，每项修改前先经用户确认。
 - superteam 插件自带 reference：`plugins/superteam/skills/*/SKILL.md`、各 skill `references/` 与 `references/` 下的 command 执行明细，以及 README，属跨项目方法论骨架。
   - 归插件仓维护，不在消费项目修改，见「插件自身 reference」节。
@@ -55,7 +55,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, TodoWrite, Ask
 
 - `.mcp.json*` 没有退役 server 名。
 - 项目根没有 `workspace.*`、旧 `project.local`、`.claude/nexusops-plugins.yaml`、`.claude/ainmm-knowledge.yaml`；`.claude/settings.local.json` 无 `env` 段。
-- AGENTS.md / docs / rules / pitfalls 没有旧载体引用；`.gitignore` 已排除 `project.local.yaml` 与 `.mcp.json`。
+- AGENTS.md / docs / rules 没有旧载体引用；`.gitignore` 已排除 `project.local.yaml` 与 `.mcp.json`。
 - `project.example.yaml` 与 `.mcp.json.example` 在位。
 
 用户说「只看不动」时本步只报告不写盘。
@@ -88,7 +88,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, TodoWrite, Ask
 
 ### 文档引用迁移
 
-- AGENTS.md / docs / rules / pitfalls 里 `workspace.local` / 旧 `project.local`（无 `.yaml` 后缀）机械改为 `project.local.yaml`，`workspace.example` 改为 `project.example.yaml`。
+- AGENTS.md / docs / rules 里 `workspace.local` / 旧 `project.local`（无 `.yaml` 后缀）机械改为 `project.local.yaml`，`workspace.example` 改为 `project.example.yaml`。
 - `.claude/settings.local.json` 的 env 引用改为 `project.local.yaml`。
 - 绝对路径引用按 `${CLAUDE_PLUGIN_ROOT}/references/sync/update-project-map.md`（[update-project-map.md](${CLAUDE_PLUGIN_ROOT}/references/sync/update-project-map.md)）的「路径漂移」节改相对或 KEY。
 
@@ -104,7 +104,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, TodoWrite, Ask
 python3 "${CLAUDE_PLUGIN_ROOT}/scripts/scan.py" --root <项目根> --format json
 ```
 
-九节输出里，`warn` 与 `missing` 进漂移清单，`unknown` 标未验（CLI 不可用）。需要常驻上下文与配置面的深审时委派 `superteam:context-auditor`；需要完整资产清单、成本榜与使用证据时委派 `superteam:scanner`（底稿只作候选）。config、memory、rules、scripts、docs、hooks、version、links、xref 的机械判据以脚本输出为准；语义项（过时、归属漂移、双真相源、墓碑、迁移裁定）仍按分类明细判读，脚本判不了的才读正文。
+九节输出里，`warn` 与 `missing` 进漂移清单，`unknown` 标未验（CLI 不可用）。需要常驻上下文与配置面的深审时委派 `better-project:context-auditor`；需要完整资产清单、成本榜与使用证据时委派 `better-project:scanner`（底稿只作候选）。config、memory、rules、scripts、docs、hooks、version、links、xref 的机械判据以脚本输出为准；语义项（过时、归属漂移、双真相源、墓碑、迁移裁定）仍按分类明细判读，脚本判不了的才读正文。
 
 ## 扫现状：按类别读分类明细
 

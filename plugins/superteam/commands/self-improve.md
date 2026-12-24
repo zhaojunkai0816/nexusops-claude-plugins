@@ -55,20 +55,20 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Agent, Skill, TodoWrite, Ask
 | 落点 | 处置 | 执行者 |
 | --- | --- | --- |
 | memory | 本机教训，写记忆条目 | 主会话 |
-| rules / pitfalls | 团队红线或完整判例 | 主会话，逐项确认 |
+| rules | 团队红线 | 主会话，逐项确认 |
 | docs | 长期知识或 SOP | `superteam:knowledge-author` 起草 |
 | skill 优化 | 改 description、正文、reference 或脚本 | 主会话按 `better-harness:better-skill` 方法修改 |
 | 新 skill | 重复操作稳定且跨任务复用 | 主会话按 `better-harness:better-skill` 方法新建 |
 
 - 改完按 `better-harness` 的组件评审方法复评，独立评审派 `better-harness:component-reviewer`。
 - 派 knowledge-author 时给六项：目标、输入路径、输出契约、完成判据、停止条件、允许读取范围。
-- rules 与 pitfalls 的语义修改逐项确认，不自动改。
+- rules 的语义修改逐项确认，不自动改。
 - 只报不确定的候选，写「证据不足」，不硬凑结论。
 
 ## 确认与落盘
 
 - 先给人话摘要：最值得沉淀的三条、最该优化的 skill、证据不足项。
-- 用 AskUserQuestion 分批确认，单次最多 4 题；低风险 memory 与 docs 可批量确认，rules / pitfalls / skill 修改逐项确认。
+- 用 AskUserQuestion 分批确认，单次最多 4 题；低风险 memory 与 docs 可批量确认，rules / skill 修改逐项确认。
 - 用户说「只看方案」时停在确认门，不写项目文件。
 - 落盘后复验：memory check、docs check、组件机检；skill 修改由 `better-harness:component-reviewer` 复评。
 - 报告落 `<报告目录>/plan.md`，固定字段：
@@ -93,5 +93,5 @@ unverified: 证据不足或未验证项
 ## 收尾
 
 - 第一句给结论：沉淀 N 条、优化 M 个组件、仍有待确认。
-- 给报告路径与下一步精确命令：组件问题走 `/better-harness:harness-optimize`；机械漂移走 `/superteam:project-sync`；知识库整理走 `/superteam:knowledge`。
+- 给报告路径与下一步建议：项目级组件问题加载 `better-project:project-harness`，插件级走 `/better-harness:harness-optimize`；机械漂移走 `/superteam:project-sync`；知识库整理走 `/superteam:knowledge`。
 - 用户可见文本说人话，内部指标名只留在证据表。

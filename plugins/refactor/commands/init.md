@@ -27,7 +27,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 - 敏感路径信号：支付/资金、鉴权/权限、文件上传、外部调用、DB migration、CI/发布，作保护路径候选
 - 项目自有规范与 skill：这些是 executor/architect 装配的项目特化真相源（项目特化优先于栈通用），装配方案里逐项声明接入
   - 项目 `AGENTS.md` 有无「关键编码约定/禁止事项/文档落点」段
-  - `.claude/rules/` 机制文件清单、`.claude/pitfalls/<栈>-pitfalls.md` 有无
+  - `.claude/rules/` 机制文件清单有无
   - `.claude/skills/` 下项目自建 skill 清单（读其 description 记触达面）
 - 既有基线/事实记载：根 README 原始仓段、docs/ 里有无基线提交记载、有无散落的事实文件（如历史遗留的根级 BASELINE.md）
 
@@ -75,7 +75,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, AskUserQuestion, TodoWrite
 
 ## 红线
 
-- 不碰代码、不碰既有 rules/pitfalls/AGENTS.md（「重来」只重生成本插件自己的三件套）
+- 不碰代码、不碰既有 rules/AGENTS.md（「重来」只重生成本插件自己的三件套）
 - 可选决策全经用户确认，不默认全家桶；用户未确认的不装
 - 提交产物零绝对路径（老仓 = 仓库名 + KEY 引用 + 回退）；文档占位符不写真实凭据
 - 失败不阻塞：扫不到留占位符，不中断

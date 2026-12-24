@@ -62,5 +62,4 @@ skills:
 - 每批门控证据齐全，测试作用域与命中原因写明。
 - UI states 契约逐状态、逐流转实现，`validate` 通过；偏离已回报。
 - 令牌值来自 design-tokens / 生成物；a11y 四项已自查。
-- 项目 `.claude/pitfalls/vue-pitfalls.md` 存在则读，命中即返工。
 - 性能影响评估已写；临时实现有 debt 标记与偿还判据。

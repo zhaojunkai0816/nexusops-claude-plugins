@@ -9,7 +9,7 @@
 
 ## 不做（转交）
 
-只做生命周期动作，不顺手改语义：漂移条目交 `/superteam:project-sync`，整体结构收敛交 `/superteam:project-sync` 的 docs 结构对账，harness 质量审查交 `/better-harness:harness-optimize`，新增或改写内容交 `/superteam:knowledge organize`。
+只做生命周期动作，不顺手改语义：漂移条目交 `/superteam:project-sync`，整体结构收敛交 `/superteam:project-sync` 的 docs 结构对账，项目级 Harness 质量审查交 `better-project:project-harness`，新增或改写内容交 `/superteam:knowledge organize`。
 
 ## 清理策略（按载体半衰期）
 

@@ -1,7 +1,5 @@
 # 插件反模式红线（known-bad-patterns）
 
-> 改具体条目前读 `.claude/pitfalls/plugin-authoring-pitfalls.md`（完整判例）；hook 反模式见 `.claude/pitfalls/hooks-pitfalls.md`。
-
 ## 一、通用方法论 skill 自包含（P0）
 
 通用方法论 skill 不读项目本地 `.claude/rules/`，项目专属靠 agent 运行时 Grep 代码；例外：superteam 编排入口可读项目 rules 拿机制实例化（存在则读、缺失标待确认、不阻塞）。引用方向单向 agent → skill，用完整 `插件名:skill名`，已收录同源用自家版。
@@ -91,7 +89,7 @@ description 一句话（≤150 字）；表格只做索引、单格 ≤1 句；�
 
 ## 二十五、上下文载体卫生（P0）
 
-同一事实同一加载域只留一份（AGENTS / rules / pitfalls / docs / skill / README）；常驻层只放判定；checklist 只留产物验证或纪律收尾；跨域副本首行写投影。判据见 `better-harness:better-harness` 的 `loading-model.md` reference。
+同一事实同一加载域只留一份（AGENTS / rules / docs / skill / README）；常驻层只放判定；checklist 只留产物验证或纪律收尾；跨域副本首行写投影。判据见 `better-harness:better-harness` 的 `loading-model.md` reference。
 
 ## 二十六、living 文档只写现状（P0）
 
@@ -103,7 +101,7 @@ description 一句话（≤150 字）；表格只做索引、单格 ≤1 句；�
 
 ## 二十九、skill 内容压缩与引用（P0/P1）
 
-压缩三层：删掉后模型仍做对且非团队硬门的通识删；模型知道但压力下会跳的纪律压成一句祈使句并留后果；团队裁定、非显然判断、选型陷阱留。骨架只留最小团队形，模板与后果句不删；合并轴是「每次写都用吗 + 触发词是否与 hub 竞争」，不按行数合并。引用只允许决策点加载、顺序交接、边界排除；禁裸「见 X」、禁 reference 回指自身 SKILL.md、拷贝件自包含。操作手册口吻，能调 CLI 就不手写格式。完整判例见 pitfalls 二十九。
+压缩三层：删掉后模型仍做对且非团队硬门的通识删；模型知道但压力下会跳的纪律压成一句祈使句并留后果；团队裁定、非显然判断、选型陷阱留。骨架只留最小团队形，模板与后果句不删；合并轴是「每次写都用吗 + 触发词是否与 hub 竞争」，不按行数合并。引用只允许决策点加载、顺序交接、边界排除；禁裸「见 X」、禁 reference 回指自身 SKILL.md、拷贝件自包含。操作手册口吻，能调 CLI 就不手写格式。
 
 ## 三十、删除跨插件引用句要整句删（P0）
 

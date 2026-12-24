@@ -116,12 +116,12 @@ D5 自进化      ████░░░░░░  8/20
 
 - 门禁升级：按 `/superteam:project-init` 填实的项目验证门禁执行（门序与判定口径见验证门禁底稿）。
 - 版本管理：按 `superteam:version-management` 执行。
-- 契约与 SOP（转 ML3）：按 `better-project:project-harness` 的 `collaboration-contract.md` 执行。
+- 契约与 SOP（转 ML3）：按 `superteam:collaboration-contract` 执行。
 - 踩坑沉淀：按 `superteam:self-improving` 执行。
 - 知识库建设：按 `superteam:project-knowledge` 执行。
 - 观测飞轮：按 `superteam:observation` 执行。
 
-> 投影：canonical=better-project:project-harness 的 collaboration-contract.md（协作契约、置信度路由、8 阶段 SOP、偏航信号正典）；本 skill 只作评估判据引用，随正典同步。
+> 投影：canonical=`superteam:collaboration-contract` 的 `collaboration-contract.md`（协作契约、置信度路由、8 阶段 SOP、偏航信号正典）；本 skill 只作成熟度评估判据引用，不定义团队实践标准，随正典同步。
 
 输出核心行动、步骤（短板维度优先）、预期耗时（按团队实际）、常见障碍、关键里程碑。落盘 `.claude/reports/ainmm/assess/evolve-plan-<当前级>-到-<下一级>.md`。
 

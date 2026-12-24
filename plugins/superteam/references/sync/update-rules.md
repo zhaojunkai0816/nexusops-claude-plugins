@@ -18,15 +18,15 @@ rules 是项目自定的真相源。update 可以加减，但每项修改前必�
 
 ### 新增检测
 
-探索代码库时发现新踩坑或新约定未被 rules/pitfalls 覆盖，整理候选条目，用户确认后新增。新陷阱进对应栈的 `.claude/pitfalls/<stack>-pitfalls.md`；致命红线才同时提进 `.claude/rules/known-bad-patterns.md`。
+探索代码库时发现新踩坑或新约定未被 rules 覆盖，整理候选条目，用户确认后新增。项目红线进 `.claude/rules/known-bad-patterns.md`；通用约束进项目 `.claude/rules/`。
 
 ### 重复检测
 
-先跑 `nexusops-insight harness --root <项目根> --format json` 拿确定性清单（逐字重复、近重复、概念簇、跨 skill 重复、孤儿、路径噪音）。按 `better-harness:better-harness` 的 `harness-architecture.md`「4. 加载与上下文分层」判读并提议，清单交用户确认后落盘。处置口径：同域复述删副本改指针；跨域副本补 `投影：canonical=<路径>`；场景规则加 `paths` 条件加载；提交、凭据、发版、安全四类保持常驻。
+先跑 `nexusops-insight harness --root <项目根> --format json` 拿确定性清单（逐字重复、近重复、概念簇、跨 skill 重复、孤儿、路径噪音）。按 `better-project:project-harness` 的 `carrier-placement.md`「加载分层与判重」判读并提议，清单交用户确认后落盘。处置口径：同域复述删副本改指针；跨域副本补 `投影：canonical=<路径>`；场景规则加 `paths` 条件加载；提交、凭据、发版、安全四类保持常驻。
 
 ### 体量分层
 
-`.claude/rules/*.md` 会话全量自动加载，只留红线精选、判定句、索引与触发句；出现完整判例、条件性细节或明显堆料时，提议把完整陷阱与判例下沉 `.claude/pitfalls/<stack>-pitfalls.md`。分层规则见 [pitfalls-layout.md](../init/pitfalls-layout.md)，不在此复制；确认后执行。
+`.claude/rules/*.md` 会话全量自动加载，只留判定句、红线与触发句；出现完整反例、条件性细节或明显堆料时，提议把完整反例下沉对应 skill 的 `references/` 或 docs，rules 只留判定句。知识库设计见 `superteam:project-knowledge`；确认后执行。
 
 ### 版本模块形态漂移
 
@@ -38,7 +38,7 @@ rules 是项目自定的真相源。update 可以加减，但每项修改前必�
 
 ### 协作契约形态对账
 
-对照模板是项目 `.claude/rules/collaboration-contract.md` 与 `better-project:project-harness` 的 `collaboration-contract.md` reference。缺新增条目时提议补行，用户确认后落盘。只补缺失条目，不改项目特化内容：项目版是运行时真相源，模板只作补丁比对，不整体替换。
+对照模板是项目 `.claude/rules/collaboration-contract.md` 与 `superteam:collaboration-contract` 的 `collaboration-contract.md` reference。缺新增条目时提议补行，用户确认后落盘。只补缺失条目，不改项目特化内容：项目版是运行时真相源，模板只作补丁比对，不整体替换。
 
 ## 退役契约对账（每次必跑）
 
@@ -46,7 +46,7 @@ rules 是项目自定的真相源。update 可以加减，但每项修改前必�
 
 ### 通用登记表扫描
 
-读登记表 [retired-contracts.md](retired-contracts.md)，按每个契约的旧签名 Grep 项目 living 物料。扫描面是全部 tracked Markdown（含子项目 README）、`.claude/rules/`、`.claude/pitfalls/`、`scripts/`、git hook 与 `.husky/`，不只扫根 README。
+读登记表 [retired-contracts.md](retired-contracts.md)，按每个契约的旧签名 Grep 项目 living 物料。扫描面是全部 tracked Markdown（含子项目 README）、`.claude/rules/`、`scripts/`、git hook 与 `.husky/`，不只扫根 README。
 
 豁免历史与过程载体：`docs/decisions/`、`docs/review/`、`CHANGELOG.md`、文末状态段、`.claude/delivery/`、`.claude/specs/`、`.claude/plans/`、`.claude/todo/`、`.claude/handoff/`，命中只标记不改写。分组处置：现行文档必修；`docs/backlog/` 等规划稿可延后；历史快照不改。命中处置：现状描述改现行口径；旧脚本重拷模板或改接薄入口；退役规则 ID 与死豁免删除；判不准标 `unknown` 交用户确认。改项目 rules 或 AGENTS.md 前，按「rules 增量同步 · 原则」与命令正文红线先确认。
 

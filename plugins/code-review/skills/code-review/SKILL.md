@@ -159,7 +159,7 @@ git diff ${BASE_SHA}..${HEAD_SHA}   # 审这个范围
 证据轴（「错因」的依据来源，每条 finding 标注一条，状态与标注纪律见 [findings-evidence-guide.md](references/findings-evidence-guide.md)）：
 
 - general：角度清单/通用原理（默认轴）。
-- convention：项目规范条款，AGENTS.md / `.claude/rules/` / `.claude/pitfalls/`。
+- convention：项目规范条款，AGENTS.md / `.claude/rules/`。
 - spec：设计文档条款，`features/<epic>/<feature>/` 中与改动相关的 `spec.md` / `story-*.md`（存在才读）。
 - module_knowledge：模块历史知识，`docs/` 与 `.claude/memory/` 中该模块的踩坑/决策（命中才读，≤3 篇）。
 

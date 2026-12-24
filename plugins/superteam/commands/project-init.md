@@ -43,7 +43,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/validate.py" config <项目根>
 
 ### 上下文骨架
 
-- AGENTS.md：用 `scripts/templates.py` 复制模板，再按扫描结果填实技术栈、目录结构、本地开发命令与陷阱；不凭记忆写。体量 100–200 行，`validate.py agents` 退 0。
+- AGENTS.md：用 `scripts/templates.py` 复制模板，再按扫描结果填实技术栈、目录结构、本地开发命令与项目红线；不凭记忆写。体量 100–200 行，`validate.py agents` 退 0。
 - docs：跑 `nexusops-knowledge docs new readme` 建根；知识目录只在确认后建，标准目录名不可自造。
 - MEMORY：`nexusops-knowledge memory init` 建空索引，`memory new` 加条目，`memory check` 校验；`.gitignore` 补 `.claude/memory/` 与 `MEMORY.md`。
 - project-workspace：用模板生成 `.claude/commands/project-workspace.md`，按项目实际填基线、依赖、插件与 hooks 步骤；`validate.py workspace` 退 0。
@@ -51,9 +51,8 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/validate.py" config <项目根>
 ### 机制 rules
 
 - `verification-gates.md`：按检测到的栈从 `${CLAUDE_PLUGIN_ROOT}/references/init/verification-gates.md` 填实真实命令与模块名；填完删掉模板素材（各栈命令速查、未启用版本模块的条目、通用示例）。
-- `known-bad-patterns.md`：复制模板，按栈补 3–5 条项目特有陷阱。
-- `collaboration-contract.md`：整文件复制。
-- 陷阱清单：从 `superteam:project-scaffold` 的 `references/<stack>.md` 按栈 seed。
+- `known-bad-patterns.md`：复制模板，按栈补 3–5 条项目特有红线。
+- `collaboration-contract.md`：从 `superteam:collaboration-contract` 的 `collaboration-contract.md` reference 整文件复制。
 - 版本模块：确认启用时写 `project.yaml` 的 `nexusops.version.enabled: true`，在「门禁与接入」阶段装 `version-gate.sh`；不生成 `versioning.md`。
 
 ### 配置与插件

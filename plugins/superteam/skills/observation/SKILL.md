@@ -61,7 +61,7 @@ nexusops-observability report --since YYYY-MM-DD [--until ...] [--min-sample 20]
 
 ## 写反馈建议与落盘
 
-- 每条写「指标行 → 现象 → 处置」三格，处置限四类：调 description、合并下线、分级调整、指路 `/better-harness:harness-optimize`。
+- 每条写「指标行 → 现象 → 处置」三格，处置限四类：调 description、合并下线、分级调整、指路质量优化（项目级加载 `better-project:project-harness`，插件级走 `/better-harness:harness-optimize`）。
 - 样本不足的行不下结论；每条必须能回指一行指标。
 - `--out` 已写就把反馈建议补进同一文件；否则整份写 `.claude/reports/superteam/observation/`。
 

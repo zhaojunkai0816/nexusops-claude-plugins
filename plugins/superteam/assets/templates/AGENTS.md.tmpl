@@ -30,7 +30,7 @@
 - <例：Snowflake ID 序列化为 String>
 - <例：注释禁单行 javadoc>
 
-> 完整陷阱清单按栈分文件在 `.claude/pitfalls/`（按需读），红线精选 + 索引在 `.claude/rules/known-bad-patterns.md`（自动加载）。两者若无则删本行。
+> 项目红线在 `.claude/rules/known-bad-patterns.md`（自动加载）；无则删本行。
 
 ## MCP Tools: code-review-graph
 
@@ -110,7 +110,7 @@ gives you structural context (callers, dependents, test coverage) that file sear
 
 ## 上下文分层（本文件与 rules / docs 的边界）
 
-- 本文件是地图：布局、入口、不可推导的事实；机制约束在 `.claude/rules/`，完整判例在 `.claude/pitfalls/`，why 与长尾在 `docs/`。
+- 本文件是地图：布局、入口、不可推导的事实；机制约束在 `.claude/rules/`，why 与长尾在 `docs/`。
 - 同一事实在同一加载域只留一份；本文件与 rules 之间只写指针，不复述条文。
 - 执行 skill 需要项目规范时只写 canonical 条件句，不抄 rules 条目、不描述加载过程。
 - 场景规则可用 `paths` 条件加载；提交 / 凭据 / 发版 / 安全保持常驻。
@@ -126,7 +126,7 @@ gives you structural context (callers, dependents, test coverage) that file sear
 
 - 索引 `MEMORY.md` + 正文 `.claude/memory/<name>.md`（一条一事实，frontmatter: `name` / `description` / `metadata.type`），两者 gitignore，不跟 repo 走、不团队共享、跨机器不同步。
 - 新建 / 校验走 `nexusops-knowledge memory new --slug <kebab> --description <摘要> --type <类型>` / `memory check`；骨架与索引由 CLI 维护，不手写。
-- 团队级知识不进 memory：按知识库准入三判据落 `docs/` 或项目规则（rules/pitfalls）；memory 只记个人工作态、时序细节与待续事项。
+- 团队级知识不进 memory：按知识库准入三判据落 `docs/` 或项目规则（rules）；memory 只记个人工作态、时序细节与待续事项。
 - 过时即删，不保留「已知错误」的旧记忆；引用 `file:line` 前先核对当前代码。
 
 ## AI 能力边界（让 AI 知道它能干什么）

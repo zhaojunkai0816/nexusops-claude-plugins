@@ -1,15 +1,13 @@
 # Rules 写法、Frontmatter 与载体分工
 
-写 `.claude/rules/`、判断常驻与条件加载、划清 rules / pitfalls / ADR / AGENTS 分工时读本文件。规则准入、作用域与集合治理见 `rule-design-and-governance.md`；本文件补足写法与 frontmatter 细节。
+写 `.claude/rules/`、判断常驻与条件加载、划清 rules / references / AGENTS 分工时读本文件。规则准入、作用域与集合治理见 `rule-design-and-governance.md`；本文件补足写法与 frontmatter 细节。
 
 ## 准入
 
 - 决策性：写「必须怎么做 / 禁止怎么做」，不是现象解释或操作教程。
 - 跨项目成立：换一个项目仍然成立，不依赖某个项目的目录、栈或业务。
 - 非代码可推：读代码推不出来的团队裁定、红线或踩坑。
-- 完整判例进 pitfalls，决策缘由进 ADR。rules 只留一句判定与一行指针。
-
-拿不准时按下文「与 pitfalls、ADR、AGENTS 的分工」判。
+- 完整反例进 references 或归 `superteam:project-knowledge`；rules 只留一句判定。
 
 ## frontmatter 与加载
 
@@ -38,31 +36,22 @@ paths:
 ## 正文写法
 
 - 一行一判定。同一条只出现一次，其他位置写指针。
-- 只留判定句与红线；完整判例、条件性细节下沉 pitfalls，不设行数上限。
+- 只留判定句与红线；完整反例、条件性细节下沉 references，不设行数上限。
 - 用祈使句，动词开头。条件、例外与后果写在同一条。
-- 不写决策缘由、机制解释、变更史。缘由进 ADR，机制细节进 docs 或脚本。
+- 不写决策缘由、机制解释、变更史。缘由与长知识归 `superteam:project-knowledge`，机制细节进脚本。
 - Checklist 只放提交前验证或纪律收尾，不替正文判据。
 - 判定词、状态、动作、后果用文字写全。
-- 引用方向单向：rules 指向 pitfalls 取完整判例、指向 ADR 取缘由；下游不反向挂 rules 成环。共享判据只留一个 owner。
+- 引用方向单向：rules 指向 references 取细节；下游不反向挂 rules 成环。共享判据只留一个 owner。
 
-## 与 pitfalls、ADR、AGENTS 的分工
-
-| 维度 | rules | pitfalls | ADR |
-| --- | --- | --- | --- |
-| 读者 | 每会话的模型 | 按需查判例的模型 | 人或模型按需读 |
-| 加载 | 每会话或命中文件 | Read 时 | Read 时 |
-| 内容 | 一句判定、门禁、红线 | 完整反例、正例、错因、边界 | 背景、被否备选、后果 |
-| 篇幅 | 一行一判定，只留判定句，不设行数上限 | 不限，按栈或主题分文件 | 一篇一个决策 |
-| 不装 | 判例正文、why、教程 | 每会话必守的判定句 | 现行规则正文 |
+## 与 references、AGENTS 的分工
 
 | 载体 | 装什么 | 不装什么 |
 | --- | --- | --- |
-| rules | 每会话或命中文件时生效的判定句、门禁、红线 | 完整判例、why、消费方用法 |
-| pitfalls | 完整反例、正例、错因、边界 | 每会话必守的判定句 |
-| ADR | 决策背景、被否备选、后果 | 现行规则正文 |
+| rules | 每会话或命中文件时生效的判定句、门禁、红线 | 完整反例、why、消费方用法 |
+| references | 条件细节、平台字段表、长示例、完整反例 | 每会话必守的判定句 |
 | AGENTS.md | 地图、稳定事实、规则索引 | 规则条文复述、长流程 |
 
-判定句进 rules，完整判例进 pitfalls，缘由进 ADR，地图进 AGENTS。四者各司其职，不互相复述。
+判定句进 rules，细节进 references，地图进 AGENTS，三者不互相复述。知识库、ADR、memory、todo 的设计与落点归 `superteam:project-knowledge`。
 
 正例：
 
@@ -72,36 +61,28 @@ rules：
 - 提交前跑凭据扫描；真实 token 不进 tracked 文件。
 ```
 
-pitfalls：
+references：
 
 ```markdown
 ## 凭据进 git
 
 反例：把 `.env` 的真实 token 复制进 README 示例。
 错因：示例会被当模板复制，token 随仓库扩散。
-正例：README 用 `<TOKEN>` 占位，真实值放 `project.local.yaml`。
+正解：README 用 `<TOKEN>` 占位，真实值放 `project.local.yaml`。
 边界：公开的测试密钥也要按真实凭据处理。
-```
-
-ADR：
-
-```markdown
-## 备选与否决
-
-- 允许示例里放真实 token：否，示例会被复制，泄露面不可控。
 ```
 
 反例：
 
-- rules 里写三段事故经过。判例应进 pitfalls，rules 只留判定。
-- pitfalls 里再写一遍 rules 的判定句。判定只留 rules 一处。
-- ADR 里复制现行 rules 全文。ADR 只记录决策与备选，现行规则以 rules 为准。
+- rules 里写三段事故经过。完整反例应进 references，rules 只留判定。
+- references 里再写一遍 rules 的判定句。判定只留 rules 一处。
+- rules 里复制现行其他 rules 全文。共享判据只留一个 owner。
 
 ## 自检
 
 - [ ] 每条都过准入：决策性、跨项目成立、非代码可推。
 - [ ] 一行一判定，同一条只出现一次。
-- [ ] 只留判定句；判例与条件性细节已下沉 pitfalls。
+- [ ] 只留判定句；完整反例与条件性细节已下沉 references。
 - [ ] 没有 why、机制解释、变更史与墓碑句。
 - [ ] 常驻规则与 `paths` 规则分对；条件规则在 AGENTS 留索引。
-- [ ] 与 pitfalls、ADR、AGENTS 没有同域复述。
+- [ ] 与 references、AGENTS 没有同域复述。

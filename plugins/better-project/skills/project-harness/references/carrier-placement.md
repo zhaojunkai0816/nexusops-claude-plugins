@@ -19,10 +19,7 @@
 | SKILL.md 正文 | 跨项目成立、非代码可推、有边界可证伪 |
 | command 正文 | 手动触发、单次操作、阶段与门控 |
 | hook | 确定性、事件驱动、无 LLM 判断 |
-| references / pitfalls 底稿 | 跨项目成立、非代码可推 |
-| docs/decisions ADR | 决策性、跨项目成立、有边界可证伪 |
-| docs/ 知识文档 | 长期有效、非代码可推、唯一真相源 |
-| memory | 本机、时序、个人工作记忆 |
+| references 底稿 | 跨项目成立、非代码可推 |
 
 判读顺序：
 
@@ -31,7 +28,7 @@
 3. 它是可复用的方法、判据或流程，放 skill。
 4. 它是单次手动操作，放 command。
 5. 它是确定性事件反应，放 hook 或 script。
-6. 剩下的按知识载体分流：条件细节进 references，完整判例进 pitfalls，决策缘由进 ADR，长知识进 docs，本机记忆进 memory。
+6. 剩下的条件细节进 references 底稿；知识库、ADR、memory、todo 等知识载体设计归 `superteam:project-knowledge`。
 
 拿不准时逐条对照下文正例与边界。
 
@@ -51,7 +48,7 @@
 
 反例：「项目用 Spring Boot 4.1.2。」这是项目事实，进 AGENTS。
 
-边界：完整反例与判据展开进 pitfalls；决策缘由进 ADR。rules 只留一句判定与一行指针。
+边界：完整反例与决策缘由归 `superteam:project-knowledge`；rules 只留一句判定与一行指针。
 
 ### AGENTS.md
 
@@ -105,33 +102,31 @@
 
 反例：把「判断这段文案是否合格」写成 hook。语义判断归 skill 或评审。
 
-### references / pitfalls 底稿
+### references 底稿
 
 必过门：跨项目成立、非代码可推。
 
-- references 放条件细节、平台字段表、模板、长示例。
-- pitfalls 放完整反例、正例、错因与边界。
-- 两者都不放每次必读的核心判据；核心判据留正文。
+- 放条件细节、平台字段表、模板、长示例与完整反例。
+- 不放每次必读的核心判据；核心判据留正文。
 
-### docs/decisions ADR
+### 知识库载体
 
-必过门：决策性、跨项目成立、有边界可证伪。
+docs/、`docs/decisions/` ADR、`MEMORY.md` / `.claude/memory/`、`.claude/todo/` 与知识文档的落点、写作、准入与保鲜设计归 `superteam:project-knowledge`。
 
-- 记录拍板背景、被否备选、后果与关联。
-- 不写现行规则正文，规则以 rules 为准。
-- 没有备选、不约束未来、只记录一次执行过程的，不进 ADR。
+## 加载分层与判重
 
-### docs/ 知识文档与 memory
+项目级加载层按目标宿主的实际加载范围区分，不跨宿主外推：
 
-- docs：长期有效、非代码可推、唯一真相源。概念消歧、SOP、排错、需求资产。
-- memory：本机、时序、个人工作记忆。索引 `MEMORY.md` 配 `.claude/memory/`，两处都 gitignore。
-- 过程状态、待办、交付卡进工作空间或 `.claude/todo/`，不进任何知识载体。
+1. 常驻发现与约束：AGENTS.md / CLAUDE.md、无 `paths` 的 rules、skill 与 agent 的 description。
+2. 用户入口：项目 command 或用户显式调用的项目 skill 正文。
+3. 激活知识：被调用 skill 的方法与判据。
+4. 隔离执行：项目 agent 的角色、输入、工具权限与预载知识。
+5. 事件执行：项目 hook 与确定性脚本。
+6. 按需资源：references、脚本与报告；知识库、ADR、memory、todo 的加载归 `superteam:project-knowledge`。
 
-## 加载域与判重
+判重单位是加载域，不是仓库里出现几次。区分主会话常驻、主会话按需、子代理、人类文档与脚本配置。同一域内只留一份，跨域副本必须声明正典与投影关系。索引加判例、同主题不同内容、声明过的分发投影是合法的；同域复述与未声明的副本都要处理。
 
-判重单位是加载域，不是仓库里出现几次。加载分层与加载域判重的唯一 Owner 是 `better-harness:better-harness` 的 `harness-architecture.md`「4. 加载与上下文分层」；本参考不复制。只判一条内容放哪时不读。
-
-同一域内只留一份，跨域副本必须声明正典与投影关系。索引加判例、同主题不同内容、声明过的分发投影是合法的；同域复述与未声明的副本都要处理。
+只判一条内容放哪时不读本段；需要时按本节分层核算常驻成本。
 
 ## 正文与按需层
 
@@ -171,15 +166,14 @@
 | --- | --- |
 | 每会话硬约束、门禁、红线 | rules |
 | 项目地图、稳定事实、目录与命令 | AGENTS.md |
-| 完整反例、正例、边界 | pitfalls |
-| 决策背景、被否备选、后果 | ADR |
-| 长期知识、概念消歧、SOP、排错 | docs |
-| 本机会话经验与偏好 | MEMORY.md 与 `.claude/memory/` |
-| 过程状态、待办、交付卡 | 工作空间或 `.claude/todo/` |
+| 角色契约、工具面与输出契约 | agent md |
+| 可复用方法与条件细节 | skill 与 references |
+| 确定性事件与检查 | hook / script |
+| 知识库、ADR、memory、todo | `superteam:project-knowledge` |
 
 分工判据：
 
-- 判定句进 rules，完整判例进 pitfalls，why 与历史进 ADR。三处各司其职，不互相复述。
+- 判定句进 rules，完整反例进 references，其余知识载体设计归 `superteam:project-knowledge`。
 - AGENTS 只写地图与不可推导事实，展开过长的知识下沉 docs，留一行链接。
 - 过程产物不进任何知识载体。
 

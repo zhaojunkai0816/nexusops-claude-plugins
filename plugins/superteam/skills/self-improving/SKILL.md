@@ -18,7 +18,7 @@ argument-hint: "<沉淀范围，如：复盘本次会话经验；可省略>"
 1. 过五类清单：按「已验证、被排除、证据不足、被纠正、已过时」逐类判定有无；有的，补齐该类必带内容（见「五类学习事件」）。
 2. 过沉淀判据：每条候选须答上「该不该记」的五问之一（见「判该不该记」），答不上不记。
 3. 补元数据：每条补来源、边界、版本三样。无证据的结论删除；边界写不清的不采用。
-4. 按落点写盘：团队级写 rules、pitfalls、docs，个人记忆写 memory，可反复执行的流程写 skill 或 hook（落点见「记下来的东西放在哪」，固化见 [references/solidify.md](references/solidify.md)）。
+4. 按落点写盘：团队级写 rules、docs，个人记忆写 memory，可反复执行的流程写 skill 或 hook（落点见「记下来的东西放在哪」，固化见 [references/solidify.md](references/solidify.md)）。
 5. 查近重复：写入前执行相似度检查，出现 0.85 以上的平行副本则合并改写。
 6. 记结果和纠正：记本批成功或失败（失败附一句原因），逐条记用户纠正；工具缺失则跳过并说明。
 
@@ -64,7 +64,7 @@ nexusops-observability friction --type <correction|refuted|insufficient> --layer
 
 ## 记下来的东西放在哪
 
-只写既有位置：个人记忆写 `.claude/memory/` 与 `MEMORY.md`；团队反例写 `known-bad-patterns.md`；团队判例与约定写 rules、pitfalls、docs（优先于 memory）；可反复执行的操作写项目 skills 或 hooks。不为一条经验新建案例库、新文档类型或项目 rules 文件。
+只写既有位置：个人记忆写 `.claude/memory/` 与 `MEMORY.md`；团队反例写 `known-bad-patterns.md`；团队判例与约定写 rules 或 docs（优先于 memory）；可反复执行的操作写项目 skills 或 hooks。不为一条经验新建案例库、新文档类型或项目 rules 文件。
 
 按事件类型落点：
 
@@ -78,7 +78,7 @@ nexusops-observability friction --type <correction|refuted|insufficient> --layer
 | 已过时 | 不落盘，提示 `/superteam:project-sync` | 由 update 修正或删 |
 | 操作型重复流程 | memory（项目）或固化成 skill、hook | 步骤清单加出现次数 |
 
-两条纪律：一是纠正与被排除里，凡团队级判例与约定，必须写团队规定的位置（known-bad-patterns、pitfalls、rules、docs），只写 memory 会随换机器丢失、团队不可见。二是编码陷阱若跨项目通用、同类复发两次以上，提议收进 `superteam:project-scaffold` 的 `references/<stack>.md` 对应栈底稿；该栈无底稿则先建文件再收，单条不成清单。收录由人在插件仓库发版，不自动提。
+两条纪律：一是纠正与被排除里，凡团队级判例与约定，必须写团队规定的位置（known-bad-patterns、rules、docs），只写 memory 会随换机器丢失、团队不可见。二是编码陷阱若跨项目通用、同类复发两次以上，提议收进 `superteam:project-scaffold` 的 `references/<stack>.md` 对应栈底稿；该栈无底稿则先建文件再收，单条不成清单。收录由人在插件仓库发版，不自动提。
 
 ### 一条知识留在项目，还是进插件库
 
@@ -126,7 +126,7 @@ nexusops-insight memory-check --root <项目根> --text "<新条目正文>"
 
 以下是只在对应决策点才需要的动作，不随本文一次性加载：
 
-- 要写常驻 rules 红线、known-bad-patterns 条目、SKILL.md 核心判据或触发边界、插件库 pitfalls 底稿 → 读 [references/high-risk-review.md](references/high-risk-review.md)，派独立盲审后再落盘。
+- 要写常驻 rules 红线、known-bad-patterns 条目、SKILL.md 核心判据或触发边界、插件库 references 底稿 → 读 [references/high-risk-review.md](references/high-risk-review.md)，派独立盲审后再落盘。
 - 要把重复流程固化成 SOP、skill 或 hook → 读 [references/solidify.md](references/solidify.md)。
 - 固化产物的回用与效果核对由 `/superteam:project-sync` 做，判据见 [references/reuse.md](references/reuse.md)。
 
@@ -137,5 +137,5 @@ nexusops-insight memory-check --root <项目根> --text "<新条目正文>"
 | 保留过时事实 | 端口已变，旁边追加新端口，新旧并存 | 走 update 修正或删 | 半对半错比一条纯错更误导 |
 | 收尾不提取 | 只交结论，假设表随会话丢失 | 五类清单过一遍，纠正与被排除的全量 | 不提取等于没学 |
 | 没验证就固化 | 一次成功就建 skill | 先进草稿区，再验证 1–2 次 | 样本不足固化偶然路径 |
-| 团队判例只写 memory | 口径纠正只记 memory | 写 rules、pitfalls、docs | 换机器即丢，团队不可见 |
+| 团队判例只写 memory | 口径纠正只记 memory | 写 rules、docs | 换机器即丢，团队不可见 |
 | 猜测当结论 | 未查实就写「结论是 X」 | 写「下次先查 Y」并标证据不足 | 猜测会被下次会话当事实注入 |

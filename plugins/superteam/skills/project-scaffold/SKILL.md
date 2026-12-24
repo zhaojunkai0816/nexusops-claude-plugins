@@ -156,7 +156,6 @@ git 门禁对表与补装：在项目根跑 `bash "${CLAUDE_PLUGIN_ROOT}/scripts
 | 前端共享 | [frontend-shared](references/frontend-shared.md) | 契约生成、格式基线、设计系统、前端红线 |
 | autotest | [autotest](references/autotest.md) | AO 骨架 + BDD + pre-commit |
 | 部署与镜像 | [deploy](references/deploy.md) | 镜像基线 + 部署脚本写法 |
-| 通用陷阱 | [general-pitfalls](references/general-pitfalls.md) | 跨栈公共陷阱骨架 |
 
 每栈文件的「版本迁移」「陷阱清单」按需读；前端三栈的版本迁移读 [frontend-shared.md](references/frontend-shared.md)「版本迁移」。可直接复制的配置在 `assets/<stack>/`（pyproject、pre-commit、eslint、prettier、tsconfig、vite、Makefile、Dockerfile、dockerignore、pytest.ini 等）与 `assets/frontend/`（prettier 配置、`gen-api-endpoints.mjs`），根 `.gitignore` / `.editorconfig` 在 `assets/common/`，md 只留判据与指针。部署脚本写法读 [deploy.md](references/deploy.md)「部署脚本规范」与「部署脚本模板索引」。
 

@@ -1,18 +1,18 @@
 ---
 name: better-harness
-description: 当用户要设计、审查、体检或重构项目/插件的 Harness 架构、组件分工与协作关系，或说「体检一下这个仓库的 skills/agents/hooks」「帮我审整个 harness」「这些 skill 和 command 是不是重复了」「出架构优化方案」时使用。
+description: 当用户要设计、审查、体检或重构插件级与混合 Harness 的架构、组件分工与协作关系，或说「体检一下这个插件的 skills/agents/hooks」「帮我审这个插件的 harness」「这些 skill 和 command 是不是重复了」「出架构优化方案」时使用。
 user-invocable: true
 ---
 
-# Better Harness（通用 Harness 架构）
+# Better Harness（插件级与混合 Harness 架构）
 
-Better Harness 是 Harness 架构、组件协作与整体验收的入口 Owner。它从用户任务出发组织组件职责、加载、组合和协作，并负责跨组件综合与最终验收。专业组件方法由对应 Owner 维护。
+Better Harness 是插件级与混合 Harness 架构、组件协作与整体验收的入口 Owner。它从用户任务出发组织组件职责、加载、组合和协作，并负责跨组件综合与最终验收。专业组件方法由对应 Owner 维护。
 
 ## 职责边界
 
-负责 Harness 能力建模、组件选择、职责分配、Skill 组合与调用策略、加载边界、跨组件依赖与交接、整体评审和运行时验证。
+负责插件级与混合 Harness 的能力建模、组件选择、职责分配、Skill 组合与调用策略、加载边界、跨组件依赖与交接、整体评审和运行时验证；混合仓库只覆盖插件部分。
 
-不负责 Skill/Agent/Hook 内部全部专业标准、插件 Manifest/Marketplace/插件间安装依赖、项目初始化与工程标准落地。需要时按任务装配对应 Owner，不复制其规范。
+项目级 Harness 的设计、审计与治理由 `better-project:project-harness` 持有。Skill/Agent/Hook 内部全部专业标准、插件 Manifest/Marketplace/插件间安装依赖、项目初始化与工程标准落地不在本 Skill 范围，需要时按任务装配对应 Owner，不复制其规范。
 
 ## 核心原则
 

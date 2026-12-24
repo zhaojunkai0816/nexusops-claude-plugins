@@ -16,7 +16,7 @@
 | 每次靠理解执行的多步流程 | skill | 项目 `.claude/skills/<name>/SKILL.md` | 需判断分支的发布检查 |
 | 确定性匹配、脚本可做 | hook | 项目 `.claude/settings.json` | 提交前检查、路径守卫 |
 
-知识型沉淀不走本节：红线进 rules 或 known-bad-patterns，判例进 pitfalls，why 进 docs。
+知识型沉淀不走本节：红线进 rules 或 known-bad-patterns，why 与历史进 docs。
 
 ## SOP 的形成时机
 

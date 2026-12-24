@@ -1,6 +1,6 @@
 {
   "name": "nexusops-plugins",
-  "description": "NexusOps 团队的 Claude Code 插件 marketplace：基础设施（图谱自动化 / MCP 接入）+ 原子能力插件（编码 / 测试 / 设计 / 审查 / 安全）+ 第三方 skill 收录 + superteam 敏捷交付编排",
+  "description": "NexusOps 团队的 Claude Code 插件 marketplace：基础设施（图谱自动化 / MCP 接入）+ 原子能力插件（编码 / 测试 / 设计 / 审查 / 安全）+ 第三方 skill 收录 + superteam 团队实践体系与 better-project / better-harness 专业方法论",
   "owner": {
     "name": "zhaojunkai"
   },
@@ -161,7 +161,7 @@
     {
       "name": "superteam",
       "source": "./plugins/superteam",
-      "description": "团队实践体系：敏捷交付编排（17 角色 agent + director/design/ui/quick/status 入口）、项目初始化与团队工程标准落地、技术栈脚手架、知识库治理、版本与 worktree 规范、观测与自改进闭环、Feature 级 UI 状态契约与交付守卫 hook",
+      "description": "团队实践体系：团队协作契约与协作 SOP、敏捷交付编排（17 角色 agent + director/design/ui/quick/status 入口）、项目初始化与团队工程标准落地、技术栈脚手架、知识库治理、版本与 worktree 规范、观测与自改进闭环、Feature 级 UI 状态契约与交付守卫 hook",
       "version": "1.0.0"
     },
     {

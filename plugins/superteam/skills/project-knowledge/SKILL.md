@@ -48,7 +48,6 @@ memory new --slug <kebab> --description <摘要> --type <user|feedback|project|r
 | 对外契约语义与服务边界 | `docs/services/` |
 | 端到端链路与交互流程 | `docs/flows/` |
 | 运维操作步骤与故障排查 | `docs/sop/` 或 `docs/troubleshooting/` |
-| 踩坑模式（反例 → 正例 → 错因） | `.claude/pitfalls/` |
 | 会话级经验与偏好（本地不入库） | `MEMORY.md` 配合 `.claude/memory/` |
 | 过程态与待办清单 | 项目工作空间或 `.claude/todo/` |
 

@@ -31,7 +31,7 @@ paths:
 - 解释器走解析链：`command -v python3 || python || py` 后逐个 `--version` 探测，禁硬编码单名；stdin JSON 的路径反斜杠归一正斜杠再用。
 - lint 规则实现与文档收编独立仓 nexusops-plugins-cli，本仓只留 hook 装配（薄启动器只做解释器解析）与消费入口；新增规则在 CLI 仓走「skill 文档化 → 实现 + 规则文档 + 测试 → 消费侧登记」；规则 ID 全局唯一 `<stack>-<规则名>`。
 - 不重复 L2 工具链：格式化 / 通用 lint 归项目 Gate，度量（crapper / mutator / dryer）归 `code-quality:quality-metrics`。
-- hook 包装器预检分支与引擎检查一一对应；每条 hook 行为配一条经过包装器的用例（喂 payload 给 `.sh`，断言退出码），见 `hooks-pitfalls` H30。
+- hook 包装器预检分支与引擎检查一一对应；每条 hook 行为配一条经过包装器的用例（喂 payload 给 `.sh`，断言退出码）。
 
 ## 脚本规范（语言选型与跨平台）
 
@@ -122,4 +122,4 @@ hook 脚本绝不阻塞 Claude：`set -uo pipefail` + `|| true` 兜底 + stderr 
 - 禁提交 CRLF 的 `.sh` / `.py` / `.githooks/*`。
 - 禁把解析 / 规则逻辑塞进 shell——按「语言选型」落 `scripts/*.py`。
 - 语料类改动先在单个组件上实测（重启后看 `/` 菜单与触发），再铺开。
-- 改动的 rules 只留判定句与红线；完整判例与条件性细节下沉 `.claude/pitfalls/`。
+- 改动的 rules 只留判定句与红线；完整判例与条件性细节下沉 references 或 docs。

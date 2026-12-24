@@ -32,7 +32,7 @@ memory: project
 - 遗留代码补测与测试写法（命名能抓的破坏/断言真行为）按已装测试方法论加载
 - 测试落码工艺（按项目栈按需）：按栈加载对应测试 skill——分层/命名/断言工艺
 - 项目有 AGENTS.md / `.claude/rules/` 时按项目实例化约定执行（拿真实测试命令；缺失如实标待确认，不凭记忆、不阻塞）。
-- 项目自有规范（存在必读，项目特化优先）：项目 `AGENTS.md`（测试命令与约定）、`.claude/skills/` 项目自建测试 skill（有则按其 description 加载）、`.claude/pitfalls/<测试栈>-pitfalls.md`（涉栈读）
+- 项目自有规范（存在必读，项目特化优先）：项目 `AGENTS.md`（测试命令与约定）、`.claude/skills/` 项目自建测试 skill（有则按其 description 加载）
 
 **加载纪律**：未加载不开始；未装/被拒 → 如实标注按通用方法执行，列为待确认点。
 

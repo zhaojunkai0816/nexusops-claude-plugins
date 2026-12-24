@@ -1,12 +1,12 @@
 # 机制 rules 与红线填实
 
-> 说明机制 rules、红线精选、陷阱清单的来源与填实步骤。主流程只保留 MEMORY.md 命令与文件/来源对照表。
+> 说明机制 rules 与红线的来源与填实步骤。主流程只保留 MEMORY.md 命令与文件/来源对照表。
 
 ## 载体分层边界（不生成项目侧副本）
 
 - 不生成 `.claude/rules/context-layering.md`：它是插件侧维护 AI 上下文的方法论，项目不消费。
-- 载体边界（什么放 AGENTS / rules / pitfalls / docs、同域唯一、条件加载）由 AGENTS.md 模板的「上下文分层」段承载，生成 AGENTS.md 时保留该段。
-- 需要完整判据时按需加载 `better-harness:better-harness` 的 `harness-architecture.md`「4. 加载与上下文分层」，不复制进项目。
+- 载体边界（什么放 AGENTS / rules / docs、同域唯一、条件加载）由 AGENTS.md 模板的「上下文分层」段承载，生成 AGENTS.md 时保留该段。
+- 需要完整判据时按需加载 `better-project:project-harness` 的 `carrier-placement.md`「加载分层与判重」，不复制进项目。
 - 场景规则可加 `paths`（如模块专属红线），提交、凭据、发版、安全保持常驻。
 
 ## verification-gates.md
@@ -29,29 +29,19 @@
 - 门禁：装 `version-gate.sh` 薄入口，Gate1 固定 `MODE=freeze`，Maven 字面布局加 `POM_SYNC=1`。
 - 已有 version 分节跳过；未启用不写分节、不装门禁。
 
-## 红线与陷阱
+## 红线
 
 ### `.claude/rules/known-bad-patterns.md`
 
 - copy `assets/templates/known-bad-patterns.md.tmpl` → 填实 → check。
-- 每栈挑 3-5 条「不知道就会写错、且最常踩」，条目格式「反例 → 正解 → 错因」。
-- 通用红线只取 commit、workflow（底稿 [general-pitfalls.md](../../skills/project-scaffold/references/general-pitfalls.md)）。
+- 每栈挑 3-5 条「不知道就会写错、且最常踩」，条目格式「反例 → 正解 → 错因」；来源是 `superteam:project-scaffold` 的 `references/<stack>.md`「陷阱清单」节。
 - 项目专属红线前与用户确认，不臆造。
 - 不复述 AGENTS.md 禁止事项（AGENTS.md 只留项目特有红线 + 本文件指针）。
-
-### `.claude/pitfalls/<stack>-pitfalls.md`
-
-- 每栈一个文件。
-- 骨架 cp `superteam:project-scaffold` 的 `references/<stack>.md` 底稿（java / react / vue / autotest），通用取 `general-pitfalls.md`。
-- 无底稿的栈（python / go）由项目发现填实，不预写。
-- 检测不到的栈不生成文件。
-- Grep 项目代码库发现项目专属陷阱填实（「反例 → 正解 → 错因」，新增前与用户确认）。
-- 三层落点、P0/P1/P2 分级见同目录 `pitfalls-layout.md`。
 
 ### `collaboration-contract.md`
 
 - 整文件 cp，逐字一致不重打。
-- 源：`better-project:project-harness` 的 `collaboration-contract.md` reference（`${CLAUDE_PLUGIN_ROOT}` 不含该文件时用 Glob 定位 `**/project-harness/references/collaboration-contract.md`）。
+- 源：`superteam:collaboration-contract` 的 `collaboration-contract.md` reference（`${CLAUDE_PLUGIN_ROOT}/skills/collaboration-contract/references/collaboration-contract.md`；不可用时用 Glob 定位 `**/collaboration-contract/references/collaboration-contract.md`）。
 - 目标项目 `.claude/rules/`。
 
 ### 代码探索
@@ -59,4 +49,4 @@
 - AGENTS.md 模板已含 code-review-graph 通用使用说明，按模板落盘即可。
 - 项目级代码探索约定由项目 AGENTS.md 承载，插件不复制。
 
-完成判据：装配方案要求的文件逐一存在；已有机制文件与陷阱清单未被覆盖。
+完成判据：装配方案要求的文件逐一存在；已有机制文件未被覆盖。

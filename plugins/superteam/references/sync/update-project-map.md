@@ -60,14 +60,14 @@ Gate2、Gate4、Gate5 引用的 `scripts/*.sh` 不存在时，补薄脚本或改
 
 ## 项目组件
 
-项目自己的 `.claude/skills/`、`.claude/commands/`、`.claude/agents/` 是 harness 的一部分。本类只做机械漂移对账，质量审查与分级优化交 `/better-harness:harness-optimize`。
+项目自己的 `.claude/skills/`、`.claude/commands/`、`.claude/agents/` 是项目 Harness 的一部分。本类只做机械漂移对账，质量审查与分级优化交 `better-project:project-harness`。
 
 - 存在性：三类目录存在才查；目录为空或不存在不报错。
 - frontmatter 完整性：skill 要有 `name` 与 `description`；command 要有 `description`，`argument-hint` 与 `allowed-tools` 缺失列为建议；agent 要有 `name` 与 `description`。缺字段机械补空模板并标注，不替用户编造语义。
 - 引用接线：组件正文里的 `插件:skill`、`插件:agent`、`插件:command` 指到不存在的组件时列清单；agent frontmatter 的 `skills:` 预载项不存在也列清单。
 - reference 可达：skill 从 SKILL.md 链达的 `references/` 文件不存在时列清单；孤儿 reference 只标记，不删。
 - 清单一致：项目 README 或 AGENTS.md 列了组件但文件不存在，或反之，改清单或补文件，先列后改。
-- 质量判据（description 触发、职责拆分、正文结构、效果证据）不在本类判，交 `/better-harness:harness-optimize`。
+- 质量判据（description 触发、职责拆分、正文结构、效果证据）不在本类判，交 `better-project:project-harness`。
 
 ## 项目骨架漂移（条件）
 
