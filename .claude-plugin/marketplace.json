@@ -149,7 +149,7 @@
     },
     {
       "name": "lucide-icons",
-      "source": "./plugins/lucide-icons",
+      "source": "./external_plugins/lucide-icons",
       "description": "Lucide 图标 CLI skill：搜索/下载/定制 1000+ 图标，产 SVG 或全类型 React 组件。管 UI 图标资源获取（UI 禁 emoji 当图标）。",
       "version": "0.2.4"
     },
@@ -213,7 +213,6 @@
     }
   ],
   "allowCrossMarketplaceDependenciesOn": [
-    "claude-plugins-official",
-    "nexusops-team-plugins"
+    "claude-plugins-official"
   ]
 }

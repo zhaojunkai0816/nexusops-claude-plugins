@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# test-repo.sh —— 本仓测试入口：Node hook/mod 测试 + 自研插件 Python 脚本测试（收录插件自带测试不纳入）
+# test-repo.sh —— 本仓测试入口：自研插件 Node 测试（ui）+ Python 脚本测试（better-harness）（收录插件自带测试不纳入）
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -9,7 +9,7 @@ usage() {
   cat <<'EOF'
 用法: bash scripts/test-repo.sh [--node | --python] [-- <node 参数>]
 
-  --node      只跑 Node 测试（plugins/*/hooks/tests、plugins/*/tests）
+  --node      只跑 Node 测试（plugins/*/tests）
   --python    只跑 Python 脚本测试（better-harness 插件）
   -- <参数>   透传给 node --test
 
@@ -66,7 +66,7 @@ run_node() {
     fail=1
     return
   }
-  local args=("plugins/*/hooks/tests/*.test.mjs" "plugins/*/tests/*.test.mjs")
+  local args=("plugins/*/tests/*.test.mjs")
   if [ "${#extra[@]}" -gt 0 ]; then
     args+=("${extra[@]}")
   fi
@@ -96,7 +96,7 @@ esac
 
 echo
 if [ "$fail" -ne 0 ]; then
-  echo "[FAIL] 测试未全绿——先修失败项，再跑 bash scripts/check-repo.sh" >&2
+  echo "[FAIL] 测试未全绿——先修失败项" >&2
   exit 1
 fi
 echo "[PASS] 测试全绿"

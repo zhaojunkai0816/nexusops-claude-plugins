@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # release-plugins.sh —— 内容改动 + plugin.json / marketplace.json 版本打进同一个提交
 # 用法：bash scripts/release-plugins.sh [--dry-run] --patch|--minor|--major <插件...> --message "<信息>"
-# 前置：内容改动已 git add；收录插件（有 upstream.json）不手工发版。
+# 前置：内容改动已 git add；收录插件（external_plugins/）不手工发版。
 # 退出码：0 成功；1 参数/前置/校验失败。
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
@@ -52,7 +52,7 @@ declare -a plans=()
 declare -a new_versions=()
 
 for p in "${plugins[@]}"; do
-  [ ! -f "external_plugins/$p/upstream.json" ] || die "$p 是收录插件（external_plugins/），版本跟上游，不手工发版"
+  [ ! -d "external_plugins/$p" ] || die "$p 是收录插件（external_plugins/），版本跟上游，不手工发版"
   pj="plugins/$p/.claude-plugin/plugin.json"
   [ -f "$pj" ] || die "插件不存在或缺少 plugin.json：$p"
 
@@ -123,4 +123,4 @@ fi
 
 echo
 echo "发版完成：$(git log -1 --format='%h %s')"
-echo "推送：git push origin dev（master 合并由用户处理）"
+echo "推送：git push origin dev（main 合并由用户处理）"

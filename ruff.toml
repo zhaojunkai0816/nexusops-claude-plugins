@@ -1,8 +1,8 @@
 # ruff.toml —— 本仓 Python 脚本机检（脚本门，不是消费项目模板）。
 #
 # 与 python:python-quality-gates 的消费项目基线对齐：E/F + pydocstyle D（docstring 存在性门），
-# google convention；中文项目误报项按同一口径忽略。第三方收录插件（upstream.json）原样收录，整目录不检。
-# 版本与 lint-repo.sh 的 uvx pin 同一处：升级只改两处同名版本。
+# google convention；中文项目误报项按同一口径忽略。第三方收录插件（external_plugins/）原样收录，整目录不检。
+# 经 uvx 运行 ruff，版本随 AGENTS.md 技术栈约定。
 
 line-length = 120
 target-version = "py311"
@@ -30,8 +30,5 @@ convention = "google"
 
 [lint.per-file-ignores]
 # 测试函数名即规格（与消费项目基线一致：测试模块豁免 D102/D103）。
-"scripts/tests/*" = ["D102", "D103"]
-"plugins/superteam/scripts/tests/*" = ["D102", "D103"]
 "plugins/better-harness/scripts/component-check/tests/*" = ["D102", "D103"]
 "plugins/better-harness/scripts/tests/*" = ["D102", "D103"]
-"plugins/better-harness/tests/*" = ["D100", "D101", "D102", "D103"]

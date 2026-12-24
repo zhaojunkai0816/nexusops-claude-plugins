@@ -5,13 +5,13 @@
 ## 技术栈
 
 - 运行环境：Node.js ≥ 24、Python 3.11+、bash（跨平台走 Git Bash）
-- 工具与检查：eslint、prettier、ruff（经 uvx 运行）
+- 工具与检查：ruff（经 uvx 运行）
 
 ## 目录结构
 
 - `.claude-plugin/marketplace.json` —— 插件注册清单（name / version / description）
 - `plugins/<name>/` —— 自研插件（`.claude-plugin/plugin.json` + 组件）
-- `external_plugins/<name>/` —— 第三方收录插件（`upstream.json` 记录上游仓库、路径、sha 与改写规则）
+- `external_plugins/<name>/` —— 第三方收录插件（有公开上游时带 `upstream.json` 记录仓库、路径、sha 与改写规则；无公开上游的人工同步，README 说明来源）
 - `scripts/` —— 本仓开发脚本
 - `update-plugins.py` —— 刷新本机已安装插件
 
@@ -19,7 +19,6 @@
 
 | 任务 | 入口 |
 | --- | --- |
-| JS lint / 格式化 | `npm run lint:js` / `npm run format` |
 | 测试 | `bash scripts/test-repo.sh`（`--node` / `--python`） |
 | 清单校验 | `python3 scripts/check-manifests.py`、`claude plugin validate plugins/<name>` |
 | 上游同步 | `python3 scripts/sync-external-plugins.py check\|update\|diff [插件...]` |
