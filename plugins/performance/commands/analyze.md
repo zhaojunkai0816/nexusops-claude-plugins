@@ -24,7 +24,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 2. 读项目上下文：`AGENTS.md` / `MEMORY.md` / 构建配置（`pom.xml` / `build.gradle` / `pyproject.toml` / `go.mod` / `package.json`）。
 3. 读性能依据：spec 性能目标与热点路径节、交付说明「待专项验证」、容量文档；没有依据就标「无量化目标」。
 4. 盘点现有性能资产：压测仓或 `performance/`（scenarios/baselines）、Lighthouse 配置与报告、JMH/benchmarks、profiler 产物、APM/日志/慢查询。
-5. 机器私有值：存在 `project.local.yaml` 时用 `nexusops-plugins env` 取值（服务 URL、数据库地址等），不自己解析 YAML、不猜凭据。
+5. 机器私有值：从环境变量或项目既有配置读取（服务 URL、数据库地址等），不硬编码、不猜凭据。
 
 > 范围有歧义（多个模块/页面候选）→ AskUserQuestion 一次问清；用户说「都看看」就按全仓分层。
 

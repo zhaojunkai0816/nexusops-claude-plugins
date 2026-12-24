@@ -9,7 +9,7 @@
 - `AGENTS.md` 是 100–200 行的地图，只放 AI 不知道就会写错的事实：技术栈、业务领域、目录结构、编码约定、本地开发命令、提交规范、禁止事项。细节不堆进来。
 - `.claude/rules/` 三份薄规则：`verification-gates.md`（门禁与真实命令）、`collaboration-contract.md`（协作契约）、`known-bad-patterns.md`（红线）。会话自动加载，每行都要挣得位置。
 - `scripts/` 承载常驻确定性操作：构建、检查、测试、起服务、门禁。一次性测量、盘点与审计脚本落 `.claude/reports/<插件>/`，不入库、不挂门禁。规则与文档只写脚本入口，不写裸命令。
-- `project.yaml` 三件套放配置；`.claude/commands/project-workspace.md` 是新成员的一次性初始化命令。
+- 项目配置与本地私有配置分文件存放（共享入库 / 机器私有 gitignore）。
 - `docs/` 与 `docs/decisions/` 记长期知识与决策记录，`MEMORY.md` / `.claude/memory/` 记本地记忆，`.claude/todo/` 记过程产物（不入库）；各自落点、写作与保鲜按项目知识载体约定执行。
 
 同一事实只留一个载体，其他载体写一行指针：
@@ -21,7 +21,7 @@
 | 可复用方法、判据、流程 | 项目 skill 或插件 skill |
 | 确定性检查与操作 | 项目 `scripts/` |
 
-知识库、ADR、memory、todo 按长期知识 / 决策 / 本地记忆 / 过程产物分工，一次性过程产物不进长期载体；机器私有值写 `project.local.yaml`。
+知识库、ADR、memory、todo 按长期知识 / 决策 / 本地记忆 / 过程产物分工，一次性过程产物不进长期载体；机器私有值写 gitignore 的本地私有配置。
 
 判两处是否重复、或要改载体结构时读 `references/carrier-placement.md` 的「加载分层与判重」；只编辑单个文件不读。
 

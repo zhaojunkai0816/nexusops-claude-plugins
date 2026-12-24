@@ -151,7 +151,7 @@ export default defineConfig({
   - hooks / composables / store ≥80%。
   - 有逻辑的组件 ≥70–80%。
   - 纯展示组件、类型、生成代码排除。
-- `coverage-final.json`（istanbul 格式）可直接 `nexusops-autotest-loop-cli store`。
+- `coverage-final.json`（istanbul 格式）可直接交给项目的覆盖率台账 / 补测闭环工具。
 - 采集时配 `--source-root`，与覆盖率台账的单元轮打通。
 - 覆盖率是信号不是目标，先看未覆盖分支是否高价值，再补测试。
 - 不为凑行数写无断言用例。

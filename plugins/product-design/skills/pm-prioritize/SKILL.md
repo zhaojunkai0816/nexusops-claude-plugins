@@ -110,11 +110,9 @@ Must Have 占比压到总需求 60% 以内，超线先把边缘需求降为 Shou
 
 ## 第四步：写入文档
 
-以 Markdown 输出完整排序结果。排序结果落项目 `docs/backlog/`：排优先级、规划 Sprint 是 backlog 的事，`features/` 是已确认要做的需求与契约，排期不入 feature story。
+以 Markdown 输出完整排序结果（排序表 + 统一决策记录四栏）。项目有既有需求池或排期文档时，按项目约定写入对应位置；没有就只在回复里给出结果，不自行新建文档体系。
 
-高优先级需求进入 `features/` 时，走 `/product-design:pm-prd` 写 epic 与 feature 划分，再走 `/product-design:pm-story-split` 写 contract.json 的 story。
-
-落到 `docs/backlog/` 还是 `features/` 拿不准时，读 `product-design:requirements-design` 的 references/requirements-lifecycle.md；判断清楚就不加载。
+排序结果只是规划输入，不是立项结论；确认要做的需求再进入后续需求文档流程。
 
 ## 红线
 

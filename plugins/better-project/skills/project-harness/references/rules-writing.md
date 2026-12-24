@@ -68,7 +68,7 @@ references：
 
 反例：把 `.env` 的真实 token 复制进 README 示例。
 错因：示例会被当模板复制，token 随仓库扩散。
-正解：README 用 `<TOKEN>` 占位，真实值放 `project.local.yaml`。
+正解：README 用 `<TOKEN>` 占位，真实值放 gitignore 的本地私有配置。
 边界：公开的测试密钥也要按真实凭据处理。
 ```
 

@@ -179,4 +179,4 @@ k6 run --vus 1 --iterations 1 scenarios/<scene>.js   # 单次最小化复现
 - 产物：`--summary-export=<file>.json`（基线/对比用）、`--out json=<file>`（逐请求明细，体积大）、`--out csv=<file>`（表格分析）。
 - 判定：靠退出码（0/99/其他），不要解析控制台文本。
 - 基线对比：`scripts/compare_baseline.py`，退化超阈值退出 1。
-- 工件保留：结果文件传 CI artifact，保留期按团队规范，基线 JSON 进 git。
+- 工件保留：结果文件传 CI artifact，保留期按项目约定，基线 JSON 进 git。

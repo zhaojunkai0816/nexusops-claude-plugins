@@ -6,7 +6,7 @@ user-invocable: false
 
 # web-workspace —— 前端多包 workspace 编码纪律
 
-管 pnpm workspace 多包前端的工程裁定：形态判定、安装、依赖方向、包形态、Gate 圈范围。pnpm 语法查官方文档，本 skill 只写团队裁定。单包项目（根无 `pnpm-workspace.yaml`）不适用本 skill，直接回单包方法论。
+管 pnpm workspace 多包前端的工程裁定：形态判定、安装、依赖方向、包形态、Gate 圈范围。pnpm 语法查官方文档，本 skill 只写工程裁定。单包项目（根无 `pnpm-workspace.yaml`）不适用本 skill，直接回单包方法论。
 
 ## 形态判定（动手前先做）
 

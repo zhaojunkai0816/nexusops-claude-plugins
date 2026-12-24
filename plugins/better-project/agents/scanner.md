@@ -18,12 +18,12 @@ color: cyan
    - 条件面：带 `paths` 的 rules，列出触发路径，不计入常驻成本。
    - 按需面：`.claude/skills/*/SKILL.md`（附 description 长度与 references 体积）、`.claude/commands/*.md`、`.claude/agents/*.md`。
    - 知识面：`docs/` 文档清单，以及从 AGENTS.md、rules、docs 索引到各文档的入链。
-   - 集成面：`.claude/settings.json`、`.mcp.json`、`project.yaml` 的 `nexusops` 分节、hooks 目录。
+   - 集成面：`.claude/settings.json`、`.mcp.json`、项目配置文件、hooks 目录。
    - 挂载插件：`claude plugin list` 或 installed_plugins.json。
-2. 跑确定性检查并落盘：`nexusops-insight harness --root <project_root> --format json` 写 `<report_dir>/insight.json`，取 `metrics.always_loaded` 做成本榜；命令不可用则用 `wc -c` / `wc -l` 统计并标「CLI 未装」。
-3. 跑 `nexusops-knowledge docs check -f json` 写 `<report_dir>/docs-check.json`；命令不可用标「CLI 未装」。
-4. 跑资产清单与引用结构检查：`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/inventory.py <project_root> --output <report_dir>/inventory.json`；引用结构 JSON 用调用方提供的 `scan.py --section xref` 结果写 `<report_dir>/xref.json`，未提供时用 `nexusops-insight harness` 的引用候选并标「无 xref 底稿」。缺 python 才标未跑。
-5. 使用证据：零触发清单取 `nexusops-observability report --project <项目根>`；CLI 不可用时才读 `~/.nexusops/observation/events.log` 兜底，按项目过滤 `skill`、`skill-read`、`skill-prompt` 事件统计次数，并在 `notes` 标明口径为事件兜底。台账不存在标「无数据」，不推断。
+2. 跑确定性检查并落盘：用项目可用的资产盘点工具输出 `<report_dir>/insight.json`（含常驻载体体量与成本榜）；工具不可用时用 `wc -c` / `wc -l` 统计并标「工具未装」。
+3. 跑项目文档检查（既有 CLI 或脚本）写 `<report_dir>/docs-check.json`；不可用标「工具未装」。
+4. 跑资产清单与引用结构检查：`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/inventory.py <project_root> --output <report_dir>/inventory.json`；引用结构 JSON 用调用方提供的 `scan.py --section xref` 结果写 `<report_dir>/xref.json`，未提供时标「无 xref 底稿」。缺 python 才标未跑。
+5. 使用证据：项目有观测台账或观测 CLI 时取其报告做零触发清单；没有就按项目既有日志/记录统计 `skill`、`skill-read`、`skill-prompt` 事件次数，并在 `notes` 标明口径。台账不存在标「无数据」，不推断。
 6. 把资产清单、成本榜、零使用清单、异常项写入 `report_path`。
 
 # 质量标准

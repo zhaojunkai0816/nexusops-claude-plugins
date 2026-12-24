@@ -139,4 +139,4 @@ Effort 按开发、设计、联调测试全量链路计，漏算联调会把 Qui
 
 ## 落盘与文档体系
 
-创意清单落项目 `docs/backlog/`，不入 `features/`：`features/` 是已确认要做的需求，脑暴是未确认、方案飘忽、可能不做的孵化阶段。文档体系分流规则见 `product-design:requirements-design` 的 references/requirements-lifecycle.md。
+创意清单落项目既有的想法池 / backlog 文档；没有就在回复里给出。本阶段是未确认、方案飘忽、可能不做的孵化阶段，不写正式需求文档。

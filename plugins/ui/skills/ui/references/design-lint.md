@@ -1,7 +1,7 @@
 # 设计红线 lint 基线
 
 > 设计规格里的硬约束分三类：可 lint / 可测试 / 只能评审。可 lint 的必须落成项目 eslint 门（error，或 warn + 存量帽渐进升档）；只写进 `DESIGN.md` 或 `known-bad-patterns.md` 等于没有门。
-> 规则是项目级资产（绑定该项目选定的组件库、图标层、设计语言），不进团队通用规则集；通用技术红线仍归 `nexusops-plugins`。
+> 规则是项目级资产（绑定该项目选定的组件库、图标层、设计语言），不并入通用规则集；通用技术红线由项目既有 lint 规则集承担。
 
 ## 可 lint 的设计红线
 
@@ -225,20 +225,20 @@ import { DESIGN_IMPORT_PATTERNS, DESIGN_SYNTAX_RULES } from './eslint.design-rul
 }
 ```
 
-这类规则因项目而异，写在 `eslint.design-rules.mjs` 并注释设计依据。不进团队通用规则集。
+这类规则因项目而异，写在 `eslint.design-rules.mjs` 并注释设计依据。不并入通用规则集。
 
 ## 门禁接线
 
 - `pnpm lint` 已包含本配置。
 - 项目特有红线（禁库 / 图标层 / 原生弹窗 / 整页跳转 / 颜色令牌）error；组件使用规则按上节档位，存量收敛规则可 `warn` + `lint` script 的 `--max-warnings <N>` 存量帽，帽只降不升，清完升 `error` 后撤帽。
-- pre-commit / CI 与 `nexusops-plugins lint` 并行跑：前者管项目设计红线，后者管跨项目技术红线。
+- pre-commit / CI 中与项目通用技术 lint 并行跑：前者管项目设计红线，后者管技术红线。
 - 新增设计约束时同步加规则。
 - 规则与设计规格不一致时先改规格再改规则。
 
 ## 红线
 
 - 禁设计红线只写文档不落 eslint，文档不是门。
-- 禁把项目设计规则加进 `nexusops-plugins` 通用规则集，它绑定单个项目的选型。
+- 禁把项目设计规则并入通用规则集：它绑定单个项目的选型。
 - 禁手改生成的令牌文件。
 - 禁在设计规则里放行整个文件（用 ignores 精确圈生成物 / 测试）。
 - 禁组件目录整目录关闭 `no-raw-colors` / `no-inline-styles`（组件目录只关 `no-restyle` / `no-arbitrary-values` / `require-static-classes`）。

@@ -1,6 +1,6 @@
 # ui —— UI 专业能力包
 
-面向产品研发的 UI 专业能力插件：一个自包含的 `ui` skill 承载全部 UI 专业知识与判断，13 个日常命令作为工作入口。可独立使用，也可被研发流程直接加载；不管理 Feature/Story 或状态契约的生命周期。
+面向产品研发的 UI 专业能力插件：一个 `ui` skill 承载全部 UI 专业知识与判断，13 个日常命令作为工作入口。可独立使用，也可被研发流程直接加载。
 
 ## 命令
 
@@ -22,7 +22,7 @@
 
 ## Skill
 
-唯一 skill：`ui`（`ui:ui`，`user-invocable: false`，由命令或流程加载）。它按任务模式路由到自包含的 references：
+唯一 skill：`ui`（`ui:ui`，`user-invocable: false`，由命令或流程加载）。它按任务模式路由到 references：
 
 - 设计原则与判断框架、产品理解与体验架构、设计交付物与完成判据
 - 视觉设计（布局/排版/色彩/动效/响应式/平台）、交互设计与界面文案
@@ -38,8 +38,6 @@
 
 ## 依赖
 
-本插件不依赖其他插件即可独立使用。
-
 ## 结构
 
 ```
@@ -49,7 +47,7 @@ ui/
 ├── skills/
 │   └── ui/
 │       ├── SKILL.md
-│       ├── references/  # 自包含 UI 专业知识
+│       ├── references/  # UI 专业知识
 │       └── scripts/design-tokens.mjs
 └── tests/design-tokens.test.mjs
 ```
