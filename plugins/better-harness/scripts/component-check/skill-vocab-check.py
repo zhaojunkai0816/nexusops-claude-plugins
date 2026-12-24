@@ -2,8 +2,9 @@
 """skill description 硬限与跨 skill 引用机检。
 
 只判事实：
-  - description >1024 字符 → ERROR（agentskills.io 官方硬限）
+  - description >1024 字符 → ERROR（agentskills.io 官方硬限）；>150 字符 → WARN（团队提醒上限）
   - 正文（代码块外）出现其他 command 入口或跨 skill 引用 → WARN（结构依赖方向，非语感）
+  - 同插件内部引用与本插件 plugin.json 声明依赖的引用不报 WARN（合法装配）
 
 写法质量（description 措辞、正文语汇、排版与文风）不机检，交方法论与组件评审。
 
@@ -21,9 +22,34 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 DESC_MAX = 1024
+DESC_WARN = 150
 
 DESC_RE = re.compile(r"^description:\s*(.*)$")
 QUOTE_RE = re.compile(r"「[^」]*」|《[^》]*》|\"[^\"]*\"|“[^”]*”|‘[^’]*’")
+
+
+def declared_deps(own_plugin: str | None) -> set[str]:
+    """读被检插件 plugin.json 的 dependencies 插件名集合；读不到返回空集。"""
+    if not own_plugin:
+        return set()
+    plugins_dir = find_plugins_dir()
+    if not plugins_dir:
+        return set()
+    manifest = os.path.join(plugins_dir, own_plugin, ".claude-plugin", "plugin.json")
+    try:
+        import json  # noqa: PLC0415
+
+        with open(manifest, encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return set()
+    deps = set()
+    for item in data.get("dependencies", []) or []:
+        if isinstance(item, str):
+            deps.add(item.split("@", 1)[0])
+        elif isinstance(item, dict) and item.get("name"):
+            deps.add(str(item["name"]))
+    return deps
 
 
 def find_plugins_dir() -> str | None:
@@ -118,8 +144,10 @@ def reference_hits(
     components: set[str],
     own_plugin: str | None,
     own_skill: str,
+    deps: set[str] | None = None,
 ) -> list[tuple[int, str, str]]:
     """扫正文（代码块外）命令入口与跨 skill 引用，返回 (行号, 类型, token)。"""
+    deps = deps or set()
     hits = []
     in_fence = False
     try:
@@ -147,7 +175,7 @@ def reference_hits(
             key = f"{plugin}:{component}"
             if key not in components:
                 hits.append((i, "missing-command", m.group(0)))
-            else:
+            elif plugin != own_plugin:
                 hits.append((i, "command-entry", m.group(0)))
         for m in CROSS_RE.finditer(s):
             plugin, component = m.group(1), m.group(2)
@@ -158,7 +186,7 @@ def reference_hits(
                 continue
             if key not in components:
                 hits.append((i, "missing-skill", key))
-            else:
+            elif plugin != own_plugin and plugin not in deps:
                 hits.append((i, "cross-skill", key))
     return hits
 
@@ -173,12 +201,15 @@ def check_skill(skill_dir: str, skill_name: str) -> tuple[list[str], list[str]]:
         errors.append("缺少 description")
     elif len(desc) > DESC_MAX:
         errors.append(f"description {len(desc)} 字符（>官方硬限 {DESC_MAX}）")
+    elif len(desc) > DESC_WARN:
+        warnings.append(f"description {len(desc)} 字符（>团队提醒上限 {DESC_WARN}）")
     refs = sorted(glob.glob(os.path.join(skill_dir, "references", "**", "*.md"), recursive=True))
     names, components = component_index()
     own_plugin = self_plugin_name(skill_md)
+    deps = declared_deps(own_plugin)
     if names:
         for md in [skill_md] + refs:
-            for ln, kind, token in reference_hits(md, names, components, own_plugin, skill_name):
+            for ln, kind, token in reference_hits(md, names, components, own_plugin, skill_name, deps):
                 label = f"（{os.path.relpath(md)}:{ln}）"
                 if kind == "missing-skill":
                     errors.append(f"跨 skill 引用「{token}」在本仓找不到对应组件{label}")

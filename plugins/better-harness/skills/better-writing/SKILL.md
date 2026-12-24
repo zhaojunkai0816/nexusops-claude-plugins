@@ -1,13 +1,15 @@
 ---
 name: better-writing
-description: 当用户要编写、修改或审查 Harness 资产及其配套文档的 Markdown 表达时使用，包括 Skill、Command、Agent、Hook、Reference、Template、脚本说明，以及 Harness 插件的 README、资产审查报告、迁移说明和交付汇总。
-argument-hint: "<要写、改或审查的文档与要求>"
-user-invocable: true
+description: 当用户要编写、修改或审查 Skill、Command、Agent、Hook、Reference、插件 README 或审查报告的表达时使用，或说「这段话太绕」「文档重复了」「帮我理顺这份文档」时触发。
+allowed-tools: Read, Grep, Glob, Skill
+user-invocable: false
 ---
 
 # Better Writing
 
 面向 Agent 的 Harness 资产写作与优化方法。目标是两个层面：Agent 能正确理解和执行资产，人也能阅读、维护和演进它。
+
+本 Skill 可直接处理单组件或文档问题；目标覆盖整套 Harness 或多组件协作时，建议用户改用 `/better-harness` 下的 create / audit / optimize 命令。
 
 适用于 Skill、Command、Agent、Hook 的说明文字（含 Reference、Template 和脚本说明），也适用于 Harness 插件的 README、资产审查报告、迁移说明和交付汇总。
 
@@ -17,15 +19,7 @@ user-invocable: true
 
 ## 语言约定
 
-本技能的指令用中文，作为执行载体。中文不是被审查内容的标准。
-
-- **在原文语言中分析。** 在资产实际使用的语言里评估它的含义，不要先翻译成中文或英文再判断。
-- **在原文语言中重写。** 中文内容保持中文，英文内容保持英文。混合语言文件里每一段保持它本来的语言，除非用户要求改语言。
-- **按源语言自身的方式保留含义。** 隐含主语、逻辑关系、条件、例外、范围和语气都按源语言的表达习惯理解，不要用另一种语言的语法去重新解释。
-- **保留歧义。** 原句有多种合理解释时，不靠翻译替它选定一种。保留原句并标「待复核」，除非上下文或权威来源能确定含义。
-- **在原文语言中验证。** 改写结果直接与原文对照，不用翻译稿作为核对基线。
-
-各源语言的语义检查见 `references/writing-standard.md`。
+本技能的指令用中文，被审内容保持它自己的语言。在原文语言中分析、重写和验证，不经过翻译；存在多种合理解释时保留歧义并标「待复核」，除非上下文或权威来源能确定含义。各源语言的语义检查见 `references/writing-standard.md`。
 
 ## 任务理解
 

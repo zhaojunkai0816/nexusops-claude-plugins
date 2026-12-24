@@ -260,15 +260,23 @@ def check_xref(path: str, text: str, errors: list[str], warnings: list[str]) -> 
 
 
 def check_reference_backlinks(path: str, text: str) -> tuple[list[str], list[str]]:
-    """Reference 回指自身 SKILL.md：读 reference 时主文已在上下文，回指是重复导航。"""
+    """Reference 回指自身 SKILL.md 或指向同目录其他 Reference：导航只由 SKILL.md 加载表承担。"""
     errors: list[str] = []
     parts = os.path.abspath(path).split(os.sep)
     if "references" not in parts:
         return errors, []
     idx = len(parts) - 1 - parts[::-1].index("references")
     skill_md = os.path.abspath(os.sep.join(parts[:idx] + ["SKILL.md"]))
-    if not os.path.isfile(skill_md):
-        return errors, []
+    here = os.path.abspath(path)
+    sibling_refs = sorted(
+        name
+        for name in os.listdir(os.path.dirname(here))
+        if name.endswith(".md") and name != "SKILL.md" and os.path.join(os.path.dirname(here), name) != here
+    )
+    if sibling_refs and os.path.isfile(skill_md):
+        ref_pattern = re.compile("|".join(re.escape(name) for name in sibling_refs))
+    else:
+        ref_pattern = None
     for row in prose_rows(text):
         lineno, line = row.split("\x00", 1)
         for match in REF_LINK_RE.finditer(line):
@@ -277,6 +285,13 @@ def check_reference_backlinks(path: str, text: str) -> tuple[list[str], list[str
                 continue
             if os.path.abspath(os.path.join(os.path.dirname(path), token)) == skill_md:
                 errors.append(f"{lineno} 行回指自身 SKILL.md（删回指，判据内联，反模式二十九）")
+        if ref_pattern is not None:
+            hit = ref_pattern.search(line)
+            if hit:
+                errors.append(
+                    f"{lineno} 行指向同目录其他 Reference「{hit.group(0)}」"
+                    "（Reference 不互相导航，加载表只在 SKILL.md）"
+                )
     return errors, []
 
 

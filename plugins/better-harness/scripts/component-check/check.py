@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """机检总入口：按路径判组件类型，调用对应机检，只统计目标范围内的命中。
 
-designer、reviewer 与两个入口命令都只记这一条命令，不在正文里铺五个脚本名。
+designer、reviewer 与三个入口命令都只记这一条命令，不在正文里铺五个脚本名。
 
 类型判定（按路径）：
   - 文件名是 SKILL.md，或目录直含 SKILL.md → skill

@@ -93,5 +93,5 @@ unverified: 证据不足或未验证项
 ## 收尾
 
 - 第一句给结论：沉淀 N 条、优化 M 个组件、仍有待确认。
-- 给报告路径与下一步建议：项目级组件问题加载 `better-project:project-harness`，插件级走 `/better-harness:harness-optimize`；机械漂移走 `/superteam:project-sync`；知识库整理走 `/superteam:knowledge`。
+- 给报告路径与下一步建议：项目级组件问题加载 `better-project:project-harness`，插件级走 `/better-harness:optimize`；机械漂移走 `/superteam:project-sync`；知识库整理走 `/superteam:knowledge`。
 - 用户可见文本说人话，内部指标名只留在证据表。

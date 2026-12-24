@@ -116,7 +116,7 @@ hook 脚本绝不阻塞 Claude：`set -uo pipefail` + `|| true` 兜底 + stderr 
 - 禁 frontmatter 列表用内联数组。
 - 脚本 / CLI 判定行只用两类徽章：结论 `[PASS]` / `[WARN]` / `[FAIL]`，发现 `[ERROR]` / `[WARN]`；说明行不戴徽章，用语义前缀；表格状态项用对齐状态列（`PASS` / `FAIL` / `WARN` / `NOTE`）。禁 `[INFO]` 徽章、emoji 与对勾 / 叉号 / 三角。
 - 禁第三方收录插件手改上游内容或手工下载覆盖（只走 `sync-external-plugins.py` + `replacements`）。
-- 禁栈 / UI / 测试插件把 Gate 编号写进正文：门禁理论只属 `better-harness:better-harness` 与 `superteam:project-scaffold`，其他插件用通用语义（编译门、lint 门、单测门、接口门）。
+- 禁栈 / UI / 测试插件把 Gate 编号写进正文：门禁理论只属 `better-harness:better-architecture` 与 `superteam:project-scaffold`，其他插件用通用语义（编译门、lint 门、单测门、接口门）。
 - 禁为兼容性在脚本里写两套平台分支——优先可移植写法；确需分叉才用 `uname` 检测，并只分叉必要的一行。
 - 禁脚本硬编码绝对路径——用 `${CLAUDE_PLUGIN_ROOT}` 或脚本自定位。
 - 禁提交 CRLF 的 `.sh` / `.py` / `.githooks/*`。

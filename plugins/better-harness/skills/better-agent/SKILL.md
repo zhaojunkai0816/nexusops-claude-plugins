@@ -1,12 +1,15 @@
 ---
 name: better-agent
-description: 当用户要创建、审查或改进 Claude Code 子 Agent，设计角色契约、工具权限、skills 预载和交接，或说「写个 subagent」「这个 agent 的 tools 给多了吗」「要不要拆成 agent」时使用。
-user-invocable: true
+description: 当用户要创建、审查或改进 Claude Code 子 Agent，设计角色契约、工具权限、Skill 加载和交接，或说「写个 subagent」「这个 agent 的 tools 给多了吗」「要不要拆成 agent」时使用。
+allowed-tools: Read, Grep, Glob, Skill
+user-invocable: false
 ---
 
 # Better Agent（子 Agent 设计）
 
 设计并审查 Claude Code 子 Agent。Agent 是**角色契约加方法装配**，不是 Skill 方法论的第二份副本，也不是完整工作流文档。通用方法属于 Skills；项目约束属于项目上下文；Agent 负责自己的委派职责、工具、上下文、输入、输出和失败行为。
+
+本 Skill 可直接处理单组件问题；目标覆盖整套 Harness 或多组件协作时，建议用户改用 `/better-harness` 下的 create / audit / optimize 命令。
 
 ## 判断是否需要 Agent
 
@@ -31,13 +34,13 @@ Agent 正文只放角色专属内容。不要复制 Skills 中的测试方法、
 
 ## 方法装配
 
-如果每次调用都需要某个 Skill 的方法，应通过 Agent 的 `skills` frontmatter 使用受支持的机制预加载。只选择足够完成角色任务的最小集合。不要在 Agent 正文中加入与固定预加载重复的“运行时搜索并加载这些 Skills”清单，也不要为了看起来完整而预加载无关方法。
+如果每次调用都需要某个 Skill 的方法，在 Agent 正文第 1 步用 Skill 工具显式加载，写完整 `插件名:skill名`。只加载足够完成角色任务的最小集合，不要在正文堆叠与加载清单重复的内容。宿主支持 `skills:` frontmatter 时，预加载只作可选补充，不作为必需前提，也不要预载无关方法。
 
-正文中提及 Skill 名称不代表已预加载。需要时检查真实 frontmatter 并验证宿主行为。
+正文中提及 Skill 名称不代表已加载。需要时检查真实 frontmatter 并验证宿主行为。
 
 ## 配置与权限审查
 
-平台字段与基础语义加载 `plugin-dev:agent-development` 核对；以下只列审查判据和实测差异。仅在目标版本支持且配置实际存在时，审查 `name`、`description`、`tools`、`disallowedTools`、`permissionMode`、`model`、`maxTurns`、`skills`、`mcpServers`、`hooks`、上下文包含/排除、worktree 隔离、memory 和后台执行。
+平台字段、工具权限与 Skill 加载行为加载 `plugin-dev:agent-development` 核对；本 Skill 只维护设计审查判据，不复制官方字段表。仅在目标版本支持且配置实际存在时，审查 `name`、`description`、`tools`、`disallowedTools`、`permissionMode`、`model`、`maxTurns`、`skills`、`mcpServers`、`hooks`、上下文包含/排除、worktree 隔离、memory 和后台执行。
 
 关键检查：
 - 只读承诺必须有工具边界支撑。检查 Shell 等间接写入路径；仅排除 Edit/Write 未必能保证只读。
@@ -48,7 +51,7 @@ Agent 正文只放角色专属内容。不要复制 Skills 中的测试方法、
 
 按当前判断读取 reference，读完按其判据给出结论：
 
-- 逐字段审查 Agent 配置：读 `references/agent-configuration.md`，产出字段与权限审查结论。
+- 逐字段审查平台配置与字段行为：加载 `plugin-dev:agent-development`，按其字段表核验，产出字段与权限审查结论。
 - 编写或评审输入输出契约、停止条件、description 与试派：读 `references/agent-contract.md`，产出契约与试派结论。
 - 排查常见失败模式：读 `references/review-cases.md`，用案例校准处置。
 
@@ -72,7 +75,7 @@ Agent 正文只放角色专属内容。不要复制 Skills 中的测试方法、
 
 - [ ] 角色和委派结果清晰。
 - [ ] 至少一项必要性标准得到实质满足。
-- [ ] 核心 Skills 已预加载；没有重复装配的运行时发现清单。
+- [ ] 核心 Skills 在正文第 1 步用 Skill 工具加载；没有重复装配的发现清单。
 - [ ] 工具权限与角色承诺一致，包括间接执行路径。
 - [ ] 上下文可见范围与指令要求一致。
 - [ ] 输入、输出、交接和失败路径足够明确。

@@ -41,7 +41,15 @@ NAME_RE = re.compile(r"^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 DESC_MAX = 1024
 ABS_PATH_RE = re.compile(r"(?<![\w.])/(?:Users|home|tmp|var|opt)/|(?<![\w])[A-Za-z]:[\\/]")
 KEY_RE = re.compile(r"^([A-Za-z][A-Za-z0-9_-]*):\s*(.*)$")
-KNOWN_KEYS = {"description", "argument-hint", "allowed-tools", "model", "disable-model-invocation"}
+KNOWN_KEYS = {
+    "description",
+    "argument-hint",
+    "allowed-tools",
+    "model",
+    "disable-model-invocation",
+    "arguments",
+    "hide-from-slash-command-tool",
+}
 ENTRY_RE = re.compile(r"/[a-z][a-z0-9-]*:[a-z][a-z0-9-]+")
 FENCE_RE = re.compile(r"^(```|~~~)")
 QUOTE_SPAN_RE = re.compile(r"「[^」]*」")

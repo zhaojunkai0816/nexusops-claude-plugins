@@ -31,7 +31,7 @@ allowed-tools: Read, Glob, Grep, Bash, Write, Edit, Skill, Agent, TodoWrite, Ask
 
 - 首次冷启动建上下文骨架 → `/superteam:project-new`；本命令只做已初始化项目的增量同步。
 - 文档生命周期治理 → `/superteam:knowledge curate`。
-- 项目级 Harness 质量审查与分级优化 → 加载 `better-project:project-harness`；插件级审计与优化 → `/better-harness:harness-audit`、`/better-harness:harness-optimize`。
+- 项目级 Harness 质量审查与分级优化 → 加载 `better-project:project-harness`；插件级审计与优化 → `/better-harness:audit`、`/better-harness:optimize`。
 
 ## 门控与失败
 

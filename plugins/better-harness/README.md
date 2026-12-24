@@ -1,8 +1,6 @@
 # Better Harness
 
-用于设计、分析、审查和改进插件级及混合 Harness 的通用架构工具。核心职责是理解 Harness 中上下文、规则、专业能力、任务入口、执行角色、自动化和工具如何协作；不审查插件以外不存在的边界，也不取代各组件的专业 Owner。
-
-适用于 Claude Code。
+设计、审查和改进 Claude Code 插件里的 skills、agents、commands 和 hooks：先判断该建什么、怎么拆分和协作，再按官方规范写出来并验证。只看一个组件或梳理整套插件都可以。
 
 ## 安装
 
@@ -11,64 +9,59 @@
 /plugin install better-harness@nexusops-plugins
 ```
 
-## Quick Start
+## 快速开始
 
-- 完整审查：`/better-harness:harness-audit plugins/<插件名>`
-- 单组件评审：直接说「评一下这个 SKILL.md 的质量」
-- 按报告整改：`/better-harness:harness-optimize .claude/reports/<报告>.md`
+- 创建一套 Harness：`/better-harness:create 设计并建设敏捷开发插件的 Harness` → 先得到设计方案，确认后按授权实施
+- 审查插件内的 Harness 与组件：`/better-harness:audit 审查这个插件的 skills 与 agents` → 得到带证据、行号和整改顺序的审查报告
+- 按报告整改：`/better-harness:optimize .claude/reports/<报告>.md`
+- 单组件任务：`/better-harness:optimize 优化这个 Skill 的写作风格`；`/better-harness:audit 审查这个 Hook`
 
-## 核心任务入口
+## 任务入口
 
-| Command | 用途 | 变更边界 |
-| --- | --- | --- |
-| `/better-harness:harness-audit` | 对插件级或混合 Harness 执行只读审查（默认完整覆盖，可指定范围） | 不修改被审查资产；仅在目标 `.claude/reports/` 新建 Markdown 报告与可选检查点 |
-| `/better-harness:harness-optimize` | 基于审查结果设计并实施 Harness 优化 | 每批写入前确认目标分支、范围和授权 |
+| Command | 任务意图 | 目标范围 | 变更边界 |
+| --- | --- | --- | --- |
+| `/better-harness:create` | 创建 Harness 或其中组件与协作（先设计，按授权实施） | 单组件、组件集合或整套 Harness，由内容分析决定 | 默认只出方案；获得授权后实施 |
+| `/better-harness:audit` | 只读审查现有 Harness 或组件 | 同上 | 不修改被审资产；仅在目标 `.claude/reports/` 新建 Markdown 报告 |
+| `/better-harness:optimize` | 优化、重构或迁移现有 Harness 或组件 | 同上 | 每批写入前确认目标分支、范围和授权 |
 
-简单的单组件问题可直接提出，由模型按需加载对应专业 Skill，不需要进入完整编排流程。
+三个命令共享 `workflow-protocol.md` 的任务识别、内容范围判定、复杂度分级、门禁与交付协议；用户不需要先区分「组件级还是系统级」。
 
-## 评审层级
+## 架构层
 
-| 层级 | 关注点 | 方法 |
-| --- | --- | --- |
-| L1 单组件 | 单个组件是否必要、清晰、正确且可用 | [harness-validation.md](skills/better-harness/references/harness-validation.md) 的 L1 |
-| L2 组件协作 | 多个组件的职责、依赖、加载、交接、门禁和恢复是否合理 | [orchestration-and-coordination.md](skills/better-harness/references/orchestration-and-coordination.md) |
-| L3 整体 Harness | 完整系统是否围绕真实任务形成可验证的能力闭环 | [harness-validation.md](skills/better-harness/references/harness-validation.md) 的 L3 |
-
-三层是分析视角，不要求每次任务都执行三套完整流程。静态、运行时和行为验证统一见 [harness-validation.md](skills/better-harness/references/harness-validation.md)。
-
-## 专业能力范围
-
-- 本插件负责 Harness 架构、组件协作、整体评审与验收。
-- Claude Code 平台基线（组件格式、字段、事件与协议）按当前官方文档核验。
-- 组件设计、优化、评审与验收质量标准由 `better-skill`、`better-agent`、`better-hook`、`better-writing` 维护，只保留官方基线未覆盖或经实测校正的平台增量。
-- `better-writing` 的资产写法与案例参考 Anthropic 官方插件开发实践。
+- **主 Skill**：`better-architecture`，维护 Harness 架构方法、任务与范围路由、能力装配、共享工作流协议与分层验证。
+- **专业 Skill**：`better-skill`、`better-agent`、`better-hook`、`better-writing` 分别持有组件设计与写作质量方法；它们是知识层，不作为独立任务入口。
+- **官方规范层**：`plugin-dev:*` 维护 Claude Code 平台事实与实现规范；与设计层同时按组件类型装配。
 
 ## Reference 体系
 
 | Reference | 唯一知识域 | 加载时机 |
 | --- | --- | --- |
-| [harness-architecture.md](skills/better-harness/references/harness-architecture.md) | 任务能力建模、组件选型、Owner、加载域、人工/自动调用与 Reference 分层 | 架构设计与能力拆分 |
-| [orchestration-and-coordination.md](skills/better-harness/references/orchestration-and-coordination.md) | 多 Skill 组合、执行顺序、并行、Agent 预载、交接、状态、门禁与 Command 入口 | 多组件协作与编排 |
-| [harness-validation.md](skills/better-harness/references/harness-validation.md) | L1/L2/L3 评审、证据组织、行为/运行时验证与验收 | 单组件、协作或整体审查 |
+| [architecture-method.md](skills/better-architecture/references/architecture-method.md) | 工作负载、能力分解、执行模型、组件综合、交互与状态、自动化与保障、权衡与验证、正反案例 | 架构设计与能力拆分 |
+| [orchestration-and-coordination.md](skills/better-architecture/references/orchestration-and-coordination.md) | 能力装配（设计层 + 规范层）、多 Skill 组合、Agent 委派与加载、并行、交接、状态、门禁与失败恢复 | 多组件协作与编排 |
+| [validation-and-review.md](skills/better-architecture/references/validation-and-review.md) | L1/L2/L3 评审、设计门禁、证据与置信度、静态/行为/运行时验证、评测与验收 | 单组件、协作或整体审查 |
+| [workflow-protocol.md](skills/better-architecture/references/workflow-protocol.md) | 三个命令共用的任务识别、内容范围判定、复杂度分级、阶段流程、授权、交接与输出契约 | 所有命令与主会话编排 |
 
-Reference 不是组件清单，不要求全量加载。每份 Reference 只维护一个知识域；消费者引用权威 Owner，不复制完整方法。
+每份 Reference 只维护一个知识域；消费者引用权威 Owner，不复制完整方法。
 
 ## Agent
 
-- `harness-architecture-reviewer`：插件级或混合 Harness 的独立只读架构复核者。
-- `component-reviewer`：单组件质量评审员；只返回报告文本，由调用方落盘；需要跨组件结论时追加 L2 方法。
-- `writing-reviewer`：大范围写作质量审查与优化收益复核的只读专家；日常审查与润色直接用 `better-writing`。
+- `harness-analyst`：只读分析者；现状、工作流、组件关系与架构候选方案。
+- `skill-implementer` / `agent-implementer` / `hook-implementer`：专业实施者，运行时加载对应设计层与官方规范层 Skill。
+- `harness-architecture-reviewer`：实施前设计门禁与重大变更后的独立架构复核。
+- `component-reviewer`：实施后单组件或同类组件集合质量评审。
+- `writing-reviewer`：大范围写作质量与跨文件一致性审查。
 
-主会话承担整体编排和最终验收。不为每个 Skill 配置 Agent，不为每个阶段创建 Agent。
+主会话承担整体编排、Command/Manifest/接线与最终验收。Agent 按任务复杂度动态调用，不固定每次全开；Command 由主会话统一实现。
 
 ## 架构原则
 
-- 先从用户任务和预期结果建模，再选择组件机制。
-- 上下文、规则、专业方法、任务入口、执行角色、自动化和工具各有职责。
-- 每项专业事实和方法只有一个权威 Owner。
+- 先从用户任务和目标结果建模，再选择组件机制。
+- 任务意图决定入口，内容分析决定范围与复杂度；组件类型不是入口维度。
+- 每项专业事实和方法只有一个权威负责人。
 - 组件组合由真实依赖、交接和独立验收需求驱动，不按文件数量扩张。
-- 宿主支持、加载、调用和权限行为必须有证据；未知明确标记 UNKNOWN。
+- 宿主支持、加载、调用和权限行为必须有证据；无法验证的行为写清未验证。
 - 审查报告统一使用 Markdown，归档在目标项目 `.claude/reports/`；遵循目标项目既有约定，不创建无消费者的 JSON 报告或状态数据库。
+- 依赖 `plugin-dev` 提供平台事实与实现规范；缺失必需官方能力时停止并说明。
 
 ## 确定性检查
 
@@ -79,6 +72,7 @@ python3 plugins/better-harness/scripts/component-check/check.py plugins/better-h
 python3 plugins/better-harness/scripts/validate.py
 python3 -m unittest discover -s plugins/better-harness/scripts/component-check/tests -v
 python3 -m unittest discover -s plugins/better-harness/scripts/tests -v
+claude plugin validate plugins/better-harness --strict --json
 ```
 
 脚本输出只证明其覆盖的静态检查；不代表宿主已发现、加载或执行 Command / Agent。

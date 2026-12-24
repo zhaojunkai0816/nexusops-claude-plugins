@@ -1,12 +1,15 @@
 ---
 name: better-skill
 description: 当用户要创建、改写、审查或重构 Claude Code Skill，优化触发描述、拆分 references 或设计 scripts，或说「写个 skill」「这个 SKILL.md 怎么改」「skill 老不触发」「description 怎么写」时使用。
-user-invocable: true
+allowed-tools: Read, Grep, Glob, Skill
+user-invocable: false
 ---
 
 # Better Skill（Skill 工程设计）
 
 将真实任务需求或存量 Skill 设计成职责明确、触发准确、方法完整、资源可发现且行为可验证的 Skill。Skill 是可按需加载的知识与任务指令，不是给目录套模板，也不是把任意流程都改造成 Skill。
+
+本 Skill 可直接处理单组件问题；目标覆盖整套 Harness 或多组件协作时，建议用户改用 `/better-harness` 下的 create / audit / optimize 命令。
 
 ## 职责边界
 

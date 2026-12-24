@@ -7,20 +7,6 @@ description: 当需要设计、评估、审计、重构或治理软件项目的 
 
 负责软件项目**本地 AI Harness**的架构与质量。审查完整系统，而不是孤立的某个文件：项目上下文、作用域规则、任务方法、委派角色、生命周期自动化、确定性脚本、测试、CI，以及它们与真实仓库的匹配情况。
 
-## 归属边界
-
-本 Skill 是 `better-project` 中项目上下文与项目级 Harness 的唯一统一治理入口。
-
-| 相邻能力 | 唯一职责 | 本 Skill 的边界 |
-| --- | --- | --- |
-| `better-plugin` | 插件产品架构、Manifest、组件组织、依赖、Bundle、Marketplace 与版本发布 | 需要插件设计或审查时使用其规范，不复制插件产品知识 |
-| `better-harness` | 插件级与混合 Harness 的系统架构、组件协作、加载与整体评审 | 项目级 Harness 的设计、审计与治理由本 Skill 负责；使用其插件级架构方法、协作模型和审查方法，不把项目级职责转交出去 |
-| `better-skill` / `better-agent` / `better-hook` | Skill、Agent、Hook 各自内部的专业设计标准 | 按需调用，不维护各自标准副本 |
-| `better-writing` | Harness 资产表达质量 | 按需调用，不负责项目专业内容判断 |
-| `superteam:collaboration-contract` | 团队人机协作契约正典与项目 `.claude/rules/collaboration-contract.md` 模板 | 审查项目协作契约时以其正典为准；本 Skill 只审项目承载、一致性与运行时证据 |
-
-本 Skill 负责项目级 Harness 的设计、审计、重构与治理；初始化、同步与迁移等执行流程由调用方负责。
-
 ## 范围
 
 负责：
@@ -28,12 +14,10 @@ description: 当需要设计、评估、审计、重构或治理软件项目的 
 - 规则准入、全局/项目作用域、优先级、所有权、冲突和加载。
 - 项目级 Harness 的目标形态、载体分工，以及协作契约在项目上下文与 rules 中的承载与一致性。
 - 项目资产架构诊断、维度审查、重构动作与迁移策略。
-- 项目控制面载体准入、加载域判重与投影声明；docs/、ADR、memory、todo 的知识库设计归 `superteam:project-knowledge`。
+- 项目控制面载体准入、加载域判重与投影声明。
 - 将项目 Skills、Agents、Hooks 和 Scripts 作为一个组合系统审查。
 - 自动化优先决策，以及与实际构建、测试、lint、格式化和 CI 工具的对齐。
 - 项目整体审计、整改和验收验证。
-
-需要组件专项判断时，显式调用 `better-harness:better-skill`、`better-harness:better-agent` 或 `better-harness:better-hook`。只审查 Harness 资产表达时调用 `better-harness:better-writing`；需要插件产品架构、Manifest、依赖或发布判断时，使用 `better-plugin:better-plugin` 的规范。文字提及不代表专家方法已加载。目标是可分发插件架构时，使用 `better-harness:better-harness` 分析其内部 Harness，使用 `better-plugin:better-plugin` 判断其产品架构。
 
 ## 核心归属模型
 
@@ -96,8 +80,7 @@ Rules 负责在适用任务中持续生效的约束。新增前先问：
 
 - **Harness 架构：**重复归属、指令矛盾、没有使用者、交接链路损坏。
 - **组件设计：**Skill、Agent 或 Hook 违反其专项设计契约。
-- **插件产品设计：**插件边界、Manifest、依赖、Bundle 或发布问题；交由 `better-plugin`。
-- **写作风格：**Harness 资产表达不清、冗余或不一致；已装时交由 `better-harness:better-writing`。
+- **写作风格：**Harness 资产表达不清、冗余或不一致。
 - **工程质量：**测试、CI、构建、lint 或运行时行为损坏，归项目工程体系负责。
 - **Harness/项目不匹配：**指令与实际源码或工具相矛盾。
 
@@ -107,7 +90,11 @@ Rules 负责在适用任务中持续生效的约束。新增前先问：
 
 每项发现都必须标明路径和证据：源码/配置、命令输出、测试结果、宿主追踪或可复现行为。区分观察事实与推断。静态结构通过不能证明运行时加载。只有目标归属清晰、引用可解析、确定性检查通过，并且在宿主可用时代表性任务展示预期行为，迁移才算完成。
 
-完整审计与验收协议见 `references/project-review.md`；项目审计报告结构见 `references/project-report-format.md`；项目专项宿主/运行时验证方法见 `references/project-runtime-verification.md`；统一六层验证模型与证据结论由 `better-harness:better-harness` 的 `harness-validation.md`「6. 运行时证据模型」维护。
+按任务读取对应参考：
+
+- 完整审计与验收协议：`references/project-review.md`。
+- 项目审计报告结构：`references/project-report-format.md`。
+- 项目专项宿主与运行时验证方法：`references/project-runtime-verification.md`。
 
 ## 知识路由
 

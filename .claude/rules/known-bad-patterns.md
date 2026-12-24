@@ -89,7 +89,7 @@ description 一句话（≤150 字）；表格只做索引、单格 ≤1 句；�
 
 ## 二十五、上下文载体卫生（P0）
 
-同一事实同一加载域只留一份（AGENTS / rules / docs / skill / README）；常驻层只放判定；checklist 只留产物验证或纪律收尾；跨域副本首行写投影。判据见 `better-harness:better-harness` 的 `loading-model.md` reference。
+同一事实同一加载域只留一份（AGENTS / rules / docs / skill / README）；常驻层只放判定；checklist 只留产物验证或纪律收尾；跨域副本首行写投影。判据见 `better-harness:better-architecture` 的 `architecture-method.md`「加载域与重复判定」；经验纪律见 `better-harness:better-writing` 与组件评审。
 
 ## 二十六、living 文档只写现状（P0）
 

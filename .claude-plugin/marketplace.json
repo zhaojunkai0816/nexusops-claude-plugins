@@ -373,31 +373,17 @@
     {
       "name": "better-harness",
       "source": "./plugins/better-harness",
-      "description": "通用 Harness 架构与组件协作 Owner：面向插件级与混合 Harness，定义组件职责、组合编排、整体评审与运行时验证方法。",
-      "version": "0.6.0",
+      "description": "设计、审查和优化 Claude Code 插件与组件：判断该建哪些 skills、agents、commands 或 hooks，理清职责与协作，按官方规范落地并验证。",
+      "version": "0.7.0",
       "category": "development",
       "tags": [
         "harness",
+        "architecture",
         "skills",
         "agents",
         "hooks",
         "writing",
-        "architecture"
-      ]
-    },
-    {
-      "name": "better-plugin",
-      "source": "./plugins/better-plugin",
-      "description": "Claude Code 插件端到端工程工作流：产品架构、官方平台能力整合、组件实现、架构评审、依赖治理与生命周期发布。",
-      "version": "0.2.1",
-      "category": "development",
-      "tags": [
-        "plugin",
-        "manifest",
-        "marketplace",
-        "bundle",
-        "dependencies",
-        "architecture"
+        "review"
       ]
     }
   ],

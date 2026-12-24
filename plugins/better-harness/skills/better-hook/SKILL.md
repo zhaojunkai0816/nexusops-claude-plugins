@@ -1,12 +1,15 @@
 ---
 name: better-hook
 description: 当用户要创建、修改、审查或排查 Claude Code Hook（PreToolUse/PostToolUse/Stop 等），处理 hooks.json、matcher、脚本协议和失败静默，或说「加个 hook」「hook 没生效」「拦截 rm 命令」时使用。
-user-invocable: true
+allowed-tools: Read, Grep, Glob, Skill
+user-invocable: false
 ---
 
 # Better Hook（生命周期钩子）
 
 负责 Claude Code 生命周期 Hook 的工程方法：设计、实现、审查、优化和验证。Hook 是**由生命周期驱动的确定性自动化**。只有当某项行为必须在宿主生命周期的特定时点发生，且不能依赖模型主动记住时，才应使用 Hook。
+
+本 Skill 可直接处理单组件问题；目标覆盖整套 Harness 或多组件协作时，建议用户改用 `/better-harness` 下的 create / audit / optimize 命令。
 
 不要将 Claude Code 的 `hooks/hooks.json` 生命周期机制与其他宿主的事件系统或进程内插件模块混为一谈。必须确认目标产品和版本。平台机制（事件清单与语义、matcher 语法、`hooks.json` 结构、stdin/stdout 字段与退出码）加载 `plugin-dev:hook-development` 并以当前官方文档核对；本 Skill 维护设计、优化、评审、验证方法与官方基线的实测增量。
 
@@ -33,8 +36,6 @@ user-invocable: true
 
 只加载当前工作模式需要的参考资料。
 
-装配增量、matcher 修正与合并规则读 `references/events-and-matchers.md`；失败静默、解释器解析、输出预算与协议校正读 `references/protocol-and-fail-open.md`。只涉及通用设计判断时不读。
-
 ## 设计
 
 从必须成立的不变量、成立时点、Hook 是观察/补充/阻止行为，以及失败时的处理方式开始。选择范围最窄且受支持的事件与 matcher。实现前明确权限、网络访问、文件范围、幂等性、重复调用、并发和验证证据。
@@ -42,6 +43,29 @@ user-invocable: true
 ## 实现
 
 按 `plugin-dev:hook-development` 核对事件、matcher 与配置结构，再定义宿主/版本、注册位置、处理器类型、输入 schema、输出/退出语义、超时、权限、副作用和失败行为。支持时使用 `${CLAUDE_PLUGIN_ROOT}` 定位插件自带脚本；不要假设进程从仓库根目录启动。修改共享设置时，先读取并保留其他无关配置；绝不要为了添加一个 Hook 就覆盖整个设置文件。
+
+最小配置示意（结构与字段以目标版本官方文档为准）：
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/check.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+失败静默脚本骨架：完整读取 stdin，异常分支写 `exit 0` 且不输出 stderr；确需拦截时按该事件的退出码或 JSON 协议返回决策。
 
 ## 审查
 
