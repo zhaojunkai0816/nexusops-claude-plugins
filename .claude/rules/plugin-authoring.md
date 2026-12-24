@@ -93,7 +93,7 @@ paths:
 
 ## 第三方收录
 
-- 一个第三方 skill = 一个独立插件（`external_plugins/<上游 skill 名>/`）；同仓库 skill 家族用 `skills_root: true` 全家收录；`skills/` 内禁混装自研。
+- 一个第三方 skill = 一个独立插件（`external_plugins/<上游 skill 名>/`）；上游 skill 名单独看不出所属生态时加生态前缀（如 `shadcn-migrate-radix-to-base`，`upstream.json` 的 `name` 同步）；同仓库 skill 家族用 `skills_root: true` 全家收录；`skills/` 内禁混装自研。
 - 非 skill 数据 / 资产库用 `target` 声明插件内落点，`exclude` / `flatten_files` 做机械变换。
 - 收录 = 整目录原样拷贝，内容禁改；适配只走 `upstream.json` 的 `replacements` 或插件层（plugin.json / README / 插件级 hooks），禁手改 skill 目录内文件又不登记。
 - 可见性默认保持上游原样，禁自作主张加 `user-invocable` 等字段。
