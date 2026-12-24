@@ -191,7 +191,7 @@ agent-readiness 检查。评估「agent 能否在这个仓库安全工作」时�
 3. 证据：节点与边带稳定 ID、`state`、`confidence`、`sourceRefs`（相对项目根）。
    - 未知项显式列出并给验证动作。
    - 图与正文确定性一致，未知不补成 happy path。
-4. 图源落盘：按 `diagramming:diagramming` 选型，图源文件落 `docs/architecture/`，正文引用路径不内联全文。
+4. 图源落盘：按图格式选型，图源文件落 `docs/architecture/`，正文引用路径不内联全文。
    - 稠密、多分支用其 graphviz 视图，文档内嵌小型图用其 mermaid 视图。
 5. 交付前：核对产物落点与自查清单。
    - 落点、准入、内容最低集合遵循项目文档地图，无项目约定时默认 `docs/architecture/`。

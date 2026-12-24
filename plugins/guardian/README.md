@@ -51,7 +51,7 @@
 
 默认关闭。全局安装的 guardian 不替其他项目做「主工作区不可写」的决策；项目在 `project.yaml` / `project.local.yaml` 的 `nexusops.env` 里显式设 `GUARDIAN_MAIN_CHECKOUT_MODE: deny` 后才生效。
 
-开启后主检出是集成检出，不承载写操作。写前检查在**每次写文件前**判定会话 cwd：`git rev-parse --git-dir` 与 `--git-common-dir` 指向同一目录即主工作区，不同即 linked worktree。工作树命名统一为 `session-<会话前8位>-<任务短名>`，由本门给出，其他插件不重复规定。
+开启后主检出是集成检出，不承载写操作。写前检查在**每次写文件前**判定会话 cwd：`git rev-parse --git-dir` 与 `--git-common-dir` 指向同一目录即主工作区，不同即 linked worktree。工作树命名统一为 `session-<会话前8位>-<任务短名>`，由本门统一规定。
 
 | 位置 | 处置 |
 | --- | --- |
@@ -84,7 +84,7 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
 
 ### 会话自交接（handoff）
 
-任务中断、失败循环不过、水位到顶时的跨会话续做机制，模板与脚本都在本插件（`references/handoff-template.md` + `scripts/handoff.sh`），交付流程（agile-dev 等）只是消费方。交接文件统一落 `.claude/handoff/`（整目录 gitignore，写入自动留痕），写法、frontmatter 契约、止损与子代理两种接手形态见模板。
+任务中断、失败循环不过、水位到顶时的跨会话续做机制，模板与脚本都在本插件（`references/handoff-template.md` + `scripts/handoff.sh`）。交接文件统一落 `.claude/handoff/`（整目录 gitignore，写入自动留痕），写法、frontmatter 契约、止损与子代理两种接手形态见模板。
 
 手动续接，不做认领与代数账：交接 = 一篇结构化笔记 + 结构门禁（`validate`），续接靠用户开新会话或显式 `spawn`。frontmatter 只有 `status`（必填）/ `from` / `delivery` 三个字段；状态机 `draft → active → done | blocked | superseded`，`draft → active` 由 `validate` 自动完成。单一活跃槽：同一目录至多一份 `status: active`；新交接 `validate` / `activate` 通过时自动把其它 active 置 `superseded`（写序先收口后激活，中途崩溃最坏 0 个 active，重跑收敛）。回退 / 解 blocked 用 `handoff.sh activate <file>`。校验与状态改写在 `.claude/handoff/.lock` 内完成（fail-closed）。
 
@@ -144,7 +144,7 @@ deny reason 指路「先转入独立 worktree 再改（EnterWorktree 工具优�
   - 其余字段按事件给全称（`file_path` / `file_count` / `failure_command` / `context_percent` 等）；完整字段与动作枚举见 [`references/hook-log-schema.md`](references/hook-log-schema.md)。
 - `guardian-hook-errors.jsonl`：fail-open 吞掉的引擎异常留痕（`session_id` / `error_source` / `error_message`）。
 - `sessions/<YYYYMMDDHHMMSS>-<session_id>/guardian-state.json`：会话状态（`session_id` + `failure_signatures` + `changed_files` + `context`），原子写，24h TTL。
-- 查看：驾驶舱「Hooks / 门禁流水」页（`/dashboard` 启动项目驾驶舱）；`/guardian:status` 出文本看板（活跃会话按目录名列出，可对照上下文水位状态行尾缀的会话 id 前 8 位定位）。
+- 查看：`/guardian:status` 出文本看板（活跃会话按目录名列出，可对照上下文水位状态行尾缀的会话 id 前 8 位定位）。
 - 轮转：单文件 >5MB 原子改名 `.1`；SessionStart 清 >14d 的会话流水与 `.1`、>24h 状态。
 - 日志保留原文（只压缩空白与截断）；目录 700、文件 600；`GUARDIAN_LOG=off` 全关；`GUARDIAN_LOG_DIR` 重定向（测试 hermetic）。
 

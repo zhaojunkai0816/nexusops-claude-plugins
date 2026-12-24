@@ -38,7 +38,7 @@
 ## 协作约定
 
 - 默认只改工作区文件。commit、发版、合并、push 仅在用户明确要求时执行。
-- 并行隔离或未提交改动重叠时，按 `better-project:worktree-integration` 建 worktree，建树后跑 `bash scripts/worktree-setup.sh`。合回 `dev`，禁止合并 `main`（仅用户明确要求时合）。
+- 并行隔离或未提交改动重叠时，按 `superteam:worktree-integration` 建 worktree，建树后跑 `bash scripts/worktree-setup.sh`。合回 `dev`，禁止合并 `main`（仅用户明确要求时合）。
 - 本地记忆用 `MEMORY.md` 索引与 `.claude/memory/` 正文，两者均在 gitignore 中，不入库。
 - 过程产物 `.claude/todo/`、`.claude/plans/` 禁止入库。todo 文件名须为 `YYYYMMDD-<kebab-slug>.md`。
 

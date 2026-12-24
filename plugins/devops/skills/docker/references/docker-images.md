@@ -4,7 +4,7 @@
 
 > 镜像源一节是 nexusops 团队网络环境的惯例（国内直连 Docker Hub 不稳）。其他网络环境直接用官方源，规则不变、只换前缀，按项目现状（Grep 现有 Dockerfile/compose 的 FROM/image 行）沿用既有源，不强行换源。
 
-> 配套：Java Dockerfile 见 [`java/dockerfile.md`](java/dockerfile.md)，前端部署见 [`nginx/deploy.md`](nginx/deploy.md)，compose 编排见 [`compose/compose.md`](compose/compose.md)，部署脚本见 `better-project:project-scaffold` 的 deploy reference。
+> 配套：Java Dockerfile 见 [`java/dockerfile.md`](java/dockerfile.md)，前端部署见 [`nginx/deploy.md`](nginx/deploy.md)，compose 编排见 [`compose/compose.md`](compose/compose.md)，部署脚本见 `superteam:project-scaffold` 的 deploy reference。
 
 ## 基础镜像清单
 
@@ -56,7 +56,7 @@
   - 守卫报错文案必须指路修复方式（走哪个入口脚本）。
   - 直连 compose 拿不到注入值 → 显式拒启，把「拉错架构走 QEMU」的静默事故变成显式启动失败。
 - `.env`/`.env.example` 禁配架构敏感 `*_IMAGE` 行：手填无后缀 plain tag 是事故根源（绕过脚本直连时必拉错架构）。`.env` 只放端口/口令/`REGISTRY` 前缀/非架构变量。
-- 脚本侧归一化解析：`uname -m` 归一化（`aarch64→arm64`、`x86_64→amd64`）→ 按源的架构规则拼后缀 → `with_arch` 幂等处理（先剥旧后缀再拼新）。实现见 `better-project:project-scaffold` 的 deploy-script-templates『硬约定』节。
+- 脚本侧归一化解析：`uname -m` 归一化（`aarch64→arm64`、`x86_64→amd64`）→ 按源的架构规则拼后缀 → `with_arch` 幂等处理（先剥旧后缀再拼新）。实现见 `superteam:project-scaffold` 的 deploy-script-templates『硬约定』节。
 
 过渡豁免：项目还没有部署入口脚本、纯 compose 裸跑时，`${VAR:-<国内源带后缀全称>}` 兜底可用（默认值必须带完整架构后缀、注释标明架构），但属待补形态，补入口脚本后改成守卫。兜底裸 tag（无后缀）任何场景都禁。
 
@@ -68,7 +68,7 @@
 
 `docker build` 默认只产出宿主架构，Apple Silicon 上打的 arm64 镜像无法在 amd64 服务器跑，反之亦然。给另一架构出包必须 `docker buildx build --platform linux/amd64`（或 `linux/arm64,linux/amd64` 双架构）。多平台 manifest 无法 `--load` 进本地 Image Store，必须 `--push` 推远端仓库再由服务器 pull。
 
-交叉构建脚本模板（含 `--platform` 参数化与身份 tag）见 `better-project:project-scaffold` 的 deploy-script-templates『硬约定』节。Dockerfile 侧配合「基础镜像 ARG 注入」（见上文选型判据与 java/nginx 模板）。
+交叉构建脚本模板（含 `--platform` 参数化与身份 tag）见 `superteam:project-scaffold` 的 deploy-script-templates『硬约定』节。Dockerfile 侧配合「基础镜像 ARG 注入」（见上文选型判据与 java/nginx 模板）。
 
 中间件官方多架构镜像 `docker pull` 自动选型，不需本条处理，本条只管本地构建的应用镜像。
 

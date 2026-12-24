@@ -10,7 +10,7 @@ usage() {
 用法: bash scripts/test-repo.sh [--node | --python] [-- <node 参数>]
 
   --node      只跑 Node 测试（plugins/*/hooks/tests、plugins/*/tests）
-  --python    只跑 Python 脚本测试（better-project / better-harness / agile-dev 插件）
+  --python    只跑 Python 脚本测试（superteam / better-harness 插件）
   -- <参数>   透传给 node --test（如 plugins/guardian/tests/context-meter.test.ts）
 
 默认全量。退出码: 0 全绿；1 任一失败；2 用法错误。
@@ -80,10 +80,9 @@ run_python() {
     fail=1
     return
   }
-  run "$py" -m unittest discover -s plugins/better-project/scripts/tests -p 'test_*.py'
   run "$py" -m unittest discover -s plugins/better-harness/scripts/component-check/tests -p 'test_*.py'
   run "$py" -m unittest discover -s plugins/better-harness/scripts/tests -p 'test_*.py'
-  run "$py" -m unittest discover -s plugins/agile-dev/scripts/tests -p 'test_*.py'
+  run "$py" -m unittest discover -s plugins/superteam/scripts/tests -p 'test_*.py'
 }
 
 echo "测试根：$ROOT"

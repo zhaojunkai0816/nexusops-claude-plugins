@@ -12,7 +12,7 @@ Vue 前端编码方法论 skill + PostToolUse 红线 lint hook。跨项目通用
   - `vue-performance`：先取证再优化、排查顺序、虚拟滚动/shallowRef、前后对比。
   - `vue-test`：Vitest + @vue/test-utils。
 - 语义类规范（组合式 API 写法、组件拆分、状态选型、目录组织 views/ + 共享层……）靠 skill。
-- **每批性能影响评估（硬约束）**：`vue-coding-style`「分批编码与四步验证」的性能影响四问（渲染放大 / 列表与数据规模 / 请求与响应式开销 / 包体积与加载）必做并留结论；判定为「有」加载 `vue-performance` 逐条对照。量化验证（Lighthouse CI / bundle / Vue DevTools）查 `web:web-performance-testing`。
+- **每批性能影响评估（硬约束）**：`vue-coding-style`「分批编码与四步验证」的性能影响四问（渲染放大 / 列表与数据规模 / 请求与响应式开销 / 包体积与加载）必做并留结论；判定为「有」加载 `vue-performance` 逐条对照。
 - **Stop 收尾复查 + 状态与失败模式**：Stop hook（`hooks/scripts/nexusops-host.sh lint vue vue ts,js,tsx,jsx,vue,mjs,cjs profile.json stop`）轮次结束时对 git 工作区未提交改动（含未跟踪文件）跑同一套引擎——有 ERROR 拦截 → `decision: block` 续跑一轮修复（`stop_hook_active` 护栏防循环，复查器自身失败静默不锁会话）；仅 WARN 不拦（W 已由 PostToolUse 对改动文件报过，Stop 不重复，工作区长期 dirty 也不刷屏）
 - **SessionStart 健康探测 + 测试伴随提醒**：会话启动探测 nexusops-host / Node 是否就绪（缺失经 additionalContext 一次性提示，门禁不假绿）；PostToolUse 改实现文件而本会话未动测试时提醒补测（会话内一次、不阻断）。
 
@@ -39,9 +39,3 @@ nexusops-plugins lint <file.vue|.ts|.css | dir>
 - hook 失败静默（exit 0），绝不阻塞 Claude——红线（ERROR 档）反馈经 PostToolUse exit 2 送 stderr、提醒（WARN 档）经 `hookSpecificOutput.additionalContext` 注入，均非阻断。
 - lint 只收**模式匹配可查、无需语义理解**的规则；语义类规则进 skill，不塞 lint。
 - 版本/描述改动须同步 `plugin.json` 与根 `marketplace.json`（逐字一致）。
-
-## 与其他插件分工
-
-- **react 插件**：React 栈编码方法论 + lint（`.tsx/.ts/.css`）——本插件管 Vue 栈（`.vue/.ts/.css`）；`.ts` 重叠按项目启用哪套插件定，不双装混用。
-- **ui-ux-pro-max**：UI/UX 设计知识查询——设计归它，Vue 编码归本插件。
-- **antd 插件（对照组）**：ant-design 官方 CLI 收录（离线知识快照，纯 CLI、不注册常驻 MCP）。**Element Plus 无官方对等物（无官方 CLI/MCP，社区 element-plus-mcp 等非官方、LLM 组件生成器性质非知识快照），故不做 EP 独立收录插件**——EP 高频陷阱（按需导入/ElMessage 上下文/暗色 css-vars/value-format/.el- 定制）进项目初始化的 vue-pitfalls「Element Plus」节；API 写不准查官方文档站。演进路径：EP 官方日后出 CLI/MCP，按 antd 同模式收录。

@@ -1,6 +1,6 @@
 ---
-description: "对 Claude Code 插件或项目 Harness 执行只读审计，输出有证据支持的架构问题、风险与整改顺序。"
-argument-hint: "<审计目标，如：plugins/better-harness / 当前项目只读体检>"
+description: "对 Claude Code 插件级或混合 Harness 执行只读审计，输出有证据支持的架构问题、风险与整改顺序。"
+argument-hint: "<审计目标，如：plugins/better-harness / 某个插件目录>"
 allowed-tools: Read, Grep, Glob, Skill, Agent, Write, TodoWrite, AskUserQuestion, Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/*), Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git rev-parse:*), Bash(git show:*)
 ---
 
@@ -21,11 +21,8 @@ allowed-tools: Read, Grep, Glob, Skill, Agent, Write, TodoWrite, AskUserQuestion
 - 默认只读，不得修改被审计资产。
 - 允许的写入仅限被审计目标根目录 `.claude/reports/` 下新建本次 Markdown 审计报告；需要跨会话恢复时可在同目录新建最小 Markdown 检查点。不得覆盖已有报告，不得提交或修改其他文件。
 - 主会话是唯一写入者；委派 Agent 只返回文本，不写文件。
-- 先识别目标类型：
-  - **插件级 Harness**：可分发插件、manifest、Marketplace、Commands、Skills、Agents、Hooks、Scripts、References、外部集成、测试、CI 和发布材料。
-  - **项目级 Harness**：软件仓库本地上下文、Rules、Skills、Agents、Hooks、Scripts、工程工具、测试和 CI。
+- 目标类型限**插件级 Harness**与混合仓库中的插件部分：可分发插件、manifest、Marketplace、Commands、Skills、Agents、Hooks、Scripts、References、外部集成、测试、CI 和发布材料。项目级 Harness 审计（项目上下文、Rules、项目级组件整体审计）归 `better-project:project-harness`。
 - 整体架构与协作分析由 `better-harness:better-harness` 负责；组件专项方法按实际问题选择 `better-harness:better-skill`、`better-harness:better-agent`、`better-harness:better-hook`、`better-harness:better-writing`，不得为形式完整而全量装配。
-- 项目级目标涉及上下文与 Rules 时，Better Harness 只分析其作用域、冲突、覆盖和协作关系；具体写作标准由目标项目或环境提供的 Owner 负责，缺失时标记未验证。
 
 ## 方法装配
 
@@ -48,7 +45,7 @@ allowed-tools: Read, Grep, Glob, Skill, Agent, Write, TodoWrite, AskUserQuestion
 
 ## 阶段 1：任务基线
 
-确认并记录目标仓库、目标根目录、插件级/项目级类型、分支与提交快照、审计范围、用户目标、约束、可用宿主版本和执行授权。默认范围是整个目标根；用户明确给出路径、组件集合或排除项时按该范围执行，未覆盖部分写入报告；用户只给出主题或关注点时，覆盖目标根并以该主题为重点。无法确认目标或关键范围时，用 AskUserQuestion 只问必要问题，不猜路径。
+确认并记录目标仓库、目标根目录、目标类型（插件级或混合中的插件部分）、分支与提交快照、审计范围、用户目标、约束、可用宿主版本和执行授权。默认范围是整个目标根；用户明确给出路径、组件集合或排除项时按该范围执行，未覆盖部分写入报告；用户只给出主题或关注点时，覆盖目标根并以该主题为重点。无法确认目标或关键范围时，用 AskUserQuestion 只问必要问题，不猜路径。
 
 审计读取、运行静态脚本、执行测试和宿主测试是不同动作。按当前授权分别处理；不得把允许读取解释为允许执行任意仓库代码。
 
@@ -59,7 +56,6 @@ allowed-tools: Read, Grep, Glob, Skill, Agent, Write, TodoWrite, AskUserQuestion
 可使用目标已有的确定性盘点工具。Better Harness 自带工具仅适用于其声明的边界：
 
 - 插件级：`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/inspect_harness.py" "<plugin-root>"`
-- 项目级：`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/inventory.py" "<project-root>"`
 
 清单区分存在、不存在、未检查和不适用。脚本输出是盘点证据，不是语义结论；文字提及不证明调用、加载、委派或运行时关系。
 
@@ -74,7 +70,7 @@ allowed-tools: Read, Grep, Glob, Skill, Agent, Write, TodoWrite, AskUserQuestion
 - 输入、输出、权限、副作用、阶段门禁、失败、部分完成、重试和恢复；
 - README、manifest、组件、references、scripts、tests、CI 和架构文档之间的矛盾与漂移。
 
-覆盖范围按阶段 1 确定。范围未被用户限定时，每轮审查整个目标插件或项目的语义完整性；用户只指定主题或关注点时，覆盖目标根并以该主题为重点。用户明确限定路径或组件集合时，只覆盖指定范围并读取必要接口信息，在报告中披露未覆盖范围。推演正常、相邻竞争、输入缺失、专业能力不可用、验证失败、部分完成恢复和未授权副作用场景。明确区分观察事实、推断和 UNKNOWN。
+覆盖范围按阶段 1 确定。范围未被用户限定时，每轮审查整个目标插件的语义完整性；用户只指定主题或关注点时，覆盖目标根并以该主题为重点。用户明确限定路径或组件集合时，只覆盖指定范围并读取必要接口信息，在报告中披露未覆盖范围。推演正常、相邻竞争、输入缺失、专业能力不可用、验证失败、部分完成恢复和未授权副作用场景。明确区分观察事实、推断和 UNKNOWN。
 
 ## 阶段 4：专家复核与验证
 

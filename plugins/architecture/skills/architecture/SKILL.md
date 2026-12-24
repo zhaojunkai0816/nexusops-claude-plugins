@@ -18,7 +18,7 @@ user-invocable: true
 4. 稳定标识:节点/边用稳定 ID(如 `service.order-api`),图才能再生、diff、回溯源码。
 5. 渐进披露:先给高层全景,再按需下钻模块、数据、部署、风险、变更。
 6. 人读摘要:每份产物带短说明,覆盖目的、受众、范围、假设、下一步。
-7. 技能透明:产物注明所用视图与塑形用到的外部 skill(如 `diagramming:diagramming`)。
+7. 技能透明:产物注明所用视图与塑形用到的外部方法。
 
 ## 视图选择
 
@@ -36,9 +36,9 @@ user-invocable: true
 - C4 模型、Structurizr DSL、workspace.dsl? → [c4-modeling.md](references/c4-modeling.md)
 - 落/更新全局架构篇或子系统蓝图? → [system-modeling.md](references/system-modeling.md) 的「全局架构篇」节
 
-图格式与渲染交付统一走 `diagramming` 插件,不在这里展开:
+图格式与渲染交付统一按已装的图格式能力执行,不在这里展开:
 
-- 选型、布局、落盘与渲染交付统一走 `diagramming:diagramming`,格式由其按图类型与规模定。
+- 选型、布局、落盘与渲染交付按项目既定图格式约定执行,格式按图类型与规模定。
 
 ## 通用工作流
 
@@ -161,7 +161,7 @@ user-invocable: true
 - 新建文档先跑 `nexusops-knowledge docs new architecture|flow --slug <kebab>` 建骨架(文头与固定小节),再按视图方法填内容。
 - 项目无 `docs/` 知识库时落调用方指定的工作空间。过程态(待确认点、调研基线、批次计划)不进 `docs/`。
 - 带保鲜协议字段(`source_files`/`anchor_commit`)的知识文档挂 frontmatter。
-  - 字段语义按 `better-project:project-knowledge` 文头元数据节。
+  - 字段语义按项目知识库的文头元数据约定。
 - 全局架构篇最小形态:L1 系统上下文 + L2 容器/模块两级视图,业务应用补 L0 能力/领域映射,每个视图配图源与证据索引。
 
 ## 反模式

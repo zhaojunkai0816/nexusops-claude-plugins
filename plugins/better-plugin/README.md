@@ -9,16 +9,7 @@ Claude Code 插件端到端工程入口：整合 Anthropic 官方平台开发能
 /plugin install better-plugin@nexusops-plugins
 ```
 
-Better Plugin 声明了两个必需插件依赖：
-
-- `better-harness@nexusops-plugins`：提供 Harness 架构、组件编排及 Better Skill / Agent / Hook / Writing 专业方法。
-- `plugin-dev@claude-plugins-official`：Anthropic 官方平台开发工具包，提供 Claude Code 插件结构、组件实现、官方 Agent 与验证能力。
-
-Claude Code 会按插件依赖解析规则安装依赖。官方 Marketplace 标识为 `claude-plugins-official`；NexusOps Marketplace 已声明允许该跨 Marketplace 依赖。若宿主未能解析或安装任一必需依赖，插件开发工作流必须阻断，不得静默降级。官方 Marketplace 未出现在当前宿主时，先添加：
-
-```text
-/plugin marketplace add anthropics/claude-plugins-official
-```
+本插件声明必需插件依赖，由宿主按插件依赖解析规则安装；任一依赖未能解析或安装时，插件开发工作流阻断，不静默降级。
 
 ## Quick Start
 
@@ -38,7 +29,7 @@ Claude Code 会按插件依赖解析规则安装依赖。官方 Marketplace 标�
 
 `/better-plugin:create-plugin <需求描述>`
 
-这是 NexusOps 的端到端创建工作流，吸收并重写官方 `/plugin-dev:create-plugin` 的八阶段流程，额外加入团队插件边界、Harness 编排、依赖治理、质量评审和交付门禁。它是创建新插件的主入口；不要再并行启动官方创建 Command，以免出现两个流程 Owner。
+这是 NexusOps 的端到端创建工作流，覆盖八阶段流程，并额外加入团队插件边界、Harness 编排、依赖治理、质量评审和交付门禁。它是创建新插件的主入口。
 
 ## 五种工作模式
 
@@ -60,24 +51,6 @@ Claude Code 会按插件依赖解析规则安装依赖。官方 Marketplace 标�
 | [`plugin-dependency-and-lifecycle.md`](skills/better-plugin/references/plugin-dependency-and-lifecycle.md) | 依赖、Bundle、Marketplace、版本、升级与发布 |
 | `commands/create-plugin.md` | 用户主动启动的新插件创建工作流 |
 | `agents/plugin-architecture-reviewer.md` | 独立只读插件架构复核 |
-
-## 能力 Owner
-
-- Better Plugin：插件产品架构、端到端工作流和生命周期治理。
-- Better Harness：Harness 组件模型、加载、协作、编排和整体验收。
-- Anthropic 官方 plugin-dev：Claude Code 平台知识、组件实现方法、官方创建辅助 Agent 和 Validator。
-- Better Harness 内的 `better-skill`、`better-agent`、`better-hook`、`better-writing`：对应组件设计与质量标准。
-
-官方平台能力与 Better 设计质量标准是互补关系，不得相互替代。每个任务只加载涉及的官方 Skill 和 Better 专业 Skill；插件结构判断始终以官方平台事实为准。
-
-## 官方上游
-
-- Marketplace：`claude-plugins-official`
-- Plugin：`plugin-dev`
-- 当前核验版本：`0.1.2`
-- 上游仓库：[anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/plugin-dev)
-
-官方插件当前没有可用的 `plugin-dev--v<version>` 发布标签，因此本插件使用不带版本约束的官方依赖声明，接受该 Marketplace 当前提供的版本。升级时必须执行上游变化审查和端到端回归，不得把未经验证的新版本自动视为兼容。
 
 ## 平台验证
 

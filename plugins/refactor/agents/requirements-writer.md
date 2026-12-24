@@ -30,8 +30,8 @@ memory: project
 ## 必须遵守的约束（用 Skill 工具加载，MANDATORY——未加载不开始）
 
 - `refactor:refactoring` —— 方法论本体；翻译判据真相源在其 `references/specs-translation.md`（用 Read 读插件内该文件，MANDATORY）
-- `product-design:pm-story-split` —— story 拆分判据与模板
-- `product-design:requirements-design` —— 产品视角红线与需求文档体系（cases 判例对照）
+- story 拆分判据与模板（按已装产品设计方法论加载）
+- 产品视角红线与需求文档体系（按已装产品设计方法论加载）
 - 项目有 AGENTS.md「文档落点」约定则按其落位（缺失如实标待确认，不凭记忆、不阻塞）
 
 **加载纪律**：未加载不开始；产出要能逐条指出依据（卡片编号 / skill 条目）；未装/被拒 → 如实标注，列为待确认点。
@@ -43,7 +43,7 @@ memory: project
 1. 读任务：主会话投喂已确认卡片集（含升格落点）+ 文档库落点约定 + 已裁决处置清单（如有）
 2. 加载 skill 与 specs-translation.md
 3. 卡片分流 → 三层组织草稿 → 精确取值 → 追溯表 → 疑似缺陷清单
-4. **产出前自查门**：覆盖对账过（每张已确认卡有落点）；每条 AC 指得回卡片；story 无技术污染（对照 product-design 判例）；AC 一条一个可判定结果、一条一个 Given 分支；疑似缺陷未进正常 AC
+4. **产出前自查门**：覆盖对账过（每张已确认卡有落点）；每条 AC 指得回卡片；story 无技术污染（对照产品视角判例）；AC 一条一个可判定结果、一条一个 Given 分支；疑似缺陷未进正常 AC
 5. 输出（内容返回，主会话落盘）
 
 ## 输出

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "observability",
-  "version": "1.0.0",
-  "description": "跨项目观测采集：全事件快照、模式提炼与进程内补采，落全局台账，供 better-project 观测报告消费。",
+  "version": "1.0.1",
+  "description": "跨项目观测采集：全事件快照、模式提炼与进程内补采，落全局台账。",
   "userConfig": {
     "AINMM_OBS_ENABLED": {
       "type": "boolean",

@@ -15,7 +15,7 @@
 | 名字 | 是什么 | 怎么用 |
 | --- | --- | --- |
 | 插件 plugin | 一个能力包 | 装一次，按项目启用 |
-| 命令 command | 手动入口，如 `/agile-dev:director` | 必须你亲手敲 `/` |
+| 命令 command | 手动入口，如 `/superteam:director` | 必须你亲手敲 `/` |
 | skill | 方法论 / 知识 | 描述任务时 Claude 自动加载，也可 `/` 手动调 |
 | hook | 自动触发的小检查 | 不用管，装了就生效 |
 
@@ -23,16 +23,16 @@
 
 ```text
 /plugin marketplace add zhaojunkai0816/nexusops-claude-plugins#dev
-/plugin install better-project@nexusops-plugins --scope project
+/plugin install superteam@nexusops-plugins --scope project
 ```
 
 重启 Claude Code，在项目根目录敲：
 
 ```text
-/better-project:project-new
+/superteam:project-new
 ```
 
-`/better-project:project-new` 会扫描项目、生成 `AGENTS.md` / `.claude/rules/` / `.claude/commands/project-workspace.md`，并把项目声明的其余插件补齐。第一次接触这套东西，走这一条就够。
+`/superteam:project-new` 会扫描项目、生成 `AGENTS.md` / `.claude/rules/` / `.claude/commands/project-workspace.md`，并把项目声明的其余插件补齐。第一次接触这套东西，走这一条就够。
 
 ## 1. 第一次安装（约 10 分钟）
 
@@ -74,8 +74,8 @@
 先装三个，覆盖 80% 日常：
 
 ```text
+/plugin install superteam@nexusops-plugins --scope project
 /plugin install better-project@nexusops-plugins --scope project
-/plugin install agile-dev@nexusops-plugins --scope project
 /plugin install code-review@nexusops-plugins --scope project
 ```
 
@@ -89,7 +89,7 @@
 /plugin install go@nexusops-plugins --scope project       # Go
 ```
 
-**为什么要 `--scope project`**：带 hook 的插件（java / react / vue / autotest / agile-dev / security / guardian）如果全局启用，会在**所有项目**的每次编辑、Bash、Stop 上触发。静默退出不等于零成本。适合用户级常开的是无 hook 的 `better-harness` 与纯 skill 收录插件（如 `code-review-graph`，无 hook）。
+**为什么要 `--scope project`**：带 hook 的插件（java / react / vue / autotest / superteam / security / guardian）如果全局启用，会在**所有项目**的每次编辑、Bash、Stop 上触发。静默退出不等于零成本。适合用户级常开的是无 hook 的 `better-harness` 与纯 skill 收录插件（如 `code-review-graph`，无 hook）。
 
 ### 1.4 让项目记住（推荐）
 
@@ -109,7 +109,7 @@
   "enabledPlugins": {
     "better-project@nexusops-plugins": true,
     "better-harness@nexusops-plugins": true,
-    "agile-dev@nexusops-plugins": true,
+    "superteam@nexusops-plugins": true,
     "code-review@nexusops-plugins": true,
     "code-review-graph@nexusops-plugins": true,
     "java@nexusops-plugins": true
@@ -120,7 +120,7 @@
 两点必须知道：
 
 - `true` 只代表**启用**，不会自动下载。新机器上每个插件仍需 `/plugin install` 一次。
-- 第一次装 `better-project` 后跑 `/better-project:project-new`，它会按声明自动补装缺的插件（已装的跳过）。
+- 第一次装 `superteam` 后跑 `/superteam:project-new`，它会按声明自动补装缺的插件（已装的跳过）。
 
 ### 1.5 验证装好了
 
@@ -128,12 +128,12 @@
 
 ```bash
 claude plugin list
-claude plugin details better-project@nexusops-plugins   # 组件清单 + 预估上下文成本
+claude plugin details superteam@nexusops-plugins   # 组件清单 + 预估上下文成本
 ```
 
 会话里验证：
 
-- 敲 `/` 看菜单里有没有 `agile-dev:director`。
+- 敲 `/` 看菜单里有没有 `superteam:director`。
 - 敲 `/context` 看 skill 有没有进上下文。
 - 直接问 Claude：「列出你当前可用的 skill」。
 
@@ -153,7 +153,7 @@ claude plugin details better-project@nexusops-plugins   # 组件清单 + 预估�
 
 ```bash
 claude plugin marketplace update nexusops-plugins
-claude plugin update better-project@nexusops-plugins -s project
+claude plugin update superteam@nexusops-plugins -s project
 ```
 
 三个高频坑，先记住：
@@ -168,28 +168,28 @@ claude plugin update better-project@nexusops-plugins -s project
 
 | 项目类型 | 建议插件 |
 | --- | --- |
-| Java 后端 | java、jacoco、autotest、db、code-review、agile-dev、better-project、better-harness、code-review-graph |
-| Python / FastAPI | python、autotest、db、code-review、agile-dev、better-project、better-harness、code-review-graph |
-| Go 后端 | go、autotest、db、devops、code-review、agile-dev、better-project、better-harness、code-review-graph |
-| React 前端 | react、web、ui、antd、shadcn、vercel-composition-patterns、vercel-react-best-practices、autotest、code-review、agile-dev、better-project、better-harness |
-| Vue 前端 | vue、web、ui、autotest、code-review、agile-dev、better-project、better-harness |
+| Java 后端 | java、jacoco、autotest、db、code-review、superteam、better-project、better-harness、code-review-graph |
+| Python / FastAPI | python、autotest、db、code-review、superteam、better-project、better-harness、code-review-graph |
+| Go 后端 | go、autotest、db、devops、code-review、superteam、better-project、better-harness、code-review-graph |
+| React 前端 | react、web、ui、antd、shadcn、vercel-composition-patterns、vercel-react-best-practices、autotest、code-review、superteam、better-project、better-harness |
+| Vue 前端 | vue、web、ui、autotest、code-review、superteam、better-project、better-harness |
 | 偏设计的前端 | 上面再加 ui-ux-pro-max、frontend-design、ui-style-presets、lucide-icons |
-| 纯文档 / 知识库 | ainmm（成熟度模型）+ better-project + better-harness；按需加 tdd、debug、architecture、diagramming |
+| 纯文档 / 知识库 | superteam（知识库）+ better-project（含成熟度评估）+ better-harness；按需加 tdd、debug、architecture、diagramming |
 | 要查库 / 要部署 | 加 mysql、db、devops |
 | 安全敏感 | 加 security |
 
-> 知识库建设与整理的能力在 better-project 插件内（project-knowledge 等 skill）；可访问性清单在 ui 插件的 `ui` skill 里。两者都不是独立插件，抄作业时别找错安装名。
+> 知识库建设与整理的能力在 superteam 插件内（project-knowledge 等 skill）；可访问性清单在 ui 插件的 `ui` skill 里。两者都不是独立插件，抄作业时别找错安装名。
 
 ### 2.2 按角色装
 
 | 角色 | 主要用 |
 | --- | --- |
-| 后端开发 | 栈插件 + autotest + db + code-review + agile-dev + better-project |
-| 前端开发 | react/vue + web + a11y + antd + shadcn + autotest + code-review + agile-dev |
+| 后端开发 | 栈插件 + autotest + db + code-review + superteam + better-project |
+| 前端开发 | react/vue + web + a11y + antd + shadcn + autotest + code-review + superteam |
 | 测试 | autotest + jacoco + performance + webapp-testing + playwright-cli |
 | 设计 | ui-ux-pro-max + frontend-design + ui-style-presets + ui |
 | 架构 / TL | architecture + diagramming + db + code-review + code-review-graph + better-project |
-| 产品 | product-design + agile-dev（design 入口）+ better-project |
+| 产品 | product-design + superteam（design 入口）+ better-project |
 | 全员底座 | better-project + better-harness + code-review + guardian |
 
 ### 2.3 为什么不建议全装
@@ -232,7 +232,7 @@ claude plugin update better-project@nexusops-plugins -s project
     "code-quality@nexusops-plugins": true,
     "code-review@nexusops-plugins": true,
     "performance@nexusops-plugins": true,
-    "agile-dev@nexusops-plugins": true,
+    "superteam@nexusops-plugins": true,
     "architecture@nexusops-plugins": true,
     "diagramming@nexusops-plugins": true,
     "code-review-graph@nexusops-plugins": true,
@@ -261,7 +261,7 @@ claude plugin update better-project@nexusops-plugins -s project
 ```text
 /plugin marketplace add zhaojunkai0816/nexusops-claude-plugins#dev
 /plugin install better-project@nexusops-plugins --scope project
-/better-project:project-new     # 或已有项目跑 /project-workspace：按 enabledPlugins 声明补装其余插件
+/superteam:project-new     # 或已有项目跑 /project-workspace：按 enabledPlugins 声明补装其余插件
 ```
 
 - 这是「交付项目常用集」；chrome-devtools-mcp 默认不在内（默认不启用，要浏览器深度取证再单独装）。
@@ -273,16 +273,16 @@ claude plugin update better-project@nexusops-plugins -s project
 ### 3.1 第一次接入一个项目
 
 ```text
-/better-project:project-new
+/superteam:project-new
 ```
 
-会扫项目现状，生成上下文骨架（AGENTS.md、rules、知识库索引、`/project-workspace` 命令），并按配置补齐插件。老项目结构太乱时，后续可用 `/better-project:project-sync` 按类别增量对账收敛。
+会扫项目现状，生成上下文骨架（AGENTS.md、rules、知识库索引、`/project-workspace` 命令），并按配置补齐插件。老项目结构太乱时，后续可用 `/superteam:project-sync` 按类别增量对账收敛。
 
 ### 3.2 从需求做到交付
 
 ```text
-/agile-dev:design 做一套设备台账管理，支持导入导出和权限分级
-/agile-dev:director 按 features/ 里的定稿需求实现
+/superteam:design 做一套设备台账管理，支持导入导出和权限分级
+/superteam:director 按 features/ 里的定稿需求实现
 ```
 
 - `design` 产出需规（epic / feature / story 三层）并过独立产品评审。
@@ -292,7 +292,7 @@ claude plugin update better-project@nexusops-plugins -s project
 ### 3.3 小改动直接做
 
 ```text
-/agile-dev:quick 修一下列表页筛选重置后不分页的问题
+/superteam:quick 修一下列表页筛选重置后不分页的问题
 ```
 
 不派角色 agent，主会话自己按「架构 → 实现 → 测试 → 审查 → 提交」直线执行。适合约 ≤10 文件、单栈、无新接口契约的改动；超界它会建议转 `director`。
@@ -300,7 +300,7 @@ claude plugin update better-project@nexusops-plugins -s project
 ### 3.4 设计页面 / 重设计
 
 ```text
-/agile-dev:ui 把设备详情页重做一版，信息密度高一点
+/superteam:ui 把设备详情页重做一版，信息密度高一点
 ```
 
 先对齐项目设计资产（`PRODUCT.md` / `DESIGN.md` / `design-tokens.json`），再出可落地设计规格（线框、令牌、状态、文案、a11y），不写代码；视觉评审与实测走 `/ui:critique` 与 `/ui:audit`。
@@ -316,8 +316,8 @@ claude plugin update better-project@nexusops-plugins -s project
 需要指定角色时用 agent：
 
 ```text
-@agile-dev:react-developer 实现这个表格的列配置弹窗
-@agile-dev:architect 给这个需求出技术方案
+@superteam:react-developer 实现这个表格的列配置弹窗
+@superteam:architect 给这个需求出技术方案
 ```
 
 ### 3.6 代码审查
@@ -348,7 +348,7 @@ claude plugin update better-project@nexusops-plugins -s project
 用 debug 方法论排查这个 500，产出根因和回归测试
 ```
 
-修复小改动配合 `/agile-dev:quick`，修完让 `/code-review:review` 过一遍。
+修复小改动配合 `/superteam:quick`，修完让 `/code-review:review` 过一遍。
 
 ### 3.9 安全
 
@@ -373,7 +373,7 @@ claude plugin update better-project@nexusops-plugins -s project
 /refactor:status
 ```
 
-重构走独立交付链：老代码零改动、新树交付、脚本证明行为保真。新需求开发不要用它，走 `agile-dev`。
+重构走独立交付链：老代码零改动、新树交付、脚本证明行为保真。新需求开发不要用它，走 `superteam`。
 
 ### 3.11 架构与图
 
@@ -408,25 +408,25 @@ code-review-graph status      # 查看图谱状态
 ### 3.15 维护项目知识库
 
 ```text
-/better-project:project-sync       # 代码演进后，把文档 / rules / memory 对齐
+/superteam:project-sync       # 代码演进后，把文档 / rules / memory 对齐
 /better-harness:harness-audit       # 插件或项目 Harness 完整只读审计
 /better-harness:harness-optimize    # 基于审计设计并实施分批优化
-/better-project:knowledge audit      # 知识库只诊断
-/better-project:knowledge organize   # 知识库整理到规范态
-/better-project:knowledge curate     # 文档生命周期清理（默认只出方案）
-/better-project:self-improve         # 观测 + 交付过程 → 沉淀与 skill 优化
+/superteam:knowledge audit      # 知识库只诊断
+/superteam:knowledge organize   # 知识库整理到规范态
+/superteam:knowledge curate     # 文档生命周期清理（默认只出方案）
+/superteam:self-improve         # 观测 + 交付过程 → 沉淀与 skill 优化
 ```
 
 ### 3.16 新项目初始化
 
-`/better-project:project-new` 是 `better-project` 插件的项目初始化入口：新项目一步搭工程骨架（`better-project:project-scaffold`）+ 建 AI 上下文与协作规范（`better-project:project-context`）；已有代码项目只建上下文。可直接 `/` 调用，直接说「按团队基线搭一个新项目骨架」也会触发。
+`/superteam:project-new` 是 `superteam` 插件的项目初始化入口：新项目一步搭工程骨架（`superteam:project-scaffold`）+ 建 AI 上下文与协作规范（设计判定归 `better-project:project-harness`）；已有代码项目只建上下文。可直接 `/` 调用，直接说「按团队基线搭一个新项目骨架」也会触发。
 
 ```text
-/better-project:project-new       # 新项目：一步搭骨架 + 建 AI 上下文；已有项目只建上下文
-/better-project:project-sync      # 存量项目骨架漂移 / 上下文漂移对账
+/superteam:project-new       # 新项目：一步搭骨架 + 建 AI 上下文；已有项目只建上下文
+/superteam:project-sync      # 存量项目骨架漂移 / 上下文漂移对账
 ```
 
-按团队基线搭骨架（技术栈、依赖、分层、镜像、设计令牌）+ 建 AGENTS.md / rules / 知识库索引 / `project-workspace` 命令；存量项目的骨架漂移与上下文漂移统一走 `/better-project:project-sync`。它只定标准，具体编码规范由各栈插件负责。
+按团队基线搭骨架（技术栈、依赖、分层、镜像、设计令牌）+ 建 AGENTS.md / rules / 知识库索引 / `project-workspace` 命令；存量项目的骨架漂移与上下文漂移统一走 `/superteam:project-sync`。它只定标准，具体编码规范由各栈插件负责。
 
 ## 4. 命令速查
 
@@ -434,16 +434,16 @@ code-review-graph status      # 查看图谱状态
 
 | 命令 | 一句话 | 典型场景 |
 | --- | --- | --- |
-| `/agile-dev:director` | 全链交付编排 | 需求定稿后从方案做到验收 |
-| `/agile-dev:design` | 产出定稿需规 | 有想法，先把它变成需求文档 |
-| `/agile-dev:ui` | 产出设计规格 | 设计 / 重设计页面与交互 |
-| `/agile-dev:quick` | 小改动直做 | ≤10 文件、单栈、无新契约 |
-| `/better-project:project-new` | 项目初始化（骨架 + 上下文） | 新项目 / 已有项目第一次接入 |
-| `/better-project:project-sync` | 团队标准增量同步 | 代码/文档漂移；老项目结构散乱 |
+| `/superteam:director` | 全链交付编排 | 需求定稿后从方案做到验收 |
+| `/superteam:design` | 产出定稿需规 | 有想法，先把它变成需求文档 |
+| `/superteam:ui` | 产出设计规格 | 设计 / 重设计页面与交互 |
+| `/superteam:quick` | 小改动直做 | ≤10 文件、单栈、无新契约 |
+| `/superteam:project-new` | 项目初始化（骨架 + 上下文） | 新项目 / 已有项目第一次接入 |
+| `/superteam:project-sync` | 团队标准增量同步 | 代码/文档漂移；老项目结构散乱 |
 | `/better-harness:harness-audit` | Harness 完整只读审计 | 插件 / 项目架构与组件体检 |
 | `/better-harness:harness-optimize` | 优化落地 | 基于审计改结构 / 上下文 / 组件 |
-| `/better-project:knowledge` | 知识库治理 | audit / organize / curate 三种模式 |
-| `/better-project:self-improve` | 经验沉淀与 skill 优化 | 观测台账 + 交付过程找可沉淀项 |
+| `/superteam:knowledge` | 知识库治理 | audit / organize / curate 三种模式 |
+| `/superteam:self-improve` | 经验沉淀与 skill 优化 | 观测台账 + 交付过程找可沉淀项 |
 | `/autotest:gaps` | 覆盖率驱动补测 | 覆盖率不足、关键路径没测 |
 | `/code-review:review` | 多角度并行审查 | 合并前 / 交付前把关 |
 | `/guardian:handoff` | 生成交接 | 会话中断、换人、续做 |
@@ -453,13 +453,13 @@ code-review-graph status      # 查看图谱状态
 | `/refactor:verify` | 独立验证 | 重构结果复核（建议新会话） |
 | `/refactor:status` | 重构进度 | 看阶段与单元台账 |
 | `/refactor:specs` | 存量逆向需规 | 从代码整理出需求文档 |
-| `/better-project:project-migrate` | 存量项目对表迁移 | 老项目补规范、升版本基线 |
+| `/superteam:project-migrate` | 存量项目对表迁移 | 老项目补规范、升版本基线 |
 | `/performance:analyze` | 分层性能诊断 | 慢接口、页面卡顿、找瓶颈 |
 | `/performance:test` | 压测与负载 | 容量评估、性能基线 |
 | `/security:audit` | 项目安全审查 | 上线前 / 例行安全体检 |
 | `/security:pentest` | 授权渗透演练 | 仅限书面授权目标 |
 
-> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/better-project:project-new` 是 command，方法论在 `better-project:project-scaffold` / `better-project:project-context` skill）。组件设计/审计/评分归 `better-harness`（入口 `/better-harness:harness-audit`、`/better-harness:harness-optimize`）。
+> 命令只能手动敲，Claude 不会自己调用；skill 反过来——描述清楚任务它就会自动加载，也能 `/插件:skill` 手动调用（`/superteam:project-new` 是 command，方法论在 `superteam:project-scaffold` / `better-project:project-harness` skill）。组件设计/审计/评分归 `better-harness`（入口 `/better-harness:harness-audit`、`/better-harness:harness-optimize`）。
 
 ## 5. 配置放在哪
 
@@ -562,7 +562,7 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 | 需求契约状态 | `features/<epic>/<feature>/contract.json` |
 | 交付过程状态 | `.claude/specs/`、`.claude/delivery/` |
 | 代码图谱 | `.code-review-graph/` |
-| 项目观测台账与报告 | `.claude/logs/observation/`、`.claude/reports/better-project/` |
+| 项目观测台账与报告 | `.claude/logs/observation/`、`.claude/reports/superteam/` |
 
 报告和日志默认 gitignore，是过程产物；要团队共享时手动拷进 `docs/`。
 
@@ -591,10 +591,10 @@ claude plugin uninstall <plugin>@nexusops-plugins -s project
 
 | 插件 | 管什么 |
 | --- | --- |
-| agile-dev | 18 角色 agent + director / design / ui / quick 四入口 |
-| better-project | 项目工程标准落地：上下文初始化 / 同步 / 迁移、骨架、知识库治理、观测与自进化 |
+| superteam | 团队实践体系：敏捷交付（17 角色 agent + director / design / ui / quick / status）、项目初始化与团队标准、知识库、版本与 worktree、自改进 |
+| better-project | 项目级 AI 工程体系（Harness）建设、治理与审计 + AINMM 成熟度评估（project-harness、ainmm-guide） |
 | better-plugin | Claude Code 插件架构：定位与边界、Manifest 与组件组织、依赖与 Bundle、Marketplace 与发布 |
-| better-harness | 插件与项目 Harness 规范 Owner：组件设计、评审、写作与架构编排 |
+| better-harness | 插件级与混合 Harness 规范 Owner：组件设计、评审、写作与架构编排 |
 | code-review | 审查方法论 + `/review` 多角度并行 + pr-reviewer |
 | product-design | PM 方法论：脑暴、PRD、story 拆分、优先级 |
 | tdd | 红-绿-重构循环与遗留代码补测 |

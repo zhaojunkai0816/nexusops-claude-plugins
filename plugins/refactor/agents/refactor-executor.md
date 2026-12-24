@@ -30,10 +30,10 @@ memory: project
 
 - `refactor:refactoring` —— 方法论本体（小步纪律/行为保真语义）
 - **目标栈编码方法论（按单元触达面加载，多栈并存——重构单元基本前后端测试一起写）**：
-  - 单元触后端 → `java:ddd-architecture`（Java DDD 四层/模块依赖/契约）或 `python:python-coding-style`（FastAPI 分层/边界模型）
-  - 单元触前端 → `react:react-coding-style` 或 `vue:vue-coding-style`（目录组织/组件库选型/状态管理）
+  - 单元触后端 → 按目标栈加载对应后端编码方法论（分层/模块依赖/契约）
+  - 单元触前端 → 按目标栈加载对应前端编码方法论（目录组织/组件库选型/状态管理）
   - 前后端都触 → 两个都载；接口对接以 PLAN 映射与契约为准，不自行发明两端契约
-  - **测试与实现同批**：新树单元的测试码（单测/接口）跟实现一起写、一起过门——测试工艺载 `tdd:tdd` + 按栈 `autotest:pytest-unit-test` 等对应测试 skill；特征化基线（老侧）归 test-engineer，你写的是新树自己的测试
+  - **测试与实现同批**：新树单元的测试码（单测/接口）跟实现一起写、一起过门——测试工艺按已装测试方法论 + 按栈加载对应测试 skill；特征化基线（老侧）归 test-engineer，你写的是新树自己的测试
 - **项目自有规范接入（存在必读，项目特化优先于栈通用方法论）**：
   - 项目 `AGENTS.md`「关键编码约定」与「禁止事项」段——项目栈特化约定（版本/库选型/依赖方向/注释门）是更具体的真相源，与栈 skill 冲突时**从项目**
   - 项目有 AGENTS.md / `.claude/rules/` 时按项目实例化约定执行：verification-gates 拿真实 Gate 命令（多栈各自跑）、known-bad-patterns 拿红线精选（完整清单按需读 `.claude/pitfalls/<栈>-pitfalls.md`）；缺失按本方法论执行，不凭记忆、不阻塞。

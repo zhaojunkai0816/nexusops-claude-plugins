@@ -10,9 +10,3 @@
   - `references/hypothesis-driven-debugging.md`：假设评分制流程 + 五种策略执行细节 + 埋点位置 + 生产安全技巧
   - `references/stack-trace-analysis.md`：读栈五步法 + 三个模式判例 + async 栈处理
   - `references/distributed-debugging.md`：级联失败判别 + correlation ID 追链路 + 熔断/重试干扰排除 + MQ 死信 + 跨服务时间线重建
-
-## 边界
-
-- 修复的回归测试流程 → `tdd:tdd`
-- 具体语言日志写法 → `java:java-logging`
-- 代码审查 → `code-review:code-review`

@@ -18,7 +18,7 @@ allowed-tools: Read, Grep, Glob, Edit, Write, Skill, Agent, TodoWrite, AskUserQu
 
 ## 任务边界与授权
 
-- 目标可以是插件级 Harness 或项目级 Harness；整体架构与协作方法先显式调用 `better-harness:better-harness`。项目级上下文与 Rules 只分析其作用域、冲突、覆盖和协作关系；其写作标准由目标项目或环境提供的 Owner 负责，缺失时标记未验证。
+- 目标限插件级 Harness 与混合仓库中的插件部分；项目级 Harness 优化归 `better-project:project-harness`。整体架构与协作方法先显式调用 `better-harness:better-harness`。
 - 用户提出“优化”不等于授权任意删除、覆盖、提交、发布或修改外部系统。明确本次允许修改的仓库、分支、目录和动作。
 - 默认只在用户指定分支工作。若指定分支不存在或基线无法确认，暂停，不得自行改到默认分支。
 - 修改前确认当前分支、HEAD、工作区状态和目标文件的现状。远程仓库通过 API 操作时，写入必须使用最新 blob SHA / expected SHA，拒绝强制覆盖。
@@ -105,7 +105,7 @@ Command 负责流程控制，Skill 负责专业方法，Agent 只承担确有隔
 5. 代表性 Command / Skill / Agent 调用；
 6. Claude Code 目标版本宿主验证和端到端结果验收。
 
-验证工具必须匹配目标：优先使用目标仓库自己的工具和 CI；Better Harness 自带的 `validate.py` 只检查插件内 Markdown 本地引用，不能拿来替代目标插件自己的验证。插件级检查的工具选择、适用边界和调用方式遵循 `harness-audit` 的「阶段 4：专家复核与验证」约定；项目级检查使用项目自己的工程工具，`inventory.py` 仅用于盘点。
+验证工具必须匹配目标：优先使用目标仓库自己的工具和 CI；Better Harness 自带的 `validate.py` 只检查插件内 Markdown 本地引用，不能拿来替代目标插件自己的验证。插件级检查的工具选择、适用边界和调用方式遵循 `harness-audit` 的「阶段 4：专家复核与验证」约定。
 
 记录实际执行的命令、退出码、观察结果、目标提交和环境。没有执行授权时不得运行测试或 CI；无法执行的测试标记 UNKNOWN，不得用静态检查代替。对关键架构变更执行独立复核；复核者不得同时成为最终验收者。
 

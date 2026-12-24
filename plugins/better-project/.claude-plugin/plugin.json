@@ -1,11 +1,10 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "better-project",
-  "version": "4.0.0",
-  "description": "团队工程标准与项目级 Harness 的落地者：新项目初始化、存量项目迁移、技术栈脚手架、项目上下文与 Harness 统一治理、项目组件治理、质量门禁与标准增量同步",
+  "version": "5.0.0",
+  "description": "项目级 AI 工程体系（Harness）的建设、治理与评估：project-harness 项目上下文与项目级 Harness 设计、审计、重构与运行时验证；ainmm-guide AI Native 成熟度定级与演进路径",
   "dependencies": [
-    "better-harness",
-    "ui"
+    "better-harness"
   ],
   "author": {
     "name": "zhaojunkai"

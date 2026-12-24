@@ -6,9 +6,9 @@ React 前端编码方法论 skill + PostToolUse 红线 lint hook。跨项目通�
 
 - **skills/**：react-coding-style。
 - 注释门由项目 `eslint-plugin-jsdoc` 在 `pnpm lint` 机械强制。
-- 分层方向（pages/ 域间互引、共享层反向引页面）与参数上限由 `eslint-plugin-boundaries` + `import/no-cycle` + `max-params` 在 lint 与类型检查里机械强制（基线见 `better-project:project-scaffold` 的 React 标准）。
+- 分层方向（pages/ 域间互引、共享层反向引页面）与参数上限由 `eslint-plugin-boundaries` + `import/no-cycle` + `max-params` 在 lint 与类型检查里机械强制。
 - 语义类规范（组件拆分、状态选型、性能、目录组织 pages/ + 共享层……）靠 skill。
-- **每批性能影响评估（硬约束）**：四问必做并留结论，细则见 react-coding-style；判定为「有」加载 `vercel-react-best-practices:react-best-practices`，量化验证查 `web:web-performance-testing`。
+- **每批性能影响评估（硬约束）**：四问必做并留结论，细则见 react-coding-style。
 - **Stop 收尾复查 + 状态与失败模式**：Stop hook（`hooks/scripts/nexusops-host.sh lint react react ts,tsx,js,jsx,mjs,cjs profile.json stop`）轮次结束时对 git 工作区未提交改动（含未跟踪文件）跑同一套引擎——有 ERROR 拦截 → `decision: block` 续跑一轮修复（`stop_hook_active` 护栏防循环，复查器自身失败静默不锁会话）；仅 WARN 不拦（W 已由 PostToolUse 对改动文件报过，Stop 不重复，工作区长期 dirty 也不刷屏）
 - **SessionStart 健康探测 + 测试伴随提醒**：会话启动探测 nexusops-host / Node 是否就绪（缺失经 additionalContext 一次性提示，门禁不假绿）；PostToolUse 改实现文件而本会话未动测试时提醒补测（会话内一次、不阻断）。
 
@@ -39,13 +39,3 @@ nexusops-plugins lint <file.tsx|.ts|.css | dir>
 - R07 的前缀走 `project.yaml` 的 `nexusops.rules.css_prefix`（未配置不查，读取用 `nexusops-plugins config rules.css_prefix`）；css 自定义变量前缀（`--<前缀>-*`）噪声大不进 lint，靠 skill + agent Grep。
 - 色值规则精度取舍：ts 裸 hex 不查（固定分类色板常量文件是合法场景），只查 className 类名、css、内联 style 三处。
 - 版本/描述改动须同步 `plugin.json` 与根 `marketplace.json`（逐字一致）。
-
-## 搭配推荐：代码智能 LSP（消费侧自装）
-
-装官方 **typescript-lsp** 插件获得 TS/JSX 代码智能——跳转定义/引用查找/类型信息走 LSP：
-
-```
-/plugin install typescript-lsp@claude-plugins-official
-```
-
-比插件自带 `.lsp.json` 稳（版本随官方插件维护、不自带 server 产物），本插件不捆绑、消费方按需安装。

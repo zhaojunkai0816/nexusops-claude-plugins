@@ -98,8 +98,8 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 给「下一步精确命令」，可直接粘贴：
 
 - 有瓶颈需定位 → `/performance:analyze <范围>`。
-- 需改代码 → `agile-dev:java-developer` / `agile-dev:python-developer` / `agile-dev:go-developer` / `agile-dev:react-developer` / `agile-dev:vue-developer`。
-- 需定容量或架构 → `agile-dev:architect`。
+- 需改代码 → `superteam:java-developer` / `superteam:python-developer` / `superteam:go-developer` / `superteam:react-developer` / `superteam:vue-developer`。
+- 需定容量或架构 → `superteam:architect`。
 - 复跑本场景 → `/performance:test <范围>`。
 
 ## 红线

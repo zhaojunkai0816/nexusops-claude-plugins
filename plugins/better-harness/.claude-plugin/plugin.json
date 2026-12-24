@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "better-harness",
-  "version": "0.5.1",
-  "description": "通用 Harness 架构与组件协作 Owner：面向项目级、插件级和混合 Harness，定义组件职责、组合编排、整体评审与运行时验证方法。",
+  "version": "0.6.0",
+  "description": "通用 Harness 架构与组件协作 Owner：面向插件级与混合 Harness，定义组件职责、组合编排、整体评审与运行时验证方法。",
   "author": {
     "name": "NexusOps",
     "url": "https://github.com/zhaojunkai0816"

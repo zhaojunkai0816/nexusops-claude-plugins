@@ -31,8 +31,7 @@ convention = "google"
 [lint.per-file-ignores]
 # 测试函数名即规格（与消费项目基线一致：测试模块豁免 D102/D103）。
 "scripts/tests/*" = ["D102", "D103"]
-"plugins/better-project/scripts/tests/*" = ["D102", "D103"]
+"plugins/superteam/scripts/tests/*" = ["D102", "D103"]
 "plugins/better-harness/scripts/component-check/tests/*" = ["D102", "D103"]
 "plugins/better-harness/scripts/tests/*" = ["D102", "D103"]
 "plugins/better-harness/tests/*" = ["D100", "D101", "D102", "D103"]
-"plugins/agile-dev/scripts/tests/*" = ["D102", "D103"]

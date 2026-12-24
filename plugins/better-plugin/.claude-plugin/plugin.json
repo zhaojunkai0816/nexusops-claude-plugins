@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "better-plugin",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Claude Code 插件端到端工程工作流：产品架构、官方平台能力整合、组件实现、架构评审、依赖治理与生命周期发布。",
   "author": {
     "name": "NexusOps",

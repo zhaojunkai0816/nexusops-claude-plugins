@@ -10,7 +10,7 @@ argument-hint: "[任务描述，如：新增 easyexcel 依赖 / 依赖体检 / �
 
 依赖治理的唯一目标：版本只有一个真相源，每个依赖的声明位置都可解释。pom 里一旦出现第二个版本说法（模块字面、兄弟 pom 属性、未定义占位符），就是漂移的开始。
 
-边界（各归各处，本 skill 不越界）：自身模块版本的 freeze、bump 归版本管理规则；红线拦截走 lint CLI 仓的规则流程；漏洞审查归 `security:audit`；框架级升版走 `refactor:refactoring` 的 uplift 轨。本 skill 只做依赖口径和收敛。
+边界（各归各处，本 skill 不越界）：自身模块版本的 freeze、bump 归版本管理规则；红线拦截走 lint CLI 仓的规则流程；漏洞审查归安全审查流程；框架级升版走重构的 uplift 轨。本 skill 只做依赖口径和收敛。
 
 ## 落位判定树
 

@@ -1,6 +1,6 @@
 # devops 插件
 
-本地 Docker 资产规范（单 skill，纯 CLI 形态，不注册常驻 MCP）。跨项目通用（规则真相源在本插件，不读项目本地 rules）。范围明确**不做生产 CI/CD**（Jenkinsfile/镜像仓库/SSH 远程发布），只覆盖本地 docker 部署与项目 Docker 资产；部署脚本写法与模板归 `better-project:project-scaffold` 的 deploy reference。
+本地 Docker 资产规范（单 skill，纯 CLI 形态，不注册常驻 MCP）。跨项目通用（规则真相源在本插件，不读项目本地 rules）。范围明确**不做生产 CI/CD**（Jenkinsfile/镜像仓库/SSH 远程发布），只覆盖本地 docker 部署与项目 Docker 资产。
 
 ## docker（镜像选型 / Dockerfile / compose 三合一）
 
@@ -22,7 +22,7 @@ SKILL.md 是路由表 + 红线速览 + 验证清单；references 按场景分子
 
 ## 维护约定
 
-- 每个事实只在一处陈述（真相源），他处一句话指路：探活写法/卷属主在 compose.md，版本纪律与 latest 豁免在 images.md，架构分流实现在部署脚本（`better-project:project-scaffold` 的 deploy reference）。
+- 每个事实只在一处陈述（真相源），他处一句话指路：探活写法/卷属主在 compose.md，版本纪律与 latest 豁免在 images.md，架构分流实现在部署脚本。
 - 语义类规范（镜像选型/编排分层）与机械可查红线都收在 skill 内，SKILL.md 速览、reference 详述两层。
 - 镜像源（ddn-k8s 前缀）是团队网络环境惯例，docker-images.md 标注了「其他网络环境用官方源、规则不变」；跨项目通用。
 - 版本/描述改动须同步 `plugin.json` 与根 `marketplace.json`（逐字一致）。

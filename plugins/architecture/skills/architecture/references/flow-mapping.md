@@ -4,8 +4,8 @@
 
 ## 图格式选择
 
-- 多分支 / 失败路径用 `diagramming:diagramming` 的 graphviz 视图。
-- 小型时序草图用 `diagramming:diagramming` 的 mermaid 视图。
+- 多分支 / 失败路径用 graphviz 视图。
+- 小型时序草图用 mermaid 视图。
 - C4 Dynamic 视图按 [c4-modeling.md](c4-modeling.md)。
 
 ## 工作流

@@ -1,6 +1,6 @@
 # Better Harness
 
-用于设计、分析、审查和改进项目级、插件级及混合 Harness 的通用架构工具。核心职责是理解 Harness 中上下文、规则、专业能力、任务入口、执行角色、自动化和工具如何协作；不审查插件以外不存在的边界，也不取代各组件的专业 Owner。
+用于设计、分析、审查和改进插件级及混合 Harness 的通用架构工具。核心职责是理解 Harness 中上下文、规则、专业能力、任务入口、执行角色、自动化和工具如何协作；不审查插件以外不存在的边界，也不取代各组件的专业 Owner。
 
 适用于 Claude Code。
 
@@ -13,7 +13,7 @@
 
 ## Quick Start
 
-- 完整审查：`/better-harness:harness-audit 当前项目`
+- 完整审查：`/better-harness:harness-audit plugins/<插件名>`
 - 单组件评审：直接说「评一下这个 SKILL.md 的质量」
 - 按报告整改：`/better-harness:harness-optimize .claude/reports/<报告>.md`
 
@@ -21,7 +21,7 @@
 
 | Command | 用途 | 变更边界 |
 | --- | --- | --- |
-| `/better-harness:harness-audit` | 对项目级、插件级或混合 Harness 执行只读审查（默认完整覆盖，可指定范围） | 不修改被审查资产；仅在目标 `.claude/reports/` 新建 Markdown 报告与可选检查点 |
+| `/better-harness:harness-audit` | 对插件级或混合 Harness 执行只读审查（默认完整覆盖，可指定范围） | 不修改被审查资产；仅在目标 `.claude/reports/` 新建 Markdown 报告与可选检查点 |
 | `/better-harness:harness-optimize` | 基于审查结果设计并实施 Harness 优化 | 每批写入前确认目标分支、范围和授权 |
 
 简单的单组件问题可直接提出，由模型按需加载对应专业 Skill，不需要进入完整编排流程。
@@ -39,18 +39,9 @@
 ## 专业能力范围
 
 - 本插件负责 Harness 架构、组件协作、整体评审与验收。
-- Claude Code 平台机制由官方 `plugin-dev` 提供，本插件声明依赖；平台基线（组件格式、字段、事件与协议）按 `plugin-dev:*` 与当前官方文档核验。
+- Claude Code 平台基线（组件格式、字段、事件与协议）按当前官方文档核验。
 - 组件设计、优化、评审与验收质量标准由 `better-skill`、`better-agent`、`better-hook`、`better-writing` 维护，只保留官方基线未覆盖或经实测校正的平台增量。
-- `better-writing` 的资产写法与案例参考 Anthropic 官方 plugin-dev 插件的 Skill、Command、Agent、Hook 组织实践。
-
-### 外部实践来源
-
-`better-writing` 资产级案例参考以下外部实践（只记录出处，不复制原文）：
-
-- 来源仓库：`claude-plugins-official`，插件 `plugin-dev@0.1.2`，仓库提交 `c9308d8`。
-- Command 正文写给 Claude、审查型 Command：`skills/command-development/SKILL.md`「Critical: Commands are Instructions FOR Claude」。
-- 分析型 Agent 标准章节结构：`skills/agent-development/references/system-prompt-design.md`「Core Structure」与「Pattern 1: Analysis Agents」。
-- Skill 结构与按需加载：`skills/skill-development/SKILL.md`「Skill Structure」「References」。
+- `better-writing` 的资产写法与案例参考 Anthropic 官方插件开发实践。
 
 ## Reference 体系
 
@@ -64,7 +55,7 @@ Reference 不是组件清单，不要求全量加载。每份 Reference 只维�
 
 ## Agent
 
-- `harness-architecture-reviewer`：项目级、插件级或混合 Harness 的独立只读架构复核者。
+- `harness-architecture-reviewer`：插件级或混合 Harness 的独立只读架构复核者。
 - `component-reviewer`：单组件质量评审员；只返回报告文本，由调用方落盘；需要跨组件结论时追加 L2 方法。
 - `writing-reviewer`：大范围写作质量审查与优化收益复核的只读专家；日常审查与润色直接用 `better-writing`。
 

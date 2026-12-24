@@ -44,7 +44,7 @@ Plugin 是 Claude Code 中可独立安装、启用、更新和分发的能力单
 | 插件内组件如何协作、加载、编排、交接和整体验收 | Better Harness |
 | Skill、Agent、Hook 内部设计 | 对应专业 Owner |
 | Harness 资产表达质量 | Better Writing |
-| 项目上下文、工程骨架和项目级标准落地 | Better Project |
+| 项目级 Harness 治理与成熟度评估 | Better Project |
 
 组件只属于一个插件。跨插件复用通过公开契约或依赖能力，不通过相对路径读取另一个插件的文件。共享知识由唯一 Owner 维护，消费者引用而不复制整套规范。只保留真实使用的目录，不创建空占位组件。
 

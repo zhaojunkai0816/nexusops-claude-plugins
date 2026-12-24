@@ -6,7 +6,7 @@ user-invocable: false
 
 # Java 性能怎么取证
 
-接口负载和容量用 k6 从外部测（加载 `performance:performance-testing`）；这个 skill 只做 JVM 内的微基准与取证。
+接口负载和容量用 k6 从外部测；这个 skill 只做 JVM 内的微基准与取证。
 
 ## JMH 微基准（纯计算方法）
 

@@ -172,7 +172,7 @@ deployment orderSystem "prod" "Production" {
 
 - `workspace.dsl` 或 `<system>.structurizr.dsl`(落盘)。
 - `architecture-understanding.md` 或 `<view>.summary.md`:范围、受众、假设、阅读顺序、未知项。
-- 需要静态图时导出 SVG 与源文件同目录(可选,见 `diagramming:diagramming`)。
+- 需要静态图时导出 SVG 与源文件同目录(可选)。
 
 ## 自查补充
 

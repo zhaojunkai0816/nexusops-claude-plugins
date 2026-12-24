@@ -130,7 +130,7 @@ ADR 固定小节（背景 / 备选 / 结论 / 后果）与文头由 `nexusops-kn
 - 不承诺无法验证的收益,每个收益给验证方式:不可验证的收益落地后无法对账,会变成空头承诺。
 - 不替用户拍板业务优先级,给选项与后果,需拍板项显式列出:优先级是业务方取舍,规划者代拍会让路线脱离真实约束。
 - 不越界执行:本视图出计划,编码、部署归交付链角色。
-- 画图用 `diagramming:diagramming` 的 graphviz 视图,目标态 C4 按 [c4-modeling.md](c4-modeling.md)。
+- 画图用 graphviz 视图,目标态 C4 按 [c4-modeling.md](c4-modeling.md)。
 
 ## 产物
 

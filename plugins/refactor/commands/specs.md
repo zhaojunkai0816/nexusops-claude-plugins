@@ -22,7 +22,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, To
   - 门①现状确认：P0 卡逐条裁决（确认/修正/否决）+ 复核分歧裁决 + 疑似缺陷处置（保留为现状 / 修成 delta story / 不做）
   - 门②债与优化处置：每条候选三选一（本期修 → delta story / 进 backlog / 不做并记理由），让「没改」成为一个决定，不是遗漏
 - 忠实性三查（翻译后主会话自查，判据见方法论 specs-translation）：臆造查（AC 指不回卡片）/ 遗漏查（覆盖对账：已确认卡全有落点）/ 合法化查（疑似缺陷没被写成正常 AC），任一不过退回翻译返工
-- 产品质量维：装了 agile-dev（能派 `agile-dev:product-reviewer`）→ 独立会话评审产品质量（只投定稿全文，对抗确认偏差）；未装/派发失败 → 主会话按 `product-design:requirements-design` 自查产品视角红线
+- 产品质量维：派独立会话评审产品质量（只投定稿全文，对抗确认偏差）；派发失败 → 主会话按产品设计方法论自查产品视角红线
 - 落盘统一在主会话：agent 只返回内容你落盘；落点按项目 AGENTS.md「文档落点」约定推断（无约定 AskUserQuestion 提案确认，不臆造）
 - 台账维护：决策与风险记 `DECISIONS.md`（一条一行）
 
@@ -56,8 +56,8 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, To
     - delta story 同树落盘
     - 技术债落项目 debt 载体（有 `docs/debt/` 时跑 `nexusops-knowledge docs new debt` 建详情，带引证）、产品优化候选落 backlog 载体（落点都按项目约定推断）
     - 落盘内容引用项目内文件用 markdown 相对链接
-    - 跑 `better-project:project-knowledge 的知识库检查（nexusops-knowledge docs check）`（ERROR 零命中；CLI 未装如实报，不阻塞）
-11. 收尾：先汇总各 agent 报告末的「学习事件候选」+ 你的调度观察；没有候选记「本轮无沉淀项」，不加载方法论；有候选才加载 `better-project:self-improving` 做知识沉淀判定，落项目既有载体。
+    - 跑知识库检查（`nexusops-knowledge docs check`）（ERROR 零命中；CLI 未装如实报，不阻塞）
+11. 收尾：先汇总各 agent 报告末的「学习事件候选」+ 你的调度观察；没有候选记「本轮无沉淀项」，不加载方法论；有候选才做知识沉淀判定，落项目既有载体。
 12. 交付汇总：先说结论（逆向了什么、产出了什么），再给可复核证据（产物路径），再列没做或跳过的项与原因，最后列要拍板的事
     - 用户可见文本说人话（评审结论翻成通过/退回/待确认，不裸内部代号）
     - 汇总内容：范围与阶段进度 + 产物路径（需规/域规则/债/backlog）+ 人工门状态 + **决策与风险（自主 N / 待你确认 M / 遗留 K）**
@@ -79,8 +79,8 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, To
 
 ## 相关
 
-- 正向需求设计：`/agile-dev:design <需求>`（to-be 脑暴；本命令只产 as-is）
+- 本命令只产 as-is 需规。
 - 动代码的重构：`/refactor:start <目标>`（同 `<name>` 续跑，盘点与卡片复用）
 - 进度查询：`/refactor:status <name>`
-- 角色：`@refactor:refactor-analyst` / `@refactor:rule-extractor` / `@refactor:requirements-writer`（可选增强：`agile-dev:product-reviewer` 产品质量维独立评审）
+- 角色：`@refactor:refactor-analyst` / `@refactor:rule-extractor` / `@refactor:requirements-writer`
 - 方法论：`refactor:refactoring`（+ references：rule-cards / specs-translation / characterization-tests / proof-protocol）

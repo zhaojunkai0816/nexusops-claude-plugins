@@ -1,8 +1,8 @@
 # autotest 插件
 
-自动化测试一体插件：**pytest 接口测试 + Playwright UI 自动化（场景设计 + 工程结构） + 测试设计与变异门 + autotest-loop 补测闭环与本地覆盖率 CLI** 四块能力整合。给写接口/UI 自动化测试、按覆盖率补测的开发与测试 agent 用；跨项目通用（规则真相源在本插件 references，不读项目本地 rules），项目特化由 agent 运行时 Grep 项目现状。前端组件/单测方法论归 `web:web-unit-test`，前端性能验证归 `web:web-performance-testing`。
+自动化测试一体插件：**pytest 接口测试 + Playwright UI 自动化（场景设计 + 工程结构） + 测试设计与变异门 + autotest-loop 补测闭环与本地覆盖率 CLI** 四块能力整合。给写接口/UI 自动化测试、按覆盖率补测的开发与测试 agent 用；跨项目通用（规则真相源在本插件 references，不读项目本地 rules），项目特化由 agent 运行时 Grep 项目现状。
 
-> **工具链强制**：Python 测试项目统一 **uv + ruff + pytest**，测试一律 `uv run pytest`；依赖/配置/迁移以 `better-project:project-scaffold` 工程标准为准。**禁**新项目用 poetry / pip / black / isort / flake8；存量项目必须迁移到 uv + ruff（迁移期可临时用旧命令，但列为阻塞项，不得作为终态）。
+> **工具链强制**：Python 测试项目统一 **uv + ruff + pytest**，测试一律 `uv run pytest`；依赖/配置/迁移按项目工程标准执行。**禁**新项目用 poetry / pip / black / isort / flake8；存量项目必须迁移到 uv + ruff（迁移期可临时用旧命令，但列为阻塞项，不得作为终态）。
 
 ## 入口 command（手动触发）
 
@@ -43,7 +43,7 @@
 - `nexusops-host` 调 **`nexusops-plugins` 引擎**（栈 `pytest`，规则由项目 `nexusops.preset` 自动加载）；红线 exit 2 + stderr。
 - 轮次收尾复查未提交改动：B → `decision: block` 一次；W 只由 PostToolUse 报，Stop 不重复。
 - `nexusops-host` 随团队 CLI 分发（Node 24+）；缺失按 `PYTEST_LINT_FAILURE_MODE`（open 静默 / strict 拦截）。
-- **格式化/通用 lint 归 L2（uv + ruff + pytest）；Uncle Bob 三件套等度量归 `code-quality:quality-metrics`（L3）**。
+- **格式化/通用 lint 归 L2（uv + ruff + pytest）；Uncle Bob 三件套等度量归 L3**。
 - 规则总表 `nexusops-plugins list`。
 - **SessionStart 健康探测 + 测试伴随提醒**：会话启动探测 nexusops-host / Node 是否就绪（缺失一次性提示，门禁不假绿）；pytest 栈下 PostToolUse 改实现代码而本会话未动测试时提醒补测（会话内一次、不阻断；playwright 栈不启用）。
 - **测试结果摘要**：`PostToolUse(Bash/PowerShell)` 经 `nexusops-host signal` 解析 pytest / npm·pnpm·yarn test / vitest 输出，注入一行通过/失败摘要并写 hook 观测流水；命令不匹配或解析不到计数时静默跳过。
@@ -117,7 +117,7 @@ status → next → 写测试 → round unit / round auto → diff --last 2 → 
 - **ROI 简规**：未覆盖行多 / 公共路径 / 改一处踩一片优先；防御分支、生成代码、死代码延后；成效看类/方法 missed↓（`diff`），不盯全局行 %。
 - **硬约束**：`.exec` 与 `classfiles` 必须同一次构建；suggest 不写代码；默认排除 mismatch（失配靠同源重测）。
 
-**覆盖率驾驶舱**由项目级驾驶舱提供：`/dashboard`（只读 127.0.0.1:7319）。autotest-loop 不再提供 `open` / `serve`。
+**覆盖率驾驶舱**由项目级驾驶舱提供（只读）。autotest-loop 不提供 `open` / `serve`。
 
 **本地覆盖率 CLI** `nexusops-autotest-loop-cli`（AI 优先，默认 JSON 输出，需 JRE 8+）：
 
@@ -142,7 +142,7 @@ nexusops-autotest-loop-cli diff --kind auto --source java --last 2
 - **AC 样例变异门两类变异**：样例值变异（改输入/期望）+ 结果变异（码置坏 / 文件截断 / 写后读回旧值 / 回执拒绝），样例落 `tests/mutation/examples/`，runner 落 `tests/mutation/runner/`。
 - **两个指标**：变异覆盖率（有变异的锚点 / 应变异锚点）与变异检出率（被杀死 / 已执行），分开报、不合并。
 - **执行器**：`nexusops-autotest ac|scenario|ac-mutation`（公共 CLI，随团队 CLI 安装）；runner 模板在本 skill [`assets/test_ac_mutation.py`](skills/test-design/assets/test_ac_mutation.py)。默认测试套件只跑基准样例，变异跑批是独立 CI meta-test。
-- 源码变异（mutator）仍归 `code-quality:quality-metrics`；本 skill 只管测试资产变异。
+- 本 skill 只管测试资产变异。
 
 ## 安装与启用
 
@@ -171,19 +171,8 @@ plugins/autotest/
     └── test-design/                 # 测试设计与变异门方法论（六节结构 + 结果锚点 + AC 样例变异门两类变异；references/ac-example-mutation.md；assets/test_ac_mutation.py runner 模板）
 ```
 
-## 与 jacoco 插件分工
+## 职责
 
-| 能力 | 归属 |
-| --- | --- |
-| 覆盖率**采集**（maven/javaagent/jar/Docker 四档出 `.exec`、Maven HTML、ratchet 门禁） | `jacoco:jacoco`（采集专项插件） |
-| 覆盖率**分析/补测**（闭环 / CLI / 网页驾驶舱） | 本插件（`autotest:autotest-loop`） |
-| 接口测试 / UI 测试 / BDD / 后端基础设施单测 | 本插件 |
-| 前端组件/单元测试方法论（Vitest + Testing Library） | `web:web-unit-test`（Vue 细节 `vue:vue-test`） |
-
-相关插件：
-
-- 跑起来交互实测出报告归 `webapp-testing:webapp-testing`
-- 浏览器 CLI 直接操作归 `playwright-cli:playwright-cli`
-- TDD 流程纪律归 `tdd:tdd`
-- 前端性能量化验证归 `web:web-performance-testing`
-- 自动化工程骨架（强制 uv + ruff + pytest.ini + AO 目录）标准归 `better-project:project-scaffold`
+- 覆盖率**分析/补测**（闭环 / CLI / 网页驾驶舱）
+- 接口测试 / UI 测试 / BDD / 后端基础设施单测
+- 测试设计与变异门

@@ -2,7 +2,7 @@
 
 安全插件：安全方法论 skill + 授权渗透/红队演练执行入口与 agent。
 
-secure-coding 素材源自 CodeBuddy 官方外部市场 `backend-api-security` 的 backend-security-coder agent 改造——能力清单展开为可对照执行的攻击面防御清单与判例（落码执行角色归 agile-dev:security-developer）；frontend-anti-tamper 锚定 disable-devtool 类通用方案泛化（不针对任何具体站点）；pentest-techniques 为纯方法论，red-pentest 为全链路红队化渗透演练的固定流程编排（仅限已书面授权目标）。
+secure-coding 素材源自 CodeBuddy 官方外部市场 `backend-api-security` 的 backend-security-coder agent 改造——能力清单展开为可对照执行的攻击面防御清单与判例；frontend-anti-tamper 锚定 disable-devtool 类通用方案泛化（不针对任何具体站点）；pentest-techniques 为纯方法论，red-pentest 为全链路红队化渗透演练的固定流程编排（仅限已书面授权目标）。
 
 ## skills：防御与反调试
 
@@ -56,15 +56,13 @@ secure-coding 素材源自 CodeBuddy 官方外部市场 `backend-api-security` �
   - 静态扫描只代表已扫范围证据——无命中不等于无泄露，已入库历史需另行轮换；受保护分支权威门仍是远端分支保护与合并请求。
 - **SessionStart 健康探测**：会话启动探测 nexusops-host / Node 是否就绪——缺失时一次性提示「Git 门禁空转」（additionalContext，非阻塞），避免误以为提交/推送有检查。
 
-## 分工边界
+## 职责
 
-- 写安全代码 / 修漏洞 → 方法论在本插件 secure-coding（落码执行角色归 agile-dev:security-developer，必载本 skill）
+- 写安全代码 / 修漏洞 → 方法论在本插件 secure-coding
 - 前端反调试 / 防爬 / 防代码扒取防护设计 → 本插件 frontend-anti-tamper（方法论，不含执行 agent）
 - 项目级静态安全审查 / 安全审计 / 上线前安全检查 / 依赖与配置基线 → `/security:audit`（不攻击、不改码）
 - 全链路红队化渗透演练（外网 → 打点 → 隧道 → 内网）→ `/security:pentest`（red-pentest 固定流程 + pentest-techniques 技术手法 + pentester agent 执行；授权+scope+ROE 齐备才开工，核心工具链必装）
 - 单点渗透/技术手法/修复后完整复验 → 本插件 pentest-techniques + pentester agent 独立调
 - 例行安全核验（安全验收/越权抽查/修后回归/漏扫甄别，自家项目、高频）→ 本插件 verifier agent
-- Web 漏洞类（XSS/CSRF/CSP/SSRF）→ secure-coding（防御视角）+ pentest-techniques（验证视角），不归 frontend-anti-tamper
-- 代码 diff 级安全审查 → code-review / security-review 流程（发现的问题可交回 agile-dev:security-developer 修）
+- Web 漏洞类（XSS/CSRF/CSP/SSRF）→ secure-coding（防御视角）+ pentest-techniques（验证视角）
 - 爬虫开发 / 绕过第三方站点防护 / 未授权目标测试 → 不支持（前两者非授权安全能力，后者越界）
-- 基础设施安全（网络/容器/密钥服务）→ agile-dev:devops-engineer

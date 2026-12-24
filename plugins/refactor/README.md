@@ -1,6 +1,6 @@
 # refactor
 
-存量代码重构的专项交付插件。参考口径：理解先行、计划批准、行为保真证明——新代码会通过别人写的测试，却在没人想过的输入上走样，所以判定由脚本从原始证据重推导，不信口算。全轨新树交付、老代码零改动；编排走 agile-dev 形态（入口 command + 主会话调度角色 agent），不用 workflow。
+存量代码重构的专项交付插件。参考口径：理解先行、计划批准、行为保真证明——新代码会通过别人写的测试，却在没人想过的输入上走样，所以判定由脚本从原始证据重推导，不信口算。全轨新树交付、老代码零改动；编排走入口 command + 主会话调度角色 agent，不用 workflow。
 
 ## 组件
 
@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | command | [/refactor:init](commands/init.md) | 项目级规范初始化：`.claude/rules/refactoring.md` + `project.local.yaml` 的 `nexusops.refactor` 分节与 `nexusops.env` 老仓 KEY 收口（每项目一次） |
 | command | [/refactor:start](commands/start.md) | 主编排：主会话当重构总监，八阶段（意图→前置→盘点→规则→计划→基线→执行→验证→收尾），三道人工门 |
-| command | [/refactor:specs](commands/specs.md) | 存量逆向需规：主会话当逆向编排者，盘点→提取（含债与优化收割）→交叉复核→翻译成 as-is 需规→忠实性三查，两道人工门；全程零代码改动，产物接 agile-dev 交付链 |
+| command | [/refactor:specs](commands/specs.md) | 存量逆向需规：主会话当逆向编排者，盘点→提取（含债与优化收割）→交叉复核→翻译成 as-is 需规→忠实性三查，两道人工门；全程零代码改动 |
 | command | [/refactor:verify](commands/verify.md) | 独立验证：建议新会话跑——执行者不给自己开证明，重推导证据 + 脚本算判定 |
 | command | [/refactor:status](commands/status.md) | 进度查询：纯读状态文件报阶段/单元/判定/下一步命令（断点续跑入口） |
 | agent | [@refactor:refactor-analyst](agents/refactor-analyst.md) | 存量分析师：盘点/复杂度/债/风险分级（只读） |
@@ -76,9 +76,3 @@ proof_pack.py <工作区根> <name>
 ## 产物载体原则
 
 插件产物只有两类：项目级规范载体（rules/refactoring.md + `project.local.yaml` 的 `nexusops.refactor` 分节与 `nexusops.env` 老仓 KEY，全是既有机制载体）与过程产物（`.claude/refactor/<name>/`）。**不建根级事实文件**——基线提交等团队长期事实并入项目既有载体（README 原始仓段 / docs/ 主题文档），插件引用不重建；存量散落文件只出合并建议不代做；随提交即过时的活数据快照（规模统计等）不落盘，现场查 git。
-
-## 分工边界
-
-- **与 agile-dev**：agile-dev 管「需求→交付」通用链（正向 to-be 设计走 /agile-dev:design）；refactor 管「存量专项链」——逆向需规（specs，as-is 现状冻结）、规则提取、基线钉行为、证明协议是通用链没有的。存量演进先 specs 冻结现状再进交付链，动结构走 start。两插件独立，零代码接线（specs 产物落项目文档库，agile-dev 直接消费）。
-- **与 harness**：`project.local.yaml` 机器私有信息收口机制本体归项目初始化入口，refactor:init 只增量补 KEY；项目机制 rules（verification-gates 等）真相源在项目 `.claude/rules/`，agent 运行时只读项目版。
-- **可选增强**：`jacoco:jacoco`（Java 覆盖率证据）、`performance:performance-testing`（热点单元性能口径）——装了用，没装按通用方法并如实标注。

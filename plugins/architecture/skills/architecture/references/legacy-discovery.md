@@ -22,7 +22,7 @@
    - 选安全路径时读本文「安全改动路径」(每步成功判据、回滚条件),只做现状理解、不谈改动时不要读。
 8. 交付:地图 + 未知清单 + 验证计划 + 安全改动路径。
 
-出图走 `diagramming:diagramming`。已确认的结构转常规建模进 [system-modeling.md](system-modeling.md),目标态与迁移路线进 [evolution-planner.md](evolution-planner.md)。
+出图按图格式约定执行。已确认的结构转常规建模进 [system-modeling.md](system-modeling.md),目标态与迁移路线进 [evolution-planner.md](evolution-planner.md)。
 
 ## 证据阶梯
 

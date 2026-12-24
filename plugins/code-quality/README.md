@@ -15,13 +15,6 @@
 | --- | --- |
 | `/code-quality:mutation` | 按改动范围、模块或 AC 样例跑变异，分诊 killed / survived / error |
 
-## 边界
-
-- **覆盖率采集**：`jacoco:jacoco`（采集专项）；补测闭环 / ROI 排队 / 覆盖率 CLI：`autotest:autotest-loop`。
-- **AC 样例变异方法论**：`autotest:test-design`（schema、runner 契约、判定与返工）。
-- **diff 审查方法论**：`code-review:code-review`；变异检查纪律：`tdd:tdd`。
-- **交付门控编排**：`agile-dev`（本插件只提供度量方法与 gate 调用，不做流程调度）。
-
 ## 依赖
 
 - 度量命令面由公共 CLI `nexusops-insight` 提供：`metrics doctor / install / gate`、`logs clean`（随团队 CLI 分发）。

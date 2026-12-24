@@ -1,6 +1,6 @@
 # go 插件
 
-Go 服务端 / gRPC / CLI / 后台 worker 编码规范 skill 集。跨项目通用、自包含（规则真相源在本插件 skill 与 reference，不读项目本地 rules）。覆盖「怎么写代码」「怎么保证质量」与「怎么验证」，工程骨架的 What 归 `project` 插件，编码 How 归本插件。
+Go 服务端 / gRPC / CLI / 后台 worker 编码规范 skill 集。跨项目通用、自包含（规则真相源在本插件 skill 与 reference，不读项目本地 rules）。覆盖「怎么写代码」「怎么保证质量」与「怎么验证」。
 
 > **技术基线**：Go 1.26 · 标准库 `net/http` 优先（Go 1.22+ 方法路由）· Chi 为常用轻量路由 · sqlc + pgx v5 · `log/slog` · Prometheus · 标准库 `testing`。项目已有 gin/echo/GORM/database/sql 时按现状适配，不硬套基线。
 
@@ -23,7 +23,7 @@ Go 服务端 / gRPC / CLI / 后台 worker 编码规范 skill 集。跨项目通�
 | [go-error-handling](skills/go-error-handling/SKILL.md) | `%w` 包装、sentinel/自定义错误、`errors.Is/As`、边界错误分层、禁重复日志、panic/recover、HTTP/gRPC 错误映射 |
 | [go-testing](skills/go-testing/SKILL.md) | 标准库 testing、表驱动、httptest、testutil fixtures、DB 事务回滚/隔离库、共享库并行断言、fake 优先、golden、`-race`、benchmark/fuzz、集成 build tag |
 | [go-observability](skills/go-observability/SKILL.md) | slog 结构化日志、级别、request id、脱敏、Prometheus RED/USE 指标、OpenTelemetry 可选、health/readiness |
-| [go-performance-profiling](skills/go-performance-profiling/SKILL.md) | pprof（CPU/heap/block/mutex/goroutine）、`go tool pprof`、bench + benchstat、trace、逃逸分析、alloc 取证；负载压测归 `performance:performance-testing` |
+| [go-performance-profiling](skills/go-performance-profiling/SKILL.md) | pprof（CPU/heap/block/mutex/goroutine）、`go tool pprof`、bench + benchstat、trace、逃逸分析、alloc 取证 |
 | [go-cli-worker](skills/go-cli-worker/SKILL.md) | CLI（cobra/pflag/flag、命令结构、配置优先级、退出码、信号）与后台 worker/daemon（生命周期、优雅停机、重试/退避、幂等、at-least-once、outbox、cron、backfill、单实例锁） |
 
 ## 技术基线
@@ -37,13 +37,4 @@ Go 服务端 / gRPC / CLI / 后台 worker 编码规范 skill 集。跨项目通�
 
 ## 为什么没有 lint hook
 
-Go 的机械规则由 `gofmt`、`go vet`、staticcheck、golangci-lint 在写码与 CI 时拦截，比 grep hook 准且可自动修；语义类规范（包边界、context 生命周期、事务、并发安全）靠 skill + code-review 对照。本插件不重复造一层模式匹配兜底。
-
-## 与其他插件的分工
-
-- 工程骨架 / 版本基线 / 新项目初始化 → `project` 插件（`references/standards/go.md`）。
-- 数据库设计与零停机迁移方案 → `db` 插件；sqlc / pgx 操作纪律与迁移执行在本插件。
-- 代码审查流程与横切缺陷库 → `code-review` 插件；Go 专项审查信号见其 `reference/go-backend-review.md`。
-- Dockerfile / compose → `devops` 插件（`docker` skill 的 `references/go/`）。
-- 接口负载压测 → `performance` 插件；Go profiling / pprof 取证在本插件。
-- 安全编码攻击面清单 → `security` 插件。
+Go 的机械规则由 `gofmt`、`go vet`、staticcheck、golangci-lint 在写码与 CI 时拦截，比 grep hook 准且可自动修；语义类规范（包边界、context 生命周期、事务、并发安全）靠 skill 对照。本插件不重复造一层模式匹配兜底。

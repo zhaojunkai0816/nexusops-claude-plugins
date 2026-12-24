@@ -363,7 +363,7 @@ const changed = payload.tool_response?.bashEditDiff?.changedFiles
 
 **反例**
 
-A 插件的 hook 直接 `join(pluginRoot, '..', 'B-plugin', 'scripts', 'tool.sh')` 取兄弟插件脚本执行（曾实例：guardian 取 agile-dev 的交接脚本，机制归位自家后消失）。
+A 插件的 hook 直接 `join(pluginRoot, '..', 'B-plugin', 'scripts', 'tool.sh')` 取兄弟插件脚本执行（曾实例：guardian 取 superteam 的交接脚本，机制归位自家后消失）。
 
 **为什么错**
 

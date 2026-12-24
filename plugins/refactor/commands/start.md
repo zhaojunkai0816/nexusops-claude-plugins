@@ -64,7 +64,7 @@ allowed-tools: Agent, Skill, Read, Write, Edit, Grep, Glob, Bash, ToolSearch, To
 9. S7 验证：调 `@refactor:refactor-verifier`（投喂单元清单 + 轨）→ 脚本判定呈现 → FAIL 逐原因回炉（executor 修 / test-engineer 补录），同单元 3 轮上限仍不过停下问用户 → 人工门③：差异接受 + 签收（全留白给用户）。
 10. S8 收尾：读 `DECISIONS.md` 汇总；先汇总各 agent 报告末的「学习事件候选」+ 你的调度观察
     - 没有候选 → 显式记「本轮无沉淀项」，不加载方法论
-    - 有候选 → 用 Skill 工具加载 `better-project:self-improving` 做知识沉淀判定，落项目既有载体
+    - 有候选 → 做知识沉淀判定，落项目既有载体
     - 汇总交付（见下）
 11. 交付汇总：对用户怎么说，先说结论（做到哪、每个单元能不能证明行为不变），再说可复核的证据（判定文件/测试结果路径），再列没做或跳过的项与原因，最后列需要你拍板的事
     - 用户可见文本不出现内部代号（PROVEN / NOT PROVEN / S 编号 / 脚本名 / 内部枚举），判定翻成结果语言（行为保持不变 / 还不能证明），产物文件里可以保留

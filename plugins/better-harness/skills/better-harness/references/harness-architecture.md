@@ -27,7 +27,7 @@
 
 - **Harness 架构 Owner（Better Harness）**：任务能力模型、组件选择、职责分配、加载边界、组合与整体协作。
 - **专业组件 Owner**：Better Skill、Better Agent、Better Hook 等维护各自组件内部专业标准；Better Writing 维护 Harness 资产表达质量。
-- **项目/插件产品 Owner**：Better Project 维护项目标准落地；Better Plugin 维护插件产品边界、Manifest、插件依赖、Bundle、Marketplace 与发布。
+- **项目/插件产品 Owner**：Better Project 维护项目级 AI 工程体系（项目 Harness 与成熟度评估）；Better Plugin 维护插件产品边界、Manifest、插件依赖、Bundle、Marketplace 与发布。
 
 Harness 可以引用或装配专业 Owner 的方法，但不得复制其整套规范。提及某个 Skill 不等于它已加载或执行；必须区分引用、声明、加载、调用、委派和实际执行。
 
@@ -76,7 +76,7 @@ Reference 不是把主 Skill 拆成许多文件的容器。只有当知识有独
 
 ## 7. 任务形态适配
 
-项目级 Harness 关注项目上下文、Rules、工程标准和仓库生命周期；插件级 Harness 关注插件提供的组件、依赖能力与消费边界；混合仓库必须先划分项目资产、插件资产和示例/第三方资产，再建立跨域关系。插件 Manifest、Marketplace 与安装依赖归 Better Plugin；项目初始化和标准落地归 Better Project。
+项目级 Harness 关注项目上下文、Rules、工程标准和仓库生命周期；插件级 Harness 关注插件提供的组件、依赖能力与消费边界；混合仓库必须先划分项目资产、插件资产和示例/第三方资产，再建立跨域关系。项目级 Harness 的审计与治理归 Better Project；插件 Manifest、Marketplace 与安装依赖归 Better Plugin。
 
 ## 8. 架构自检
 

@@ -1,6 +1,6 @@
 # jacoco 插件
 
-本地 JaCoCo 覆盖率**采集专项**：指导如何产出同源 `.exec`（及 Maven HTML 报告）与 ratchet 门禁——与业务仓、平台 Job 解耦。分析、补测闭环与覆盖率看板归 autotest 插件，本插件只管「拿到覆盖率数据」。
+本地 JaCoCo 覆盖率**采集专项**：指导如何产出同源 `.exec`（及 Maven HTML 报告）与 ratchet 门禁——与业务仓、平台 Job 解耦。本插件只管「拿到覆盖率数据」。
 
 | Skill | 用途 |
 | --- | --- |
@@ -20,12 +20,3 @@
 ```text
 /plugin install jacoco@nexusops-plugins
 ```
-
-## 与 autotest 插件的分工
-
-| 能力 | 归属 |
-| --- | --- |
-| 补测闭环（循环 / ROI / `.autotest-loop/` 工作区） | `autotest:autotest-loop` |
-| CLI 用法（report / store / analyze / suggest / diff / trend） | `autotest:autotest-loop` |
-
-分析端 CLI（`nexusops-autotest-loop-cli`）随 autotest 插件分发并挂 PATH；本插件只产出 `.exec`，拿到数据后的 store / 分析 / 补测一律走 autotest 插件。

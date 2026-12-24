@@ -11,11 +11,11 @@
 | `/performance:analyze` | 不知道慢在哪、要先定位瓶颈与热点 | 分层诊断报告 + 跨层链路 + 待验证测试清单 |
 | `/performance:test` | 已知要测什么、要跑门禁或建基线 | 三要素报告 + 门禁/基线结论 |
 
-分析只读取证、不改码、不跑负载压测；测试执行可判定层按目标或基线判定，基准与执行计划只出测量与证据。编码层「怎么写才快」仍归各栈性能 coding skill。
+分析只读取证、不改码、不跑负载压测；测试执行可判定层按目标或基线判定，基准与执行计划只出测量与证据。
 
 ## 能力分布
 
-本插件放**跨栈通用**的这几块；栈专项取证分布在对应栈插件，避免加载无关语言内容：
+本插件放**跨栈通用**的这几块：
 
 | 能力 | 位置 | 管什么 |
 | --- | --- | --- |
@@ -27,12 +27,6 @@
 | 接口/服务负载测试 | 本插件 `performance-testing` | 场景分层、环境与数据三要素、判定口径、基线对比、报告 |
 | k6 实现与场景模式 | 本插件 `k6-performance-testing` | executor 选型、通用场景模式库、thresholds/自定义指标、生命周期、运行与 CI、常见陷阱 |
 | 性能测试执行 | 本插件 `performance-tester` agent | 写场景、跑 smoke/load/stress/soak、建基线、出三要素报告 |
-| Java 微基准 / JVM 取证 | `java:java-performance-profiling` | JMH、async-profiler、arthas、GC/线程 |
-| Python profiling / 内存 | `python:python-performance-profiling` | cProfile、py-spy、tracemalloc、查询次数 |
-| Go pprof / bench | `go:go-performance-profiling` | pprof、benchstat、trace、逃逸分析 |
-| SQL 执行计划 / 索引 | `db:db-performance-profiling` | EXPLAIN、慢查询、索引命中 |
-
-前端加载/运行时指标（Lighthouse CI、bundle 体积、Web Vitals、React Profiler / Vue DevTools）的方法论归 `web:web-performance-testing`，由 `/performance:analyze` 与 `/performance:test` 按层调用，不在本插件重复。
 
 ## 何时跑（专项）
 
@@ -91,10 +85,6 @@
 ## 分工
 
 - 本插件两个入口管**跨层诊断与量化验证**：`/performance:analyze` 定位前端、接口、语言运行时、数据库的瓶颈；`/performance:test` 执行对应层测量与门禁判定。k6 场景实现细节归 `k6-performance-testing`，通用判定与报告归 `performance-testing`。
-- 前端指标（Lighthouse CI / bundle / Web Vitals / Profiler）的方法论归 `web:web-performance-testing`，由两个入口按层调用；判定口径与产物落点仍以 `performance:performance-testing` 为真相源。
-- 栈内取证（JMH/JVM、Python profiling、Go pprof、SQL 执行计划）在对应栈插件，由两个入口按层加载。
-- 编码层怎么写才快归各栈性能 coding skill：`java:java-coding-style`（性能编码纪律）/ `vue:vue-performance` / `vercel-react-best-practices:react-best-practices` / `python:python-data-access`（N+1/分页）等。
-- 浏览器底层调试归 `chrome-devtools-mcp`；JVM 调优/GC 参数与架构级扩容不归本插件。
 
 ## 依赖
 
@@ -103,4 +93,3 @@
 - 语言运行时：JMH（项目依赖）、async-profiler / arthas、py-spy、Go pprof 内置。
 - 数据库：只读账号 + 对应数据库客户端。
 - 对比脚本：Python 3 标准库，无第三方依赖。
-- 栈专项工具见对应插件 README；前端 Lighthouse CI / bundle 工具见 `web` 插件 README。

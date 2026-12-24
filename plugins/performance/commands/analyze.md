@@ -15,7 +15,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 ## 定位与边界
 
 - 做：分层诊断前端、接口、语言运行时、数据库的性能现状，定位瓶颈与热点，产出证据化报告与待验证测试计划。
-- 不做：跑负载压测、建基线、判定达标（归 `/performance:test`）；改代码优化（归各栈开发角色）；容量与架构决策（归 `agile-dev:architect`）；功能或安全测试。
+- 不做：跑负载压测、建基线、判定达标（归 `/performance:test`）；改代码优化（归各栈开发角色）；容量与架构决策（归 `superteam:architect`）；功能或安全测试。
 - 公共入口：四层都过一遍；用户只点名一层时聚焦该层，其余层在报告里写「未覆盖 + 原因」，不默认健康。
 
 ## 第 0 步：范围与依据
@@ -70,8 +70,8 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 给「下一步精确命令」，可直接粘贴：
 
 - 需要量化验证 → `/performance:test <范围>`。
-- 需要改代码 → `agile-dev:java-developer` / `agile-dev:python-developer` / `agile-dev:go-developer` / `agile-dev:react-developer` / `agile-dev:vue-developer`。
-- 需要定容量或架构 → `agile-dev:architect`。
+- 需要改代码 → `superteam:java-developer` / `superteam:python-developer` / `superteam:go-developer` / `superteam:react-developer` / `superteam:vue-developer`。
+- 需要定容量或架构 → `superteam:architect`。
 - 单条 SQL 深挖 → `db:db-performance-profiling`。
 
 ## 红线

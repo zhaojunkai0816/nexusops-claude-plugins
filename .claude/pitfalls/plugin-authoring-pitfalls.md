@@ -6,7 +6,7 @@
 
 ## 一、skill 读项目本地 rules（通用方法论 skill 自包含原则）
 
-> 本反模式约束**通用方法论 skill**（java/react/pytest/playwright/code-review/product-design 等）自包含、跨项目通用，不读项目本地 rules。**agile-dev 编排入口（skill）/agent 是例外**——它们不是通用方法论 skill，跑在已被 harness init 的具体项目里，读项目 `.claude/rules/` 拿项目特化的 Gate 命令/陷阱/契约实例化（见末尾例外条款）。
+> 本反模式约束**通用方法论 skill**（java/react/pytest/playwright/code-review/product-design 等）自包含、跨项目通用，不读项目本地 rules。**superteam 编排入口（skill）/agent 是例外**——它们不是通用方法论 skill，跑在已被 harness init 的具体项目里，读项目 `.claude/rules/` 拿项目特化的 Gate 命令/陷阱/契约实例化（见末尾例外条款）。
 
 ### 反例
 
@@ -50,9 +50,9 @@ skill（含 references）**禁止**反向引用「谁在用它」——不写「
 
 - **为什么错**：skill 的定义是通用自包含。写死消费者 = 消费方改名/合并时 skill 跟着改（ui 评审角色两轮更名都牵连过 skill 文案）；装到没有那个 agent 的环境，描述变死引用、误导触发判断。
 - **正例**：SKILL.md description 只写自己是什么、何时触发；不写“谁在用它”，也不写归属路由（反模式八）；正文如「本 skill 是 a11y 审查的可执行检查清单（独立可用）」。
-- **反例**：SKILL.md 里「agile-dev:uiux-reviewer（a11y 深审模式）跨插件加载的执行清单」「部署执行（查 agile-dev:devops-engineer）」。
-- **分工说明的合法位置**：谁加载本 skill 写在**插件 README / plugin.json description**（插件层分工说明，仓库规范允许）；agent 侧自己声明加载哪个 skill（agent → skill 单向）。**同插件例外**：插件内 command↔skill 的装配接线（如 better-project 命令与 better-project:version-management 的「确认后装配」约定）允许在 SKILL.md 一句带过——同插件同版本同发版，不构成跨插件耦合；禁的是跨插件写死消费者。
-- **例外**：专门承担跨插件协作契约的 reference 不在此列（如 `better-project:project-knowledge` 的 SKILL.md——其存在意义就是 knowledge↔agile-dev 的落盘交接约定）；观测数据模型里描述事件来源（「agent 调度——agile-dev 编排路径」）属生态事实陈述，允许。
+- **反例**：SKILL.md 里「superteam:uiux-reviewer（a11y 深审模式）跨插件加载的执行清单」「部署执行（查 superteam:devops-engineer）」。
+- **分工说明的合法位置**：谁加载本 skill 写在**插件 README / plugin.json description**（插件层分工说明，仓库规范允许）；agent 侧自己声明加载哪个 skill（agent → skill 单向）。**同插件例外**：插件内 command↔skill 的装配接线（如 superteam 命令与 superteam:version-management 的「确认后装配」约定）允许在 SKILL.md 一句带过——同插件同版本同发版，不构成跨插件耦合；禁的是跨插件写死消费者。
+- **例外**：专门承担跨插件协作契约的 reference 不在此列（如 `superteam:project-knowledge` 的 SKILL.md——其存在意义就是 knowledge↔superteam 的落盘交接约定）；观测数据模型里描述事件来源（「agent 调度——superteam 编排路径」）属生态事实陈述，允许。
 
 ### 引用优先自家收录版 + 命名空间全称（硬规范）
 
@@ -72,20 +72,20 @@ agent/command 引用 skill 时：
 
 **读项目 verification-gates 的合规判例**（2026-11-17 skill 全量评审立的边界，2026-11-17 评审中两批代理判定冲突后统一）：通用方法论 skill 读项目 `.claude/rules/verification-gates.md` 拿真实 Gate 命令，**同时满足以下两条才合规，任一不满足即本反模式**：
 
-1. **缺失可退化**：项目无该文件时按通用命令形态执行（兜底在 better-project 插件门禁底稿「各栈命令形态速查」），不空转不臆造——拿掉项目文件后方法论仍完整；
+1. **缺失可退化**：项目无该文件时按通用命令形态执行（兜底在 superteam 插件门禁底稿「各栈命令形态速查」），不空转不臆造——拿掉项目文件后方法论仍完整；
 2. **自述自洽**：skill 自身声明了「自包含 / 不读项目本地文件」的，正文不得再写读项目 rules 的路径——声明与行为矛盾本身即违规。实例：java-coding-style 一处声明自包含、另一处写读 verification-gates.md → 判违规整改；react / vue / python 同类写法因有通用兜底且无自相矛盾的声明 → 判合规。
 
-### 例外条款：agile-dev 编排入口（skill）/agent 读项目 rules
+### 例外条款：superteam 编排入口（skill）/agent 读项目 rules
 
-agile-dev 编排入口（`/agile-dev:design`、`/agile-dev:director`，skill 形态手动触发）调度下的角色 agent 是**端到端交付编排**，不是通用方法论 skill——它们跑在"已被 `/better-project:project-new` 初始化的具体项目"里，读该项目的 `.claude/rules/` 拿**项目特化的实例化**是合理的（与读 AGENTS.md/MEMORY 同模式）：
+superteam 编排入口（`/superteam:design`、`/superteam:director`，skill 形态手动触发）调度下的角色 agent 是**端到端交付编排**，不是通用方法论 skill——它们跑在"已被 `/superteam:project-new` 初始化的具体项目"里，读该项目的 `.claude/rules/` 拿**项目特化的实例化**是合理的（与读 AGENTS.md/MEMORY 同模式）：
 
 - 读 `.claude/rules/verification-gates.md` 拿项目真实 Gate 命令（比 Grep pom.xml 推断准）
 - 读 `.claude/rules/known-bad-patterns.md` 拿项目特有陷阱（约定级坑 Grep 代码发现不了——"不该怎么写"在代码里没有反例）
 - 读 `.claude/rules/collaboration-contract.md` 拿项目协作契约（纯约定，Grep 代码看不到）
 
-**这不违反自包含**：栈通用方法论（`java:*` / `pytest:*` 等）仍在各栈 skill 的 reference 里（自包含不丢，agent 调 Skill 加载）；**机制类规则**的生成模板——门禁底稿与 known-bad-patterns 骨架在 `better-project` 的 references / assets，collaboration-contract 骨架在 `better-project:project-context` 的 references——都是 `/better-project:project-new` 的**生成模板**——init 已将其实例化填实到项目 `.claude/rules/`（Gate 命令填真实值、踩坑填项目实情），agile-dev 角色 agent 运行时**只读项目版、不加载项目 Harness 方法论 skill 骨架**（骨架版命令是占位符，双份加载 = 双份真相源）。模式是**"存在则读、缺失如实标待确认（项目未 init，建议先跑 `/better-project:project-new`）、不凭记忆、不阻塞"**——不静默按记忆跑。
+**这不违反自包含**：栈通用方法论（`java:*` / `pytest:*` 等）仍在各栈 skill 的 reference 里（自包含不丢，agent 调 Skill 加载）；**机制类规则**的生成模板——门禁底稿与 known-bad-patterns 骨架在 `superteam` 的 references / assets，collaboration-contract 骨架在 `better-project:project-harness` 的 references——都是 `/superteam:project-new` 的**生成模板**——init 已将其实例化填实到项目 `.claude/rules/`（Gate 命令填真实值、踩坑填项目实情），superteam 角色 agent 运行时**只读项目版、不加载项目 Harness 方法论 skill 骨架**（骨架版命令是占位符，双份加载 = 双份真相源）。模式是**"存在则读、缺失如实标待确认（项目未 init，建议先跑 `/superteam:project-new`）、不凭记忆、不阻塞"**——不静默按记忆跑。
 
-> 判据：**通用方法论 skill**（跨项目、装哪都跑）自包含不读项目 rules；**agile-dev 编排入口/agent**（跑在具体项目里、消费该项目 harness init 产物）读项目 rules 拿实例化。两者各司其职。
+> 判据：**通用方法论 skill**（跨项目、装哪都跑）自包含不读项目 rules；**superteam 编排入口/agent**（跑在具体项目里、消费该项目 harness init 产物）读项目 rules 拿实例化。两者各司其职。
 
 ## 二、skill/agent 硬编码具体项目业务名
 
@@ -117,15 +117,15 @@ const specId = args.specId  // 从参数传入，不硬编码
 
 ### 反例认知
 
-"agile-dev 有 code-reviewer，官方 feature-dev 也有 code-reviewer，重复了，删一个。"
+"superteam 有 code-reviewer，官方 feature-dev 也有 code-reviewer，重复了，删一个。"
 
 ### 为什么是误区
 
-同名 agent 跨插件靠**命名空间区分**不冲突（`agile-dev:code-reviewer` vs `feature-dev:code-reviewer`）。官方 feature-dev 和 pr-review-toolkit 都有 code-reviewer，共存。删了反而损失——交付入口要自包含（自带 agent），原子插件要独立可调（也带 agent），两者服务不同场景。
+同名 agent 跨插件靠**命名空间区分**不冲突（`superteam:code-reviewer` vs `feature-dev:code-reviewer`）。官方 feature-dev 和 pr-review-toolkit 都有 code-reviewer，共存。删了反而损失——交付入口要自包含（自带 agent），原子插件要独立可调（也带 agent），两者服务不同场景。
 
 ### 正例
 
-两边都留，各用命名空间。交付链用 `agile-dev:code-reviewer`；通用独立审查走 `code-review:code-review` skill（该插件纯方法论、刻意不带 agent）——别把「删一个」当成解冲突手段。
+两边都留，各用命名空间。交付链用 `superteam:code-reviewer`；通用独立审查走 `code-review:code-review` skill（该插件纯方法论、刻意不带 agent）——别把「删一个」当成解冲突手段。
 
 ## 四、交付链用 workflow 脚本编排（本仓库已放弃 workflow 形态）
 
@@ -144,13 +144,13 @@ Workflow({ scriptPath: 'delivery.mjs', args: {...} })  // 445 行 mjs 编排一�
 
 ### 正例
 
-交付链用入口 command（`commands/<name>.md`，仅 `/插件:名` 手动触发，见 `plugin-development.md`）：主会话调 Agent 工具调度角色 agent，阶段门控、产物落盘。参见 `/agile-dev:design`、`/agile-dev:director`。
+交付链用入口 command（`commands/<name>.md`，仅 `/插件:名` 手动触发，见 `plugin-development.md`）：主会话调 Agent 工具调度角色 agent，阶段门控、产物落盘。参见 `/superteam:design`、`/superteam:director`。
 
 ```markdown
-# /agile-dev:director —— 主会话调 Agent 工具顺序调度角色 agent
-用 Agent 工具调 agile-dev:architect → 业务规则审查 + 技术方案
-门控 PASS 后调 agile-dev:java-developer / react-developer 写码
-再调 agile-dev:code-reviewer 自检门，block 返工重审
+# /superteam:director —— 主会话调 Agent 工具顺序调度角色 agent
+用 Agent 工具调 superteam:architect → 业务规则审查 + 技术方案
+门控 PASS 后调 superteam:java-developer / react-developer 写码
+再调 superteam:code-reviewer 自检门，block 返工重审
 ```
 
 若仍要用 workflow，遵守官方约束：嵌套只能一层，`workflow()` 在 child workflow 里再调 workflow 会 throw；复用 agent（跨插件调 agent 是原生支持）不复用 workflow 脚本。
@@ -261,7 +261,7 @@ description: Java 日志规范。当用户要「打日志、日志级别怎么�
 - **P2（仅 review 建议）**：命名倾向、注释风格 —— review 检查项
 ```
 
-分级粒度随观测数据微调（`better-project:observation` 报告反馈：过严降使用率、过松漏拦截）。
+分级粒度随观测数据微调（`superteam:observation` 报告反馈：过严降使用率、过松漏拦截）。
 
 ### 机检边界
 
@@ -298,7 +298,7 @@ agent 写 spec / 审查报告 / memory / 知识文档时，把工具输出里的
 - 证据：[`src/main/java/com/x/OrderService.java:42`](../../src/main/java/com/x/OrderService.java#L42)
 ```
 
-在产文档的 agent/command 里显式写明这条约束（知识库正文审计的 inline-path 候选会标出路径形态行内代码，判据见 `better-project:project-knowledge` 的 prose-audit）。
+在产文档的 agent/command 里显式写明这条约束（知识库正文审计的 inline-path 候选会标出路径形态行内代码，判据见 `superteam:project-knowledge` 的 prose-audit）。
 
 **行内代码仍用于**：代码标识符、接口名、命令、目录（`docs/spec/`）、不存在的示例占位（`story-<标识>.md`）。**仓库外/环境专属路径不受限**：`.mcp.json` 的 command（MCP spawn PATH 坑）、CRG `repo_root` 传参、服务器部署路径、sibling 仓机器位置——那些本来就是机器本地实情，绝对才是对的。
 
@@ -360,7 +360,7 @@ skill description 的触发词只管**主会话自动触发**；角色 agent 是
 - **生产端**：哪个角色 agent 干这活？把 skill 加进它的必载/按需清单（带触发判定：什么批次加载，如「凡落接口层即载，不等用户提『文档』」）。
 - **审查端**：纪律类 skill 对应的审查门（code-reviewer 等）加对照条目——开发端漏了审查端要能拦住（两道门独立，别指望一道）。
 - **中继可达**：自包含方法论 skill 经核心 skill 的规则来源索引中继也算接线（如 java-coding-style 规则来源列全插件专项），但中继 ≤ 一跳，别指望三级传递。
-- **判定要不要接**：工具型/直驱型不接——用户主动调的（/better-project:project-new）、事件驱动的（incident）、主会话 paths 自动触发已覆盖的（python-quality-gates）、vendored 家族靠自身 description 触发的（ui-ux-pro-max 子 skill）。判据：**交付链角色干活时需要这份纪律吗？** 需要就必须出现在某个消费 agent 的装配清单或核心 skill 索引里。
+- **判定要不要接**：工具型/直驱型不接——用户主动调的（/superteam:project-new）、事件驱动的（incident）、主会话 paths 自动触发已覆盖的（python-quality-gates）、vendored 家族靠自身 description 触发的（ui-ux-pro-max 子 skill）。判据：**交付链角色干活时需要这份纪律吗？** 需要就必须出现在某个消费 agent 的装配清单或核心 skill 索引里。
 
 ---
 
@@ -390,7 +390,7 @@ description: Python 编码规范 skill：……（……，提炼自 bosssoft-au
 ### 正例
 
 - 来源归属整句删除：正文直接从「本 skill 讲…怎么写」开始，不写从哪提炼——项目名、团队泛化都删。
-- 技术锚点指向自家插件/skill：「技术锚点见 `better-project:observation`」，不指向任何项目的文档库路径。
+- 技术锚点指向自家插件/skill：「技术锚点见 `superteam:observation`」，不指向任何项目的文档库路径。
 - 条件关联用泛称保留价值：「项目若有团队 base 库」而非「项目若有 nexusops-base」——条件结构留着（存在则用、缺失跳过），具体库名不进插件。
 - 机器/环境专属配置示例不受限（承接反模式十仓库外路径豁免）：CRG yaml 示例里的 repo 清单、`.mcp.json` command 绝对路径——那是环境实情，不是项目归属。
 
@@ -581,7 +581,7 @@ src/features/<domain>/{pages,components,api.ts,types.ts}
 - **两套域划分**：文件路由框架下路由目录本身就是页面边界，再建平行的 `src/features/` 树，路由与实现脱节，改一个业务要跨两棵树找。
 - **共享无处安放**：自造体系常把共享挤进 feature 内部或另开 `shared/`；而生态惯例本来就是「页面目录 + 顶层共享层（components/api/hooks/stores/utils）」——顶层共享目录是常规，不是缺陷。
 - **目录组织是项目特化**：通用 skill 只该给判定原则（页面放哪、共享何时提升），不能一刀切规定目录名；名字按生态/框架/项目现状定。
-- 实证：`/better-project:project-new` 按该段落盘，页面被初始化到 `features/` 下，与 Vue `views/`、React `pages/` 惯例冲突，直接判为反模式。
+- 实证：`/superteam:project-new` 按该段落盘，页面被初始化到 `features/` 下，与 Vue `views/`、React `pages/` 惯例冲突，直接判为反模式。
 
 ### 正例
 
@@ -621,7 +621,7 @@ src/{components,api,hooks,stores,utils,types}/                   # 跨域共享�
 | 插件 | agent | skills / references |
 | --- | --- | --- |
 | [java](plugins/java/) | （规范 skill + lint hook） | ddd-architecture（+ mybatis-plus ref）+ java-coding-style（+ …ref——控制流结构与分支密度：三轴复杂度预算（嵌套深度/圈复杂度/重复模式）+ 五手法（卫语句/提取降维/表驱动…））+ java-autoconfigure（…装配姿势三档（默认/惰性/@Enable）…）（……一格 2000+ 字，整份组件清单塞进一个表格 cell） |
-| [agile-dev](plugins/agile-dev/) | **交付命令**：/director（智能调度总入口：…升格全链门控——agent 嵌套调度子代理不可用…）/ /design（…质量五维含业务规则四查+规范质检…）…（一行塞一整条流水线说明，表格当文章写） |
+| [superteam](plugins/superteam/) | **交付命令**：/director（智能调度总入口：…升格全链门控——agent 嵌套调度子代理不可用…）/ /design（…质量五维含业务规则四查+规范质检…）…（一行塞一整条流水线说明，表格当文章写） |
 ```
 
 （变体：说明列塞配置路径/规则清单/安装命令；表格中间插空行把一张表截成两截；cell 里堆「84 风格/192 配色/19 条规则」式数字明细；marketplace 描述写成千字组件清单。）
@@ -643,7 +643,7 @@ src/{components,api,hooks,stores,utils,types}/                   # 跨域共享�
 ```markdown
 | 插件 | 形态 | 说明 |
 | --- | --- | --- |
-| [java](plugins/java/) | skill + lint hook | Java 后端编码规范 skill 集：DDD 分层/校验/日志/…/性能取证 + PostToolUse lint hook 两档分流。由 agile-dev 开发 agent 加载 |
+| [java](plugins/java/) | skill + lint hook | Java 后端编码规范 skill 集：DDD 分层/校验/日志/…/性能取证 + PostToolUse lint hook 两档分流。由 superteam 开发 agent 加载 |
 ```
 
 - **流程性内容用列表不用表格**：命令说明/步骤链路是线性文本，用列表小节分段读；表格只留给真正的多对象对照（如收录表「插件 | 上游 | 说明」）。
@@ -661,7 +661,7 @@ src/{components,api,hooks,stores,utils,types}/                   # 跨域共享�
 ### 反例
 
 ```markdown
-# plugins/better-project/skills/project-scaffold/references/java.md
+# plugins/superteam/skills/project-scaffold/references/java.md
 ## 五、大版本迁移预研（暂缓，生态就绪再动）
 > 结论：当前基线留在旧版本……但部分按需依赖未跟上，迁移需专项排期。
 - 待生态就绪再动
@@ -788,10 +788,10 @@ description: 本 skill 用于<能力一句话>。当用户要<关键用例1>、<
 
 | 入口 | 管什么 | 不管什么 |
 | --- | --- | --- |
-| `/better-project:knowledge organize`（本命令） | 知识库内容质量…… | 生命周期去留（→ clean）、纯增量漂移（→ update） |
-| `/better-project:project-sync` | 增量漂移、索引、链接…… | 内容深度重写 |
-| `/better-project:project-sync` | 老项目一次性结构收敛…… | 单篇内容深度 |
-| `/better-project:knowledge curate` | 该不该留、该归谁…… | 新增/改写内容 |
+| `/superteam:knowledge organize`（本命令） | 知识库内容质量…… | 生命周期去留（→ clean）、纯增量漂移（→ update） |
+| `/superteam:project-sync` | 增量漂移、索引、链接…… | 内容深度重写 |
+| `/superteam:project-sync` | 老项目一次性结构收敛…… | 单篇内容深度 |
+| `/superteam:knowledge curate` | 该不该留、该归谁…… | 新增/改写内容 |
 ```
 
 （同一张矩阵在 organize / curate / update 三个 command 正文各写一遍；无任何机检保证一致。）
@@ -808,8 +808,8 @@ description: 本 skill 用于<能力一句话>。当用户要<关键用例1>、<
 ```markdown
 ## 不做（转交）
 
-- 生命周期去留（该不该留、该归谁）→ `/better-project:knowledge curate`
-- 纯机械增量漂移（索引/链接）→ `/better-project:project-sync`
+- 生命周期去留（该不该留、该归谁）→ `/superteam:knowledge curate`
+- 纯机械增量漂移（索引/链接）→ `/superteam:project-sync`
 ```
 
 - 正文只留**可执行的重定向句**，一行一个去向。
@@ -838,7 +838,7 @@ skills/<skill>/references/
     # 反向填实 / 回源 / 保鲜 / 配置计划 / 检索协议 / 深度契约
 ```
 
-（写文档的人被迫加载后端部署流程；查知识的人被迫加载 SOP 写法；`/better-project:knowledge organize` 只为读深度契约也要读全篇。）
+（写文档的人被迫加载后端部署流程；查知识的人被迫加载 SOP 写法；`/superteam:knowledge organize` 只为读深度契约也要读全篇。）
 
 ### 为什么错
 
@@ -1095,7 +1095,7 @@ FAIL    node 不在 PATH
 
 ### 边界
 
-- 子代理上下文不保证自动加载项目规则：agile-dev 角色 agent 的「状态恢复读 `.claude/rules/`」是功能指令，不算路径噪音。
+- 子代理上下文不保证自动加载项目规则：superteam 角色 agent 的「状态恢复读 `.claude/rules/`」是功能指令，不算路径噪音。
 - `.claude/pitfalls/` 与 `docs/` 不自动加载，指向它们的路径必须保留。
 - 「写入目标」路径（initialize 生成到哪个文件）是操作事实，保留；删的是「读取/为准」路径。
 - **checklist 两种合法形态豁免**（四语料实测与判据三问见 [skill-checklist-forms](../../docs/topics/20261128-skill-checklist-forms.md)）：①**产物验证**（官方 plugin-dev 仅有的两处均此形态）——正文无内联验证时机 + 条目全为可独立观测的产物状态断言（「MCP 配置是合法 JSON」「工具出现在 `/mcp` 输出」）；②**纪律收尾闸门**（superpowers TDD 判例）——skill 的失败模式是「压力大时合理化跳步」的纪律执行类，条目挑最易被跳的环节（过程断言）且配「逐项建 todo 执行」机制句，放宣告完成前。两形态都不占的清单仍是换向复述，删。
@@ -1151,9 +1151,9 @@ FAIL    node 不在 PATH
 
 ### 反例三：同一事实复制进 N 个 agent/skill（跨插件样板段）
 
-- ❌ 10 个 agile-dev agent 各自复制同一段：「`/better-project:project-new` 已把 project-harness 的方法论骨架实例化填实…——不再加载 project-harness skill 骨架（防双份真相源）」。
+- ❌ 10 个 superteam agent 各自复制同一段：「`/superteam:project-new` 已把 project-harness 的方法论骨架实例化填实…——不再加载 project-harness skill 骨架（防双份真相源）」。
 - ❌ 同一「怎么加载 project-harness」的解释同时出现在 agent 正文与 harness README。
-- ✅ 装载规则只在 `plugins/agile-dev/skills/agile-delivery-flow/references/` 一个文件或 README 写一次；agent 只留「机制规则读项目 rules」一句。
+- ✅ 装载规则只在 `plugins/superteam/skills/agile-delivery-flow/references/` 一个文件或 README 写一次；agent 只留「机制规则读项目 rules」一句。
 
 ### 为什么错
 

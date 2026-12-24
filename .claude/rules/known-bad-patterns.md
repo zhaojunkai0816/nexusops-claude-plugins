@@ -4,7 +4,7 @@
 
 ## 一、通用方法论 skill 自包含（P0）
 
-通用方法论 skill 不读项目本地 `.claude/rules/`，项目专属靠 agent 运行时 Grep 代码；例外：agile-dev 编排入口可读项目 rules 拿机制实例化（存在则读、缺失标待确认、不阻塞）。引用方向单向 agent → skill，用完整 `插件名:skill名`，已收录同源用自家版。
+通用方法论 skill 不读项目本地 `.claude/rules/`，项目专属靠 agent 运行时 Grep 代码；例外：superteam 编排入口可读项目 rules 拿机制实例化（存在则读、缺失标待确认、不阻塞）。引用方向单向 agent → skill，用完整 `插件名:skill名`，已收录同源用自家版。
 
 ## 二、不硬编码具体项目业务名（P0）
 
@@ -12,7 +12,7 @@
 
 ## 三、同名 agent 跨插件靠命名空间共存（P1）
 
-同名 agent 跨插件靠命名空间共存（`agile-dev:code-reviewer` 与 `feature-dev:code-reviewer` 不冲突），禁删同名 agent 解冲突。
+同名 agent 跨插件靠命名空间共存（`superteam:code-reviewer` 与 `feature-dev:code-reviewer` 不冲突），禁删同名 agent 解冲突。
 
 ## 四、交付链用入口编排，不用 workflow 脚本（P0）
 

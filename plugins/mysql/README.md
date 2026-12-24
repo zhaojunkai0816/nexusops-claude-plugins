@@ -39,7 +39,7 @@ nexusops-plugins config env.MYSQL_HOST   # 单键读取
 
 ## 安全建议
 
-给 agent 用**只读账号**（仅 SELECT 权限）。写操作走受控流程（`db:db-design-migration` 的迁移方法论），不要让 agent 裸写库。
+给 agent 用**只读账号**（仅 SELECT 权限）。写操作走受控流程，不要让 agent 裸写库。
 
 ## 官方信息
 
@@ -48,9 +48,3 @@ nexusops-plugins config env.MYSQL_HOST   # 单键读取
 | 客户端 | MySQL client / MariaDB client（`mysql` 或 `mariadb`） |
 | 生态参考 | <https://dev.mysql.com/doc/refman/8.0/en/mysql.html> |
 | 配置 | `project.yaml`（共享）+ `project.local.yaml`（机器私有），经 `nexusops-plugins` CLI 读取 |
-
-## 分工
-
-- **本插件**：MySQL 查询通道（agent 运行时看表/查数/核对数据）。
-- **db 插件**：库表设计与零停机迁移**方法论**（选型矩阵/Expand-Contract/回滚脚本）——设计迁移方案归它，连库执行核查走本插件。
-- Java 项目联调：`java` 插件 MyBatis 规范 + 本插件查表验证，互不重叠。

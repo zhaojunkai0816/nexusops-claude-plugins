@@ -8,7 +8,7 @@ Java 后端编码规范 skill 集，附带一个 PostToolUse 红线 lint hook（
 
 - `ddd-architecture`：四层分层落地与归层决策。
 - `java-coding-style`：命名、注释、追踪号、性能影响评估与性能编码纪律写在正文，枚举设计、工具类选用、Lombok 样板、MapStruct 对象映射、注释机检矩阵、控制流放在它的 reference。
-- `java-performance-profiling`：性能量化取证，包括 JMH 微基准、async-profiler 火焰图、arthas 在线诊断、GC 与线程 dump。接口负载压测归 `performance:performance-testing`。
+- `java-performance-profiling`：性能量化取证，包括 JMH 微基准、async-profiler 火焰图、arthas 在线诊断、GC 与线程 dump。
 - `java-validation`、`java-logging`、`java-error-handling`：校验注解、日志、异常体系，后两者配模板 reference。
 - `java-autoconfigure`、`java-concurrency-guard`、`java-sensitive-data`、`redis-cache`：自动装配、并发防护、敏感数据、缓存，各配模板 reference。
 - `java-api-doc`：接口文档（springdoc、OpenAPI3，面向 Boot 4）。
@@ -21,7 +21,7 @@ Java 后端编码规范 skill 集，附带一个 PostToolUse 红线 lint hook（
 ## 交付纪律
 
 - 语义类规范（分层依赖、枚举 code 加 label、雪花 ID 序列化等）靠 skill 保证。
-- 每批性能影响评估是硬约束。`java-coding-style` 的「性能影响评估」要求每批回答三问并留结论，判定为「有」再逐条对照 `java-coding-style` 的性能编码纪律，判定为「无」也要留理由。量化验证上，接口负载压测和基线对比走 `performance:performance-testing`，Java 微基准和 JVM 取证走 `java:java-performance-profiling`。
+- 每批性能影响评估是硬约束。`java-coding-style` 的「性能影响评估」要求每批回答三问并留结论，判定为「有」再逐条对照 `java-coding-style` 的性能编码纪律，判定为「无」也要留理由。量化验证上，Java 微基准和 JVM 取证走本插件的 `java-performance-profiling`。
 - Stop 收尾复查。Stop hook 对 git 工作区未提交改动（含未跟踪文件）跑同一套引擎，有 ERROR 就 block 续跑一轮修复，用 `stop_hook_active` 护栏防循环，复查器自身失败静默、不锁会话。只有 WARN 不拦，因为 W 已由 PostToolUse 对改动文件报过，Stop 不重复，工作区长期 dirty 也不刷屏。
 - SessionStart 健康探测。会话启动探测 nexusops-host 和 Node 是否就绪，缺失时经 additionalContext 一次性提示，门禁不假绿；PostToolUse 改了实现文件而本会话没动测试时提醒补测，会话内一次，不阻断。
 
@@ -53,13 +53,3 @@ nexusops-plugins lint <file.java | dir>
 - hook 失败静默，exit 0，绝不阻塞 Claude。ERROR 档红线经 PostToolUse exit 2 送 stderr（非阻断），只有 WARN 档提醒走 `hookSpecificOutput.additionalContext` 注入。
 - lint 只收模式匹配可查、无需语义理解的规则；语义类规则进 skill，不塞 lint。
 - 版本或描述改动须同步 `plugin.json` 和根 `marketplace.json`（逐字一致）。
-
-## 搭配推荐：代码智能 LSP（消费侧自装）
-
-装官方 `jdtls-lsp` 插件（Eclipse JDT LS）获得 Java 代码智能，跳转定义、引用查找、符号搜索走 LSP。
-
-```
-/plugin install jdtls-lsp@claude-plugins-official
-```
-
-它比插件自带 `.lsp.json` 稳（版本随官方插件维护，不自带 server 产物），本插件不捆绑，消费方按需安装。

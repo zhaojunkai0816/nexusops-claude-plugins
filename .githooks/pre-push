@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-# pre-push —— 远端 ahead 时拦 push，提示先 git pull --rebase；无 upstream / fetch 失败 / 异常一律放行
-# canonical = plugins/better-project/scripts/pre-push，本文件为逐字拷贝，改两处双向同步
+# pre-push —— push 前同步检查（git 机制类门禁，自包含零依赖，不调 CLI）。
+#
+# 判定：远端 upstream 有本地没有的新提交即拦，提示先 git pull --rebase 再推。
+# 边界：无 upstream / fetch 失败 / 空仓库 / detached HEAD 一律放行——网络与远端异常让 push 自身如实报错，hook 不重复报。
+# 分发：canonical = plugins/superteam/scripts/pre-push，经 superteam 插件 scripts/git-gate.sh 装进消费项目；
+#       本仓 .githooks/pre-push 为其逐字拷贝，改动两处双向同步。裁定见 docs/decisions/adr-20261204-git-gate-placement.md。
 set -u
 
 cat >/dev/null 2>&1 || true

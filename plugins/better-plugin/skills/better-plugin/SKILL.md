@@ -14,7 +14,7 @@ Better Plugin 是 Claude Code 插件产品架构、端到端开发工作流和�
 - **Anthropic 官方 plugin-dev**：Claude Code 插件平台知识、组件实现规范、官方创建辅助 Agent 与 Validator。平台事实以上游官方能力为准。
 - **Better Harness**：Harness 任务建模、组件选型、Skill 组合、加载、协作、交接和整体验收。
 - **Better Harness 内的专业 Skills**：`better-skill`、`better-agent`、`better-hook` 和 `better-writing` 分别维护组件设计与质量标准、表达质量。
-- **项目 Owner / Better Project**：项目初始化、项目级工程骨架和项目标准落地，不归 Better Plugin 接管。
+- **项目 Owner / Better Project**：项目级 AI 工程体系（项目 Harness 与成熟度评估），不归 Better Plugin 接管。
 
 Better Plugin 对 Better Harness 和官方 plugin-dev 声明必需安装依赖；Better Harness 同样直接依赖 plugin-dev，平台机制由官方 plugin-dev 提供，设计与质量标准由 Better Harness 内的专业 Skills 提供。专业 Better Skills 是 Better Harness 插件内的 Skill，不是独立插件依赖。
 

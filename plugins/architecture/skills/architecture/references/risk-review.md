@@ -2,7 +2,7 @@
 
 回答:架构健康吗?哪里有风险/技术债?质量属性够不够?整改优先级怎么排?
 
-单次 diff 审查归 `code-review:code-review`,不在这里做。产物过期与一致性检查进 [architecture-health.md](architecture-health.md),本视图不重复体检。
+单次 diff 审查不在本视图做。产物过期与一致性检查进 [architecture-health.md](architecture-health.md),本视图不重复体检。
 
 ## 适用场景
 

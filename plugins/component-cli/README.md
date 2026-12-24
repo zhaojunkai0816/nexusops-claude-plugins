@@ -27,9 +27,9 @@
 
 **不适用**：
 
-- 只是查 antd/第三方库的现成 API，装本仓库的 `antd` 插件直接用。
+- 只是查 antd/第三方库的现成 API。
 - 想生成业务页面/代码，本方法论聚焦「查得准」，生成类能力应建立在知识面之上。
-- 组件视觉设计、设计系统审美，查前端设计类 skill。
+- 组件视觉设计、设计系统审美。
 
 ## 方法论骨架
 
@@ -66,16 +66,9 @@
 
 skill 会自动加载（`user-invocable: false`，方法论类），按阶段给出方案；需要落地代码时读 `scaffold-templates.md` 起步。
 
-## 与 `antd` 插件分工
-
-- **本插件**：教「怎么给**自研**组件库做知识 CLI」，覆盖数据契约、抽取、命令、接入、质量门。
-- **`antd` 插件**：收录官方 `@ant-design/cli` 的现成能力，查 antd 的 props/示例/token/迁移/诊断。
-
-如果你要做的 CLI 面向的是「包装 antd 的公司组件库」，两个插件可以一起用：`antd:antd` 提供底层组件知识，本插件提供自研库的抽取与封装方法。
-
 ## 开源参考
 
-方法论对照的开源参考实现：[Ant Design CLI](https://github.com/ant-design/ant-design-cli)（MIT）。本插件不复用其代码，只沉淀构建方法；其现成查询能力由本仓库 `antd` 收录插件提供。
+方法论对照的开源参考实现：[Ant Design CLI](https://github.com/ant-design/ant-design-cli)（MIT）。本插件不复用其代码，只沉淀构建方法。
 
 ## 设计边界
 
