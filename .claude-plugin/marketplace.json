@@ -40,8 +40,8 @@
     {
       "name": "react",
       "source": "./plugins/react",
-      "description": "React 前端编码方法论：目录组织/组件库选型（默认 shadcn/ui 禁手搓）/状态管理/常见陷阱 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，项目特化靠 agent Grep 现状",
-      "version": "1.22.0",
+      "description": "React 前端能力集：编码方法论（目录组织/组件库选型默认 shadcn/ui/状态管理/常见陷阱）+ 性能规范 70 条 + 组件组合模式 + Web 界面质量审查 + View Transitions 动效 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，项目特化靠 agent Grep 现状",
+      "version": "1.23.0",
       "relevance": {
         "topic": "React 前端",
         "signals": {
@@ -308,18 +308,6 @@
       "name": "migrate-radix-to-base",
       "source": "./external_plugins/migrate-radix-to-base",
       "description": "shadcn/ui 官方迁移 skill：Radix UI 底座整体迁 Base UI——CLI golden-pair 三方合并重放项目定制、组件级 props/class 对照表、干净树逐组件迁移铁律。管 radix→base 迁移执行。",
-      "version": "0.1.0"
-    },
-    {
-      "name": "vercel-composition-patterns",
-      "source": "./external_plugins/vercel-composition-patterns",
-      "description": "React 组合模式 skill：复合组件/children 优先/显式 variants/状态提升与下放/Context 窄接口设计，每条 incorrect vs correct 对照。管「组件怎么组合、API 怎么设计」。",
-      "version": "0.1.0"
-    },
-    {
-      "name": "vercel-react-best-practices",
-      "source": "./external_plugins/vercel-react-best-practices",
-      "description": "React/Next.js 性能优化 skill：70 条规则按影响分级——消瀑布/包体/取数/重渲染/JS 微优化，每条 incorrect vs correct 对照。管「怎么跑得快」。",
       "version": "0.1.0"
     },
     {

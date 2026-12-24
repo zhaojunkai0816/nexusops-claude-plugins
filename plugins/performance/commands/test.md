@@ -66,7 +66,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 ## 第 4 步：执行
 
 - 接口负载：用 Agent 工具调 `performance:performance-tester`。任务书含压测仓/场景、目标与阈值、环境与数据三要素、场景类型与时长、期望产出（summary JSON 路径 + k6 退出码 + 三要素）。它只改压测仓，不改业务代码。
-- 前端指标：主会话加载 `web:web-performance-testing`，按项目实际框架补 `vue:vue-performance` 或 `vercel-react-best-practices:react-best-practices`；跑 Lighthouse 3 次取中位数、bundle 体积，记录构建版本、设备/网络档位。
+- 前端指标：主会话加载 `web:web-performance-testing`，按项目实际框架补 `vue:vue-performance` 或 `react:react-best-practices`；跑 Lighthouse 3 次取中位数、bundle 体积，记录构建版本、设备/网络档位。
 - 语言运行时：主会话加载 `java:java-performance-profiling` / `python:python-performance-profiling` / `go:go-performance-profiling`，只跑基准对比；需要热点定位转 `/performance:analyze`。优先跑项目已有基准；需要新增基准时只写测试作用域（Java `src/test/java`、Python `benchmarks/`、Go `*_test.go` + build tag），不碰业务代码。
 - 数据库：主会话加载 `db:db-performance-profiling`；用代表性数据跑 EXPLAIN/慢查询，只读账号，只出执行计划证据。
 - 其他语言：按该语言标准 profiler/benchmark 取证；无专项 skill 时标明工具与限制。

@@ -41,6 +41,7 @@ Agile Dev 评审阶段角色：独立评审 UI 设计稿或实现后渲染，只
   - `playwright-cli:playwright-cli` / `chrome-devtools-mcp`：需要真实渲染截图、DOM/网络/运行时取证时，按环境选一个主要工具。
   - `webapp-testing:webapp-testing`：需要走完整业务流程实测时。
   - `performance`：需要性能量化诊断时。
+  - `react:web-design-guidelines`：需要按 Web Interface Guidelines 做代码层 UI 合规审查时。
 - 其余 skill 按 description 命中即载，不预列菜单。
 
 ## 边界

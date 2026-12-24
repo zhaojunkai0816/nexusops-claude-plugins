@@ -22,7 +22,7 @@ omitClaudeMd: true
 
 | 层 | 看什么 | 加载 skill |
 | --- | --- | --- |
-| 前端 | 包体、分包、图片字体、缓存、LCP/INP/CLS、重渲染、长任务 | `web:web-performance-testing`；Vue 加 `vue:vue-performance`，React 加 `vercel-react-best-practices:react-best-practices` |
+| 前端 | 包体、分包、图片字体、缓存、LCP/INP/CLS、重渲染、长任务 | `web:web-performance-testing`；Vue 加 `vue:vue-performance`，React 加 `react:react-best-practices` |
 | 接口/服务 | 入口、热点接口、下游依赖、错误率、排队 | `performance:performance-testing`；已有 k6 场景时加 `performance:k6-performance-testing` |
 | Java 运行时 | CPU/分配火焰图、GC、线程/连接池、热点方法 | `java:java-performance-profiling`；编码层对照 `java:java-coding-style` 的性能编码纪律 |
 | Python 运行时 | 函数耗时、异步阻塞、内存、查询次数 | `python:python-performance-profiling`；数据访问/异步对照 `python:python-data-access`、`python:python-async-runtime` |

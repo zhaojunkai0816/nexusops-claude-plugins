@@ -78,6 +78,12 @@ src/
 - 写操作成功后失效受影响 key（至少列表与详情），失效范围按消费方判断；乐观更新必须配 `onError` 回滚。
 - 状态就近放在用到它的组件里，跨页共享才提升到全局（store、context 或 model）；副作用只做真正的外部同步（订阅 / 事件监听），派生状态在渲染期计算，事件响应写进事件处理器，不用 `useEffect` 模拟。
 
+## 专项 skill
+
+- 组件 API 设计、boolean props 泛滥、复合组件或 Context 拆分：加载 `react:composition-patterns`。
+- 页面或路由切换动效、共享元素 morph、列表重排动画：加载 `react:react-view-transitions`。
+- UI 代码走查、无障碍 / 焦点 / 表单 / 交互合规审查：加载 `react:web-design-guidelines`。
+
 ## 就近 API
 
 归属按「目录组织」的提升判定树：单页消费的请求、类型 alias、hooks、key 留 `pages/<domain>/`（没有私有请求就不建 `api.ts`）；≥2 页面域或非页面共享层消费才提升到 `api/<domain>.ts`、`hooks/use-<hook-name>.ts`、`api/query-keys.ts`，提取时把消费者改过来，原页面目录不留副本。单文件还是拆分跟随项目既有约定。
@@ -116,7 +122,7 @@ src/
 
 结论写成下面三态之一并放进本批输出：`性能影响：无（理由）`、`有（已按 X 处理）`、`待确认（原因加待测点）`。
 
-- 判定为「有」时，加载 `vercel-react-best-practices:react-best-practices` 按影响分级逐条对照；未安装时按通用性能方法处理并在输出里标注。
+- 判定为「有」时，加载 `react:react-best-practices` 按影响分级逐条对照；未安装时按通用性能方法处理并在输出里标注。
 - 批内无法定论的，列入待确认点并给出验证方式，不默认无影响。
 - 验证工具（Lighthouse CI、bundle 分析、React Profiler）加载 `web:web-performance-testing`。
 - 评估必做不等于微优化必做：判定不是热点的，不要撒 `useMemo` 或 `memo`。「不做」是评估后的结论，不是跳过评估的理由。

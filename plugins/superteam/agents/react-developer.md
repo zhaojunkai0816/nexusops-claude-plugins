@@ -36,6 +36,7 @@ skills:
 
 - 公共契约：`superteam:agile-agent-protocol`；预载不可用时用 Skill 工具加载，仍拿不到返回 `BLOCKED(契约未加载)`。
 - 核心 skill：`react:react-coding-style`。
+- 按需专项：组件 API 与组合设计加载 `react:composition-patterns`；页面 / 路由动效与共享元素动画加载 `react:react-view-transitions`；UI 代码合规走查加载 `react:web-design-guidelines`；性能影响评估判定「有」加载 `react:react-best-practices`。
 - 强制触发：认证 / 授权 / 输入处理 / 文件上传 / 外部调用加载 `security:secure-coding`；写 / 改容器资产加载 `devops:docker`；**写 / 改测试文件（`*.test.ts(x)` / `*.spec.ts`）前加载 `web:web-unit-test`**，不凭通用 TDD 记忆直接落测试。
 - 其余 skill 按 description 命中即载，不预列菜单。
 

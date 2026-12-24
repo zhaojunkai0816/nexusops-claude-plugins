@@ -1,20 +1,26 @@
 # react 插件
 
-React 前端编码方法论 skill + PostToolUse 红线 lint hook。跨项目通用（规则真相源在本插件 reference，不读项目本地 rules）。
+React 前端能力包：编码方法论、性能规范、组合模式、UI 审查、View Transitions 动效 + PostToolUse 红线 lint hook。跨项目通用（规则真相源在本插件 reference，不读项目本地 rules）。
 
 ## 组成
 
-- **skills/**：react-coding-style。
+- **skills/**：
+  - `react-coding-style`：编码方法论主入口（目录组织 / 组件库选型 / 复杂交互组件 / 状态管理 / 就近 API / 分批编码与 Gate）。
+  - `react-best-practices`：React / Next.js 性能规范，70 条规则按影响分级，每条 incorrect vs correct 对照。
+  - `composition-patterns`：组件组合与 API 设计规范（复合组件 / children 优先 / 显式 variants / 状态提升 / React 19 API）。
+  - `web-design-guidelines`：Web 界面质量审查清单，按 file:line 输出合规发现。
+  - `react-view-transitions`：React View Transition API 动效专项（页面过渡 / 共享元素 / 定向导航 / Next.js 集成）。
 - 注释门由项目 `eslint-plugin-jsdoc` 在 `pnpm lint` 机械强制。
 - 分层方向（pages/ 域间互引、共享层反向引页面）与参数上限由 `eslint-plugin-boundaries` + `import/no-cycle` + `max-params` 在 lint 与类型检查里机械强制。
 - 语义类规范（组件拆分、状态选型、性能、目录组织 pages/ + 共享层……）靠 skill。
-- **每批性能影响评估（硬约束）**：四问必做并留结论，细则见 react-coding-style。
+- **每批性能影响评估（硬约束）**：四问必做并留结论，细则见 react-coding-style；判定为「有」加载 `react:react-best-practices`。
 - **Stop 收尾复查 + 状态与失败模式**：Stop hook（`hooks/scripts/nexusops-host.sh lint react react ts,tsx,js,jsx,mjs,cjs profile.json stop`）轮次结束时对 git 工作区未提交改动（含未跟踪文件）跑同一套引擎——有 ERROR 拦截 → `decision: block` 续跑一轮修复（`stop_hook_active` 护栏防循环，复查器自身失败静默不锁会话）；仅 WARN 不拦（W 已由 PostToolUse 对改动文件报过，Stop 不重复，工作区长期 dirty 也不刷屏）
 - **SessionStart 健康探测 + 测试伴随提醒**：会话启动探测 nexusops-host / Node 是否就绪（缺失经 additionalContext 一次性提示，门禁不假绿）；PostToolUse 改实现文件而本会话未动测试时提醒补测（会话内一次、不阻断）。
 
 ## 来源
 
 - 分层方向机器门与参数上限基线的实践参考：阿里技术《[AI 写代码越来越快，谁来守住章法？](https://mp.weixin.qq.com/s/jwPPuBWg6J9mu89rBXAXrQ)》（2026-11-17，源自 Uncle Bob 直播及其开源工具族）。
+- `react-best-practices`、`composition-patterns`、`web-design-guidelines`、`react-view-transitions` 收录自 [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills)（MIT），版权归 Vercel 所有。
 
 ## lint 规则（nexusops-plugins 引擎执行）
 
