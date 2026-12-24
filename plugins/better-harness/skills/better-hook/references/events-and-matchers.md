@@ -1,25 +1,25 @@
 # Hook 平台增量与装配口径
 
-选事件、写 matcher 或搭 hooks.json 时读本文件。平台基线（事件清单与语义、matcher 语法、hooks.json 结构、stdin 字段、退出码、stdout JSON 字段）加载 `plugin-dev:hook-development` 并按目标版本官方文档核验；本文件只维护官方基线未覆盖或需要校正的装配口径。
+选事件、写 matcher 或搭 hooks.json 时读本文件。本文件只维护官方基线未覆盖或需要校正的团队装配口径。核验基线：Claude Code v2.1.332，2026-12-24。
 
 ## matcher 与触发增量
 
 - 工具事件的 matcher 覆盖 Bash 时必须同时覆盖 PowerShell。无 Git Bash 的 Windows 不注册 Bash 工具。
 - `if` 按工具限定，如 `Bash(git commit *)`。Bash 与 PowerShell 拆两组各写各的，防某工具忽略 `if` 时双 handler 重复触发。
-- 不用 matcher 做路径过滤；路径过滤在脚本内。
+- 不用 matcher 做路径过滤。路径过滤放在脚本内。
 - 同一个事件的多条 hook 合并到一个 `hooks` 数组，避免重复注册。
 - `if` 不作为权限边界，权限边界用项目 `permissions.deny`。
 
 ## hooks.json 增量与装配
 
-- command 型 hook 写 `type: command`、`command`、`timeout`、`shell`、`onFailure`、可选 `statusMessage`；其他处理器类型按目标版本文档核验。
+- command 型 hook 写 `type: command`、`command`、`timeout`、`shell`、`onFailure`、可选 `statusMessage`。其他处理器类型按目标版本文档核验。
 - 路径用 `${CLAUDE_PLUGIN_ROOT}` 双引号包住，禁绝对路径。
 - Windows 加 `"shell": "bash"` 与 `"onFailure": "continue"`。
 - 命令走薄启动器，启动器只做解释器解析，不解析 YAML、不写业务逻辑。
 - 同一事件的多个 hook 并行执行，不保证顺序。不要靠 hook 顺序传状态，状态写会话键控的临时文件。
-- `async: true` 只用于不阻塞的观测；门禁与注入不能用 async，否则结果来不及生效。
+- `async: true` 只用于不阻塞的观测。门禁与注入不能用 async，否则结果来不及生效。
 - `once` 只在 skill frontmatter 声明的 hooks 上生效，插件 hooks 用会话状态自己去重。
-- 修改共享 settings 时：先读取现有文件；保留无关条目；检查重复处理器和重叠 matcher；验证合并结果；绝不要仅为添加一个 Hook 而替换整个设置文件。
+- 修改共享 settings 时先读取现有文件，保留无关条目。检查重复处理器和重叠 matcher，并验证合并结果。绝不要仅为添加一个 Hook 而替换整个设置文件。
 
 ```json
 {
@@ -44,9 +44,8 @@
 
 ## 平台差异与注意点
 
-- 事件名、可用决策字段和 stdin 字段名以目标 Claude Code 版本的官方文档为准。
 - 路径反斜杠归一正斜杠后再用。
-- mod 入口在 `hooks/hooks.json` 的 `modules` 键，`export function register(on)`，配 `tests/*.test.ts`。
+- mod 入口是 `hooks/hooks.json` 的 `modules` 键。入口导出 `export function register(on)`，并配 `tests/*.test.ts`。
 
 ## 常见错误
 
@@ -57,9 +56,9 @@
 
 ## 自检
 
-- [ ] 事件名与可用决策字段按目标 Claude Code 版本核实。
+- [ ] 事件名与可用决策字段已按官方规范核实。
 - [ ] deny 使用 `permissionDecision` JSON，退出语义按目标事件写对。
-- [ ] stdin 字段按目标版本读取，路径已归一。
+- [ ] stdin 字段按官方规范读取，路径已归一。
 - [ ] 关键路径不建立在不可靠的兜底事件上。
 - [ ] Bash 与 PowerShell 的 matcher 都覆盖，`if` 分组写对。
 - [ ] 路径用 `${CLAUDE_PLUGIN_ROOT}` 双引号，没有绝对路径。

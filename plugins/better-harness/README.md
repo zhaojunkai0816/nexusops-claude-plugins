@@ -34,12 +34,27 @@
 
 ## Reference 体系
 
-| Reference | 唯一知识域 | 加载时机 |
-| --- | --- | --- |
-| [architecture-method.md](skills/better-architecture/references/architecture-method.md) | 工作负载、能力分解、执行模型、组件综合、交互与状态、自动化与保障、权衡与验证、正反案例 | 架构设计与能力拆分 |
-| [orchestration-and-coordination.md](skills/better-architecture/references/orchestration-and-coordination.md) | 能力装配（设计层 + 规范层）、多 Skill 组合、Agent 委派与加载、并行、交接、状态、门禁与失败恢复 | 多组件协作与编排 |
-| [validation-and-review.md](skills/better-architecture/references/validation-and-review.md) | L1/L2/L3 评审、设计门禁、证据与置信度、静态/行为/运行时验证、评测与验收 | 单组件、协作或整体审查 |
-| [workflow-protocol.md](skills/better-architecture/references/workflow-protocol.md) | 三个命令共用的任务识别、内容范围判定、复杂度分级、阶段流程、授权、交接与输出契约 | 所有命令与主会话编排 |
+| Skill | Reference | 唯一知识域 | 加载时机 |
+| --- | --- | --- | --- |
+| better-architecture | [architecture-method.md](skills/better-architecture/references/architecture-method.md) | 工作负载、能力分解、执行模型、组件综合、交互与状态、自动化与保障、权衡与验证、正反案例 | 架构设计与能力拆分 |
+| better-architecture | [orchestration-and-coordination.md](skills/better-architecture/references/orchestration-and-coordination.md) | 能力装配（设计层 + 规范层）、多 Skill 组合、Agent 委派与加载、并行、交接、状态、门禁与失败恢复 | 多组件协作与编排 |
+| better-architecture | [review-method.md](skills/better-architecture/references/review-method.md) | L1/L2/L3 评审、设计门禁、严重程度、置信度与评审验收 | 单组件、协作或整体评审 |
+| better-architecture | [verification.md](skills/better-architecture/references/verification.md) | 运行时证据模型、触发测试、行为评测与验证安全边界 | 运行时验证与行为评测 |
+| better-architecture | [workflow-protocol.md](skills/better-architecture/references/workflow-protocol.md) | 三个命令共用的任务识别、内容范围判定、复杂度分级、阶段流程、授权、交接与输出契约 | 所有命令与主会话编排 |
+| better-skill | [design-criteria.md](skills/better-skill/references/design-criteria.md) | 职责拆分、Owner、触发、references/scripts 准入、自由度与工作流模式 | 判断职责、触发边界与结构选型 |
+| better-skill | [authoring-workflow.md](skills/better-skill/references/authoring-workflow.md) | description 硬口径、正文骨架、reference 边界、scripts/assets、改写保护与验证 | 创建、改写、验收 |
+| better-skill | [review-cases.md](skills/better-skill/references/review-cases.md) | Skill 设计典型错误判例 | 排错与判断校准 |
+| better-agent | [agent-contract.md](skills/better-agent/references/agent-contract.md) | Agent 角色契约、输入输出、停止条件、机检与试派 | 编写或评审 Agent 契约 |
+| better-agent | [review-cases.md](skills/better-agent/references/review-cases.md) | Agent 设计典型失败案例 | 排查 Agent 设计问题 |
+| better-hook | [design.md](skills/better-hook/references/design.md) | Hook 机制选择、最小架构、事件与 matcher 设计 | 设计 Hook |
+| better-hook | [events-and-matchers.md](skills/better-hook/references/events-and-matchers.md) | 事件、matcher 与 hooks.json 装配增量 | 选事件、写 matcher |
+| better-hook | [protocol-and-fail-open.md](skills/better-hook/references/protocol-and-fail-open.md) | 失败静默、运行协议校正、解释器与调试 | 写 hook 脚本或排障 |
+| better-hook | [review.md](skills/better-hook/references/review.md) | Hook 审查清单与常见反模式 | 审查 Hook |
+| better-hook | [verification.md](skills/better-hook/references/verification.md) | Hook 四级测试与结论等级 | 验证 Hook |
+| better-writing | [writing-quality.md](skills/better-writing/references/writing-quality.md) | 表达质量、组织质量、修改尺度与重组动作 | 写作判断与改写 |
+| better-writing | [behavior-contract.md](skills/better-writing/references/behavior-contract.md) | 跨语言语义保真与行为契约保真 | 改写执行型规则时保护行为 |
+| better-writing | [harness-asset-writing.md](skills/better-writing/references/harness-asset-writing.md) | Skill / Command / Agent / Hook / Reference / Template / README / 报告写作要点 | 识别资产类型与写作审查 |
+| better-writing | [asset-writing-examples.md](skills/better-writing/references/asset-writing-examples.md) | 各类资产的完整改写示例 | 需要对照改前改后示例时 |
 
 每份 Reference 只维护一个知识域；消费者引用权威 Owner，不复制完整方法。
 
@@ -68,11 +83,18 @@
 从仓库根目录执行：
 
 ```bash
+python3 plugins/better-harness/scripts/inspect_harness.py plugins/better-harness
 python3 plugins/better-harness/scripts/component-check/check.py plugins/better-harness
 python3 plugins/better-harness/scripts/validate.py
 python3 -m unittest discover -s plugins/better-harness/scripts/component-check/tests -v
 python3 -m unittest discover -s plugins/better-harness/scripts/tests -v
 claude plugin validate plugins/better-harness --strict --json
+```
+
+存在 Hook 配置时额外运行：
+
+```bash
+python3 plugins/better-harness/scripts/validate_hooks_config.py <hooks.json>
 ```
 
 脚本输出只证明其覆盖的静态检查；不代表宿主已发现、加载或执行 Command / Agent。

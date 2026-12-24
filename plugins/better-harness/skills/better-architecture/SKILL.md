@@ -1,48 +1,83 @@
 ---
 name: better-architecture
-description: 当需要设计、审查或优化插件 Harness 的架构、组件职责、加载组合与协作编排，或说「体检一下这个插件的 skills/agents/hooks」「这些 skill 和 command 是不是重复了」「出架构优化方案」时使用。
-allowed-tools: Read, Grep, Glob, Skill
+description: 当需要设计、审查或优化插件 Harness 的组件架构、职责划分、加载组合或协作编排时使用；提到「体检一下这个插件」「这些 skill 和 command 是不是重复了」「出架构优化方案」时触发。
+allowed-tools: Read, Grep, Glob, Skill, AskUserQuestion
 user-invocable: false
 ---
 
 # Better Architecture（Harness 架构与组件编排）
 
-Better Architecture 是插件级与混合 Harness 的架构设计与组件编排方法层。它从用户任务出发组织能力模型、组件职责、加载与组合、协作交接和验收方式；专业组件方法由 `better-skill`、`better-agent`、`better-hook`、`better-writing` 分别持有，平台事实由官方 `plugin-dev` 持有。
+设计、审查或优化插件 Harness 与组件架构时，从用户任务推导能力、组件与协作，再用评审和运行时证据验证。平台字段与调用行为以官方 `plugin-dev` 规范层为准。
 
-本 Skill 可直接处理单组件或方法层面的问题；目标覆盖整套 Harness 或多组件协作时，建议用户改用 `/better-harness` 下的 create / audit / optimize 命令。
+## 何时使用
 
-## 核心原则
+这个 Skill 处理设计、审查和优化三类任务。任务意图分为创建、审查与优化，复杂度分为 L1 单组件、L2 组件关系和 L3 整套 Harness。范围和复杂度由内容分析决定，不按组件类型或用户句子的长度决定。用户常会用「体检一下这个插件」「这些 skill 和 command 是不是重复了」「出架构优化方案」这类说法提出任务，任务边界以仓库里的实际内容为准。
 
-1. 任务结果优先于组件：先定义用户目标、成功结果与风险，再选择组件。
-2. 每项专业知识只有一个 Owner；编排者负责装配、裁决冲突、整合与验收，专家负责领域结论。
-3. 用户入口是任务意图，不是对象类型：一个 Skill、一组组件或整套 Harness 由内容分析决定范围与复杂度。
-4. 设计层与规范层同时参与：设计层决定怎么设计，官方 `plugin-dev` 约束平台如何实现；平台事实以官方为准。
-5. 只在隔离、权限、并行或独立交付有明确收益时使用 Agent；评审者独立于实施者。
-6. 静态声明不等于运行时加载、调用或有效执行；未知必须标记 UNKNOWN。
-7. 不因文件数量或目录对称增加 Skill、Agent、Command、Hook 或 Reference。
-8. 面向任务的入口接受最简目标：用户只说明要做什么，组件自行判定对象、范围、方法与修改边界；仍需用户拍板的信息用 AskUserQuestion 问。
+## 开始
 
-## 任务路由
+1. **读清目标**。确认用户任务、成功结果、风险、约束、已有资产与授权。缺关键信息时用 AskUserQuestion 问，不猜。能从仓库或上下文查到的先查。
+2. **按任务加载参考**。按当前任务读取对应 reference，不默认全量读取，加载条件见「参考文件」一节。
+3. **装配平台规范**。需要平台事实时装配官方 `plugin-dev` 规范层。不要在本插件复制平台字段表。
 
-按当前任务加载 Reference，不默认全量读取：
+## 架构工作流
 
-| 任务 | 必读 Reference | 追加条件 |
+1. **分析工作负载**。写清谁使用、在什么场景下使用、任务如何开始、如何推进、如何结束。补齐输入与输出、成功标准、失败成本、约束、人工决策点和异常路径。
+2. **分解能力**。区分专业知识、任务入口与交互、独立执行、确定性处理、生命周期自动化、约束与质量门禁、状态与记忆。为每项标明谁发起、谁执行、谁消费、失败由谁负责、是否需要用户拍板。
+3. **设计执行模型**。比较执行主体、顺序与并行、委派与咨询、固定与动态、同步与异步、自动与审批、结果责任这些维度，再选择 Skill、Agent、Command、Script 或 Hook。
+4. **综合组件架构**。逐项核对组件是否必要、粒度是否合适、调用方和消费方是谁、职责是否重复、是否值得独立维护、是否形成循环依赖。不要为目录对称增加组件。
+5. **设计交互与状态**。写清输入与输出契约、上下文传递、状态生命周期、交接与 integration owner、失败恢复、权限边界和最终验收人。
+6. **设计自动化与保障**。只有在生命周期事件必须自动发生且不能依赖模型记住时用 Hook。把可重复的确定性检查交给 Script。静态验证、运行时验证和行为验证分别设计。
+7. **权衡与验证**。说明为什么选此方案、放弃什么、剩余风险和验证方法。质量关键任务按校验、修正、复跑的顺序闭环执行，直到通过或触发退出条件。
+
+## 组件选型
+
+- **Command** 承载用户任务入口，负责任务意图、范围判定、授权、阶段门禁与交付物，不承载专业方法。
+- **Agent** 在隔离上下文中做分析、专业实施或独立评审，按任务动态调用，不固定每次全开。
+- **Skill** 承载专业知识与方法层，由 Command 显式加载，或由 Agent 用 Skill 工具加载。
+- **Script** 做确定性检查与结构化处理。它的输出是证据，不自动等于语义结论。
+- **Hook** 只在生命周期事件必须自动发生且不能依赖模型记住时使用。本插件不设 Hook。
+
+启动任何组合前先写清协作契约：Ownership、Scope、Inputs、Outputs、Handoff 与 Conflict。正文提及某个 Skill，或写入路径链接，不代表它已经加载或被调用。
+
+## 核心约束
+
+- **需求先于组件**。先定义用户目标、成功结果与风险，再选组件。从已有目录反推需求，会让组件本身变成目的。
+- **单一 Owner**。给每项专业事实、规则、方法和契约指定唯一 Owner。编排者负责装配、裁决冲突、整合与验收，专家 Skill 负责领域结论。
+- **入口按意图组织**。按任务意图组织用户入口，不按组件类型拆分。
+- **设计层与规范层分开**。设计方法由设计层决定。平台事实以官方规范层和当前版本文档为准，两者一起装配。
+- **按需使用 Agent**。只在隔离、权限、并行或独立交付有明确收益时使用 Agent。评审者独立于实施者。
+- **证据分层**。区分文档声明、静态引用与已验证的运行时行为。未知标 `UNKNOWN`，不把文字提及当成已加载或已调用。
+- **不做无收益的对称扩张**。不因文件数量或目录对称增加 Skill、Agent、Command、Hook 或 Reference。
+- **接受最简目标**。用户只说明要做什么时，自行判定对象、范围、方法与修改边界。需用户拍板的信息用 AskUserQuestion 问。
+
+## 参考文件
+
+每类任务对应一份主 reference，需要时再按追加条件加载第二份。
+
+| 当前任务 | 必读 reference | 追加条件 |
 | --- | --- | --- |
 | 工作负载建模、能力分解、组件选择、架构推导与方案权衡 | `references/architecture-method.md` | 涉及协作执行时读 `references/orchestration-and-coordination.md` |
-| 多 Skill 组合、能力装配、入口编排、Agent 加载、顺序/并行、依赖、交接、状态与门禁 | `references/orchestration-and-coordination.md` | 需要评审证据时读 `references/validation-and-review.md` |
-| 单组件评审、L1/L2/L3 整体审查、运行时/行为验证、上下文成本与验收 | `references/validation-and-review.md` | 按风险读取 `references/architecture-method.md` 或 `references/orchestration-and-coordination.md` |
-| 命令执行契约、范围判定、复杂度分级、状态与门禁、授权、交接与交付 | `references/workflow-protocol.md` | 按任务意图追加对应方法论 Reference |
+| 多 Skill 组合、能力装配、入口编排、Agent 加载、顺序与并行、依赖、交接、状态与门禁 | `references/orchestration-and-coordination.md` | 需要评审结论时读 `references/review-method.md`。需要架构推导方法时读 `references/architecture-method.md` |
+| 单组件评审、L1 至 L3 整体审查、上下文成本与评审验收 | `references/review-method.md` | 需要运行时证据时读 `references/verification.md`。需要架构推导方法时读 `references/architecture-method.md` |
+| 运行时证据、触发测试、行为评测与验证边界 | `references/verification.md` | 需要评审结论与等级时读 `references/review-method.md`。需要阶段与交付协议时读 `references/workflow-protocol.md` |
+| 命令执行契约、范围判定、复杂度分级、状态与门禁、授权、交接与交付 | `references/workflow-protocol.md` | 按任务意图追加对应方法论 reference |
 
-## 组件分工
+## 完成与停止
 
-- **Command**：用户任务入口，拥有任务意图、范围判定、授权、阶段门禁与交付物；不承载专业方法。
-- **Agent**：隔离上下文中的分析者、专业实施者或独立评审者；按任务动态调用，不固定每次全开。
-- **Skill**：专业知识与方法层；由 Command 显式加载或由 Agent 用 Skill 工具加载，不作为不完整的用户独立入口。
-- **Script**：确定性检查与结构化处理；输出是证据，不自动等于语义结论。
-- **Hook**：仅在生命周期事件必须自动发生且不能依赖模型记住时使用；本插件不设 Hook。
+交付前逐项确认：
 
-协作契约：每个被装配的专业能力应明确 Ownership、Scope、Inputs、Outputs 与 Handoff；正文提及 Skill 或写入路径链接，不代表已经加载或调用。
+- 目标任务、能力边界与 Owner 明确。
+- 组件与加载、调用关系有证据。
+- 多 Skill 组合有 integration owner 与验收方式。
+- 跨组件协作无未解释的循环、冲突或交接断裂。
+- 静态与运行时验证分开报告。
+- 未验证事项和剩余风险明确。
+- 范围与复杂度判定有依据。
 
-## 完成标准
+遇到以下情况停下并问人：
 
-目标任务、能力边界与 Owner 明确；组件与加载/调用关系有证据；多 Skill 组合有明确的 integration owner 与验收方式；跨组件协作无未解释的循环、冲突或交接断裂；静态与运行时验证分开报告；未验证事项和剩余风险明确；范围与复杂度判定有依据，没有为「看起来完整」扩张资产。
+- 目标、范围、快照或授权不清。
+- 必需官方能力不可用。
+- 关键证据不足。
+- 设计门禁 `BLOCKED` 且返工达到 2 轮上限。
+- 用户要求只读或只设计。

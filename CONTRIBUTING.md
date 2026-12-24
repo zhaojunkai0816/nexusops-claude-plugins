@@ -20,10 +20,9 @@
 在仓库根目录执行：
 
 ```bash
-python plugins/better-harness/scripts/inventory.py plugins/better-harness
-python plugins/better-harness/scripts/inspect_harness.py plugins/better-harness
-python plugins/better-harness/scripts/check_agent.py plugins/better-harness/agents
-python plugins/better-harness/scripts/validate.py
+python3 plugins/better-harness/scripts/inspect_harness.py plugins/better-harness
+python3 plugins/better-harness/scripts/component-check/check.py plugins/better-harness
+python3 plugins/better-harness/scripts/validate.py
 ```
 
 存在 Hook 配置时，额外执行：
