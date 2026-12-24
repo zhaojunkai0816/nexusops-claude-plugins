@@ -10,7 +10,7 @@
 - `.claude/rules/` 三份薄规则：`verification-gates.md`（门禁与真实命令）、`collaboration-contract.md`（协作契约）、`known-bad-patterns.md`（红线）。会话自动加载，每行都要挣得位置。
 - `scripts/` 承载常驻确定性操作：构建、检查、测试、起服务、门禁。一次性测量、盘点与审计脚本落 `.claude/reports/<插件>/`，不入库、不挂门禁。规则与文档只写脚本入口，不写裸命令。
 - `project.yaml` 三件套放配置；`.claude/commands/project-workspace.md` 是新成员的一次性初始化命令。
-- `docs/`、`docs/decisions/`、`MEMORY.md` / `.claude/memory/` 与 `.claude/todo/` 的知识库设计、落点、写作与保鲜归 `superteam:project-knowledge`。
+- `docs/` 与 `docs/decisions/` 记长期知识与决策记录，`MEMORY.md` / `.claude/memory/` 记本地记忆，`.claude/todo/` 记过程产物（不入库）；各自落点、写作与保鲜按项目知识载体约定执行。
 
 同一事实只留一个载体，其他载体写一行指针：
 
@@ -21,7 +21,7 @@
 | 可复用方法、判据、流程 | 项目 skill 或插件 skill |
 | 确定性检查与操作 | 项目 `scripts/` |
 
-知识库、ADR、memory、todo 的载体分工与准入归 `superteam:project-knowledge`；机器私有值写 `project.local.yaml`。
+知识库、ADR、memory、todo 按长期知识 / 决策 / 本地记忆 / 过程产物分工，一次性过程产物不进长期载体；机器私有值写 `project.local.yaml`。
 
 判两处是否重复、或要改载体结构时读 `references/carrier-placement.md` 的「加载分层与判重」；只编辑单个文件不读。
 
@@ -36,7 +36,7 @@
 
 ## 协作契约的承载判定
 
-项目协作契约以 `.claude/rules/collaboration-contract.md` 常驻承载，是项目运行时真相源。通用条文（任务即契约、置信度路由、8 阶段 SOP、偏航检测、交付前核对）与模板归 `superteam:collaboration-contract`；本文件只判项目 Harness 的承载质量：
+项目协作契约以 `.claude/rules/collaboration-contract.md` 常驻承载，是项目运行时真相源。通用条文指任务即契约、置信度路由、8 阶段 SOP、偏航检测、交付前核对；本文件只判项目 Harness 的承载质量：
 
 - 契约常驻可加载，不拆进只在任务时读的 `docs/`。
 - 项目侧只写本项目的阈值取值、审批角色与例外，不重写通用条文。

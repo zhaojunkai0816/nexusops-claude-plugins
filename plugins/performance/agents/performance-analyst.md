@@ -22,11 +22,11 @@ omitClaudeMd: true
 
 | 层 | 看什么 | 加载 skill |
 | --- | --- | --- |
-| 前端 | 包体、分包、图片字体、缓存、LCP/INP/CLS、重渲染、长任务 | `web:web-performance-testing`；Vue 加 `vue:vue-performance`，React 加 `react:react-best-practices` |
+| 前端 | 包体、分包、图片字体、缓存、LCP/INP/CLS、重渲染、长任务 | `web:web-performance-testing`；React 加 `vercel:react-best-practices` |
 | 接口/服务 | 入口、热点接口、下游依赖、错误率、排队 | `performance:performance-testing`；已有 k6 场景时加 `performance:k6-performance-testing` |
-| Java 运行时 | CPU/分配火焰图、GC、线程/连接池、热点方法 | `java:java-performance-profiling`；编码层对照 `java:java-coding-style` 的性能编码纪律 |
-| Python 运行时 | 函数耗时、异步阻塞、内存、查询次数 | `python:python-performance-profiling`；数据访问/异步对照 `python:python-data-access`、`python:python-async-runtime` |
-| Go 运行时 | pprof、benchstat、goroutine/alloc/block | `go:go-performance-profiling` |
+| Java 运行时 | CPU/分配火焰图、GC、线程/连接池、热点方法 | JFR / async-profiler / Arthas 取证 |
+| Python 运行时 | 函数耗时、异步阻塞、内存、查询次数 | cProfile / py-spy / tracemalloc 取证；数据访问与异步阻塞单列 |
+| Go 运行时 | pprof、benchstat、goroutine/alloc/block | pprof + benchstat 取证 |
 | 数据库 | 慢 SQL、EXPLAIN、索引命中、回表、filesort | `db:db-performance-profiling` |
 | 架构与链路 | 串行瀑布、N+1、重复远程调用、缓存与连接池策略 | 代码与配置证据；决策归架构角色 |
 | 其他语言 | 该语言 profiler / benchmark / trace | 无专项 skill 时按通用方法取证，标明工具与限制 |

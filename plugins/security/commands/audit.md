@@ -10,12 +10,12 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 
 **进度跟踪**：开工先用 TodoWrite 按下方各步建任务清单，进入某步置 in_progress、完成即置 completed，让用户全程看得到进度。
 
-**交互约定**：范围与排除项不确定先问清再跑；收尾必给「下一步精确命令」（按发现分级指路：修复归 `superteam:security-developer`、运行时证明归 `security:verifier`，可直接粘贴 + 一行理由）。
+**交互约定**：范围与排除项不确定先问清再跑；收尾必给「下一步精确命令」（按发现分级指路：修复归 `security:secure-coding`、运行时证明归 `security:verifier`，可直接粘贴 + 一行理由）。
 
 ## 定位与边界
 
 - 做：对项目做静态安全审查，覆盖攻击面盘点、认证授权、输入/输出、上传、SSRF/CSRF、密钥与配置、依赖供应链、加密与日志、安全头/Cookie、CI/CD 与基础设施配置。
-- 不做：主动扫描/受控利用/内网（归 `/security:pentest`）；写修复代码（归 `superteam:security-developer`）；例行验收/越权抽查（归 `security:verifier`）；合规审计（GDPR/等保）。
+- 不做：主动扫描/受控利用/内网（归 `/security:pentest`）；写修复代码；例行验收/越权抽查（归 `security:verifier`）；合规审计（GDPR/等保）。
 - 只读：不改代码/配置；需要运行时证明的标 `needs-runtime`，交 verifier/pentester。
 - 覆盖声明：审了什么、没审什么必须写清；「没扫到」不是「没有」。
 
@@ -31,7 +31,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 用 Skill 工具加载：
 
 - `security:secure-coding`：攻击面防御清单（逐面核对依据）。
-- `code-review:code-review`，读其 `reference/findings-evidence-guide.md`：finding 状态（confirmed/suspected/refuted/shadow/needs-runtime/inconclusive）与覆盖纪律。
+- finding 证据纪律：每条发现标注状态（confirmed / suspected / refuted / shadow / needs-runtime / inconclusive），并写清覆盖声明。
 
 不凭记忆审；未加载不产出结论。
 

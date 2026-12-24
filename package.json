@@ -8,16 +8,12 @@
     "node": ">=24"
   },
   "scripts": {
-    "setup": "bash scripts/setup-repo.sh",
-    "lint": "bash scripts/lint-repo.sh",
     "lint:js": "eslint \"plugins/**/*.mjs\"",
     "format": "prettier --write \"plugins/**/*.mjs\"",
     "format:check": "prettier --check \"plugins/**/*.mjs\"",
     "test": "bash scripts/test-repo.sh",
     "test:node": "node --test \"plugins/*/hooks/tests/*.test.mjs\" \"plugins/*/tests/*.test.mjs\"",
-    "verify": "bash scripts/check-repo.sh",
-    "update-plugins": "python3 update-plugins.py",
-    "update-plugins-cli": "python3 update-plugins-cli.py"
+    "update-plugins": "python3 update-plugins.py"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

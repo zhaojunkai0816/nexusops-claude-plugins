@@ -112,16 +112,14 @@ D5 自进化      ████░░░░░░  8/20
 
 每级的执行步骤、预期耗时、常见障碍与关键里程碑见 [sprints.md](references/sprints.md)；逐级路径总览见 [paths.md](references/paths.md)；真实存量项目的演进节奏与踩坑见 [case-insights.md](references/case-insights.md)。已是 ML5 时不再升级，转跨项目复用与生态建设（PA5 跨域能力），读 `paths.md` 的「ML5 封顶」段。
 
-按要做的转型加载对应 Owner 的方法，不涉及的加载：
+按要做的转型落地对应实践，不涉及的跳过：
 
-- 门禁升级：按 `/superteam:project-init` 填实的项目验证门禁执行（门序与判定口径见验证门禁底稿）。
-- 版本管理：按 `superteam:version-management` 执行。
-- 契约与 SOP（转 ML3）：按 `superteam:collaboration-contract` 执行。
-- 踩坑沉淀：按 `superteam:self-improving` 执行。
-- 知识库建设：按 `superteam:project-knowledge` 执行。
-- 观测飞轮：按 `superteam:observation` 执行。
-
-> 投影：canonical=`superteam:collaboration-contract` 的 `collaboration-contract.md`（协作契约、置信度路由、8 阶段 SOP、偏航信号正典）；本 skill 只作成熟度评估判据引用，不定义团队实践标准，随正典同步。
+- 门禁升级：把项目验证门禁落成脚本与规则，从编译、架构扩展到单测、集成 / E2E 全链路。
+- 版本管理：按 SemVer 与提交规范建立版本流程与防漂移门禁。
+- 契约与 SOP（转 ML3）：在项目 `.claude/rules/` 落协作契约（任务即契约、置信度路由、8 阶段 SOP、偏航检测、交付前核对）。
+- 踩坑沉淀：把踩坑与用户纠正沉淀进项目 rules 或 skill，形成学习闭环。
+- 知识库建设：建 docs / ADR / MEMORY / todo 的分层载体与保鲜机制。
+- 观测飞轮：从会话与工具观测台账提取 skill 使用与漏触发问题，反哺 skill 描述。
 
 输出核心行动、步骤（短板维度优先）、预期耗时（按团队实际）、常见障碍、关键里程碑。落盘 `.claude/reports/ainmm/assess/evolve-plan-<当前级>-到-<下一级>.md`。
 

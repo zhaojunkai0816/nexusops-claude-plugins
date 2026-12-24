@@ -7,8 +7,8 @@
     "name": "NexusOps",
     "url": "https://github.com/zhaojunkai0816"
   },
-  "homepage": "https://github.com/zhaojunkai0816/nexusops-claude-plugins",
-  "repository": "https://github.com/zhaojunkai0816/nexusops-claude-plugins",
+  "homepage": "https://github.com/zhaojunkai0816/nexusops-plugins",
+  "repository": "https://github.com/zhaojunkai0816/nexusops-plugins",
   "license": "MIT",
   "keywords": [
     "claude-code",

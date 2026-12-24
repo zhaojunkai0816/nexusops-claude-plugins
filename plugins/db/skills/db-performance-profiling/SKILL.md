@@ -83,7 +83,7 @@ MySQL 8：
 ## 查询次数
 
 - 一次请求的 SQL 次数应接近常数，随返回条数线性增长即 N+1。
-- ORM 侧取证与改法：Python 转 `python:python-data-access`，Java 转 `java:mybatis`。
+- ORM 侧取证与改法：定位 N+1、缺批量、惰性加载误用；Python 查 ORM 生成 SQL 与关系加载策略，Java 查 MyBatis Mapper 的关联查询、批量参数绑定与缓存配置。
 
 ## 判定与产物
 

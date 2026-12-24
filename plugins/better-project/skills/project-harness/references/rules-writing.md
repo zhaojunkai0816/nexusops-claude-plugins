@@ -7,7 +7,7 @@
 - 决策性：写「必须怎么做 / 禁止怎么做」，不是现象解释或操作教程。
 - 跨项目成立：换一个项目仍然成立，不依赖某个项目的目录、栈或业务。
 - 非代码可推：读代码推不出来的团队裁定、红线或踩坑。
-- 完整反例进 references 或归 `superteam:project-knowledge`；rules 只留一句判定。
+- 完整反例进 references 或知识文档；rules 只留一句判定。
 
 ## frontmatter 与加载
 
@@ -38,7 +38,7 @@ paths:
 - 一行一判定。同一条只出现一次，其他位置写指针。
 - 只留判定句与红线；完整反例、条件性细节下沉 references，不设行数上限。
 - 用祈使句，动词开头。条件、例外与后果写在同一条。
-- 不写决策缘由、机制解释、变更史。缘由与长知识归 `superteam:project-knowledge`，机制细节进脚本。
+- 不写决策缘由、机制解释、变更史。缘由与长知识进 references 或知识文档，机制细节进脚本。
 - Checklist 只放提交前验证或纪律收尾，不替正文判据。
 - 判定词、状态、动作、后果用文字写全。
 - 引用方向单向：rules 指向 references 取细节；下游不反向挂 rules 成环。共享判据只留一个 owner。
@@ -51,7 +51,7 @@ paths:
 | references | 条件细节、平台字段表、长示例、完整反例 | 每会话必守的判定句 |
 | AGENTS.md | 地图、稳定事实、规则索引 | 规则条文复述、长流程 |
 
-判定句进 rules，细节进 references，地图进 AGENTS，三者不互相复述。知识库、ADR、memory、todo 的设计与落点归 `superteam:project-knowledge`。
+判定句进 rules，细节进 references，地图进 AGENTS，三者不互相复述。知识库、ADR、memory、todo 的落点与准入按项目知识载体约定，不在 rules 重复设计。
 
 正例：
 

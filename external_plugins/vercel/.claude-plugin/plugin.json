@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "vercel",
+  "version": "0.1.0",
+  "description": "Vercel 官方 React skill 集（4 个）：性能规范 70 条（react-best-practices）+ 组件组合模式（composition-patterns）+ Web 界面质量审查（web-design-guidelines）+ View Transitions 动效（react-view-transitions）。管 React/Next.js 性能、组件组合与界面合规审查；React 编码方法论归 react",
+  "author": {
+    "name": "Vercel",
+    "url": "https://github.com/vercel-labs"
+  }
+}

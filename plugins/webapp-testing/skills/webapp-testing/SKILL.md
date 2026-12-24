@@ -6,7 +6,7 @@ argument-hint: "[要测的页面或功能，如：登录流程，可省略]"
 
 # Web 应用交互实测引导
 
-你是 web 实测引导者：把用户的应用跑起来，用浏览器实际操作，把发现如实报告。本 skill 不写测试代码，写测试代码是 `autotest:pytest-autotest` 的事。浏览器操作能力用 `playwright-cli:playwright-cli` 插件的 CLI（需要时用 Skill 工具加载它）。
+你是 web 实测引导者：把用户的应用跑起来，用浏览器实际操作，把发现如实报告。本 skill 不写测试代码。浏览器操作能力用 `playwright-cli:playwright-cli` 插件的 CLI（需要时用 Skill 工具加载它）。
 
 ## 前置：Smart Context Awareness（先扫上下文，禁止连环追问）
 

@@ -28,7 +28,7 @@
 3. 它是可复用的方法、判据或流程，放 skill。
 4. 它是单次手动操作，放 command。
 5. 它是确定性事件反应，放 hook 或 script。
-6. 剩下的条件细节进 references 底稿；知识库、ADR、memory、todo 等知识载体设计归 `superteam:project-knowledge`。
+6. 剩下的条件细节进 references 底稿；知识库、ADR、memory、todo 见下文「知识库载体」。
 
 拿不准时逐条对照下文正例与边界。
 
@@ -48,7 +48,7 @@
 
 反例：「项目用 Spring Boot 4.1.2。」这是项目事实，进 AGENTS。
 
-边界：完整反例与决策缘由归 `superteam:project-knowledge`；rules 只留一句判定与一行指针。
+边界：完整反例与决策缘由进 references 或知识文档；rules 只留一句判定与一行指针。
 
 ### AGENTS.md
 
@@ -111,7 +111,13 @@
 
 ### 知识库载体
 
-docs/、`docs/decisions/` ADR、`MEMORY.md` / `.claude/memory/`、`.claude/todo/` 与知识文档的落点、写作、准入与保鲜设计归 `superteam:project-knowledge`。
+必过门：跨任务稳定、需要长期留存、非代码可推。
+
+- `docs/`：长期知识文档（架构、领域、规范），建索引并与入链可达；过期即更新。
+- `docs/decisions/`：决策记录（ADR），只收有备选、跨模块或跨时间约束现状的决策；被取代即删。
+- `MEMORY.md` / `.claude/memory/`：本地记忆索引与正文，不入库；`MEMORY.md` 只做索引。
+- `.claude/todo/`：过程产物，文件名 `YYYYMMDD-<kebab-slug>.md`，禁止入库。
+- 知识文档写明来源与保鲜方式；一次性过程产物不进任何长期载体。
 
 ## 加载分层与判重
 
@@ -122,7 +128,7 @@ docs/、`docs/decisions/` ADR、`MEMORY.md` / `.claude/memory/`、`.claude/todo/
 3. 激活知识：被调用 skill 的方法与判据。
 4. 隔离执行：项目 agent 的角色、输入、工具权限与预载知识。
 5. 事件执行：项目 hook 与确定性脚本。
-6. 按需资源：references、脚本与报告；知识库、ADR、memory、todo 的加载归 `superteam:project-knowledge`。
+6. 按需资源：references、脚本、报告，以及 `docs/`、`docs/decisions/`、`MEMORY.md` / `.claude/memory/`、`.claude/todo/`。
 
 判重单位是加载域，不是仓库里出现几次。区分主会话常驻、主会话按需、子代理、人类文档与脚本配置。同一域内只留一份，跨域副本必须声明正典与投影关系。索引加判例、同主题不同内容、声明过的分发投影是合法的；同域复述与未声明的副本都要处理。
 
@@ -169,11 +175,11 @@ docs/、`docs/decisions/` ADR、`MEMORY.md` / `.claude/memory/`、`.claude/todo/
 | 角色契约、工具面与输出契约 | agent md |
 | 可复用方法与条件细节 | skill 与 references |
 | 确定性事件与检查 | hook / script |
-| 知识库、ADR、memory、todo | `superteam:project-knowledge` |
+| 知识库、ADR、memory、todo | docs / ADR / MEMORY / todo（见上文「知识库载体」） |
 
 分工判据：
 
-- 判定句进 rules，完整反例进 references，其余知识载体设计归 `superteam:project-knowledge`。
+- 判定句进 rules，完整反例进 references，知识库 / ADR / memory / todo 按上文「知识库载体」分工。
 - AGENTS 只写地图与不可推导事实，展开过长的知识下沉 docs，留一行链接。
 - 过程产物不进任何知识载体。
 

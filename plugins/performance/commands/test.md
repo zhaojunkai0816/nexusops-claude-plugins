@@ -15,7 +15,7 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 ## 定位与边界
 
 - 做：按层执行性能测量与门禁判定：接口负载与前端指标门可判达标；语言级基准与数据库执行计划只出测量与证据，不宣告通过。建基线、做退化对比、出三要素报告。
-- 不做：只做诊断找瓶颈（归 `/performance:analyze`）；改业务代码优化（归各栈开发角色）；功能测试补全（归 `/autotest:gaps`）；未授权压生产。
+- 不做：只做诊断找瓶颈（归 `/performance:analyze`）；改业务代码优化（归各栈开发角色）；功能测试补全；未授权压生产。
 - 公共入口：四层可按范围选测；用户只点名一层时明确其余层「本轮未测 + 原因」，不默认通过。
 
 ## 第 0 步：目标与授权
@@ -66,8 +66,8 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 ## 第 4 步：执行
 
 - 接口负载：用 Agent 工具调 `performance:performance-tester`。任务书含压测仓/场景、目标与阈值、环境与数据三要素、场景类型与时长、期望产出（summary JSON 路径 + k6 退出码 + 三要素）。它只改压测仓，不改业务代码。
-- 前端指标：主会话加载 `web:web-performance-testing`，按项目实际框架补 `vue:vue-performance` 或 `react:react-best-practices`；跑 Lighthouse 3 次取中位数、bundle 体积，记录构建版本、设备/网络档位。
-- 语言运行时：主会话加载 `java:java-performance-profiling` / `python:python-performance-profiling` / `go:go-performance-profiling`，只跑基准对比；需要热点定位转 `/performance:analyze`。优先跑项目已有基准；需要新增基准时只写测试作用域（Java `src/test/java`、Python `benchmarks/`、Go `*_test.go` + build tag），不碰业务代码。
+- 前端指标：主会话加载 `web:web-performance-testing`，React 项目补 `vercel:react-best-practices`；跑 Lighthouse 3 次取中位数、bundle 体积，记录构建版本、设备/网络档位。
+- 语言运行时：按项目语言用标准基准工具（JMH / pytest-benchmark / go test -bench）只跑基准对比；需要热点定位转 `/performance:analyze`。优先跑项目已有基准；需要新增基准时只写测试作用域（Java `src/test/java`、Python `benchmarks/`、Go `*_test.go` + build tag），不碰业务代码。
 - 数据库：主会话加载 `db:db-performance-profiling`；用代表性数据跑 EXPLAIN/慢查询，只读账号，只出执行计划证据。
 - 其他语言：按该语言标准 profiler/benchmark 取证；无专项 skill 时标明工具与限制。
 
@@ -98,8 +98,8 @@ allowed-tools: Agent, Skill, Read, Write, Glob, Grep, Bash, TodoWrite, AskUserQu
 给「下一步精确命令」，可直接粘贴：
 
 - 有瓶颈需定位 → `/performance:analyze <范围>`。
-- 需改代码 → `superteam:java-developer` / `superteam:python-developer` / `superteam:go-developer` / `superteam:react-developer` / `superteam:vue-developer`。
-- 需定容量或架构 → `superteam:architect`。
+- 需改代码 → 按栈加载对应编码规范（`java` / `python` / `go` / `react` / `vue` 插件）交主会话实现。
+- 需定容量或架构 → 转架构评估（`architecture:architecture`）。
 - 复跑本场景 → `/performance:test <范围>`。
 
 ## 红线

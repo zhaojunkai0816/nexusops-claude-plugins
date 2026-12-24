@@ -1,0 +1,19 @@
+{
+  "name": "vercel",
+  "upstream_url": "https://github.com/vercel-labs/agent-skills",
+  "upstream_repo": "vercel-labs/agent-skills",
+  "upstream_ref": "main",
+  "upstream_path": "skills",
+  "license": "MIT",
+  "vendored_sha": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+  "vendored_date": "2026-12-24",
+  "copy_extra": [],
+  "replacements": [],
+  "skills_root": true,
+  "include": [
+    "composition-patterns/**",
+    "react-best-practices/**",
+    "react-view-transitions/**",
+    "web-design-guidelines/**"
+  ]
+}

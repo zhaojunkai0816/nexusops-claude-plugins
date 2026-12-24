@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# commit-msg —— 提交署名校验（硬门，CLI 缺失即拦）+ Provenance-Session 注入（失败静默）
+# commit-msg —— 提交信息守卫（凭据 + AI 署名）：解析 Python 解释器后交给 scripts/commit_msg.py
 set -uo pipefail
 
-die() {
-  echo "[FAIL] $*" >&2
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" || exit 1
+msg_file="${1:-}"
+[ -n "$msg_file" ] || {
+  echo "用法：commit-msg <commit-msg 文件>" >&2
   exit 1
 }
 
-msg_file="${1:?用法: commit-msg <commit-msg 文件>}"
-bin="${NEXUSOPS_RULES_BIN:-nexusops-plugins}"
-command -v "$bin" >/dev/null 2>&1 ||
-  die "nexusops CLI 未安装，提交检查无法执行——必须先装：npm install -g @nexusops/plugins-cli（或设 NEXUSOPS_RULES_BIN），跑 scripts/setup-repo.sh 检查环境"
-"$bin" commit --message-file "$msg_file" || exit 1
-root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-provenance_script="$root/plugins/superteam/assets/scripts/provenance.mjs"
-if [ -f "$provenance_script" ]; then
-  node "$provenance_script" append --message-file "$msg_file" >/dev/null 2>&1 || true
-fi
-exit 0
+for candidate in python3 python py; do
+  if command -v "$candidate" >/dev/null 2>&1 && "$candidate" --version >/dev/null 2>&1; then
+    "$candidate" "$root/scripts/commit_msg.py" "$msg_file"
+    exit $?
+  fi
+done
+
+echo "python 不可用——commit-msg 守卫无法执行（安装 Python 3.11+）" >&2
+exit 1

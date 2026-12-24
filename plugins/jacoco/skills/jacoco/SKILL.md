@@ -143,6 +143,4 @@ mvn -f <module>/pom.xml jacoco:check -Djacoco.minimum=<0..1>
 
 ## 相关
 
-- 解析 / suggest / diff：`autotest:autotest-loop`
-- 补测闭环：`autotest:autotest-loop`
 - 官方 agent 参数：JaCoCo Agent 文档（`output` / `destfile` / `includes`）

@@ -25,7 +25,7 @@ color: cyan
 3. **写场景**：一场景一文件；按 `performance:k6-performance-testing` 的通用场景模式套用（只读/登录/写操作/混合链路/数据驱动/尖峰/长稳），改 `scenarios/`、`lib/` 里的地址与断言对齐真实接口；`tags.name` 聚合同名请求；阈值来自目标。
 4. **跑与判**：`make smoke` → `make load`（或直接 `k6 run`）。k6 退出码 `0` 通过 / `99` 阈值失败 / 其他为脚本或环境错误——按退出码判，不靠目测。
 5. **基线/退化**：`make baseline` 产 summary；与旧基线 `make compare BASE=... CUR=...`。无目标无基线时本次只算「基线建立」，不宣告通过。
-6. **瓶颈定位**：需要下钻时按触达面加载栈专项 skill（`java:java-performance-profiling` / `python:python-performance-profiling` / `db:db-performance-profiling` / `web:web-performance-testing`），不自己猜。
+6. **瓶颈定位**：需要下钻时按触达面加载专项 skill（`db:db-performance-profiling` / `web:web-performance-testing`），语言运行时用该语言标准 profiler / benchmark 取证，不自己猜。
 7. **报告**：按 `performance:performance-testing` 的模板产出目标 / 环境与数据 / 结果表 / 瓶颈与结论 / 待确认；引用项目内文件用相对项目根路径，禁绝对路径。
 
 ## 输出约束

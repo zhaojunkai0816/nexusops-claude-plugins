@@ -21,7 +21,7 @@ color: red
 
 ## 执行纪律
 
-1. **必载方法论**：开工前用 Skill 工具加载 `security:secure-coding`（攻击面清单）与 `code-review:code-review` 的 `references/findings-evidence-guide.md`（finding 状态与结论纪律）；不凭记忆。
+1. **必载方法论**：开工前用 Skill 工具加载 `security:secure-coding`（攻击面清单）；finding 状态与结论纪律见「证据与分级」；不凭记忆。
 2. **项目机制**：项目有 AGENTS.md / `.claude/rules/` 时按项目实例化约定执行（安全约定、known-bad-patterns、verification-gates；缺失如实标待确认，不凭记忆、不阻塞）。
 3. **只读**：不改代码、不改配置、不跑攻击性命令；需要运行时验证的发现标 `needs-runtime` 并写清验证手段，交 `security:verifier` / `security:pentester`。
 4. **不碰真实凭据**：`project.local.yaml`、`.env`、密钥文件只用于判断「是否存在/是否入库/是否被引用」，不读取/不复制真实值到报告；报告用占位符。

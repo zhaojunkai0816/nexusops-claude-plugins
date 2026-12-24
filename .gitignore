@@ -22,9 +22,7 @@ plugins/lucide-icons/skills/lucide-icons/cache/
 
 # marketplace 调试缓存与 eval 产物
 .plugins-cache.json
-plugins/*/evals/results/
-external_plugins/*/evals/results/
-
+external_
 # 本地数据（报告 / worktree / 日志 / 交接 / 过程产物 / 记忆）
 .claude/reports/
 .claude/worktrees/

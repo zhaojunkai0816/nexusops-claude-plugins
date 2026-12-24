@@ -6,7 +6,7 @@ user-invocable: false
 
 # performance-testing —— 接口/服务负载测试与通用判定
 
-栈专项取证不在本 skill，按触达面加载 `performance:k6-performance-testing`（k6 脚本）、`java:java-performance-profiling`（JMH / JVM）、`python:python-performance-profiling`（profiling）、`web:web-performance-testing`（前端指标）、`db:db-performance-profiling`（SQL 执行计划）。
+栈专项取证不在本 skill，按触达面加载 `performance:k6-performance-testing`（k6 脚本）、`web:web-performance-testing`（前端指标）、`db:db-performance-profiling`（SQL 执行计划）；语言运行时用各语言标准 profiler / benchmark 取证。
 
 ## 场景分层（先定问什么）
 

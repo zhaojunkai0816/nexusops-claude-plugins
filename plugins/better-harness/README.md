@@ -5,7 +5,7 @@
 ## 安装
 
 ```text
-/plugin marketplace add zhaojunkai0816/nexusops-claude-plugins
+/plugin marketplace add zhaojunkai0816/nexusops-plugins
 /plugin install better-harness@nexusops-plugins
 ```
 

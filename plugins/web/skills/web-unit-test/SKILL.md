@@ -16,7 +16,7 @@ user-invocable: false
 | hooks / composables / store 逻辑 | 单元测试 | `renderHook` / `withSetup` |
 | 组件渲染与交互（表单、列表、开关、错误态） | 组件测试 | Testing Library + jsdom |
 | 多组件协作 + 真实路由 | 组件集成 / E2E | 每页面或每 feature ≤1–2 条集成测试；其余组件级，跨页流程交 Playwright |
-| 页面流程、跨页导航、真实接口、权限 | E2E | `autotest:pytest-autotest` |
+| 页面流程、跨页导航、真实接口、权限 | E2E | Playwright 等浏览器 E2E |
 | 视觉/布局/响应式 | 视觉回归 / 人工 | Playwright 截图或人工验收 |
 
 - 断言能脱离真实浏览器 + 真后端成立 → 组件/单元测试。
@@ -47,7 +47,7 @@ it.each([
 ```
 
 - 表单 schema 是纯逻辑：边界矩阵（min-1/min/max/max+1、多字节、精度）优先在 schema 单测穷举。
-- schema 单测不替代 UI 绑定测试（错误消息挂到字段）和后端校验，字段契约见 `autotest:pytest-autotest`。
+- schema 单测不替代 UI 绑定测试（错误消息挂到字段）和后端校验；字段契约按前端规则 × 后端注解 × DB 约束三方对账。
 
 ### 范式二：hook / composable
 
@@ -143,7 +143,7 @@ export default defineConfig({
 })
 ```
 
-- 只对组件/单元测试开 coverage，E2E 覆盖率走 `autotest:autotest-loop` 的 UI 运行时轮（istanbul 快照），两者不混算。
+- 只对组件/单元测试开 coverage，E2E 覆盖率另采（istanbul 快照），两者不混算。
 - workspace 共享包（`packages/*`）要么进 `include`，要么在 `exclude` 写明豁免理由；不允许页面层重复测、共享包零测试。
 - 分母治理：纯展示组件、类型、生成代码、纯数据载体排除；不为了百分比给无行为代码写测试。
 - 阈值按层定，不追求 100%：
@@ -152,7 +152,7 @@ export default defineConfig({
   - 有逻辑的组件 ≥70–80%。
   - 纯展示组件、类型、生成代码排除。
 - `coverage-final.json`（istanbul 格式）可直接 `nexusops-autotest-loop-cli store`。
-- 采集时配 `--source-root`，与 `autotest-loop` 的单元轮打通。
+- 采集时配 `--source-root`，与覆盖率台账的单元轮打通。
 - 覆盖率是信号不是目标，先看未覆盖分支是否高价值，再补测试。
 - 不为凑行数写无断言用例。
 
@@ -186,7 +186,7 @@ export default defineConfig({
 - 测试目录跟随项目现状（`tests/unit/` 或与被测同级 `*.spec.ts`）。
 - 无约定时与被测模块同目录，便于镜像查找。
 - 自定义组件或 UI 库吞 `data-testid` 时先查透传，不改 `querySelector` 绕过。
-- 自愈选器与视觉回归归 `autotest:pytest-autotest`，单测不复制。
+- 自愈选器与视觉回归归 E2E 层，单测不复制。
 
 ## Flaky 用例分类
 

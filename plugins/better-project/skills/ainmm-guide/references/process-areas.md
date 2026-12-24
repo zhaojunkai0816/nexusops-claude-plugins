@@ -53,7 +53,7 @@ SG1 要求在 ML2 建立基础门禁。SP3.1 要求编译门就位，覆盖编�
 
 ## PA4 协作契约
 
-> 投影：canonical=`superteam:collaboration-contract` 的 `collaboration-contract.md`；本处阈值、SOP 与偏航信号只作成熟度评估判据对照，随正典同步。
+> 本处阈值、SOP 与偏航信号作成熟度评估判据对照。
 
 让 AI 和人按同一套契约协作，减少「做到哪算完」的争论。
 

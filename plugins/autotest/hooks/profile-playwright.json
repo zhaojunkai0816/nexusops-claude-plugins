@@ -1,4 +1,0 @@
-{
-  "label": "Playwright",
-  "failureEnv": "PLAYWRIGHT_LINT_FAILURE_MODE"
-}

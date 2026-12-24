@@ -1,6 +1,6 @@
 {
   "name": "nexusops-plugins",
-  "description": "NexusOps 团队的 Claude Code 插件 marketplace：基础设施（图谱自动化 / MCP 接入）+ 原子能力插件（编码 / 测试 / 设计 / 审查 / 安全）+ 第三方 skill 收录 + superteam 团队实践体系与 better-project / better-harness 专业方法论",
+  "description": "NexusOps 团队的 Claude Code 插件 marketplace：基础设施（图谱自动化 / MCP 接入）+ 原子能力插件（编码 / 测试 / 设计 / 审查 / 安全）+ 第三方 skill 收录 + better-project / better-harness 专业方法论",
   "owner": {
     "name": "zhaojunkai"
   },
@@ -23,94 +23,16 @@
       }
     },
     {
-      "name": "java",
-      "source": "./plugins/java",
-      "description": "Java 后端编码规范 skill 集：DDD 分层/校验/日志/异常/缓存/并发防护/敏感数据/接口文档/单测/Flyway 迁移整合/Maven 配置项目化与依赖治理/性能取证 + PostToolUse lint hook 两档分流。",
-      "version": "1.40.1",
-      "relevance": {
-        "topic": "Java 后端",
-        "signals": {
-          "filesRead": [
-            "**/*.java",
-            "**/pom.xml"
-          ]
-        }
-      }
-    },
-    {
-      "name": "react",
-      "source": "./plugins/react",
-      "description": "React 前端能力集：编码方法论（目录组织/组件库选型默认 shadcn/ui/状态管理/常见陷阱）+ 性能规范 70 条 + 组件组合模式 + Web 界面质量审查 + View Transitions 动效 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，项目特化靠 agent Grep 现状",
-      "version": "1.23.0",
-      "relevance": {
-        "topic": "React 前端",
-        "signals": {
-          "filesRead": [
-            "**/*.tsx",
-            "**/*.jsx",
-            "**/*.ts",
-            "**/*.js",
-            "**/package.json"
-          ]
-        }
-      }
-    },
-    {
-      "name": "vue",
-      "source": "./plugins/vue",
-      "description": "Vue 3 前端 skill 矩阵：主方法论（组合式 API/目录组织/组件库选型默认 element-plus）+ 编码规范/状态管理（Pinia）/性能/测试专项 + PostToolUse lint hook + 注释门（eslint-plugin-jsdoc）。框架级通用，不绑 UI 库",
-      "version": "1.22.1"
-    },
-    {
       "name": "web",
       "source": "./plugins/web",
       "description": "跨框架前端公共能力：组件/单元测试方法论（Vitest + Testing Library）+ 前端性能量化验证（Lighthouse CI/bundle/Web Vitals）+ 多包 workspace 编码纪律。",
       "version": "2.1.1"
     },
     {
-      "name": "devops",
-      "source": "./plugins/devops",
-      "description": "本地 Docker 资产：镜像选型/多架构构建/Dockerfile/compose 编排。纯 CLI 形态，不注册常驻 MCP。",
-      "version": "2.0.1",
-      "relevance": {
-        "topic": "部署与运维",
-        "signals": {
-          "cli": [
-            "docker",
-            "kubectl",
-            "helm"
-          ],
-          "filesRead": [
-            "**/Dockerfile",
-            "**/docker-compose*.yml",
-            "**/docker-compose*.yaml"
-          ]
-        }
-      }
-    },
-    {
       "name": "better-project",
       "source": "./plugins/better-project",
       "description": "项目级 AI 工程体系（Harness）的建设、治理与评估：project-harness 项目上下文与项目级 Harness 设计、审计、重构与运行时验证；ainmm-guide AI Native 成熟度定级与演进路径",
       "version": "5.0.0"
-    },
-    {
-      "name": "observability",
-      "source": "./plugins/observability",
-      "description": "跨项目观测采集：全事件快照、模式提炼与进程内补采，落全局台账。",
-      "version": "1.0.1"
-    },
-    {
-      "name": "autotest",
-      "source": "./plugins/autotest",
-      "description": "自动化测试一体插件：补测编排入口 /autotest:gaps + pytest 测试一体（接口/BDD 剧本/UI 自动化）+ 测试设计与变异门（test-design/结果锚点/样例值+结果变异）+ autotest-loop 补测闭环（覆盖率 CLI）。工具链强制 uv + ruff + pytest",
-      "version": "5.3.2"
-    },
-    {
-      "name": "code-quality",
-      "source": "./plugins/code-quality",
-      "description": "代码质量度量硬门：CRAP 风险分 / 源码变异与 AC 样例变异 / 结构重复检测；变异按栈路由 PIT / Stryker / mutmut / cosmic-ray，mutator 做跨栈统一快照",
-      "version": "1.1.5"
     },
     {
       "name": "webapp-testing",
@@ -129,12 +51,6 @@
       }
     },
     {
-      "name": "code-review",
-      "source": "./plugins/code-review",
-      "description": "代码审查方法论（审查者+被审者双视角）：按规模分诊审查深度/独立会话对抗偏差/深挖防误报/分级结论/重审纪律 + 各栈审查信号库；/review 多角度并行审查入口（分诊角度集、派单角度审查员、合并分级报告落盘）；pr-reviewer 合并前把关。",
-      "version": "1.19.0"
-    },
-    {
       "name": "performance",
       "source": "./plugins/performance",
       "description": "性能验证跨栈公共层：/performance:analyze 分层诊断前端、接口、语言运行时与数据库取证；/performance:test 跑 k6 负载与 Lighthouse/bundle 门禁并判定达标，基准与执行计划只出测量与证据。编码优化归各栈插件",
@@ -147,22 +63,10 @@
       "version": "1.4.2"
     },
     {
-      "name": "refactor",
-      "source": "./plugins/refactor",
-      "description": "存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付、老代码零改动；业务规则卡片、特征化基线、证明协议脚本判定；init 项目级规范初始化（project.local.yaml 老仓 KEY 收口）+ start/verify/status 编排 + specs 存量逆向需规（as-is 需规 + 债与优化收割）。管存量理解与重构专项链",
-      "version": "1.2.6"
-    },
-    {
       "name": "product-design",
       "source": "./plugins/product-design",
       "description": "产品设计方法论 skill 集 + 需求文档守卫 hook：文档分流/spec 契约边界/独立会话质检 + PRD 撰写/story 拆分/脑暴/优先级实操。",
       "version": "1.14.0"
-    },
-    {
-      "name": "superteam",
-      "source": "./plugins/superteam",
-      "description": "团队实践体系：团队协作契约与协作 SOP、敏捷交付编排（17 角色 agent + director/design/ui/quick/status 入口）、项目初始化与团队工程标准落地、技术栈脚手架、知识库治理、版本与 worktree 规范、观测与自改进闭环、Feature 级 UI 状态契约与交付守卫 hook",
-      "version": "1.0.0"
     },
     {
       "name": "debug",
@@ -223,56 +127,6 @@
           ]
         }
       }
-    },
-    {
-      "name": "dashboard",
-      "source": "./plugins/dashboard",
-      "description": "项目驾驶舱入口：/dashboard 启动并打开 NexusOps 驾驶舱网页（总览、会话与子代理 Skill、覆盖率、Hooks 门禁流水、观测台账），服务随会话退出；依赖 nexusops-dashboard 命令",
-      "version": "0.2.2"
-    },
-    {
-      "name": "python",
-      "source": "./plugins/python",
-      "description": "Python 服务端（FastAPI）编码规范 skill 集：质量门禁（uv+ruff+mypy strict+docstring 门）/分层架构/接口契约/数据访问/异步/测试/可观测/性能取证。仅覆盖 FastAPI 栈。",
-      "version": "2.12.0",
-      "relevance": {
-        "topic": "Python 服务端（FastAPI）",
-        "signals": {
-          "filesRead": [
-            "**/pyproject.toml",
-            "**/uv.lock",
-            "**/alembic.ini",
-            "**/*.py"
-          ]
-        }
-      }
-    },
-    {
-      "name": "go",
-      "source": "./plugins/go",
-      "description": "Go 服务端 / gRPC / CLI / 后台 worker 编码规范 skill 集：质量门禁（gofmt/go vet/go test -race）/包边界/接口契约/数据访问/并发/错误/测试/可观测/性能取证/CLI 与 worker。",
-      "version": "0.6.0",
-      "relevance": {
-        "topic": "Go 服务端 / gRPC / CLI / worker",
-        "signals": {
-          "filesRead": [
-            "**/go.mod",
-            "**/go.sum",
-            "**/go.work",
-            "**/*.go"
-          ],
-          "cli": [
-            "go",
-            "golangci-lint"
-          ]
-        }
-      }
-    },
-    {
-      "name": "code-review-graph",
-      "source": "./external_plugins/code-review-graph",
-      "description": "code-review-graph 官方 skill 集（7 个）：用代码图谱探索代码库、变更与 PR 审查、调试排障、安全重构、建图维护；读取端配合 CRG CLI/MCP 使用",
-      "version": "2.4.0"
     },
     {
       "name": "ui-ux-pro-max",
@@ -341,12 +195,6 @@
       "version": "0.3.1"
     },
     {
-      "name": "guardian",
-      "source": "./plugins/guardian",
-      "description": "会话运行时守护与接续：守失败循环、并发写冲突、上下文水位（常亮状态行 + 强制交接）三个失控面，超限强制交接续做（单活跃槽、结构门禁、工作空间租约），/guardian:handoff 手动交接与续做提示词，/guardian:status 看板。",
-      "version": "1.14.3"
-    },
-    {
       "name": "ima",
       "source": "./external_plugins/ima",
       "description": "IMA 腾讯知识库与笔记 skill：搜索、创建、追加笔记，上传文件/网页到知识库并读原文。管个人知识库与笔记存取",
@@ -373,9 +221,22 @@
         "writing",
         "review"
       ]
+    },
+    {
+      "name": "vercel",
+      "source": "./external_plugins/vercel",
+      "description": "Vercel 官方 React skill 集（4 个）：性能规范 70 条（react-best-practices）+ 组件组合模式（composition-patterns）+ Web 界面质量审查（web-design-guidelines）+ View Transitions 动效（react-view-transitions）。管 React/Next.js 性能、组件组合与界面合规审查；React 编码方法论归 react",
+      "version": "0.1.0"
+    },
+    {
+      "name": "refactor",
+      "source": "./plugins/refactor",
+      "description": "存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付、老代码零改动；业务规则卡片、特征化基线、证明协议脚本判定；init 项目级规范初始化（project.local.yaml 老仓 KEY 收口）+ start/verify/status 编排 + specs 存量逆向需规（as-is 需规 + 债与优化收割）。管存量理解与重构专项链",
+      "version": "1.2.6"
     }
   ],
   "allowCrossMarketplaceDependenciesOn": [
-    "claude-plugins-official"
+    "claude-plugins-official",
+    "nexusops-team-plugins"
   ]
 }
