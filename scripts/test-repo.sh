@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# test-repo.sh —— 本仓测试入口：自研插件 Node 测试（ui）+ Python 脚本测试（better-harness）（收录插件自带测试不纳入）
+# test-repo.sh —— 本仓测试入口：自研插件 Node 测试（ui）+ Python 脚本测试（better-harness / security）（收录插件自带测试不纳入）
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -10,7 +10,7 @@ usage() {
 用法: bash scripts/test-repo.sh [--node | --python] [-- <node 参数>]
 
   --node      只跑 Node 测试（plugins/*/tests）
-  --python    只跑 Python 脚本测试（better-harness 插件）
+  --python    只跑 Python 脚本测试（better-harness / security 插件）
   -- <参数>   透传给 node --test
 
 默认全量。退出码: 0 全绿；1 任一失败；2 用法错误。
@@ -82,6 +82,7 @@ run_python() {
   }
   run "$py" -m unittest discover -s plugins/better-harness/scripts/component-check/tests -p 'test_*.py'
   run "$py" -m unittest discover -s plugins/better-harness/scripts/tests -p 'test_*.py'
+  run "$py" -m unittest discover -s plugins/security/scripts/tests -p 'test_*.py'
 }
 
 echo "测试根：$ROOT"

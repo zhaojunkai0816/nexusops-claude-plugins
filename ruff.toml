@@ -32,3 +32,4 @@ convention = "google"
 # 测试函数名即规格（与消费项目基线一致：测试模块豁免 D102/D103）。
 "plugins/better-harness/scripts/component-check/tests/*" = ["D102", "D103"]
 "plugins/better-harness/scripts/tests/*" = ["D102", "D103"]
+"plugins/security/scripts/tests/*" = ["D102", "D103"]

@@ -210,6 +210,12 @@
       "source": "./plugins/refactor",
       "description": "存量重构专项交付：三轨（uplift 同栈升版 / transform 保真重构与跨栈重写 / reimagine 新架构重建）全新树交付、老代码零改动；业务规则卡片、特征化基线、证明协议脚本判定；init 项目级规范初始化（project.local.yaml 老仓 KEY 收口）+ start/verify/status 编排 + specs 存量逆向需规（as-is 需规 + 债与优化收割）。管存量理解与重构专项链",
       "version": "1.2.6"
+    },
+    {
+      "name": "security",
+      "source": "./plugins/security",
+      "description": "安全插件：安全编码防御清单 + 前端反调试反爬 + 例行安全核验（security:verifier）+ 项目安全审查（/security:audit）+ 授权全链路红队化渗透演练（/security:pentest，仅限书面授权目标；核心工具链必装，缺失即停）。",
+      "version": "1.16.4"
     }
   ],
   "allowCrossMarketplaceDependenciesOn": [
