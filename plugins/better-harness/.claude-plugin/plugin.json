@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "better-harness",
-  "version": "0.7.0",
-  "description": "设计、审查和优化 Claude Code 插件与组件：判断该建哪些 skills、agents、commands 或 hooks，理清职责与协作，按官方规范落地并验证。",
+  "version": "0.8.0",
+  "description": "设计、审查和优化 Claude Code 插件与常驻上下文资产：skills、agents、commands、hooks、AGENTS.md 与 rules，理清职责与协作，按官方规范落地并验证。",
   "author": {
     "name": "NexusOps",
     "url": "https://github.com/zhaojunkai0816"
@@ -19,7 +19,10 @@
     "commands",
     "hooks",
     "review",
-    "writing"
+    "writing",
+    "rules",
+    "context",
+    "agent-md"
   ],
   "dependencies": [
     {

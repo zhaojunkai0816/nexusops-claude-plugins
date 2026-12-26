@@ -1,6 +1,6 @@
 ---
 name: project-harness
-description: 当需要设计、评估、审计、重构或治理软件项目的 AI 上下文与项目级 Harness 时使用，涵盖 CLAUDE.md / AGENTS.md、Rules、项目组件、加载关系、脚本、CI 和运行时验证。
+description: 当需要设计、评估、审计、重构或治理软件项目的 AI 上下文与项目级 Harness 时使用，涵盖 AGENTS.md、Rules、项目组件、加载关系、脚本、CI 和运行时验证。
 ---
 
 # Project Harness（项目上下文与 Harness 治理）
@@ -10,7 +10,7 @@ description: 当需要设计、评估、审计、重构或治理软件项目的 
 ## 范围
 
 负责：
-- 根目录和目录级项目上下文，例如 CLAUDE.md 与 AGENTS.md。
+- 根目录和目录级项目上下文，例如 AGENTS.md。
 - 规则准入、全局/项目作用域、优先级、所有权、冲突和加载。
 - 项目级 Harness 的目标形态、载体分工，以及协作契约在项目上下文与 rules 中的承载与一致性。
 - 项目资产架构诊断、维度审查、重构动作与迁移策略。
@@ -52,23 +52,19 @@ description: 当需要设计、评估、审计、重构或治理软件项目的 
 
 目录上下文应包含该目录独有的事实：模块结构、局部架构、特殊构建/测试入口、接口或局部约束。如果一条规则适用于多个不连续路径，应优先使用路径作用域规则，而不是在多个目录上下文文件中复制。
 
-不要假设不同宿主对 CLAUDE.md 和 AGENTS.md 的发现或继承行为完全相同。必须验证实际宿主和版本。
+不要假设不同宿主对 AGENTS.md 的发现或继承行为完全相同。必须验证实际宿主和版本。
 
 完整放置与迁移方法见 `references/context-placement.md` 和 `references/context-optimization.md`。
 
 ## Rules（规则）
 
-Rules 负责在适用任务中持续生效的约束。新增前先问：
-1. 它确实是约束，而不是知识或流程吗？
-2. 它是否必须跨多个任务持续生效？
-3. 它是否有稳定的适用范围？
-4. 它是否表达团队/项目决策，或模型无法安全推断的信息？
+Rules 负责在适用任务中持续生效的约束。准入、作用域、写法、加载与治理方法由 `better-harness:better-rule` 持有；AGENTS.md 的内容、结构与加载方法由 `better-harness:better-agent-md` 持有。本 Skill 只保留项目级 Harness 的放置与审计判定，不复制规则写法。
 
-全局规则必须适用于不同项目，不能依赖某个仓库的路径、技术栈或工具。项目规则可以合理定义本地构建门禁、模块边界、迁移约束和团队约定。不要用全局准入标准否决项目专属规则。
+项目级判定：
 
-每条约束应写清场景、对象、动作、完成状态和相邻例外。区分 MUST/MUST NOT、SHOULD 和 MAY。一条约束只有一个权威所有者；使用者可以引用它，但不应各自维护副本。
-
-准入、全局/项目作用域、写作和集合治理见 `references/rule-design-and-governance.md`；rules 写法、frontmatter 与载体分工见 `references/rules-writing.md`。重构大型规则集前先阅读 `references/rule-antipatterns.md`。
+- 全局规则必须适用于不同项目；项目规则可以合理定义本地构建门禁、模块边界、迁移约束和团队约定。
+- 每条约束只有一个权威所有者；常驻 rules 与 AGENTS.md 不互相复述正文，跨层冲突先消除来源。
+- 规则在项目运行时实际生效，内容正确、加载正确、行为有效三者分开验证。
 
 ## 自动化优先
 
@@ -102,4 +98,4 @@ Rules 负责在适用任务中持续生效的约束。新增前先问：
 - 架构诊断八维、重复与缺口归档：`references/project-architecture-audit.md`。
 - 重构动作目录、迁移顺序、回滚与报告写法：`references/project-redesign-playbook.md`。
 - 载体准入门、加载域判重、投影与引用方向：`references/carrier-placement.md`。
-- Rules 写法、frontmatter 与 rules/references/AGENTS 分工：`references/rules-writing.md`。
+- Rules 设计、写法、加载与治理：`better-harness:better-rule`；AGENTS.md 设计与审查：`better-harness:better-agent-md`。

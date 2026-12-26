@@ -58,7 +58,7 @@
 | ID | 问题 | 优先级 | 受影响路径 | 证据 | 影响 |
 | --- | --- | --- | --- | --- | --- |
 
-严重程度统一使用 `better-harness:better-architecture` 的 `validation-and-review.md`「严重程度、置信度与报告」定义的 BLOCKER / HIGH / MEDIUM / LOW。项目级问题应结合实际影响、可达性和证据置信度判断；不得另设 P0–P3 映射，也不得按受影响文件数量决定等级。
+严重程度统一使用 `better-harness:better-architecture` 的 `review-method.md`「严重程度、置信度与报告」定义的 BLOCKER / HIGH / MEDIUM / LOW。项目级问题应结合实际影响、可达性和证据置信度判断；不得另设 P0–P3 映射，也不得按受影响文件数量决定等级。
 
 ## 6. 重复与所有权冲突
 
@@ -78,7 +78,7 @@
 | 组件或工作流 | 预期行为 | 观察证据 | 结论 | 限制 |
 | --- | --- | --- | --- | --- |
 
-使用 `project-runtime-verification.md` 中的项目专项测试方法，以及 `better-harness:better-architecture` 的 `validation-and-review.md`「运行时证据模型」中的统一验证层级和证据结论。静态有效、宿主发现、加载、触发和结果是不同主张。缺少证据时标记 UNKNOWN。
+使用本 Skill 的项目专项运行时验证方法，以及 `better-harness:better-architecture` 的 `verification.md`「运行时证据模型」中的统一验证层级和证据结论。静态有效、宿主发现、加载、触发和结果是不同主张。缺少证据时标记 UNKNOWN。
 
 ## 8. 根因分析
 

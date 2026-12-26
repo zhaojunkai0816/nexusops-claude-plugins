@@ -30,7 +30,7 @@ omitClaudeMd: true
 # 流程
 
 1. 按目标载体确定必过门：
-   - 常驻 `rules` / `known-bad-patterns`：决策性、跨项目成立、非代码可推。
+   - 常驻 `rules` / `known-bad-patterns`：决策性、持久、非代码可推；全局规则还须跨项目成立，项目规则按项目作用域。
    - `SKILL.md` 正文：跨项目成立、非代码可推、有边界可证伪。
    - `references/` 底稿：跨项目成立、非代码可推。
    - `docs/decisions/` ADR：决策性、跨项目成立、有边界可证伪。

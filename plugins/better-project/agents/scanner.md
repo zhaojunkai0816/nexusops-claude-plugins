@@ -14,7 +14,7 @@ color: cyan
 # 流程
 
 1. 发现式扫资产，按六面记录路径、行数、字节数：
-   - 常驻面：AGENTS.md、CLAUDE.md、MEMORY.md 与 `.claude/memory/`、无 `paths` 的 `.claude/rules/*.md`。
+   - 常驻面：AGENTS.md、MEMORY.md 与 `.claude/memory/`、无 `paths` 的 `.claude/rules/*.md`。
    - 条件面：带 `paths` 的 rules，列出触发路径，不计入常驻成本。
    - 按需面：`.claude/skills/*/SKILL.md`（附 description 长度与 references 体积）、`.claude/commands/*.md`、`.claude/agents/*.md`。
    - 知识面：`docs/` 文档清单，以及从 AGENTS.md、rules、docs 索引到各文档的入链。

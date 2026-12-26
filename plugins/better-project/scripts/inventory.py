@@ -42,7 +42,7 @@ def inventory(root: Path) -> dict:
     hooks = sorted(set(hook_files))
     scripts = _files(root, ("scripts/**/*", ".claude/scripts/**/*"))
     rules = _files(root, (".claude/rules/**/*.md",))
-    context = _files(root, ("**/CLAUDE.md", "**/AGENTS.md"))
+    context = _files(root, ("**/AGENTS.md",))
     return {
         "root": str(root.resolve()),
         "commands": commands,
