@@ -2,12 +2,12 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "session",
   "version": "0.1.0",
-  "description": "会话上下文压缩与交接：状态行常显上下文占用与会话 ID，超限提醒/拦截；把当前会话上下文压缩成 Handoff，新会话粘贴续做提示词即可接续，并自动记录接手会话。",
+  "description": "会话上下文压缩与交接：状态行常显上下文占用与会话 ID，超限提醒/拦截，把当前会话上下文压缩成 Handoff，新会话粘贴续做提示词即可接续，并自动记录接手会话。",
   "userConfig": {
     "SESSION_CONTEXT_MODE": {
       "type": "string",
       "title": "上下文干预档位",
-      "description": "控制上下文快满时的干预强度。handoff：达到交接阈值时要求先写 Handoff，不写会拦截本轮结束；warn：只在状态行和钩子输出里提醒，不拦截；off：关闭 Stop、PreCompact 与子代理的提醒和拦截（状态行水位显示始终常开）。默认 handoff。",
+      "description": "上下文快满时的处理方式：handoff 要求先写交接，未写会拦截，warn 只提醒不拦截，off 关闭提醒与拦截。",
       "default": "handoff",
       "options": [
         "handoff",
@@ -18,7 +18,7 @@
     "SESSION_CONTEXT_WARN": {
       "type": "number",
       "title": "水位提醒阈值（%）",
-      "description": "上下文占用达到该百分比时在状态行加 [WARN] 标记，并由 Stop / PreCompact / 子代理钩子给出一次温和提醒，不拦截。按固定 1M 窗口计算。默认 60。",
+      "description": "上下文占用达到该百分比时提醒，不拦截。默认 60。",
       "default": 60,
       "min": 1,
       "max": 99
@@ -26,7 +26,7 @@
     "SESSION_CONTEXT_HANDOFF": {
       "type": "number",
       "title": "强制交接阈值（%）",
-      "description": "上下文占用达到该百分比时，状态行追加「建议交接」；handoff 档位下要求先完成 Handoff 才能结束本轮（未写交接会拦截），warn 档位下仅提醒不拦截。按固定 1M 窗口计算。默认 70。",
+      "description": "上下文占用达到该百分比时要求先写交接，handoff 档位下未写会拦截。默认 70。",
       "default": 70,
       "min": 1,
       "max": 99
@@ -34,7 +34,7 @@
     "SESSION_CONTEXT_CRITICAL": {
       "type": "number",
       "title": "临界阈值（%）",
-      "description": "上下文占用达到该百分比时进入将满预警：状态行显示「上下文将满」或估算剩余轮数并弹一次提示；子代理达到该水位时拒绝扩展类工具。按固定 1M 窗口计算。默认 85。",
+      "description": "上下文占用达到该百分比时预警将满并估算剩余轮数，子代理达到该水位会拒绝扩展类工具。默认 85。",
       "default": 85,
       "min": 1,
       "max": 99
@@ -42,7 +42,7 @@
     "SESSION_DATA_ROOT": {
       "type": "string",
       "title": "插件数据目录",
-      "description": "插件市场产物根目录；其下按目录 key（<dir-key>，由 git 仓库根目录或当前目录生成）分目录，每个 <dir-key> 下有 handoff/（Handoff 交接文件与当前项目待接手指针 current-handoff.json）和 sessions/（会话提醒去重与子代理水位，24 小时过期）。留空使用默认 ~/.nexusops/plugins，支持 ~ 开头。",
+      "description": "存放交接文件与会话状态等插件数据的根目录，留空使用 ~/.nexusops/plugins。",
       "default": ""
     }
   },

@@ -1,28 +1,9 @@
 #!/usr/bin/env node
-// session.mjs —— 会话上下文水位监控与会话交接（单文件脚本，Node ≥ 24 标准库）。
-//
-// hooks（由 hooks/hooks.json 调用）：
-//   claim       UserPromptSubmit   识别续做提示词里的交接 id，原子认领交接（写 to、清当前引用）
-//   context     Stop               按 transcript 末条 usage 计算上下文水位：60% 提醒、70% 要求先写交接
-//   precompact  PreCompact         自动压缩前无交接时拦一次，留出写交接的机会
-//   subguard    PreToolUse         子代理上下文水位：60% 收敛、70% 强制收尾、85% 拒绝扩展类工具
-//   subagent    SubagentStop       子代理 70% 以上未结构化收尾时拦一次
-//
-// handoff（由 command / 用户手动调用）：
-//   handoff new                    创建交接（生成 id，自动写 id / from / to: ""）
-//   handoff validate <file>        结构校验；to 为空时发布为当前待接手交接
-//   handoff prompt <file>          输出带交接 id 的续做提示词
-//   handoff release <file>         接手异常中断时清空 to 并重新开放认领
-//   handoff status [dir]           列出交接文件、from/to 与当前引用
-//
-// 元数据：id: <全局唯一 handoff id>, from: <来源会话>, to: <接手会话>；无任务状态字段。
-// 落点（全部用户级，不污染项目仓库）：~/.nexusops/plugins/<dir-key>/
-//   handoff/        handoff-*.md + current-handoff.json
-//   state/          <session>.json（24h TTL）
-// <dir-key> 取 git 仓库根目录（多 worktree 共用）或当前目录（非 git 目录）的「目录名-路径 hash」。
-// 上下文窗口固定按 1M 计算。
-// 配置走 plugin.json userConfig（见 README；旧 SESSION_* 环境变量仍作兜底）。
-// 退出码：hook 模式恒 0（失败静默）；handoff 模式 0 成功 / 2 校验不过或锁超时 / 1 意外异常。
+// session.mjs —— 会话上下文水位 hooks 与 Handoff 交接（Node ≥ 24）。
+// hooks：claim / context / precompact / subguard / subagent
+// handoff：new / validate <file> / prompt <file> / release <file> / status [dir]
+// 数据目录：~/.nexusops/plugins/<dir-key>/{handoff,sessions}，窗口固定 1M。
+// 配置走 userConfig。
 import { execFileSync } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
 import {
@@ -77,7 +58,7 @@ function expandHome(p) {
   return String(p || '').replace(/^~(?=\/)/, homedir())
 }
 
-/** 会话 ID 统一口径：保留字母数字与 . _ -，用于 frontmatter 比较与状态文件名。 */
+/** 规范化会话 ID（仅保留字母数字与 . _ -） */
 function normalizeSid(value) {
   return String(value ?? '').trim().replace(/[^A-Za-z0-9._-]/g, '')
 }
@@ -136,7 +117,7 @@ function dirKey(input) {
   return key
 }
 
-/** 插件配置：优先 userConfig（hook 侧注入 CLAUDE_PLUGIN_OPTION_<KEY>），其次旧 SESSION_* 环境变量。 */
+/** 读取配置：优先 CLAUDE_PLUGIN_OPTION_<KEY>，其次同名环境变量 */
 function cfgRaw(name) {
   const opt = process.env[`CLAUDE_PLUGIN_OPTION_${name}`]
   if (opt !== undefined && opt !== '') return opt
@@ -144,17 +125,17 @@ function cfgRaw(name) {
   return env === undefined ? '' : env
 }
 
-/** 插件市场产物根目录：默认 ~/.nexusops/plugins，其下按 <dir-key> 分目录 */
+/** 数据根目录，默认 ~/.nexusops/plugins */
 function dataRoot() {
   return expandHome(cfgRaw('SESSION_DATA_ROOT') || join(homedir(), '.nexusops', 'plugins'))
 }
 
-/** shell 单引号转义（CLI 提示里显式带目录，模型在 Bash 工具里执行时也能用上 userConfig） */
+/** shell 单引号转义 */
 function shQuote(v) {
   return `'${String(v).replace(/'/g, `'\\''`)}'`
 }
 
-/** CLI 提示前缀：把当前生效的目录显式传给后续 Bash 调用（Bash 工具不继承钩子的 CLAUDE_PLUGIN_OPTION_*） */
+/** 把当前数据根显式传给后续 Bash 调用 */
 function cliEnvPrefix() {
   return `SESSION_DATA_ROOT=${shQuote(dataRoot())} `
 }
@@ -242,7 +223,7 @@ function acquireLock(lockPath, timeoutMs = 200) {
         continue
       }
       if (stale) {
-        // 先原子移走疑似陈旧锁，再复核内容；避免直接 unlink 误删其他进程刚建的新锁。
+        // 处理陈旧锁：先移走复核，避免误删新锁
         const stalePath = `${lockPath}.stale.${process.pid}.${Math.random().toString(36).slice(2)}`
         let moved = false
         try {
@@ -260,7 +241,7 @@ function acquireLock(lockPath, timeoutMs = 200) {
             }
             continue
           }
-          // 复核发现是新鲜锁（TOCTOU）：归位；目标已被占用时保留孤儿避免覆盖。
+          // 复核发现是新锁则归位
           try {
             if (!existsSync(lockPath)) renameSync(stalePath, lockPath)
           } catch {
@@ -634,10 +615,7 @@ function setMetaFields(text, updates) {
   return `---\n${lines.join('\n')}\n---\n${text.slice(m[0].length)}`
 }
 
-/**
- * 统一交接元数据判定：缺少有效 Frontmatter（id / from / to）视为 Legacy，拒绝处理；
- * id 为全局唯一标识，to 为空串 = 尚未认领，非空 = 已认领。
- */
+/** 解析交接 frontmatter；缺 id/from/to 视为 legacy，to 为空表示未认领 */
 function parseHandoffMeta(abs) {
   const parsed = parseFrontmatter(abs)
   if (!parsed) return { ok: false, kind: 'legacy', error: 'Legacy 交接：缺少有效 Frontmatter（id / from / to）' }
@@ -658,13 +636,13 @@ function parseHandoffMeta(abs) {
   return { ok: true, kind: 'valid', parsed, id, from, to }
 }
 
-/** 从文件名取 handoff id（文件名主干须等于 id）；不合法返回空串 */
+/** 从文件名取 handoff id */
 function handoffIdOf(file) {
   const stem = basename(file).replace(/\.md$/i, '')
   return HANDOFF_ID_RE.test(stem) ? stem : ''
 }
 
-/** 校验目录是否为 <dataRoot>/<dir-key>/handoff */
+/** 判断是否为合法 handoff 目录 */
 function isHandoffBucketDir(dir) {
   try {
     const rel = relative(resolve(dataRoot()), resolve(dir))
@@ -675,7 +653,7 @@ function isHandoffBucketDir(dir) {
   }
 }
 
-/** 按 id 全局查找交接文件（<dataRoot>/<dir-key>/handoff/<id>.md） */
+/** 按 id 在所有目录桶中查找交接文件 */
 function findHandoffById(id) {
   if (!HANDOFF_ID_RE.test(String(id || ''))) return []
   const root = dataRoot()
