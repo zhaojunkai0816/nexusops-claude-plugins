@@ -216,6 +216,12 @@
       "source": "./plugins/security",
       "description": "安全插件：安全编码防御清单 + 前端反调试反爬 + 例行安全核验（security:verifier）+ 项目安全审查（/security:audit）+ 授权全链路红队化渗透演练（/security:pentest，仅限书面授权目标；核心工具链必装，缺失即停）。",
       "version": "1.16.4"
+    },
+    {
+      "name": "session",
+      "source": "./plugins/session",
+      "description": "会话上下文压缩与交接：状态行常显上下文占用与会话 ID，超限提醒/拦截；把当前会话上下文压缩成 Handoff，新会话粘贴续做提示词即可接续，并自动记录接手会话。",
+      "version": "0.1.0"
     }
   ],
   "allowCrossMarketplaceDependenciesOn": [

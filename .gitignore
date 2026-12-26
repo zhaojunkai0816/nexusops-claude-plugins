@@ -15,6 +15,7 @@ project.local
 .trae
 
 # Python / Node 产物
+plugins/*/.claude-plugin/types/
 __pycache__/
 *.pyc
 node_modules

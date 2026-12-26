@@ -1,0 +1,78 @@
+{
+  "modules": [
+    "./context-meter.ts"
+  ],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Grep|Glob|WebSearch|WebFetch|Bash|PowerShell|Agent|Skill|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/session.mjs\" subguard",
+            "timeout": 10,
+            "shell": "bash",
+            "onFailure": "continue",
+            "statusMessage": "检查子代理上下文水位"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/session.mjs\" subagent",
+            "timeout": 10,
+            "shell": "bash",
+            "onFailure": "continue",
+            "statusMessage": "检查子代理上下文水位"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/session.mjs\" claim",
+            "timeout": 10,
+            "shell": "bash",
+            "onFailure": "continue",
+            "statusMessage": "识别交接提示词并认领交接"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/session.mjs\" context",
+            "timeout": 10,
+            "shell": "bash",
+            "onFailure": "continue",
+            "statusMessage": "检查对话占用，快满先提醒"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/session.mjs\" precompact",
+            "timeout": 10,
+            "shell": "bash",
+            "onFailure": "continue",
+            "statusMessage": "压缩前检查有没有写交接"
+          }
+        ]
+      }
+    ]
+  }
+}
