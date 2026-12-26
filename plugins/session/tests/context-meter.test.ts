@@ -155,15 +155,6 @@ const usageAt = (pct: number, window = DEFAULT_WINDOW_TOKENS): SessionUsage =>
 /** 状态行常驻尾缀：完整会话 id（meterLineOf 输出对齐会话流水目录名） */
 const sidOf = (sidRef: { value: string }): string => ` · ${sidRef.value}`
 
-/** summary 读数（refreshCompactLine 走 breakdown:summary 时回答） */
-const summaryAt = (compactLine: number, window = DEFAULT_WINDOW_TOKENS): SessionUsage =>
-  ({
-    startedAt: 0,
-    context: { window, breakdown: { autoCompactThreshold: compactLine } },
-    rateLimits: [],
-    cost: { usd: 0 },
-  }) as unknown as SessionUsage
-
 const TURN = (over: Record<string, unknown> = {}): TurnCompleteInput =>
   ({
     answer: 'done',
@@ -279,11 +270,25 @@ describe('session.measure 驱动水位状态行', () => {
     expect(statuses.at(-1)).toBe(`[WARN] 上下文 900k/1M（90%） · 上下文将满${sidOf(sidRef)}`)
   })
 
-  test('SESSION_CONTEXT_WINDOW 覆盖窗口（与钩子同源）', async ($, on) => {
+  test('窗口固定按 1M 算：SESSION_CONTEXT_WINDOW 不再生效', async ($, on) => {
     const { statuses, sidRef } = wire(on, { SESSION_CONTEXT_WINDOW: '500000' })
     await $.session.measure(measure({ tokens: 250_000 }))
-    expect(statuses.at(-1)).toBe(`上下文 250k/500k（50%）${sidOf(sidRef)}`)
+    expect(statuses.at(-1)).toBe(`上下文 250k/1M（25%）${sidOf(sidRef)}`)
   })
+
+  test(
+    'userConfig 阈值生效（warn 40 / handoff 50 / critical 60）',
+    { options: { SESSION_CONTEXT_WARN: 40, SESSION_CONTEXT_HANDOFF: 50, SESSION_CONTEXT_CRITICAL: 60 } },
+    async ($, on) => {
+      const { statuses, sidRef } = wire(on)
+      await $.session.measure(measure({ tokens: 450_000 }))
+      expect(statuses.at(-1)).toBe(`[WARN] 上下文 450k/1M（45%）${sidOf(sidRef)}`)
+      await $.session.measure(measure({ tokens: 550_000 }))
+      expect(statuses.at(-1)).toBe(`[WARN] 上下文 550k/1M（55%） · 建议交接${sidOf(sidRef)}`)
+      await $.session.measure(measure({ tokens: 650_000 }))
+      expect(statuses.at(-1)).toContain('上下文将满')
+    },
+  )
 
   test('运行时 window / percent 忽略，固定按 1M 算', async ($, on) => {
     const { statuses, sidRef } = wire(on)

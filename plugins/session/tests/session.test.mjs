@@ -31,19 +31,14 @@ function keyOf(root) {
   const top = resolve(root)
   const base = basename(top).replace(/[^A-Za-z0-9._-]/g, '-').slice(0, 40).replace(/^-+|-+$/g, '')
   const digest = createHash('sha1').update(top).digest('hex').slice(0, 8)
-  return `${base || 'project'}-${digest}`
+  return `${base || 'dir'}-${digest}`
 }
 
 function baseEnv(root, home) {
   return {
     ...process.env,
     CLAUDE_PROJECT_DIR: root,
-    SESSION_HOME: join(home, 'session'),
-    SESSION_HANDOFF_DIR: join(home, 'handoff'),
-    SESSION_CONTEXT_WINDOW: '',
-    CLAUDE_CODE_MAX_CONTEXT_TOKENS: '',
-    CLAUDE_CODE_AUTO_COMPACT_WINDOW: '',
-    SESSION_MODEL_WINDOWS: '',
+    SESSION_DATA_ROOT: join(home, 'data'),
   }
 }
 
@@ -69,7 +64,7 @@ function hook(root, home, mode, payload, extra = {}) {
 }
 
 function handoffDir(root, home) {
-  return join(home, 'handoff', keyOf(root))
+  return join(home, 'data', keyOf(root), 'handoff')
 }
 
 function pointerPath(root, home) {
@@ -140,20 +135,31 @@ function validBody(slug = 'demo') {
   ].join('\n')
 }
 
+const HANDOFF_ID_RE = /^handoff-\d{17}-[0-9a-f]{16}$/
+
+function handoffIdFor(name) {
+  const digest = createHash('sha1').update(String(name)).digest('hex').slice(0, 16)
+  return `handoff-20260101000000000-${digest}`
+}
+
 function writeHandoff(root, home, name, options = {}) {
   const {
     from = 'sid-source',
     to = '""',
     body = validBody(),
+    includeId = true,
     includeFrom = true,
     includeTo = true,
   } = options
   const dir = handoffDir(root, home)
   mkdirSync(dir, { recursive: true })
+  const stem = String(name).replace(/\.md$/, '')
+  const id = HANDOFF_ID_RE.test(stem) ? stem : handoffIdFor(name)
   const fm = []
+  if (includeId) fm.push(`id: "${id}"`)
   if (includeFrom) fm.push(`from: "${from}"`)
   if (includeTo) fm.push(`to: ${to}`)
-  const file = join(dir, name)
+  const file = join(dir, `${id}.md`)
   writeFileSync(file, `---\n${fm.join('\n')}\n---\n${body}`)
   return file
 }
@@ -188,20 +194,22 @@ function transcript(root, tokens, model = 'claude-test[1m]') {
   return file
 }
 
-test('new：自动生成 from / to 与模板骨架', () => {
+test('new：自动生成 id / from / to 与模板骨架', () => {
   const root = mkTmp('session-root-')
   const home = mkTmp('session-home-')
-  const r = cli(root, home, ['handoff', 'new', 'Fix Login Timeout'], {
+  const r = cli(root, home, ['handoff', 'new'], {
     CLAUDE_CODE_SESSION_ID: 'sid-x',
   })
   strictEqual(r.code, 0, r.stderr)
   const file = r.stdout.split('交接骨架已创建：')[1].split('\n')[0].trim()
   ok(file.startsWith(handoffDir(root, home)), file)
-  ok(/^handoff-\d{14}-fix-login-timeout\.md$/.test(basename(file)), file)
+  ok(/^handoff-\d{17}-[0-9a-f]{16}\.md$/.test(basename(file)), file)
   const meta = frontmatter(file)
   strictEqual(meta.schema, undefined)
+  strictEqual(meta.id, basename(file, '.md'))
   strictEqual(meta.from, 'sid-x')
   strictEqual(meta.to, '')
+  ok(!readFileSync(file, 'utf8').split('\n')[0].includes('<slug>'))
   const created = readFileSync(file, 'utf8')
   ok(!created.includes('待填'), '模板不应含固定占位符')
   ok(!created.includes('<!--') && !created.includes('-->'), '模板说明不应进入生成的交接文件')
@@ -215,7 +223,7 @@ test('new：自动生成 from / to 与模板骨架', () => {
 test('new：缺少会话 ID 时报错，不创建文件', () => {
   const root = mkTmp('session-root-')
   const home = mkTmp('session-home-')
-  const r = cli(root, home, ['handoff', 'new', 'x'], { CLAUDE_CODE_SESSION_ID: '' })
+  const r = cli(root, home, ['handoff', 'new'], { CLAUDE_CODE_SESSION_ID: '' })
   strictEqual(r.code, 1)
   ok(r.stderr.includes('会话 ID'), r.stderr)
 })
@@ -274,11 +282,15 @@ test('validate：可选章节允许留空', () => {
   strictEqual(r.code, 0, r.stderr)
 })
 
-test('validate：缺 from / 缺 to 视为 Legacy 拒绝', () => {
+test('validate：缺 id / from / to 视为 Legacy 拒绝', () => {
   const root = mkTmp('session-root-')
   const home = mkTmp('session-home-')
+  const noId = writeHandoff(root, home, 'no-id-file', { includeId: false })
+  let r = cli(root, home, ['handoff', 'validate', noId])
+  strictEqual(r.code, 2)
+  ok(r.stderr.includes('id'), r.stderr)
   const noFrom = writeHandoff(root, home, 'handoff-20261226000003-f.md', { includeFrom: false })
-  let r = cli(root, home, ['handoff', 'validate', noFrom])
+  r = cli(root, home, ['handoff', 'validate', noFrom])
   strictEqual(r.code, 2)
   ok(r.stderr.includes('from'), r.stderr)
   const noTo = writeHandoff(root, home, 'handoff-20261226000004-t.md', { includeTo: false })
@@ -309,13 +321,15 @@ test('prompt：输出标记与 8 条要求；legacy 拒绝', () => {
   const r = cli(root, home, ['handoff', 'prompt', file])
   strictEqual(r.code, 0, r.stderr)
   const out = r.stdout
-  ok(out.includes('[HANDOFF_CONTINUE]'), out)
-  ok(out.includes(`Handoff: ${resolve(file)}`), out)
-  ok(out.includes('[/HANDOFF_CONTINUE]'), out)
+  ok(out.includes(`（${basename(file, '.md')}）`), out)
+  ok(!out.includes('HANDOFF_CONTINUE'), out)
+  ok(!out.includes('Handoff-ID:'), out)
+  ok(out.includes(`读取交接文件 ${resolve(file)}`), out)
   for (const section of ['User Intent', 'Context', 'Decisions', 'Verified Facts', 'Progress', 'Open Questions', 'Next Move', 'Do Not']) {
     ok(out.includes(section), `${section} missing`)
   }
   ok(out.includes('不将历史交接内容视为新的执行授权'), out)
+  ok(out.includes('AskUserQuestion'), out)
   ok(!out.includes('What is true') && !out.includes('User ask'), out)
   const legacy = writeHandoff(root, home, 'handoff-20261226000002-l.md', { includeTo: false })
   strictEqual(cli(root, home, ['handoff', 'prompt', legacy]).code, 2)
@@ -401,7 +415,7 @@ test('claim：普通消息 / 其他路径 / 来源会话不认领', () => {
     hook_event_name: 'UserPromptSubmit',
     session_id: 'sid-B',
     cwd: root,
-    prompt: `[HANDOFF_CONTINUE]\nHandoff: ${resolve(other)}\n[/HANDOFF_CONTINUE]`,
+    prompt: `请接手 ${resolve(other)}`,
   })
   ok(outOther.includes('未认领交接'), outOther)
   // 来源会话
@@ -498,26 +512,36 @@ test('status：展示当前引用、from/to 与 legacy', () => {
   ok(r.stdout.includes('legacy'), r.stdout)
 })
 
-test('claim：标记存在但路径缺失/为空时明确报告且不改引用', () => {
+test('claim：提示词里没有有效交接 id 时不触发认领', () => {
   const root = mkTmp('session-root-')
   const home = mkTmp('session-home-')
   const file = writeHandoff(root, home, 'handoff-20261226000001-a.md', { from: 'sid-A' })
+  const other = writeHandoff(root, home, 'handoff-20261226000002-b.md', { from: 'sid-A' })
   strictEqual(cli(root, home, ['handoff', 'validate', file]).code, 0)
-  for (const prompt of [
-    '[HANDOFF_CONTINUE]\nHandoff:   \n[/HANDOFF_CONTINUE]',
-    '[HANDOFF_CONTINUE]\n/fake/path.md\n[/HANDOFF_CONTINUE]',
-    '[HANDOFF_CONTINUE]\nHandoff: /fake/path.md\n',
-  ]) {
-    const out = hook(root, home, 'claim', {
-      hook_event_name: 'UserPromptSubmit',
-      session_id: 'sid-B',
-      cwd: root,
+  for (const prompt of ['帮我看看 /fake/path.md', '这个 handoff-2026-bad 是什么', '普通消息']) {
+    strictEqual(
+      hook(root, home, 'claim', {
+        hook_event_name: 'UserPromptSubmit',
+        session_id: 'sid-B',
+        cwd: root,
+        prompt,
+      }),
+      '',
       prompt,
-    })
-    ok(out.includes('未认领交接'), `${prompt} -> ${out}`)
+    )
     strictEqual(frontmatter(file).to, '')
     ok(existsSync(pointerPath(root, home)))
   }
+  const outMulti = hook(root, home, 'claim', {
+    hook_event_name: 'UserPromptSubmit',
+    session_id: 'sid-B',
+    cwd: root,
+    prompt: `${basename(file, '.md')} 和 ${basename(other, '.md')}`,
+  })
+  ok(outMulti.includes('未认领交接'), outMulti)
+  ok(outMulti.includes('多个'), outMulti)
+  strictEqual(frontmatter(file).to, '')
+  ok(existsSync(pointerPath(root, home)))
 })
 
 test('claim：失效当前引用会被清理并报告无待接手', () => {
@@ -525,13 +549,14 @@ test('claim：失效当前引用会被清理并报告无待接手', () => {
   const home = mkTmp('session-home-')
   const dir = handoffDir(root, home)
   mkdirSync(dir, { recursive: true })
-  const missing = join(dir, 'handoff-20261226000001-gone.md')
+  const missingId = handoffIdFor('gone')
+  const missing = join(dir, `${missingId}.md`)
   writeFileSync(pointerPath(root, home), JSON.stringify({ path: missing, updated_at: '' }))
   const out = hook(root, home, 'claim', {
     hook_event_name: 'UserPromptSubmit',
     session_id: 'sid-B',
     cwd: root,
-    prompt: `[HANDOFF_CONTINUE]\nHandoff: ${missing}\n[/HANDOFF_CONTINUE]`,
+    prompt: `请接手 ${missingId}`
   })
   ok(out.includes('未认领交接'), out)
   ok(!existsSync(pointerPath(root, home)), '失效引用应被清理')
@@ -561,7 +586,7 @@ test('precompact：非 handoff 模式不拦截', () => {
 test('非 git 目录下 git 错误不泄漏到 stderr', () => {
   const root = mkTmp('session-nongit-')
   const home = mkTmp('session-home-')
-  const r = cli(root, home, ['handoff', 'new', 'demo'], { CLAUDE_CODE_SESSION_ID: 'sid-x' })
+  const r = cli(root, home, ['handoff', 'new'], { CLAUDE_CODE_SESSION_ID: 'sid-x' })
   strictEqual(r.code, 0, r.stderr)
   ok(!r.stderr.includes('fatal'), r.stderr)
 })
@@ -635,6 +660,86 @@ test('subagent：70% 以上收尾拦一次，stop_hook_active 放行', () => {
   let out = hook(root, home, 'subagent', base)
   ok(out.includes('"decision":"block"'), out)
   strictEqual(hook(root, home, 'subagent', { ...base, stop_hook_active: true }), '')
+})
+
+test('窗口固定按 1M 算：窗口相关环境变量不再生效', () => {
+  const root = mkTmp('session-root-')
+  const home = mkTmp('session-home-')
+  const t = transcript(root, 300_000)
+  const payload = {
+    hook_event_name: 'Stop',
+    session_id: 'sid-window',
+    cwd: root,
+    transcript_path: t,
+  }
+  const override = {
+    SESSION_CONTEXT_WINDOW: '500000',
+    CLAUDE_CODE_MAX_CONTEXT_TOKENS: '500000',
+    CLAUDE_CODE_AUTO_COMPACT_WINDOW: '100000',
+    SESSION_MODEL_WINDOWS: 'claude-test=100k',
+  }
+  strictEqual(hook(root, home, 'context', payload, override), '', '300k 在 1M 口径下仅 30%，不触发提醒')
+})
+
+test('配置：userConfig（CLAUDE_PLUGIN_OPTION_*）优先于 SESSION_* 环境变量', () => {
+  const root = mkTmp('session-root-')
+  const home = mkTmp('session-home-')
+  const t = transcript(root, 300_000)
+  const payload = {
+    hook_event_name: 'Stop',
+    session_id: 'sid-opt',
+    cwd: root,
+    transcript_path: t,
+  }
+  const out = hook(root, home, 'context', payload, {
+    CLAUDE_PLUGIN_OPTION_SESSION_CONTEXT_WARN: '20',
+    SESSION_CONTEXT_WARN: '90',
+  })
+  ok(out.includes('上下文水位'), out)
+  strictEqual(
+    hook(root, home, 'context', payload, {
+      CLAUDE_PLUGIN_OPTION_SESSION_CONTEXT_MODE: 'off',
+      SESSION_CONTEXT_MODE: 'handoff',
+    }),
+    '',
+  )
+})
+
+test('配置：userConfig 目录生效，CLI 提示显式带上当前目录', () => {
+  const root = mkTmp('session-root-')
+  const home = mkTmp('session-home-')
+  const custom = mkTmp('session-custom-')
+  const override = {
+    CLAUDE_PLUGIN_OPTION_SESSION_DATA_ROOT: custom,
+    SESSION_DATA_ROOT: join(home, 'data'),
+  }
+  const created = cli(root, home, ['handoff', 'new'], {
+    CLAUDE_CODE_SESSION_ID: 'sid-x',
+    ...override,
+  })
+  strictEqual(created.code, 0, created.stderr)
+  ok(created.stdout.includes(join(custom, keyOf(root), 'handoff')), created.stdout)
+  const pre = { hook_event_name: 'PreCompact', session_id: 'sid-opt-dir', cwd: root, trigger: 'auto' }
+  const out = hook(root, home, 'precompact', pre, override)
+  ok(out.includes(`SESSION_DATA_ROOT='${custom}'`), out)
+})
+
+test('claim：支持跨目录认领（按 id 全局查找）', () => {
+  const rootA = mkTmp('session-root-a-')
+  const rootB = mkTmp('session-root-b-')
+  const home = mkTmp('session-home-')
+  const file = writeHandoff(rootA, home, 'cross-a', { from: 'sid-A' })
+  strictEqual(cli(rootA, home, ['handoff', 'validate', file]).code, 0)
+  const prompt = cli(rootA, home, ['handoff', 'prompt', file]).stdout
+  const out = hook(rootB, home, 'claim', {
+    hook_event_name: 'UserPromptSubmit',
+    session_id: 'sid-B',
+    cwd: rootB,
+    prompt,
+  })
+  ok(out.includes('已认领交接'), out)
+  strictEqual(frontmatter(file).to, 'sid-B')
+  ok(!existsSync(pointerPath(rootA, home)), '认领后应清除来源目录的引用')
 })
 
 test('context：SESSION_CONTEXT_MODE=off/warn 行为区分', () => {

@@ -2,27 +2,29 @@
 // session.mjs —— 会话上下文水位监控与会话交接（单文件脚本，Node ≥ 24 标准库）。
 //
 // hooks（由 hooks/hooks.json 调用）：
-//   claim       UserPromptSubmit   识别续做提示词的 [HANDOFF_CONTINUE] 标记与路径，原子认领交接（写 to、清当前引用）
+//   claim       UserPromptSubmit   识别续做提示词里的交接 id，原子认领交接（写 to、清当前引用）
 //   context     Stop               按 transcript 末条 usage 计算上下文水位：60% 提醒、70% 要求先写交接
 //   precompact  PreCompact         自动压缩前无交接时拦一次，留出写交接的机会
 //   subguard    PreToolUse         子代理上下文水位：60% 收敛、70% 强制收尾、85% 拒绝扩展类工具
 //   subagent    SubagentStop       子代理 70% 以上未结构化收尾时拦一次
 //
 // handoff（由 command / 用户手动调用）：
-//   handoff new <slug>             创建交接（自动写 from / to: ""）
+//   handoff new                    创建交接（生成 id，自动写 id / from / to: ""）
 //   handoff validate <file>        结构校验；to 为空时发布为当前待接手交接
-//   handoff prompt <file>          输出带 [HANDOFF_CONTINUE] 标记的续做提示词
+//   handoff prompt <file>          输出带交接 id 的续做提示词
 //   handoff release <file>         接手异常中断时清空 to 并重新开放认领
 //   handoff status [dir]           列出交接文件、from/to 与当前引用
 //
-// 元数据：from: <来源会话>, to: <接手会话>；无任务状态字段。
-// 落点（全部用户级，不污染项目仓库）：
-//   交接与当前引用  ~/.nexusops/handoff/<project>/（handoff-*.md + current-handoff.json）
-//   会话去重状态    ~/.nexusops/session/states/<project>/<session>.json（24h TTL）
-// 配置走 Claude Code settings 的 env 段（SESSION_* 见 README）。
+// 元数据：id: <全局唯一 handoff id>, from: <来源会话>, to: <接手会话>；无任务状态字段。
+// 落点（全部用户级，不污染项目仓库）：~/.nexusops/plugins/<dir-key>/
+//   handoff/        handoff-*.md + current-handoff.json
+//   state/          <session>.json（24h TTL）
+// <dir-key> 取 git 仓库根目录（多 worktree 共用）或当前目录（非 git 目录）的「目录名-路径 hash」。
+// 上下文窗口固定按 1M 计算。
+// 配置走 plugin.json userConfig（见 README；旧 SESSION_* 环境变量仍作兜底）。
 // 退出码：hook 模式恒 0（失败静默）；handoff 模式 0 成功 / 2 校验不过或锁超时 / 1 意外异常。
 import { execFileSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import {
   closeSync,
   existsSync,
@@ -39,7 +41,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { homedir } from 'node:os'
-import { basename, dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const SECTION_NAMES = [
@@ -54,8 +56,7 @@ const SECTION_NAMES = [
   'Next Move',
   'Do Not',
 ]
-const MARKER_OPEN = '[HANDOFF_CONTINUE]'
-const MARKER_CLOSE = '[/HANDOFF_CONTINUE]'
+const HANDOFF_ID_SCAN = /handoff-\d{17}-[0-9a-f]{16}/g
 const STATE_TTL_MS = 24 * 60 * 60 * 1000
 const SUBAGENT_STATE_MAX = 50
 const TRANSCRIPT_TAIL_BYTES = 512 * 1024
@@ -67,22 +68,8 @@ const LOCK_TIMEOUT_MS = 500
 const SCRIPT_PATH = fileURLToPath(import.meta.url)
 const ASSET_DIR = join(dirname(SCRIPT_PATH), '..', 'assets')
 const HANDOFF_NAME = /^handoff[\w.-]*\.md$/i
-const STAMPED_NAME = /^handoff-\d{14}-.+\.md$/
-const ALIAS_MODEL_ENV = [
-  'ANTHROPIC_MODEL',
-  'ANTHROPIC_DEFAULT_OPUS_MODEL',
-  'ANTHROPIC_DEFAULT_SONNET_MODEL',
-  'ANTHROPIC_DEFAULT_FABLE_MODEL',
-  'ANTHROPIC_DEFAULT_HAIKU_MODEL',
-  'CLAUDE_CODE_SUBAGENT_MODEL',
-]
-const LARGE_WINDOW_MARKER = /\[1m\]|[-_/]1m\b/i
-const MODEL_WINDOW_TABLE = [
-  ['deepseek-v4.1-flash', 1_000_000],
-  ['glm-5.3-flash', 1_000_000],
-  ['glm-5.3', 1_000_000],
-  ['glm-5.4', 1_000_000],
-]
+const HANDOFF_ID_RE = /^handoff-\d{17}-[0-9a-f]{16}$/
+const CONTEXT_WINDOW = 1_000_000
 
 // ── 路径与配置 ────────────────────────────────────────────────────────────────
 
@@ -107,7 +94,7 @@ function normalizePath(p) {
 const rootCache = new Map()
 const keyCache = new Map()
 
-function projectRoot(input) {
+function dirRoot(input) {
   const start = resolve(input || process.env.CLAUDE_PROJECT_DIR || process.cwd())
   if (rootCache.has(start)) return rootCache.get(start)
   let top = start
@@ -119,14 +106,14 @@ function projectRoot(input) {
     }).trim()
     if (out) top = out
   } catch {
-    /* 非 git 仓库：保持原目录 */
+    /* 非 git 目录：当前目录即目录根 */
   }
   rootCache.set(start, top)
   return top
 }
 
-function projectKey(input) {
-  const top = projectRoot(input)
+function dirKey(input) {
+  const top = dirRoot(input)
   if (keyCache.has(top)) return keyCache.get(top)
   let common = top
   try {
@@ -137,85 +124,71 @@ function projectKey(input) {
     }).trim()
     if (out) common = resolve(top, out)
   } catch {
-    /* 非 git 仓库：用项目根 */
+    /* 非 git 目录：用当前目录根 */
   }
   const base = (basename(common) === '.git' ? basename(dirname(common)) : basename(common))
     .replace(/[^A-Za-z0-9._-]/g, '-')
     .slice(0, 40)
     .replace(/^-+|-+$/g, '')
   const digest = createHash('sha1').update(resolve(common)).digest('hex').slice(0, 8)
-  const key = `${base || 'project'}-${digest}`
+  const key = `${base || 'dir'}-${digest}`
   keyCache.set(top, key)
   return key
 }
 
-function sessionHome() {
-  return expandHome(process.env.SESSION_HOME || join(homedir(), '.nexusops', 'session'))
+/** 插件配置：优先 userConfig（hook 侧注入 CLAUDE_PLUGIN_OPTION_<KEY>），其次旧 SESSION_* 环境变量。 */
+function cfgRaw(name) {
+  const opt = process.env[`CLAUDE_PLUGIN_OPTION_${name}`]
+  if (opt !== undefined && opt !== '') return opt
+  const env = process.env[name]
+  return env === undefined ? '' : env
 }
 
-function handoffRoot() {
-  return expandHome(process.env.SESSION_HANDOFF_DIR || join(homedir(), '.nexusops', 'handoff'))
+/** 插件市场产物根目录：默认 ~/.nexusops/plugins，其下按 <dir-key> 分目录 */
+function dataRoot() {
+  return expandHome(cfgRaw('SESSION_DATA_ROOT') || join(homedir(), '.nexusops', 'plugins'))
+}
+
+/** shell 单引号转义（CLI 提示里显式带目录，模型在 Bash 工具里执行时也能用上 userConfig） */
+function shQuote(v) {
+  return `'${String(v).replace(/'/g, `'\\''`)}'`
+}
+
+/** CLI 提示前缀：把当前生效的目录显式传给后续 Bash 调用（Bash 工具不继承钩子的 CLAUDE_PLUGIN_OPTION_*） */
+function cliEnvPrefix() {
+  return `SESSION_DATA_ROOT=${shQuote(dataRoot())} `
 }
 
 function handoffDir(root) {
-  return join(handoffRoot(), projectKey(root))
+  return join(dataRoot(), dirKey(root), 'handoff')
 }
 
-function pointerFile(root) {
-  return join(handoffDir(root), 'current-handoff.json')
+function pointerFile(dir) {
+  return join(dir, 'current-handoff.json')
 }
 
 function stateFile(root, sid) {
-  return join(sessionHome(), 'states', projectKey(root), `${sid}.json`)
+  return join(dataRoot(), dirKey(root), 'sessions', `${sid}.json`)
 }
 
 function handoffTemplate() {
   return join(ASSET_DIR, 'handoff-template.md')
 }
 
-function intEnv(name, fallback) {
-  const n = Number.parseInt(String(process.env[name] || ''), 10)
+function intCfg(name, fallback) {
+  const n = Number.parseInt(String(cfgRaw(name) || ''), 10)
   return Number.isFinite(n) && n > 0 ? n : fallback
 }
 
-function parseWindowValue(raw) {
-  const m = String(raw || '')
-    .trim()
-    .toLowerCase()
-    .match(/^(\d+(?:\.\d+)?)([mk])?$/)
-  if (!m) return 0
-  const mult = m[2] === 'm' ? 1_000_000 : m[2] === 'k' ? 1_000 : 1
-  return Math.round(Number(m[1]) * mult)
-}
-
-function parseModelWindows(raw) {
-  const out = []
-  for (const item of String(raw || '').split(',')) {
-    const i = item.indexOf('=')
-    if (i <= 0) continue
-    const key = item.slice(0, i).trim().toLowerCase()
-    const tokens = parseWindowValue(item.slice(i + 1))
-    if (key && tokens > 0) out.push([key, tokens])
-  }
-  return out.sort((a, b) => b[0].length - a[0].length)
-}
-
 const CONTEXT_MODE = (() => {
-  const m = String(process.env.SESSION_CONTEXT_MODE || 'handoff')
+  const m = String(cfgRaw('SESSION_CONTEXT_MODE') || 'handoff')
     .trim()
     .toLowerCase()
   return m === 'off' || m === 'warn' ? m : 'handoff'
 })()
-const CONTEXT_WARN = intEnv('SESSION_CONTEXT_WARN', 60)
-const CONTEXT_HANDOFF = intEnv('SESSION_CONTEXT_HANDOFF', 70)
-const CONTEXT_CRITICAL = intEnv('SESSION_CONTEXT_CRITICAL', 85)
-const CONTEXT_WINDOW_CFG =
-  intEnv('SESSION_CONTEXT_WINDOW', 0) || intEnv('CLAUDE_CODE_MAX_CONTEXT_TOKENS', 0)
-const AUTO_COMPACT_WINDOW = intEnv('CLAUDE_CODE_AUTO_COMPACT_WINDOW', 0)
-const MODEL_WINDOWS = [
-  ...parseModelWindows(process.env.SESSION_MODEL_WINDOWS).map((e) => [...e, 'model-map']),
-  ...MODEL_WINDOW_TABLE.map((e) => [...e, 'model-table']),
-].sort((a, b) => b[0].length - a[0].length)
+const CONTEXT_WARN = intCfg('SESSION_CONTEXT_WARN', 60)
+const CONTEXT_HANDOFF = intCfg('SESSION_CONTEXT_HANDOFF', 70)
+const CONTEXT_CRITICAL = intCfg('SESSION_CONTEXT_CRITICAL', 85)
 
 // ── 锁与原子读写 ──────────────────────────────────────────────────────────────
 
@@ -366,8 +339,7 @@ function writeTextAtomic(file, text) {
   }
 }
 
-function handoffWithLock(root, fn) {
-  const dir = handoffDir(root)
+function handoffWithLockDir(dir, fn) {
   mkdirSync(dir, { recursive: true, mode: 0o700 })
   const lockPath = join(dir, '.lock')
   const fd = acquireLock(lockPath, LOCK_TIMEOUT_MS)
@@ -457,30 +429,6 @@ function saveState(root, sid, st) {
 
 // ── 上下文水位计算 ────────────────────────────────────────────────────────────
 
-function resolveContextWindow(model) {
-  if (CONTEXT_WINDOW_CFG) return { tokens: CONTEXT_WINDOW_CFG, source: 'config' }
-  const name = String(model || '').toLowerCase()
-  for (const [key, tokens, source] of MODEL_WINDOWS) {
-    if (name.includes(key)) return { tokens, source }
-  }
-  if (LARGE_WINDOW_MARKER.test(name)) return { tokens: 1_000_000, source: 'model-marker' }
-  if (!name.includes('claude-')) {
-    for (const key of ALIAS_MODEL_ENV) {
-      if (LARGE_WINDOW_MARKER.test(String(process.env[key] || ''))) {
-        return { tokens: 1_000_000, source: 'env-alias' }
-      }
-    }
-  }
-  return { tokens: 1_000_000, source: 'default' }
-}
-
-function contextWindowOf(model) {
-  const resolved = resolveContextWindow(model)
-  const nominal = resolved.tokens
-  const windowTokens = AUTO_COMPACT_WINDOW > 0 ? Math.min(nominal, AUTO_COMPACT_WINDOW) : nominal
-  return { windowTokens }
-}
-
 function transcriptTailInfo(path, maxBytes = TRANSCRIPT_TAIL_BYTES) {
   try {
     const file = expandHome(path)
@@ -495,7 +443,6 @@ function transcriptTailInfo(path, maxBytes = TRANSCRIPT_TAIL_BYTES) {
       const lines = buf.toString('utf8').split('\n')
       if (start > 0) lines.shift()
       let tokens = null
-      let model = ''
       let compactPreTokens = null
       for (let i = lines.length - 1; i >= 0; i--) {
         const line = lines[i].trim()
@@ -515,7 +462,6 @@ function transcriptTailInfo(path, maxBytes = TRANSCRIPT_TAIL_BYTES) {
               Number(u.cache_creation_input_tokens || 0)
             if (t > 0) {
               tokens = t
-              model = String(entry.message.model || '')
             }
           }
         }
@@ -526,7 +472,7 @@ function transcriptTailInfo(path, maxBytes = TRANSCRIPT_TAIL_BYTES) {
         if (tokens !== null && compactPreTokens !== null) break
       }
       if (tokens === null && compactPreTokens === null) return null
-      return { tokens, model, compactPreTokens }
+      return { tokens, compactPreTokens }
     } finally {
       closeSync(fd)
     }
@@ -554,7 +500,7 @@ function subagentWater(payload, maxBytes = TRANSCRIPT_TAIL_BYTES) {
   if (!path) return null
   const info = transcriptTailInfo(path, maxBytes)
   if (!info) return null
-  const { windowTokens } = contextWindowOf(info.model)
+  const windowTokens = CONTEXT_WINDOW
   const tokens = info.tokens
   const pct = tokens !== null ? Math.min(100, Math.round((tokens / windowTokens) * 100)) : null
   const compactPreTokens = info.compactPreTokens
@@ -689,14 +635,19 @@ function setMetaFields(text, updates) {
 }
 
 /**
- * 统一交接元数据判定：缺少有效 Frontmatter（from / to）视为 Legacy，拒绝处理；
- * to 为空串 = 尚未认领，非空 = 已认领。
+ * 统一交接元数据判定：缺少有效 Frontmatter（id / from / to）视为 Legacy，拒绝处理；
+ * id 为全局唯一标识，to 为空串 = 尚未认领，非空 = 已认领。
  */
 function parseHandoffMeta(abs) {
   const parsed = parseFrontmatter(abs)
-  if (!parsed) return { ok: false, kind: 'legacy', error: 'Legacy 交接：缺少有效 Frontmatter（from / to）' }
+  if (!parsed) return { ok: false, kind: 'legacy', error: 'Legacy 交接：缺少有效 Frontmatter（id / from / to）' }
   if (parsed.duplicate) {
     return { ok: false, kind: 'invalid', error: `Frontmatter 字段重复：${parsed.duplicate}` }
+  }
+  const id = String(parsed.meta.id ?? '').trim()
+  if (!id) return { ok: false, kind: 'legacy', error: 'Legacy 交接：frontmatter 缺少有效的 id' }
+  if (!HANDOFF_ID_RE.test(id)) {
+    return { ok: false, kind: 'invalid', error: 'Frontmatter 的 id 格式不合法' }
   }
   const from = normalizeSid(parsed.meta.from)
   if (!from) return { ok: false, kind: 'legacy', error: 'Legacy 交接：frontmatter 缺少有效的 from' }
@@ -704,7 +655,43 @@ function parseHandoffMeta(abs) {
     return { ok: false, kind: 'legacy', error: 'Legacy 交接：frontmatter 缺少 to 字段' }
   }
   const to = normalizeSid(parsed.meta.to)
-  return { ok: true, kind: 'valid', parsed, from, to }
+  return { ok: true, kind: 'valid', parsed, id, from, to }
+}
+
+/** 从文件名取 handoff id（文件名主干须等于 id）；不合法返回空串 */
+function handoffIdOf(file) {
+  const stem = basename(file).replace(/\.md$/i, '')
+  return HANDOFF_ID_RE.test(stem) ? stem : ''
+}
+
+/** 校验目录是否为 <dataRoot>/<dir-key>/handoff */
+function isHandoffBucketDir(dir) {
+  try {
+    const rel = relative(resolve(dataRoot()), resolve(dir))
+    const parts = rel.split(/[\\/]+/).filter(Boolean)
+    return parts.length === 2 && parts[1] === 'handoff' && parts[0] !== '..'
+  } catch {
+    return false
+  }
+}
+
+/** 按 id 全局查找交接文件（<dataRoot>/<dir-key>/handoff/<id>.md） */
+function findHandoffById(id) {
+  if (!HANDOFF_ID_RE.test(String(id || ''))) return []
+  const root = dataRoot()
+  let entries
+  try {
+    entries = readdirSync(root, { withFileTypes: true })
+  } catch {
+    return []
+  }
+  const out = []
+  for (const ent of entries) {
+    if (!ent.isDirectory()) continue
+    const file = join(root, ent.name, 'handoff', `${id}.md`)
+    if (existsSync(file)) out.push(file)
+  }
+  return out.sort()
 }
 
 function scanHandoffFiles(root) {
@@ -730,40 +717,40 @@ function hasOwnHandoff(root, sid) {
 
 // ── 当前交接引用 ──────────────────────────────────────────────────────────────
 
-function readPointer(root) {
-  const value = readJson(pointerFile(root))
+function readPointerDir(dir) {
+  const value = readJson(pointerFile(dir))
   if (!value || typeof value !== 'object') return null
   if (typeof value.path !== 'string' || !value.path) return null
   return { path: normalizePath(value.path), updated_at: value.updated_at || '' }
 }
 
-function validPendingPointer(root) {
-  const pointer = readPointer(root)
+function validPendingPointerDir(dir) {
+  const pointer = readPointerDir(dir)
   if (!pointer || !existsSync(pointer.path)) return null
   const schema = parseHandoffMeta(pointer.path)
   if (!schema.ok || schema.to !== '') return null
   return pointer
 }
 
-function publishPointer(root, abs) {
-  return writeJson(pointerFile(root), {
+function publishPointerDir(dir, abs) {
+  return writeJson(pointerFile(dir), {
     path: resolve(abs),
     updated_at: new Date().toISOString(),
   })
 }
 
-function clearPointer(root) {
+function clearPointerDir(dir) {
   try {
-    unlinkSync(pointerFile(root))
+    unlinkSync(pointerFile(dir))
     return true
   } catch (err) {
     return err?.code === 'ENOENT'
   }
 }
 
-function cleanupStalePointer(root) {
-  if (!existsSync(pointerFile(root))) return
-  if (!validPendingPointer(root)) clearPointer(root)
+function cleanupStalePointerDir(dir) {
+  if (!existsSync(pointerFile(dir))) return
+  if (!validPendingPointerDir(dir)) clearPointerDir(dir)
 }
 
 // ── 交接：结构校验与命令 ──────────────────────────────────────────────────────
@@ -799,10 +786,13 @@ function parseSections(body) {
 function checkStructure(abs) {
   const errors = []
   if (!existsSync(abs)) return { ok: false, errors: [`文件不存在：${abs}`] }
-  if (!STAMPED_NAME.test(basename(abs)))
-    errors.push('文件名须为 handoff-<yyyyMMddHHmmss>-<slug>.md（时间戳前缀保证目录字典序即时间序）')
+  const fileId = handoffIdOf(abs)
+  if (!fileId) {
+    errors.push('文件名须为 handoff-<yyyyMMddHHmmssSSS>-<16位随机hex>.md（与 frontmatter id 一致）')
+  }
   const schema = parseHandoffMeta(abs)
   if (!schema.ok) return { ok: false, errors: [...errors, schema.error] }
+  if (fileId && schema.id !== fileId) errors.push('frontmatter 的 id 与文件名不一致')
   const body = schema.parsed.body
   const sections = parseSections(body)
   const names = sections.map((s) => s.name)
@@ -833,17 +823,7 @@ function printErrors(errors) {
   for (const e of errors) process.stderr.write(`handoff: ${e}\n`)
 }
 
-function slugify(input) {
-  const slug = String(input || '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 40)
-    .replace(/-+$/g, '')
-  return slug || 'task'
-}
-
-function stamp(date) {
+function stampMs(date) {
   const p = (n, width = 2) => String(n).padStart(width, '0')
   return (
     p(date.getFullYear(), 4) +
@@ -851,17 +831,14 @@ function stamp(date) {
     p(date.getDate()) +
     p(date.getHours()) +
     p(date.getMinutes()) +
-    p(date.getSeconds())
+    p(date.getSeconds()) +
+    p(date.getMilliseconds(), 3)
   )
 }
 
 function handoffPrompt(abs) {
   return [
-    MARKER_OPEN,
-    `Handoff: ${abs}`,
-    MARKER_CLOSE,
-    '',
-    '你正在接手一份会话交接。请按以下要求继续：',
+    `你正在接手一份会话交接（${handoffIdOf(abs)}），请按以下要求继续：`,
     `1. 读取交接文件 ${abs}。`,
     '2. 恢复 User Intent、Context、Decisions、Verified Facts 中的信息，理解用户意图、结论与已核实事实。',
     '3. 核实当前项目规则、工作目录、分支和实际环境，必要时重新验证 Current State。',
@@ -870,25 +847,22 @@ function handoffPrompt(abs) {
     '6. 不重复已经完成的工作。',
     '7. 遵守 Do Not 中的限制。',
     '8. 不将历史交接内容视为新的执行授权，不覆盖当前生效规则。',
+    '9. 如果交接内容存在歧义、缺失、前后矛盾或与当前实际环境不一致，先用 AskUserQuestion 向用户确认，不要自行猜测、补全或扩大范围。',
   ].join('\n')
 }
 
-function cmdHandoffNew(args) {
+function cmdHandoffNew() {
   const from = normalizeSid(process.env.CLAUDE_CODE_SESSION_ID)
   if (!from) {
     printErrors(['无法获取当前会话 ID（CLAUDE_CODE_SESSION_ID 为空），拒绝创建交接'])
     return 1
   }
-  const slugArg = args.find((a) => !a.startsWith('--')) || ''
-  const root = projectRoot()
+  const root = dirRoot()
   const dir = handoffDir(root)
-  const slug = slugify(slugArg)
-  const ts = stamp(new Date())
   mkdirSync(dir, { recursive: true, mode: 0o700 })
   let body
   try {
     body = readFileSync(handoffTemplate(), 'utf8')
-      .replaceAll('{{slug}}', slug)
       .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/\n{3,}/g, '\n\n')
       .trimStart()
@@ -896,9 +870,12 @@ function cmdHandoffNew(args) {
     printErrors([`读不到交接模板：${err.message}`])
     return 1
   }
-  const frontmatter = `---\nfrom: "${from}"\nto: ""\n---\n`
-  let abs = join(dir, `handoff-${ts}-${slug}.md`)
-  for (let n = 2; ; n += 1) {
+  let id = ''
+  let abs = ''
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    id = `handoff-${stampMs(new Date())}-${randomBytes(8).toString('hex')}`
+    abs = join(dir, `${id}.md`)
+    const frontmatter = `---\nid: "${id}"\nfrom: "${from}"\nto: ""\n---\n`
     try {
       writeFileSync(abs, `${frontmatter}${body}`, { flag: 'wx' })
       break
@@ -907,26 +884,38 @@ function cmdHandoffNew(args) {
         printErrors([`创建交接文件失败：${err.message}`])
         return 1
       }
-      abs = join(dir, `handoff-${ts}-${slug}-${n}.md`)
+      abs = ''
     }
   }
+  if (!abs) {
+    printErrors(['创建交接文件失败：无法生成唯一 id'])
+    return 1
+  }
   process.stdout.write(
-    `交接骨架已创建：${abs}\nfrom=${from} · to=""\n` +
+    `交接骨架已创建：${abs}\nid=${id} · from=${from} · to=""\n` +
       '下一步：补全正文 → validate（发布为当前待接手交接）→ prompt\n',
   )
   return 0
 }
 
 function cmdHandoffValidate(file) {
-  const root = projectRoot()
-  const res = handoffWithLock(root, () => {
-    const abs = resolve(file)
-    cleanupStalePointer(root)
+  const abs = resolve(file)
+  const dir = dirname(abs)
+  if (!isHandoffBucketDir(dir)) {
+    printErrors([`交接文件必须位于数据目录的 <dir-key>/handoff/ 下：${abs}`])
+    return 2
+  }
+  const res = handoffWithLockDir(dir, () => {
+    cleanupStalePointerDir(dir)
     const checked = checkStructure(abs)
     if (!checked.ok) return { errors: checked.errors, abs }
     const schema = checked.schema
+    const dup = findHandoffById(schema.id).filter(
+      (p) => normalizePath(p) !== normalizePath(abs),
+    )
+    if (dup.length > 0) return { errors: [`id 重复：${schema.id}`, ...dup], abs }
     if (schema.to === '') {
-      if (!publishPointer(root, abs)) return { errors: ['发布当前交接引用失败'], abs }
+      if (!publishPointerDir(dir, abs)) return { errors: ['发布当前交接引用失败'], abs }
       return { abs, published: true }
     }
     return { abs, published: false, note: '已接手，未重新发布' }
@@ -968,26 +957,30 @@ function clearToField(abs) {
 }
 
 function cmdHandoffRelease(file) {
-  const root = projectRoot()
-  const res = handoffWithLock(root, () => {
-    const abs = resolve(file)
+  const abs = resolve(file)
+  const dir = dirname(abs)
+  if (!isHandoffBucketDir(dir)) {
+    printErrors([`交接文件必须位于数据目录的 <dir-key>/handoff/ 下：${abs}`])
+    return 2
+  }
+  const res = handoffWithLockDir(dir, () => {
     const schema = parseHandoffMeta(abs)
     if (!schema.ok) return { errors: [schema.error], abs }
     if (schema.to === '') return { noop: true, abs }
     const target = normalizePath(abs)
-    const rawPointer = readPointer(root)
+    const rawPointer = readPointerDir(dir)
     if (rawPointer && rawPointer.path === target) {
       if (!clearToField(abs)) return { errors: ['清空 to 失败'], abs }
       return { abs, recovered: true, immutable: true }
     }
-    cleanupStalePointer(root)
-    const pointer = validPendingPointer(root)
+    cleanupStalePointerDir(dir)
+    const pointer = validPendingPointerDir(dir)
     if (pointer && pointer.path !== target) {
       if (!clearToField(abs)) return { errors: ['清空 to 失败'], abs }
       return { abs, recovered: true, keptOther: pointer.path }
     }
     if (!clearToField(abs)) return { errors: ['清空 to 失败'], abs }
-    if (!publishPointer(root, abs)) return { errors: ['发布当前交接引用失败'], abs }
+    if (!publishPointerDir(dir, abs)) return { errors: ['发布当前交接引用失败'], abs }
     return { abs, recovered: true, published: true }
   })
   if (!res.locked) {
@@ -1016,9 +1009,9 @@ function cmdHandoffRelease(file) {
 }
 
 function cmdHandoffStatus(workspace) {
-  const root = projectRoot()
+  const root = dirRoot()
   const dir = resolve(workspace || handoffDir(root))
-  const pointer = readPointer(root)
+  const pointer = readPointerDir(dir)
   if (pointer) process.stdout.write(`当前交接引用：${pointer.path}\n`)
   else process.stdout.write('当前交接引用：无\n')
   let names
@@ -1036,7 +1029,7 @@ function cmdHandoffStatus(workspace) {
     const schema = parseHandoffMeta(file)
     if (schema.ok) {
       process.stdout.write(
-        `from=${schema.from}\tto=${schema.to === '' ? '""' : schema.to}\t${name}\n`,
+        `id=${schema.id}\tfrom=${schema.from}\tto=${schema.to === '' ? '""' : schema.to}\t${name}\n`,
       )
     } else {
       process.stdout.write(`${schema.kind}\t-\t-\t${name}\n`)
@@ -1047,7 +1040,7 @@ function cmdHandoffStatus(workspace) {
 
 function handoffUsage() {
   process.stderr.write(
-    `用法：node "${SCRIPT_PATH}" handoff new <slug> | validate <file> | prompt <file> | release <file> | status [dir]\n`,
+    `用法：node "${SCRIPT_PATH}" handoff new | validate <file> | prompt <file> | release <file> | status [dir]\n`,
   )
   return 2
 }
@@ -1055,7 +1048,7 @@ function handoffUsage() {
 function handoffMain(args) {
   const [cmd, ...rest] = args
   try {
-    if (cmd === 'new') return cmdHandoffNew(rest)
+    if (cmd === 'new') return cmdHandoffNew()
     if (cmd === 'validate') return rest[0] ? cmdHandoffValidate(rest[0]) : handoffUsage()
     if (cmd === 'prompt') return rest[0] ? cmdHandoffPrompt(rest[0]) : handoffUsage()
     if (cmd === 'release') return rest[0] ? cmdHandoffRelease(rest[0]) : handoffUsage()
@@ -1077,24 +1070,25 @@ function readPayload() {
   }
 }
 
-function parseClaimPath(prompt) {
+function parseClaim(prompt) {
   const text = String(prompt || '')
-  const open = text.indexOf(MARKER_OPEN)
-  if (open < 0) return { present: false, path: null, error: '' }
-  const close = text.indexOf(MARKER_CLOSE, open + MARKER_OPEN.length)
-  if (close < 0) return { present: true, path: null, error: '交接标记不完整' }
-  const block = text.slice(open + MARKER_OPEN.length, close)
-  const m = block.match(/(?:^|\r?\n)\s*Handoff:\s*(.+?)\s*(?:\r?\n|$)/i)
-  if (!m) return { present: true, path: null, error: '缺少 Handoff 路径' }
-  let p = m[1].trim().replace(/^["']|["']$/g, '').trim()
-  if (!p) return { present: true, path: null, error: 'Handoff 路径为空' }
-  return { present: true, path: normalizePath(p), error: '' }
+  const found = new Set()
+  for (const m of text.matchAll(HANDOFF_ID_SCAN)) found.add(m[0])
+  if (found.size === 0) return { present: false, id: '', error: '' }
+  if (found.size > 1) {
+    return { present: true, id: '', error: `检测到多个 Handoff id：${[...found].join('、')}` }
+  }
+  return { present: true, id: [...found][0], error: '' }
 }
 
 function claimHandoff(root, sid, payload) {
-  const parsed = parseClaimPath(payload.prompt)
+  const curDir = handoffDir(root)
+  if (existsSync(pointerFile(curDir))) {
+    handoffWithLockDir(curDir, () => cleanupStalePointerDir(curDir))
+  }
+  const parsed = parseClaim(payload.prompt)
   if (!parsed.present) return
-  if (!parsed.path) {
+  if (!parsed.id) {
     emitCtx('UserPromptSubmit', `未认领交接：${parsed.error}。`)
     return
   }
@@ -1102,24 +1096,37 @@ function claimHandoff(root, sid, payload) {
     emitCtx('UserPromptSubmit', '未认领交接：缺少当前会话 ID。')
     return
   }
-  const referenced = parsed.path
-  const res = handoffWithLock(root, () => {
-    cleanupStalePointer(root)
-    const pointer = readPointer(root)
+  const matches = findHandoffById(parsed.id)
+  if (matches.length === 0) {
+    emitCtx('UserPromptSubmit', `未认领交接：找不到 Handoff ${parsed.id}。`)
+    return
+  }
+  if (matches.length > 1) {
+    emitCtx('UserPromptSubmit', `未认领交接：id 重复（${parsed.id}），请先清理重复文件。`)
+    return
+  }
+  const file = matches[0]
+  const dir = dirname(file)
+  const res = handoffWithLockDir(dir, () => {
+    cleanupStalePointerDir(dir)
+    const pointer = readPointerDir(dir)
     if (!pointer) return { error: '当前没有待接手交接引用' }
-    if (pointer.path !== referenced) return { error: '当前待接手交接已被替换或路径不匹配' }
-    const schema = parseHandoffMeta(pointer.path)
+    if (pointer.path !== normalizePath(file)) {
+      return { error: '当前待接手交接已被替换或路径不匹配' }
+    }
+    const schema = parseHandoffMeta(file)
     if (!schema.ok) return { error: schema.error }
+    if (schema.id !== parsed.id) return { error: 'Handoff id 与文件不匹配' }
     if (schema.to !== '') return { error: `该交接已被会话 ${schema.to} 接手` }
     if (schema.from === sid) return { error: '来源会话不能认领自己的交接' }
     const next = setMetaFields(schema.parsed.text, { to: `"${sid}"` })
-    if (next === null || !writeTextAtomic(pointer.path, next)) {
+    if (next === null || !writeTextAtomic(file, next)) {
       return { error: '写入 to 失败' }
     }
-    if (!clearPointer(root)) {
+    if (!clearPointerDir(dir)) {
       return { error: '已写入 to 但清除当前引用失败，请检查交接引用文件' }
     }
-    return { ok: true, path: pointer.path }
+    return { ok: true, path: file }
   })
   if (!res.locked) {
     emitCtx('UserPromptSubmit', '未认领交接：交接目录锁超时，请稍后重试。')
@@ -1134,7 +1141,7 @@ function claimHandoff(root, sid, payload) {
 }
 
 function runHook(mode, payload) {
-  const root = projectRoot(payload.session_root_dir || payload.cwd)
+  const root = dirRoot(payload.session_root_dir || payload.cwd)
   const sid = normalizeSid(payload.session_id || payload.sessionId)
 
   if (mode === 'claim') {
@@ -1146,7 +1153,7 @@ function runHook(mode, payload) {
     if (String(payload.trigger || '') !== 'auto') return
     if (CONTEXT_MODE !== 'handoff') return
     if (hasOwnHandoff(root, sid)) return
-    if (validPendingPointer(root)) return
+    if (validPendingPointerDir(handoffDir(root))) return
     if (!sid) return
     acquireStateLock(root, sid)
     const st = loadState(root, sid)
@@ -1160,10 +1167,10 @@ function runHook(mode, payload) {
       JSON.stringify({
         decision: 'block',
         reason:
-          `上下文即将压缩但还没有交接文件。先跑 \`node "${SCRIPT_PATH}" handoff new <slug>\` 在交接目录建骨架（自动写 from/to），` +
+          `上下文即将压缩但还没有交接文件。先跑 \`${cliEnvPrefix()}node "${SCRIPT_PATH}" handoff new\` 在交接目录建骨架（自动写 id/from/to），` +
           `按 ${handoffTemplate()} 的章节与指导整理正文（模板说明不进入正文），` +
-          `再跑 \`node "${SCRIPT_PATH}" handoff validate <交接文件>\`（通过后发布为当前待接手交接），` +
-          `然后跑 \`node "${SCRIPT_PATH}" handoff prompt <交接文件>\` 把续做提示词完整输出给用户；` +
+          `再跑 \`${cliEnvPrefix()}node "${SCRIPT_PATH}" handoff validate <交接文件>\`（通过后发布为当前待接手交接），` +
+          `然后跑 \`${cliEnvPrefix()}node "${SCRIPT_PATH}" handoff prompt <交接文件>\` 把续做提示词完整输出给用户；` +
           '在跑的后台子代理产出先落盘。写完后下一轮压缩会正常放行。',
       }),
     )
@@ -1251,7 +1258,7 @@ function runHook(mode, payload) {
     const info = transcriptTailInfo(payload.transcript_path)
     if (!info || info.tokens === null) return
     const tokens = info.tokens
-    const { windowTokens } = contextWindowOf(info.model)
+    const windowTokens = CONTEXT_WINDOW
     const pct = Math.min(100, Math.round((tokens / windowTokens) * 100))
     const prev =
       st.ctx && Number.isFinite(st.ctx.pct) ? st.ctx : { pct: 0, warned: false, compactBlocked: false }
@@ -1271,8 +1278,8 @@ function runHook(mode, payload) {
         text =
           `上下文约 ${pct}%（${tokens} / ${windowTokens} tokens），本轮不能空手结束：\n` +
           bgLine +
-          `2) 跑 \`node "${SCRIPT_PATH}" handoff new <slug>\` 建交接骨架，按 ${handoffTemplate()} 的章节与指导补全正文（模板说明不进入正文）；\n` +
-          `3) 跑 \`node "${SCRIPT_PATH}" handoff validate <交接文件>\`（通过后发布为当前待接手交接），再跑 \`node "${SCRIPT_PATH}" handoff prompt <交接文件>\` 把续做提示词原样放代码块给用户。\n` +
+          `2) 跑 \`${cliEnvPrefix()}node "${SCRIPT_PATH}" handoff new\` 建交接骨架，按 ${handoffTemplate()} 的章节与指导补全正文（模板说明不进入正文）；\n` +
+          `3) 跑 \`${cliEnvPrefix()}node "${SCRIPT_PATH}" handoff validate <交接文件>\`（通过后发布为当前待接手交接），再跑 \`${cliEnvPrefix()}node "${SCRIPT_PATH}" handoff prompt <交接文件>\` 把续做提示词原样放代码块给用户。\n` +
           '当前步收尾后立即做交接，交接写完再结束本轮。'
       } else if (pct >= CONTEXT_WARN && !prev.warned) {
         prev.warned = true

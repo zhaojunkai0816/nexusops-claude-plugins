@@ -38,20 +38,20 @@ Handoff 是会话上下文 Compact 机制，不是任务管理或任务委派机
 调用脚本创建交接文件：
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/scripts/session.mjs" handoff new <slug>
+SESSION_DATA_ROOT="${user_config.SESSION_DATA_ROOT}" node "${CLAUDE_PLUGIN_ROOT}/scripts/session.mjs" handoff new
 ```
 
 脚本负责：
 
 - 获取当前项目和会话标识。
 - 创建 Handoff 文件。
-- 写入文件 Frontmatter（仅 `from` / `to`）。
+- 生成全局唯一 `id` 并写入 Frontmatter（仅 `id` / `from` / `to`）。
 - 根据模板初始化文件内容。
 - 返回新文件的绝对路径。
 
 Frontmatter 由脚本管理，不要在 Command 中手动修改。
 
-文件名由脚本按 `handoff-<yyyyMMddHHmmss>-<slug>.md` 生成；不要重命名交接文件（`validate` / `prompt` 要求该文件名格式）。
+文件名由脚本按 `handoff-<yyyyMMddHHmmssSSS>-<16位随机hex>.md` 生成，与 frontmatter 的 `id` 一致；不要重命名交接文件（`validate` / `prompt` / `claim` 依赖该文件名与 id）。
 
 ### 3. 整理并填写内容
 
@@ -85,7 +85,7 @@ ${CLAUDE_PLUGIN_ROOT}/assets/handoff-template.md
 调用：
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/scripts/session.mjs" handoff validate <交接文件>
+SESSION_DATA_ROOT="${user_config.SESSION_DATA_ROOT}" node "${CLAUDE_PLUGIN_ROOT}/scripts/session.mjs" handoff validate <交接文件>
 ```
 
 根据校验结果处理问题：
@@ -99,12 +99,12 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/session.mjs" handoff validate <交接文件>
 调用：
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/scripts/session.mjs" handoff prompt <交接文件>
+SESSION_DATA_ROOT="${user_config.SESSION_DATA_ROOT}" node "${CLAUDE_PLUGIN_ROOT}/scripts/session.mjs" handoff prompt <交接文件>
 ```
 
 将脚本输出的提示词完整交付给用户，使用户可以在新会话中直接使用。
 
-不要自行改写提示词中的交接标记或文件路径。
+不要自行改写提示词中的交接 id 或文件路径。
 
 ### 6. 最终交付
 

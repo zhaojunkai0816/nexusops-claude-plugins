@@ -3,7 +3,7 @@ import type { EngineInterface, On, PluginOptions } from 'claude-code'
 // —— 上下文水位（session 的 context-meter mod；hooks.json modules 入口）——
 //
 // 与 session.mjs 的 Stop 钩子同属「上下文水位」这一面：这里负责常亮状态行与将满预警，
-// 那里负责 70% 硬门强制交接。显示档位与拦截档位同一阶梯（60 软提示 / 70 交接 / 85 将满）。
+// 那里负责 70% 强制交接。显示档位与拦截档位同一阶梯（60 软提示 / 70 交接 / 85 将满）。
 //
 // 只做两件事，全部 observe（next(e) 直通 + .catch fail-open + 全程 try/catch，零阻塞零 stderr）：
 //   1. 水位常亮状态行：$.ui.status 本插件自有行。安全 `上下文 420k/1M（42%）· <完整 session_id>`、
@@ -23,8 +23,7 @@ import type { EngineInterface, On, PluginOptions } from 'claude-code'
 // 数据：session.measure 每轮推送为主驱动（免轮询），turn.complete 兜底；压缩点重置预警周期
 // 并计入序列基线（水位监控常开、无独立开关）。
 //
-// 窗口默认按 1M 算，可由 settings env 的 SESSION_CONTEXT_WINDOW 覆盖；阈值同样读
-// SESSION_CONTEXT_WARN / HANDOFF / CRITICAL（与 hook 侧同源，未配置用默认值）。
+// 上下文窗口固定按 1M 算；阈值取 userConfig（SESSION_CONTEXT_WARN / HANDOFF / CRITICAL）。
 // 会话复位走事件首发对表（ensureSameSession）。
 
 /** 软提示档阈值（与 session Stop 的 SESSION_CONTEXT_WARN 默认对齐） */
@@ -36,7 +35,7 @@ export const HANDOFF_PERCENT = 70
 /** 临终档阈值（压缩临近） */
 export const CRITICAL_PERCENT = 85
 
-/** 上下文窗口（tokens）默认 1M：可被 SESSION_CONTEXT_WINDOW 覆盖 */
+/** 上下文窗口（tokens）固定 1M */
 export const DEFAULT_WINDOW_TOKENS = 1_000_000
 
 /** turn.step 的 usage 形状（四项 token 计数 + 模型） */
@@ -91,84 +90,16 @@ export function fmtTokens(v: unknown): string {
   return String(Math.round(n))
 }
 
-/** 运行期阈值/窗口（settings env 覆盖；默认取导出常量） */
+/** 运行期阈值（userConfig 覆盖；默认取导出常量） */
 export type MeterCfg = {
   warn: number
   handoff: number
   critical: number
-  /** 显式窗口（SESSION_CONTEXT_WINDOW || CLAUDE_CODE_MAX_CONTEXT_TOKENS）；0 表示按模型解析 */
-  window: number
-  /** 自动压缩窗口（CLAUDE_CODE_AUTO_COMPACT_WINDOW）；与名义窗口取小 */
-  autoCompact: number
-  /** 模型名子串 → 窗口（SESSION_MODEL_WINDOWS + 内置表，最长键优先） */
-  modelWindows: readonly (readonly [string, number])[]
-  /** 别名环境变量里出现 [1m] 标记 */
-  aliasLarge: boolean
 }
 const DEFAULT_CFG: MeterCfg = {
   warn: WARN_PERCENT,
   handoff: HANDOFF_PERCENT,
   critical: CRITICAL_PERCENT,
-  window: 0,
-  autoCompact: 0,
-  modelWindows: [],
-  aliasLarge: false,
-}
-const MODEL_WINDOW_TABLE: readonly (readonly [string, number])[] = [
-  ['deepseek-v4.1-flash', 1_000_000],
-  ['glm-5.3-flash', 1_000_000],
-  ['glm-5.3', 1_000_000],
-  ['glm-5.4', 1_000_000],
-]
-const LARGE_WINDOW_MARKER = /\[1m\]|[-_/]1m\b/i
-
-function parseWindowValue(raw: unknown): number {
-  const m = String(raw ?? '')
-    .trim()
-    .toLowerCase()
-    .match(/^(\d+(?:\.\d+)?)([mk])?$/)
-  if (!m) return 0
-  const mult = m[2] === 'm' ? 1_000_000 : m[2] === 'k' ? 1_000 : 1
-  return Math.round(Number(m[1]) * mult)
-}
-
-function parseModelWindows(raw: unknown): [string, number][] {
-  const out: [string, number][] = []
-  for (const item of String(raw ?? '').split(',')) {
-    const i = item.indexOf('=')
-    if (i <= 0) continue
-    const key = item.slice(0, i).trim().toLowerCase()
-    const tokens = parseWindowValue(item.slice(i + 1))
-    if (key && tokens > 0) out.push([key, tokens])
-  }
-  return out
-}
-
-/** 与 session.mjs 的 contextWindowOf 同口径：显式 → 模型映射/内置表/[1m] → 1M，再与自动压缩窗口取小。 */
-function windowFor(model: string): number {
-  const cfg = S.cfg
-  let nominal = DEFAULT_WINDOW_TOKENS
-  if (cfg.window > 0) {
-    nominal = cfg.window
-  } else {
-    const name = String(model || '').toLowerCase()
-    for (const [key, tokens] of cfg.modelWindows) {
-      if (name.includes(key)) {
-        nominal = tokens
-        break
-      }
-    }
-    if (nominal === DEFAULT_WINDOW_TOKENS && LARGE_WINDOW_MARKER.test(name)) {
-      nominal = DEFAULT_WINDOW_TOKENS
-    } else if (
-      nominal === DEFAULT_WINDOW_TOKENS &&
-      !name.includes('claude-') &&
-      cfg.aliasLarge
-    ) {
-      nominal = DEFAULT_WINDOW_TOKENS
-    }
-  }
-  return cfg.autoCompact > 0 ? Math.min(nominal, cfg.autoCompact) : nominal
 }
 
 /** 水位档位判定；非法输入 undefined（调用方按无数据处理，不猜档） */
@@ -279,11 +210,6 @@ type ContextMeterStore = {
   lastPercent: number | undefined
   /** 最近已知上下文占用（tokens） */
   lastTokens: number | undefined
-  /** 最近一次水位计算使用的窗口与模型 */
-  lastWindow: number | undefined
-  lastModel: string
-  /** 压缩线缓存（summary 口径 autoCompactThreshold；缺失按 1M 兜底） */
-  compactLine: number | undefined
   /** 85% 预警：本激活周期已弹 */
   warned: boolean
   /** 周期内峰值（回落超 FALLBACK_POINTS 判据） */
@@ -292,10 +218,8 @@ type ContextMeterStore = {
   subagents: Map<string, { percent: number; tokens: number; warned: boolean }>
   /** agentId → 子代理类型（来自 $.agent.list()，拿不到时退回 id 前 8 位） */
   agentTypes: Map<string, string>
-  /** 运行期配置（settings env 覆盖） */
+  /** 运行期配置（userConfig 覆盖） */
   cfg: MeterCfg
-  /** 配置是否已加载 */
-  cfgLoaded: boolean
 }
 
 const CONTEXT_METER_STORE = Symbol.for('session.context-meter.store')
@@ -308,15 +232,11 @@ const S = ((globalThis as { [CONTEXT_METER_STORE]?: ContextMeterStore })[CONTEXT
   compactMarks: [],
   lastPercent: undefined,
   lastTokens: undefined,
-  lastWindow: undefined,
-  lastModel: '',
-  compactLine: undefined,
   warned: false,
   warnPeak: 0,
   subagents: new Map(),
   agentTypes: new Map(),
   cfg: { ...DEFAULT_CFG },
-  cfgLoaded: false,
 }) as ContextMeterStore)
 
 function resetSessionState(): void {
@@ -324,9 +244,6 @@ function resetSessionState(): void {
   S.compactMarks.length = 0
   S.lastPercent = undefined
   S.lastTokens = undefined
-  S.lastWindow = undefined
-  S.lastModel = ''
-  S.compactLine = undefined
   S.warned = false
   S.warnPeak = 0
   S.subagents.clear()
@@ -347,14 +264,9 @@ function subagentSuffix(): string {
 }
 
 /** 记一次子代理的末次响应 ctx 并刷新水位展示（不阻塞事件链；记录数上限 32 防无限增长）。 */
-function applySubagentUsage(
-  $: EngineInterface,
-  agentId: string,
-  tokens: number,
-  model = '',
-): void {
+function applySubagentUsage($: EngineInterface, agentId: string, tokens: number): void {
   try {
-    const pct = percentOf(tokens, windowFor(model))
+    const pct = percentOf(tokens, DEFAULT_WINDOW_TOKENS)
     if (pct === undefined) return
     const prev = S.subagents.get(agentId)
     S.subagents.set(agentId, {
@@ -391,50 +303,26 @@ function applySubagentUsage(
   }
 }
 
+/** 阈值配置：取 userConfig（plugin.json userConfig 声明，默认值已填），非法回退常量 */
+function cfgFromOptions(options: PluginOptions | undefined): MeterCfg {
+  const num = (key: string, fallback: number): number => {
+    const raw = options?.[key]
+    const n = typeof raw === 'number' ? raw : Number.parseInt(String(raw ?? ''), 10)
+    return Number.isFinite(n) && n > 0 ? n : fallback
+  }
+  return {
+    warn: num('SESSION_CONTEXT_WARN', WARN_PERCENT),
+    handoff: num('SESSION_CONTEXT_HANDOFF', HANDOFF_PERCENT),
+    critical: num('SESSION_CONTEXT_CRITICAL', CRITICAL_PERCENT),
+  }
+}
+
 /**
  * 会话切换对表：对表 $.session.id()，与已知不同（新会话 / /clear）→ 先清零会话级状态。
  * 每会话只注册一次 session.start 场景由事件首发对表兜底，语义等价且测试可驱动。
  * sid 拿不到（空串，瞬态失败）按同会话处理——宁可不清不可误清（静默红线）。
  */
-async function loadCfg($: EngineInterface): Promise<void> {
-  if (S.cfgLoaded) return
-  S.cfgLoaded = true
-  try {
-    const num = async (value: Promise<string | undefined>, fallback: number): Promise<number> => {
-      const raw = await value.catch(() => undefined)
-      const n = Number.parseInt(String(raw ?? ''), 10)
-      return Number.isFinite(n) && n > 0 ? n : fallback
-    }
-    const explicit = await num($.env.get('SESSION_CONTEXT_WINDOW'), 0)
-    const maxCtx = await num($.env.get('CLAUDE_CODE_MAX_CONTEXT_TOKENS'), 0)
-    const autoCompact = await num($.env.get('CLAUDE_CODE_AUTO_COMPACT_WINDOW'), 0)
-    const modelWindowsRaw = await $.env.get('SESSION_MODEL_WINDOWS').catch(() => undefined)
-    const aliasValues = await Promise.all([
-      $.env.get('ANTHROPIC_MODEL').catch(() => undefined),
-      $.env.get('ANTHROPIC_DEFAULT_OPUS_MODEL').catch(() => undefined),
-      $.env.get('ANTHROPIC_DEFAULT_SONNET_MODEL').catch(() => undefined),
-      $.env.get('ANTHROPIC_DEFAULT_FABLE_MODEL').catch(() => undefined),
-      $.env.get('ANTHROPIC_DEFAULT_HAIKU_MODEL').catch(() => undefined),
-      $.env.get('CLAUDE_CODE_SUBAGENT_MODEL').catch(() => undefined),
-    ])
-    S.cfg = {
-      warn: await num($.env.get('SESSION_CONTEXT_WARN'), WARN_PERCENT),
-      handoff: await num($.env.get('SESSION_CONTEXT_HANDOFF'), HANDOFF_PERCENT),
-      critical: await num($.env.get('SESSION_CONTEXT_CRITICAL'), CRITICAL_PERCENT),
-      window: explicit || maxCtx,
-      autoCompact,
-      modelWindows: [...parseModelWindows(modelWindowsRaw), ...MODEL_WINDOW_TABLE].sort(
-        (a, b) => b[0].length - a[0].length,
-      ),
-      aliasLarge: aliasValues.some((v) => LARGE_WINDOW_MARKER.test(String(v ?? ''))),
-    }
-  } catch {
-    // 静默红线
-  }
-}
-
 async function ensureSameSession($: EngineInterface): Promise<void> {
-  await loadCfg($)
   const sid = await $.session.id().catch(() => '')
   if (sid === '') return
   if (S.knownSid !== undefined && sid !== S.knownSid) resetSessionState()
@@ -461,14 +349,12 @@ function applyWaterState($: EngineInterface): void {
     const tier = tierOf(pct, S.cfg)
     const series = seriesSinceCompact(S.turnTokens, S.compactMarks)
     const turnsLeft =
-      tier === 'critical'
-        ? estimateTurnsLeft(series, S.compactLine ?? S.lastWindow ?? windowFor(S.lastModel))
-        : undefined
+      tier === 'critical' ? estimateTurnsLeft(series, DEFAULT_WINDOW_TOKENS) : undefined
     $.ui.status(
       meterLineOf({
         percent: pct,
         tokens: S.lastTokens,
-        window: S.lastWindow ?? windowFor(S.lastModel),
+        window: DEFAULT_WINDOW_TOKENS,
         turnsLeft,
         sid: S.knownSid,
         cfg: S.cfg,
@@ -496,13 +382,10 @@ function applyMeasure($: EngineInterface, e: unknown): void {
   try {
     const ctx = (e as { context?: unknown }).context
     if (ctx === null || typeof ctx !== 'object') return
-    const x = ctx as { tokens?: unknown; model?: unknown }
+    const x = ctx as { tokens?: unknown }
     const tokens = numOf(x.tokens)
     if (tokens !== undefined && tokens >= 0) S.lastTokens = tokens
-    if (typeof x.model === 'string' && x.model) S.lastModel = x.model
-    const win = windowFor(S.lastModel)
-    if (tokens !== undefined) S.lastWindow = win
-    const pct = tokens !== undefined ? percentOf(tokens, win) : undefined
+    const pct = tokens !== undefined ? percentOf(tokens, DEFAULT_WINDOW_TOKENS) : undefined
     if (pct !== undefined) S.lastPercent = pct
     applyWaterState($)
   } catch {
@@ -510,22 +393,9 @@ function applyMeasure($: EngineInterface, e: unknown): void {
   }
 }
 
-/** 压缩线刷新（summary 口径本地估算不发包）：autoCompactThreshold 严格对齐，缺失按窗口兜底 */
-async function refreshCompactLine($: EngineInterface): Promise<void> {
-  try {
-    const u = await $.session.usage({ breakdown: 'summary' }).catch(() => undefined)
-    const bd = (u as { context?: { breakdown?: { autoCompactThreshold?: unknown } } | undefined })
-      ?.context?.breakdown
-    const line = numOf(bd?.autoCompactThreshold)
-    if (line !== undefined && line > 0) S.compactLine = line
-  } catch {
-    // 静默：拿不到按窗口兜底（估算只在 critical 档用到）
-  }
-}
-
 /**
  * turn.complete 兜底驱动（fire-and-forget，不占事件链延迟）：
- * usage() 取主口径读数 → 逐轮序列入账 → 压缩线刷新 → 水位推进。
+ * usage() 取主口径读数 → 逐轮序列入账 → 水位推进。
  * usage 拿不到（瞬态失败）保持上一状态静默返回。
  */
 async function refreshAfterTurn($: EngineInterface): Promise<void> {
@@ -535,18 +405,14 @@ async function refreshAfterTurn($: EngineInterface): Promise<void> {
     if (u === null || typeof u !== 'object') return
     const ctx = (u as { context?: unknown }).context
     if (ctx === null || typeof ctx !== 'object') return
-    const x = ctx as { tokens?: unknown; model?: unknown }
+    const x = ctx as { tokens?: unknown }
     const tokens = numOf(x.tokens)
-    if (typeof x.model === 'string' && x.model) S.lastModel = x.model
     if (tokens !== undefined && tokens >= 0) {
       S.lastTokens = tokens
-      const win = windowFor(S.lastModel)
-      S.lastWindow = win
-      const pct = percentOf(tokens, win)
+      const pct = percentOf(tokens, DEFAULT_WINDOW_TOKENS)
       if (pct !== undefined) S.lastPercent = pct
       S.turnTokens.push(tokens)
     }
-    void refreshCompactLine($)
     applyWaterState($)
   } catch {
     // 静默红线：单轮仪表更新失败不阻塞会话
@@ -566,7 +432,9 @@ function applyCompact(): void {
  * 会话复位走事件首发对表（ensureSameSession）；turn.step 轮内实时推进，
  * turn.complete / session.measure 兜底，session.compact 处理压缩点。
  */
-export function register(on: On, _options: PluginOptions | undefined) {
+export function register(on: On, options: PluginOptions | undefined) {
+  S.cfg = cfgFromOptions(options)
+
   // 会话起点：先画一行初始水位。引擎在首个请求前没有 tokens 读数（usage() 缺失字段不补 0）——
   // 新会话按 0 画（尚未产生请求），进程带 --resume 启动时 usage 有历史读数就画真实值；
   // 首个 measure / turn 到达后覆盖。matcher-ful 声明（cwd 是 SessionStartInput 必有字段）。
@@ -576,13 +444,10 @@ export function register(on: On, _options: PluginOptions | undefined) {
       await ensureSameSession($)
       const u = await $.session.usage().catch(() => undefined)
       const tokens = numOf(u?.context.tokens)
-      const startWin = windowFor(S.lastModel)
       if (tokens !== undefined) {
         S.lastTokens = tokens
-        S.lastWindow = startWin
-        S.lastPercent = percentOf(tokens, startWin)
+        S.lastPercent = percentOf(tokens, DEFAULT_WINDOW_TOKENS)
       } else if (S.lastPercent === undefined) {
-        S.lastWindow = startWin
         // 新会话、首个请求前引擎没有读数：按 0 画。已有上一已知读数（mod 重载）则保持，不回落 0。
         S.lastTokens = 0
         S.lastPercent = 0
@@ -603,17 +468,13 @@ export function register(on: On, _options: PluginOptions | undefined) {
       const usage = (result as { usage?: TurnUsageLike | null } | undefined)?.usage
       if (usage !== null && usage !== undefined && typeof usage.input_tokens === 'number') {
         const ctx = ctxOfUsage(usage)
-        const model = String(usage.model || '')
         if (e.agentId === undefined) {
           S.lastTokens = ctx
-          S.lastModel = model
-          const win = windowFor(model)
-          S.lastWindow = win
-          const pct = percentOf(ctx, win)
+          const pct = percentOf(ctx, DEFAULT_WINDOW_TOKENS)
           if (pct !== undefined) S.lastPercent = pct
           applyWaterState($)
         } else {
-          applySubagentUsage($, String(e.agentId), ctx, model)
+          applySubagentUsage($, String(e.agentId), ctx)
         }
       }
     } catch {
