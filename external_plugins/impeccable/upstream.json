@@ -1,0 +1,19 @@
+{
+  "name": "impeccable",
+  "upstream_url": "https://github.com/pbakaus/impeccable",
+  "upstream_repo": "pbakaus/impeccable",
+  "upstream_ref": "main",
+  "upstream_path": "plugin",
+  "components": {
+    "skills": "plugin/skills",
+    "agents": "plugin/agents"
+  },
+  "license": "Apache-2.0",
+  "vendored_sha": "2160106898cabc7f9ba307d0dc02f1facd055cd2",
+  "vendored_date": "2026-12-26",
+  "copy_extra": [
+    "LICENSE",
+    "NOTICE.md"
+  ],
+  "replacements": []
+}

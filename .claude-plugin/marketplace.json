@@ -118,6 +118,12 @@
       "version": "0.1.0"
     },
     {
+      "name": "impeccable",
+      "source": "./external_plugins/impeccable",
+      "description": "前端设计迭代与检测 skill：24 命令（bolder/critique/audit/polish 等）+ 63 条 anti-slop 规则，把模板化设计推向有主张的执行。管界面改造与机械检测；设计知识库归 ui-ux-pro-max，审美方向归 frontend-design",
+      "version": "4.13.21"
+    },
+    {
       "name": "ui-style-presets",
       "source": "./external_plugins/ui-style-presets",
       "description": "134 张品牌官网 DESIGN.md 预设卡 + 选卡 skill：按点名选品牌视觉值（颜色、字族、圆角、组件形态），把选定视觉值写入项目根 DESIGN.md；只供品牌/营销与视觉锚",

@@ -2,7 +2,7 @@
 """external_plugins/ 上游同步：list / check / update / diff（元数据见各插件 upstream.json）。
 
 update 整目录替换并重放 replacements；exclude / include / flatten_files 是声明的机械裁剪；
-三种形态（默认 skill 子目录 / skills_root 全家 / target 数据目录）由 upstream.json 表达。
+四种形态（默认 skill 子目录 / skills_root 全家 / target 数据目录 / components 多组件）由 upstream.json 表达。
 环境变量：NEXUSOPS_UPSTREAM_CLONE_TIMEOUT 覆盖克隆超时秒数（默认 300）。
 """
 
@@ -260,6 +260,19 @@ def local_target(plugin_dir, meta):
     return plugin_dir / "skills" / Path(meta["upstream_path"]).name
 
 
+def upstream_targets(plugin_dir, meta):
+    """返回 [(上游相对路径, 本地落点目录)] 列表。
+
+    声明 components（{本地相对目录: 上游仓库内相对路径}）时按多组件同步，
+    如 upstream_path=plugin + components={skills, agents}；copy_extra 落插件根。
+    未声明时沿用既有单落点形态。
+    """
+    components = meta.get("components")
+    if components:
+        return [(src_rel, plugin_dir / local_rel) for local_rel, src_rel in components.items()]
+    return [(meta["upstream_path"], local_target(plugin_dir, meta))]
+
+
 def cmd_update(names):
     """拉上游整目录替换插件内落点并回写 upstream.json（vendored_sha / 日期等）。"""
     targets = discover([] if names == ["--all"] else names)
@@ -268,24 +281,29 @@ def cmd_update(names):
     for plugin_dir, meta in targets:
         print(f"== 更新 {meta['name']} ← {meta['upstream_repo']}")
         src_root = clone_upstream(meta)
-        src = src_root / meta["upstream_path"]
-        if not src.is_dir():
-            shutil.rmtree(src_root, ignore_errors=True)
-            sys.exit(f"错误：上游不存在 {meta['upstream_path']}，检查 upstream.json")
-
-        skill_dir = Path(meta["upstream_path"]).name
-        target = local_target(plugin_dir, meta)
-        if target.exists():
-            shutil.rmtree(target)
-        shutil.copytree(src, target)
+        components = upstream_targets(plugin_dir, meta)
+        extra_dest = plugin_dir if meta.get("components") else components[0][1]
+        for src_rel, target in components:
+            src = src_root / src_rel
+            if not src.is_dir():
+                shutil.rmtree(src_root, ignore_errors=True)
+                sys.exit(f"错误：上游不存在 {src_rel}，检查 upstream.json")
+            if target.exists():
+                shutil.rmtree(target)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(src, target)
         for extra in meta.get("copy_extra", []):
             extra_src = src_root / extra
             if extra_src.is_file():
-                shutil.copy2(extra_src, target / extra_src.name)
-        pruned = prune_excluded(target, meta)
-        flattened = flatten_files(target, meta)
+                shutil.copy2(extra_src, extra_dest / extra_src.name)
 
-        changed = replay_replacements(target, meta.get("replacements"))
+        pruned = []
+        flattened = []
+        changed = set()
+        for _src_rel, target in components:
+            pruned += prune_excluded(target, meta)
+            flattened += flatten_files(target, meta)
+            changed.update(replay_replacements(target, meta.get("replacements")))
 
         latest_sha, _, _ = upstream_latest_for_path(meta)
         meta["vendored_sha"] = latest_sha
@@ -295,15 +313,11 @@ def cmd_update(names):
             f.write("\n")
         shutil.rmtree(src_root, ignore_errors=True)
 
-        files = sum(1 for _ in target.rglob("*") if _.is_file())
-        if meta.get("target"):
-            where = f"{meta['target']}/"
-        elif meta.get("skills_root"):
-            where = "skills/"
-        else:
-            where = f"skills/{skill_dir}/"
-        print(f"    [PASS] 整目录替换 {where}（{files} 个文件），记录上游 {latest_sha[:8]}")
-        print(f"    [PASS] 路径改写命中：{', '.join(changed) if changed else '（无）'}")
+        for _src_rel, target in components:
+            files = sum(1 for _ in target.rglob("*") if _.is_file())
+            where = target.relative_to(plugin_dir).as_posix() + "/"
+            print(f"    [PASS] 整目录替换 {where}（{files} 个文件），记录上游 {latest_sha[:8]}")
+        print(f"    [PASS] 路径改写命中：{', '.join(sorted(changed)) if changed else '（无）'}")
         if pruned:
             print(f"    [PASS] 裁剪（exclude/include）：{len(pruned)} 个文件（{pruned[0]} 等）")
         if flattened:
@@ -334,32 +348,46 @@ def cmd_diff(names):
     """
     bad = 0
     for plugin_dir, meta in discover(set(names) if names else None):
-        target = local_target(plugin_dir, meta)
-        if not target.is_dir():
-            print(f"[FAIL] {meta['name']}：缺 {target.relative_to(plugin_dir)}/，先 update")
+        components = upstream_targets(plugin_dir, meta)
+        missing = [target for _src_rel, target in components if not target.is_dir()]
+        if missing:
+            print(f"[FAIL] {meta['name']}：缺 {missing[0].relative_to(plugin_dir)}/，先 update")
             bad += 1
             continue
         print(f"== 核对 {meta['name']}：内容 ?= 上游 {meta.get('vendored_sha', '?')[:8]} + 已声明改写")
         src_root = clone_upstream(meta)
-        src = src_root / meta["upstream_path"]
-        for extra in meta.get("copy_extra", []):  # copy_extra 并进上游副本，不算差异
-            p = src_root / extra
-            if p.is_file():
-                shutil.copy2(p, src / p.name)
-        prune_excluded(src, meta)  # exclude 对上游副本同样应用，剔除不算差异
-        flatten_files(src, meta)  # flatten 同样对称应用，上提不算差异
-        replay_replacements(src, meta.get("replacements"))
-        result = subprocess.run(
-            ["diff", "-rq", "-x", "__pycache__", "-x", ".DS_Store", str(src), str(target)],
-            capture_output=True,
-            text=True,
-        )
-        if result.returncode == 0:
+        diffs = []
+        for src_rel, target in components:
+            src = src_root / src_rel
+            if not meta.get("components"):
+                for extra in meta.get("copy_extra", []):  # copy_extra 并进上游副本，不算差异
+                    p = src_root / extra
+                    if p.is_file():
+                        shutil.copy2(p, src / p.name)
+            prune_excluded(src, meta)  # exclude 对上游副本同样应用，剔除不算差异
+            flatten_files(src, meta)  # flatten 同样对称应用，上提不算差异
+            replay_replacements(src, meta.get("replacements"))
+            result = subprocess.run(
+                ["diff", "-rq", "-x", "__pycache__", "-x", ".DS_Store", str(src), str(target)],
+                capture_output=True,
+                text=True,
+            )
+            if result.returncode != 0:
+                diffs.append(result.stdout)
+        if meta.get("components"):
+            for extra in meta.get("copy_extra", []):  # 多组件形态下 copy_extra 落插件根
+                p = src_root / extra
+                q = plugin_dir / p.name
+                if p.is_file():
+                    result = subprocess.run(["diff", "-q", str(p), str(q)], capture_output=True, text=True)
+                    if result.returncode != 0:
+                        diffs.append(result.stdout)
+        if not diffs:
             print("    [PASS] 零差异")
         else:
             bad += 1
             print("    [FAIL] 有差异（未登记的手改，update 会冲掉；或上游已更新，跑 update）：")
-            for line in result.stdout.splitlines():
+            for line in "".join(diffs).splitlines():
                 print("      " + line)
         shutil.rmtree(src_root, ignore_errors=True)
     sys.exit(1 if bad else 0)
